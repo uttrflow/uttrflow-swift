@@ -855,7 +855,6 @@
     "UttrflowClipboard var image": 1,
     "UttrflowClipboard var imagesFolder": 1,
     "UttrflowClipboard var isEvictable": 1,
-    "UttrflowClipboard var isFormatted": 1,
     "UttrflowClipboard var isKept": 1,
     "UttrflowClipboard var isPinned": 1,
     "UttrflowClipboard var isUnlinkedDictationCopy": 1,
@@ -6466,5 +6465,5 @@
     "UttrflowUX var withdrawsTrust": 1,
     "UttrflowUX var words": 2
   },
-  "total": 9209
+  "total": 9208
 }

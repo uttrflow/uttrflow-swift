@@ -27,11 +27,6 @@ enum PictureFlavour {
         }
     }
 
-    /// PNG bytes kept as they are, sized from the header without decoding a pixel.
-    static func fromPNG(_ data: Data, within budget: ClipboardBudget = .standard) -> Picture? {
-        readingPNG(data, within: budget).picture
-    }
-
     /// Any other picture ImageIO reads, such as TIFF, HEIC or JPEG, encoded once as PNG.
     static func converting(_ data: Data, within budget: ClipboardBudget = .standard) -> Picture? {
         reading(data, within: budget).picture
