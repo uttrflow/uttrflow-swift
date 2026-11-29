@@ -84,19 +84,16 @@ extension CleaningPipeline {
                     MarkdownContinuationPass(position: .at(insertionPoint.precedingText)), at: layoutPosition)
             }
             // A spreadsheet cell holding a formula, or empty and opened by "equals", reads references and operators.
-            if destination == .spreadsheet, mode != .prose, writesNotation, let caretText,
+            if destination == .spreadsheet, writesNotation, let caretText,
+                let cell = FormulaNotationPass.eligibleCell(caretText, mode: mode),
                 let punctuation = cleanings.firstIndex(where: { $0.id == .spokenPunctuation })
             {
-                let cell = caretText.trimmingCharacters(in: .whitespacesAndNewlines)
-                // Any other cell holds words, so the pass would only ever abstain there.
-                if cell.hasPrefix("=") || cell.isEmpty {
-                    cleanings.insert(
-                        FormulaNotationPass(
-                            cellHoldsFormula: cell.hasPrefix("="), cellIsEmpty: cell.isEmpty,
-                            caretInString: caretText.filter { $0 == "\"" }.count % 2 == 1,
-                            argumentSeparator: FormulaNotationPass.systemSeparator),
-                        at: punctuation)
-                }
+                cleanings.insert(
+                    FormulaNotationPass(
+                        cellHoldsFormula: cell.hasPrefix("="), cellIsEmpty: cell.isEmpty,
+                        caretInString: caretText.filter { $0 == "\"" }.count % 2 == 1,
+                        argumentSeparator: FormulaNotationPass.systemSeparator),
+                    at: punctuation)
             }
             if writesNotation, NotationEvidence.mayActivate(notation, in: destination, markup: markup) {
                 // Markup reads its colons, semicolons and dashes by slot, before punctuation takes them as marks.

@@ -142,9 +142,7 @@ package enum NotationEvidence {
         // A hesitation before the first word is not the opener, so it is read past here as `FillersPass` will drop it.
         let spoken = Array(WordTokens.words(text, .display).drop { FillersPass.isFiller($0.lowercased()) })
         if destination == .spreadsheet {
-            guard mode != .prose, let cell = caretText?.trimmingCharacters(in: .whitespacesAndNewlines),
-                cell.hasPrefix("=") || cell.isEmpty
-            else { return false }
+            guard let cell = FormulaNotationPass.eligibleCell(caretText, mode: mode) else { return false }
             return cell.hasPrefix("=")
                 || spoken.first.map { FormulaNotationPass.openers.contains($0.lowercased()) } ?? false
         }

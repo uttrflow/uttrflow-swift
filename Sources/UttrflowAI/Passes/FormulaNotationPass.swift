@@ -3,6 +3,14 @@ import UttrflowCore
 
 /// Writes a spoken spreadsheet formula as the formula: "a one to a ten" as `A1:A10`, function names in capitals, and operators and brackets as their marks.
 struct FormulaNotationPass: PieceCleaningPass {
+    /// The caret's cell, trimmed, when it can take a formula: one holding a formula or an empty one, outside plain prose.
+    static func eligibleCell(_ caretText: String?, mode: AdapterMode) -> String? {
+        guard mode != .prose, let cell = caretText?.trimmingCharacters(in: .whitespacesAndNewlines),
+            cell.hasPrefix("=") || cell.isEmpty
+        else { return nil }
+        return cell
+    }
+
     static let id: PassID = .formulaNotation
     // Writing a reference adds a digit and a name that were spoken as words, so only these two laws hold.
     static let laws: Set<PassLaw> = [.idempotent, .latinOnly]
