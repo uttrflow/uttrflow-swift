@@ -92,8 +92,8 @@ for a multi-line dictation, since the click or key press is the confirmation. It
 still holds exactly the inserted text; otherwise it writes nothing, copies the words, and the menu row says
 "Not in the field any more. Still here to copy." The row then reads "Undone", and History marks the
 dictation (`DictationRecord.isUndone`). Undo is offered for `AppDelegate.undoOfferWindow` (120 seconds) after a
-dictation reached the field. It does not restore a selection the dictation replaced: the ledger keeps no
-replaced text. `Tests/UttrflowInputTests/UndoLastDictationTests.swift` pins it, with zero writes when refused.
+dictation reached the field. It puts back the selection the dictation replaced, which the ledger keeps as
+`InsertionRecord.replaced`. `Tests/UttrflowInputTests/UndoLastDictationTests.swift` pins it, with zero writes when refused.
 
 ## Edits on the last dictation
 

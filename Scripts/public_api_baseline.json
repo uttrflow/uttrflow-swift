@@ -3966,6 +3966,7 @@
     "UttrflowInput func focusedFieldIdentity": 2,
     "UttrflowInput func focusedFieldIsSecure": 2,
     "UttrflowInput func focusedFieldPlace": 2,
+    "UttrflowInput func focusedSelectedText": 2,
     "UttrflowInput func focusedTextField": 3,
     "UttrflowInput func focusedWindowNumber": 2,
     "UttrflowInput func focusedWindowTitle": 2,
@@ -6466,5 +6467,5 @@
     "UttrflowUX var withdrawsTrust": 1,
     "UttrflowUX var words": 2
   },
-  "total": 9209
+  "total": 9211
 }
