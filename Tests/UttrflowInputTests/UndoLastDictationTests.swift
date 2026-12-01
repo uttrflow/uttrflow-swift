@@ -48,6 +48,7 @@ struct UndoLastDictationTests {
         let fake = FakeSelectionField("Hi, hello world")
         let history = EditHistory()
         _ = try undo(fake, ledger: ledger(replacing: "old words"), history: history)
+        #expect(fake.text == "Hi, old words")
         try RecordedEditor.apply(
             .undo, to: SelectionWriter(field: fake), ledger: InsertionLedger(), history: history,
             focused: Self.field, isSecure: false)
