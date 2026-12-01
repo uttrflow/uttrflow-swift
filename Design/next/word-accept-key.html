@@ -1,0 +1,81 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Word accept key setting</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+:root{--pg:#F2F1EC;--ink:#101316;--mute:#5C6866;--line:#DEDCD4;--f:"Outfit",-apple-system,system-ui,sans-serif;--sys:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--pg:#08090C;--ink:#F4F4F6;--mute:#8B90A0;--line:#1E212A}}
+:root[data-theme="dark"]{color-scheme:dark;--pg:#08090C;--ink:#F4F4F6;--mute:#8B90A0;--line:#1E212A}
+*{box-sizing:border-box}
+body{background:var(--pg);color:var(--ink);font-family:var(--sys);padding-block:28px 48px;padding-inline:16px}
+.shell{max-width:1260px;margin:0 auto}
+h1{font:600 24px var(--f);letter-spacing:-.02em;margin:0 0 4px}
+.lede{color:var(--mute);font-size:13px;margin:0 0 18px;max-width:88ch;line-height:1.5}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:start}
+@media (max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+figure{margin:0;display:grid;gap:10px}
+figcaption{font-size:13px;color:var(--mute);line-height:1.45}figcaption b{color:var(--ink);font:600 14px var(--f);display:block}
+.tag{display:inline-block;font:600 10.5px var(--sys);letter-spacing:.06em;padding:2px 8px;border-radius:999px;margin-right:6px;vertical-align:1px}
+.cur{background:#DEDCD4;color:#101316}.new{background:#128077;color:#fff}
+.app{border-radius:10px;overflow:hidden;background:#FFFFFF;color:#1D1D1F;box-shadow:0 0 0 1px rgba(0,0,0,.12),0 8px 24px rgba(0,0,0,.12);min-height:230px}
+.bar{display:flex;align-items:center;gap:6px;padding:8px 10px;background:#ECECEC;border-bottom:1px solid #D6D6D6;font:600 11.5px var(--sys);color:#4A4A4F}
+.dot{width:10px;height:10px;border-radius:50%;background:#D0D0D0}
+.bar span.t{margin-left:8px}
+.doc{padding:14px 16px;font:14px/1.55 var(--sys);position:relative}
+.doc p{margin:0 0 8px}
+.ghost{color:#8A8A8E}
+.caret{display:inline-block;width:1.5px;height:1.1em;background:#1D1D1F;vertical-align:-2px;margin:0 1px}
+.tabgap{display:inline-block;width:28px;border-bottom:1px dashed #B5B5BA;height:.9em;vertical-align:-1px}
+.note{display:inline-block;margin-top:4px;padding:5px 9px;border-radius:7px;background:rgba(20,20,24,.86);color:#F4F4F6;font:500 11.5px/1.4 var(--sys);max-width:100%}
+.note.dim{background:rgba(20,20,24,.72);color:rgba(244,244,246,.82)}
+.list{display:inline-grid;margin-top:4px;padding:5px;border-radius:8px;background:rgba(20,20,24,.86);color:#F4F4F6;font:12.5px var(--sys);gap:2px;min-width:220px}
+.list .row{padding:3px 7px;border-radius:5px;color:rgba(244,244,246,.7)}.list .row.on{background:rgba(95,224,211,.18);color:#fff}
+.list .ft{padding:4px 7px 1px;font-size:11px;color:rgba(244,244,246,.6)}
+.kc{display:inline-block;font:600 10.5px var(--sys);padding:0 5px;border-radius:4px;background:rgba(255,255,255,.16);margin:0 1px}
+.kcl{display:inline-block;font:600 10.5px var(--sys);padding:0 5px;border-radius:4px;background:#ECECEF;color:#5A5A60;border:1px solid #D3D3D8;margin-left:3px;vertical-align:1px}
+.x{opacity:.6;margin-left:8px}
+.vo{margin-top:8px;padding:8px 10px;border-radius:8px;background:rgba(127,127,127,.12);font:12px/1.45 var(--sys);color:var(--ink)}
+.vo b{font-weight:600}
+.pop{border-radius:12px;background:#15171C;color:#EDEEF2;padding:12px;font:12.5px var(--sys);box-shadow:0 0 0 1px rgba(255,255,255,.08);min-height:230px}
+.pop .st{padding:9px 10px;border-radius:9px;background:rgba(240,190,99,.12);box-shadow:inset 0 0 0 1px rgba(240,190,99,.3);margin:8px 0}
+.pop .st b{display:block;color:#F0BE63;font-weight:600;margin-bottom:2px}.pop .st i{font-style:normal;color:rgba(255,255,255,.72)}
+.pop .ln{padding:6px 4px;color:rgba(255,255,255,.62);border-top:1px solid rgba(255,255,255,.06)}
+.set{border-radius:12px;background:#101218;color:#EDEEF2;padding:14px;font:12.5px var(--sys);box-shadow:0 0 0 1px rgba(255,255,255,.08);min-height:230px}
+.set .sec{font:600 10.5px var(--sys);letter-spacing:.06em;color:rgba(255,255,255,.45);margin:4px 0 8px}
+.set .r{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:9px 10px;border-radius:8px;background:rgba(255,255,255,.04);margin-bottom:5px}
+.set .r.in{margin-left:18px;background:rgba(255,255,255,.025)}
+.set .r .sp{flex:1 1 140px;min-width:0}.set .r i{display:block;font-style:normal;color:rgba(255,255,255,.55);font-size:11.5px;margin-top:2px}
+.set .r.add{box-shadow:inset 0 0 0 1px rgba(95,224,211,.35)}
+.menu{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:7px;background:rgba(255,255,255,.1);font:600 11.5px var(--sys);white-space:nowrap}
+.menu::after{content:"⌄";opacity:.6}
+.seg{display:inline-flex;border-radius:7px;background:rgba(255,255,255,.08);padding:2px;font:600 11px var(--sys)}
+.seg span{padding:3px 8px;border-radius:5px;color:rgba(255,255,255,.65)}.seg span.on{background:rgba(255,255,255,.16);color:#fff}
+.app{max-width:100%}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<div class="shell">
+<h1>Choosing the word-accept key</h1>
+<p class="lede">Proposed, not built. Taking one word of a suggestion works only in apps where a word key has been chosen: ⌥→ or ⌘→. Settings has no control to choose it, so today the key can't be set. Both options keep the decision recorded on the issue: no key by default, chosen per app, and Tab, → and ⌥⇥ keep taking the whole line. App names are examples. Figures are labelled <span class="tag cur">CURRENT</span> (as shipped) or <span class="tag new">PROPOSED</span>.</p>
+<div class="grid">
+<figure><div class="set"><div class="sec">USED IN THESE APPS</div>
+<div class="r"><span class="sp"><b>Mail</b></span></div>
+<div class="r in"><span class="sp">Accept with, Mail</span><span class="menu">Tab</span></div>
+<div class="r in"><span class="sp">Forget what it learned here<i>Forget 214 completions from Mail. Everywhere else is untouched.</i></span><span class="menu" style="background:transparent;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)">Forget…</span></div></div>
+<figcaption><b><span class="tag cur">CURRENT</span>Settings › AI suggestions</b>Each app has "Accept with" and "Forget what it learned here". There is no row for a word key, so the key that takes one word can never be chosen.</figcaption></figure>
+
+<figure><div class="set"><div class="sec">USED IN THESE APPS</div>
+<div class="r"><span class="sp"><b>Mail</b></span></div>
+<div class="r in"><span class="sp">Accept with, Mail</span><span class="menu">Tab</span></div>
+<div class="r in add"><span class="sp">Take one word with, Mail<i>Off unless chosen. ⌥→ and ⌘→ also move the cursor in most apps.</i></span><span class="menu">Off</span></div>
+<div class="r in"><span class="sp">Forget what it learned here<i>Forget 214 completions from Mail. Everywhere else is untouched.</i></span><span class="menu" style="background:transparent;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)">Forget…</span></div></div>
+<figcaption><b><span class="tag new">PROPOSED</span>A · A second menu under "Accept with"</b>One more inset row per app, a menu of Off, Option-Right Arrow and Command-Right Arrow. It reads the same way as the row above it, and the footer then shows the key chosen (⌥→ word).</figcaption></figure>
+
+<figure><div class="set"><div class="sec">USED IN THESE APPS</div>
+<div class="r"><span class="sp"><b>Mail</b></span></div>
+<div class="r in add"><span class="sp">Accept with, Mail<i>Whole line, and one word at a time.</i></span><span class="menu">Tab</span> <span class="seg"><span class="on">Off</span><span>⌥→</span><span>⌘→</span></span></div>
+<div class="r in"><span class="sp">Forget what it learned here<i>Forget 214 completions from Mail. Everywhere else is untouched.</i></span><span class="menu" style="background:transparent;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)">Forget…</span></div></div>
+<figcaption><b><span class="tag new">PROPOSED</span>B · Both keys on one row</b>"Accept with" keeps its menu and gains a three-part control for the word key beside it. The list stays at two rows per app, but the row is wider, and on a narrow window the control wraps under the label.</figcaption></figure>
+</div>
+<p class="lede" style="margin-top:22px">Open question for approval: whether a word key can be chosen for an app whose whole-line key is →, such as a terminal. There, ⌥→ and ⌘→ are the shell's own word and line moves.</p>
+</div>
+<script src="../released/light.js?v=7"></script>
