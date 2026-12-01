@@ -47,6 +47,7 @@ struct StageIdempotenceTests {
         "chain/fmt-paragraph-new-paragraph": 8274,
         "chain/fmt-paragraph-two-breaks": 8274,
         "chain/full-stop-new-paragraph": 8274,
+        // Justified: a word spoken in Devanagari keeps its doubling, and a second run reads only its romanised spelling.
         "chain/hinglish-false-start": 8277,
         "chain/hostile-line-doubtful-words": 8274,
         "chain/hostile-line-nearby-text": 8274,
@@ -114,6 +115,7 @@ struct StageIdempotenceTests {
         "piece/fmt-paragraph-new-paragraph": 8274,
         "piece/fmt-paragraph-two-breaks": 8274,
         "piece/full-stop-new-paragraph": 8274,
+        // Justified: a word spoken in Devanagari keeps its doubling, and a second run reads only its romanised spelling.
         "piece/hinglish-false-start": 8277,
         "piece/hostile-line-doubtful-words": 8274,
         "piece/hostile-line-nearby-text": 8274,
@@ -143,7 +145,6 @@ struct StageIdempotenceTests {
         "piece/pause-comma-before-spoken-line-break-dropped": 8274,
         "piece/period-after-new-line": 8274,
         "piece/probe-changelog-bullets": 8274,
-        "piece/probe-clinical-note": 8277,
         "piece/probe-contract-clauses": 8274,
         "piece/probe-cover-letter": 8274,
         "piece/probe-docker-build-no-cache": 8275,
