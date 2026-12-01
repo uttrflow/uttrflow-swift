@@ -206,6 +206,8 @@ public struct AdapterSelection: Sendable {
    the abstention corpus, and the notation cases `NotationRecallTests` counts are written
    exactly 90 of 90 in a code editor, 3 of 4 at a command line and 21 of 22 in a query editor,
    where a statement takes no full stop and a `;` only when it was said; each count is its floor.
+   A clause said after a statement the field already holds open (`where total is greater than twelve
+   thousand` below `SELECT * FROM orders`) is the same statement, so it takes no stop either.
 4. **Otherwise the prose adapter for `situation.destination`**, which is today's behaviour
    exactly. Abstention is the default; a weak signal degrades to prose, never to a different
    notation adapter.

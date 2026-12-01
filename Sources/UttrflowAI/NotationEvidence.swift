@@ -179,10 +179,11 @@ package enum NotationEvidence {
 
     /// Whether `words` are a statement in a query editor, read from the evidence that writes its notation.
     static func isQueryStatement(
-        words: [String], destination: Destination, region: CaretStructure.Region
+        words: [String], destination: Destination, region: CaretStructure.Region,
+        statement: SQLPosition = .unknown
     ) -> Bool {
         guard destination == .sqlEditor else { return false }
-        let screen = applicability(destination: destination, region: region)
+        let screen = applicability(destination: destination, region: region, statement: statement)
         let opened = applicability(destination: destination, opening: words.first, given: screen)
         return applicability(of: words, given: opened).activates(at: activationThreshold)
     }

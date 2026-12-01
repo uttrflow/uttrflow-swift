@@ -411,6 +411,18 @@ struct TerminalStopPassTests {
         #expect(cleaned("are you coming tonight", by: never) == "are you coming tonight")
     }
 
+    @Test("adds no stop to a clause said after an open statement in a query editor")
+    func clauseAfterAnOpenStatementTakesNoStop() {
+        let midStatement = TerminalStopPass(
+            policy: .always, layout: .preserveNewlines,
+            insertionPoint: InsertionPoint(precedingText: "SELECT * FROM orders\n"), destination: .sqlEditor)
+        #expect(cleaned("WHERE total > 12000.", by: midStatement) == "WHERE total > 12000")
+        let freshField = TerminalStopPass(
+            policy: .always, layout: .preserveNewlines, insertionPoint: InsertionPoint(precedingText: ""),
+            destination: .sqlEditor)
+        #expect(cleaned("the totals look right", by: freshField) == "the totals look right.")
+    }
+
     @Test(
         "leaves text that already ends, looks like code, or is empty",
         arguments: [
