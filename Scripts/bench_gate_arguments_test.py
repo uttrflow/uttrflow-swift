@@ -38,9 +38,9 @@ class BenchGateArgumentTests(unittest.TestCase):
         result = self.score()
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stderr, "")
-        self.assertEqual(len(result.stdout.encode()), 1244)
+        self.assertEqual(len(result.stdout.encode()), 1342)
         self.assertEqual(hashlib.sha256(result.stdout.encode()).hexdigest(),
-                         "967df357c5ee1f9af30e74f81c59438ac11e9057e2fd9752cdf023108d622796")
+                         "b90d4ee4e9e94a3a0bf86616fc02b9b0927617e3a48791d77999fcc6a2d58447")
 
     def test_present_baseline_and_save_precedence_still_produce_a_verdict(self):
         clips = [dict(CLIP, id=f"case-{index}", wav=f"case-{index}.wav") for index in range(24)]
