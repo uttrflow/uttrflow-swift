@@ -227,7 +227,7 @@ enum GoldenScenarios {
                 "The backend migration is finished.\nThe new layout follows the design review.\nThe release is planned for next week."
         ),
         GoldenRow(
-            "G4.3", "spoken ordinals become a numbered list", knownIssue: "#3629",
+            "G4.3", "spoken ordinals become a numbered list", knownIssue: "#8416",
             said(notes, "First fix the login bug second speed up the export third update the docs"),
             writes: "1. Fix the login bug\n2. Speed up the export\n3. Update the docs"),
         GoldenRow(
