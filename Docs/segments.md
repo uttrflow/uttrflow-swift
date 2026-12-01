@@ -30,13 +30,13 @@ nothing serves yet, and it always names an open issue.
 | Writers | `everyday`, `grammar` categories | paragraphs and lists, formatting corpus #3818 | long dictations: gap #4181 | spoken marks #3426, new line and paragraph #2392 | class 1 for a rewrite; dialect must stay (`grammar`) | no extra need known |
 | Students | `student` segment slice | `student` segment slice | unknown: probe #3587 | unknown: probe #3587 | class 1 for a course code or number (`student` slice) | no extra need known |
 | Support agents | `support-agent` segment slice; product names via packs #3659 | short replies, chat profile #4451 | unknown: probe #3587 | unknown: probe #3587 | class 1 for a customer's name or number (`properNouns`, `digits`) | customer data in replies, which [offline.md](offline.md) keeps on the Mac |
-| Clinicians | gap #3813, packs #3659 | unknown: probe #3587 | unknown: probe #3587 | unknown: probe #3587 | class 1: a wrong drug, dose or negation | patient data, which [offline.md](offline.md) keeps on the Mac |
-| Lawyers | gap #3813, packs #3659 | unknown: probe #3587 | unknown: probe #3587 | unknown: probe #3587 | class 1: a dropped negation or wrong number | client data, as above |
-| Researchers | `researcher` segment slice (author-year citations and reference entries) | `researcher` segment slice | unknown: probe #3587 | unknown: probe #4980 | class 1 for a term or number (`technical`, `digits`) | no extra need known |
-| People who rely on voice because of a motor or vision impairment | as their other rows | as their other rows | unknown: probe #3587 | [hands-free session](#a-hands-free-session): stop by voice #4314 #4319 | every correction needs the command key and no edit command exists: gap #2389 | no extra need known |
-| Non-native English speakers | `properNouns` stressor; accent cohorts, [measuring-accuracy.md](measuring-accuracy.md) | as their other rows | unknown: probe #4527 | as their other rows | class 1; accent confusions #4511 | no extra need known |
+| Clinicians | `domain-medical` slice, [performance-dictation.md](performance-dictation.md); packs #3659 | unknown: probe #3587 | unknown: probe #3587 | unknown: probe #3587 | class 1: a wrong drug, dose or negation | patient data, which [offline.md](offline.md) keeps on the Mac |
+| Lawyers | `domain-legal` slice, [performance-dictation.md](performance-dictation.md); packs #3659 | unknown: probe #3587 | unknown: probe #3587 | unknown: probe #3587 | class 1: a dropped negation or wrong number | client data, as above |
+| Researchers | `researcher` segment slice (author-year citations and reference entries) | `researcher` segment slice | unknown: probe #3587 | unknown: probe #3587 | class 1 for a term or number (`technical`, `digits`) | no extra need known |
+| People who rely on voice because of a motor or vision impairment | as their other rows | as their other rows | unknown: probe #3587 | [hands-free session](#a-hands-free-session): stop by voice #4314 #4319 | every correction needs a hold of the command key, then a [spoken edit](commands.md#edits-on-the-last-dictation) | no extra need known |
+| Non-native English speakers | `properNouns` stressor; accent cohorts, [measuring-accuracy.md](measuring-accuracy.md) | as their other rows | unknown: probe #3587 | as their other rows | class 1; accent confusions #4511 | no extra need known |
 | Hinglish speakers | `multilingual` category, [eval-context-cases.md](eval-context-cases.md); Indian pack #4301 | as their other rows | unknown: probe #3587 | spoken command names per language #4351; self-correction triggers #4051 | class 1 for Devanagari or a translation, [latin-output.md](latin-output.md) | no extra need known |
-| Speakers with speech differences | `falseStarts` stressor; [disfluent-speech.md](disfluent-speech.md) | as their other rows | slow and effortful speech: gap #3804; pause length #4052 | as their other rows | class 1 for an over-deleted word: gap #3779 | no extra need known |
+| Speakers with speech differences | `falseStarts` stressor; [disfluent-speech.md](disfluent-speech.md) | as their other rows | slow and effortful speech: gap #3804; pause length #4052 | as their other rows | class 1 for an over-deleted word, [disfluency-deletion.md](disfluency-deletion.md) | no extra need known |
 
 ## By where the text goes
 
@@ -56,4 +56,4 @@ counting key presses and what VoiceOver is told: `swift test --filter HandsFreeS
 | Start | 0: the menu bar Talk button or Start Dictation intent; 2: a double tap | "Listening." once, or only the start cue when sounds are on | none by control; double tap announces once #5538 |
 | Dictate | 0 | nothing | none |
 | Stop | 0: the same control again (Stop); 2: a double tap | "Inserted:" and the words | stop by voice #4314, #4319 |
-| Correct | 1: a hold of the command key | "That isn't an edit command Uttrflow knows" | no edit command #2389 |
+| Correct | 1: a hold of the command key | "That isn't an edit command Uttrflow knows" | none |
