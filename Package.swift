@@ -71,7 +71,7 @@ let package = Package(
         // XCFramework downloaded from a release, checksummed in Sparkle's own manifest —
         // so a floating version means the bytes linked into a signed build can change
         // without anything in this repository changing.
-        .package(url: "https://github.com/sparkle-project/Sparkle", exact: "2.7.2"),
+        .package(url: "https://github.com/sparkle-project/Sparkle", exact: "2.9.2"),
         // Opt-in crash and hang reports. Confined to UttrflowDiagnostics; see Docs/crash-reporting.md.
         .package(url: "https://github.com/getsentry/sentry-cocoa", exact: "9.35.0"),
     ],
