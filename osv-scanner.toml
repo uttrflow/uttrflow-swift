@@ -5,4 +5,4 @@
 # look again — `osv-scanner` fails the build once `ignoreUntil` passes, so the promise cannot
 # quietly become permanent.
 
-# No vulnerability is carried at present: Sparkle 2.9.2 cleared the two it had.
+# No vulnerability exceptions are configured.
