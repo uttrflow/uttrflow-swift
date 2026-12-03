@@ -78,6 +78,9 @@ public protocol AccessibilityFocus: Sendable {
     /// The focused field and its caret, or `nil` when it is secure, has a selection or will not say.
     func focusedFieldPlace() -> FieldPlace?
 
+    /// The text the focused field's selection covers, empty for a bare caret, or `nil` when it is secure or will not say.
+    func focusedSelectedText() -> String?
+
     /// The focused element, secure or not, or `nil` when it cannot be told apart from another.
     func focusedFieldIdentity() -> FieldIdentity?
 
@@ -164,6 +167,9 @@ extension AccessibilityFocus {
 
     /// A reader that cannot tell one field from another cannot place a write.
     public func focusedFieldPlace() -> FieldPlace? { nil }
+
+    /// A reader that cannot see the field cannot say what a write will replace.
+    public func focusedSelectedText() -> String? { nil }
 
     /// A reader with no window server behind it cannot say a window closed.
     public func windowIsOpen(_ windowNumber: UInt32) -> Bool? { nil }

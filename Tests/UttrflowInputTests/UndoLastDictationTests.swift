@@ -7,11 +7,13 @@ import Testing
 struct UndoLastDictationTests {
     static let field = FieldIdentity(processIdentifier: 7, windowNumber: 1, element: 3)
 
-    private func ledger(_ text: String = "hello world", caret: Int = 15) -> InsertionLedger {
+    private func ledger(
+        _ text: String = "hello world", replacing replaced: String = "", caret: Int = 15
+    ) -> InsertionLedger {
         let ledger = InsertionLedger()
         ledger.note(
             InsertionAttempt(.accessibility, arrival: .confirmed, destination: nil, intoSecureField: false),
-            text: text, endingAt: FieldPlace(field: Self.field, caret: caret))
+            text: text, replacing: replaced, endingAt: FieldPlace(field: Self.field, caret: caret))
         return ledger
     }
 
@@ -31,6 +33,33 @@ struct UndoLastDictationTests {
         let removed = try undo(fake, ledger: ledger())
         #expect(removed == "hello world")
         #expect(fake.text == "Hi, ")
+    }
+
+    @Test("puts back the selection the dictation replaced, in place of the dictation")
+    func restoresReplacedSelection() throws {
+        let fake = FakeSelectionField("Hi, hello world")
+        let removed = try undo(fake, ledger: ledger(replacing: "old words"))
+        #expect(removed == "hello world")
+        #expect(fake.text == "Hi, old words")
+    }
+
+    @Test("after the selection is put back, the spoken undo brings the dictation back")
+    func restoredSelectionStaysUndoable() throws {
+        let fake = FakeSelectionField("Hi, hello world")
+        let history = EditHistory()
+        _ = try undo(fake, ledger: ledger(replacing: "old words"), history: history)
+        #expect(fake.text == "Hi, old words")
+        try RecordedEditor.apply(
+            .undo, to: SelectionWriter(field: fake), ledger: InsertionLedger(), history: history,
+            focused: Self.field, isSecure: false)
+        #expect(fake.text == "Hi, hello world")
+    }
+
+    @Test("a field the user has since changed refuses with zero writes, even with a selection to put back")
+    func refusesAChangedFieldWithSelection() {
+        let fake = FakeSelectionField("Hi, hello word")
+        #expect(throws: TextInsertionError.self) { try undo(fake, ledger: ledger(replacing: "old words")) }
+        #expect(fake.textWrites.isEmpty)
     }
 
     @Test("a dictation over several lines is undone by one press, with no spoken confirmation")
