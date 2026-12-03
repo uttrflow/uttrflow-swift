@@ -9,11 +9,12 @@ short.
 Mac: dictation is on-device, and the clipboard, history, dictionary and snippets are in
 Application Support and are never sent anywhere.
 
-The one screen that would need a network — sign-in — offers **"continue on this Mac"**
-beside the providers, which uses the name macOS already knows you by and needs nothing.
-That is not a degraded mode built for contributors; it is a real product path for people
-on a captive portal or a locked-down Mac, and it is on the same page as the providers
-rather than appearing only after something fails.
+The one screen that would need a network is sign-in, and the development build answers it
+on your Mac: `make app-dev` signs in as a stand-in called "Development User", with no browser
+and no account. It also keeps its own settings and data, apart from an installed Uttrflow.
+`make app` builds the shipping app, which opens nothing until you sign in with Google, so use
+it only to work on sign-in itself. [`Docs/development-build.md`](Docs/development-build.md)
+has the details.
 
 So: clone, build, run. Everything works.
 
@@ -21,8 +22,8 @@ So: clone, build, run. Everything works.
 git clone https://github.com/uttrflow/uttrflow-swift.git
 cd uttrflow-swift
 make verify        # lint, PII audit, build, tests, coverage floor, offline audit
-make app           # builds and ad-hoc signs dist/Uttrflow.app
-open dist/Uttrflow.app
+make app-dev       # builds and ad-hoc signs dist/Uttrflow-Dev.app
+open dist/Uttrflow-Dev.app
 ```
 
 Requirements: an Apple Silicon Mac, macOS 26 or later, and Xcode 26.6 or later.

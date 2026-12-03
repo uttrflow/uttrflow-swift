@@ -131,7 +131,7 @@ server of ours, so a clone builds and runs complete.
 ```bash
 git clone https://github.com/uttrflow/uttrflow-swift.git && cd uttrflow-swift
 make verify     # lint, audits, build, tests, coverage floor
-make app        # builds and signs dist/Uttrflow.app for this Mac
+make app-dev    # builds dist/Uttrflow-Dev.app, which needs no account
 ```
 
 <p align="center">
@@ -221,10 +221,14 @@ itself is SwiftPM.
 
 ```bash
 make verify     # lint, PII audit, build, test suite, coverage floor, offline audit
-make app        # builds and ad-hoc signs dist/Uttrflow.app
-open dist/Uttrflow.app
+make app-dev    # builds and ad-hoc signs dist/Uttrflow-Dev.app
+open dist/Uttrflow-Dev.app
 make help       # every target
 ```
+
+`make app-dev` signs in as a local stand-in, with no account and no browser, and keeps its
+own settings and data. `make app` builds the shipping app instead, which asks for a real
+Google sign-in. [`Docs/development-build.md`](Docs/development-build.md) lists every difference.
 
 Optionally, to make the sign-in buttons look like the shipping app:
 
@@ -236,7 +240,7 @@ That fetches Google's mark from Google. It is not in this repository — it is t
 trademark, not ours — and nothing needs it: without it the button carries its wording
 alone, exactly as the GitHub button does in every build.
 
-`make app` signs ad-hoc, which is enough to run here and to keep the permission grants
+Both builds are signed ad-hoc, which is enough to run here and to keep the permission grants
 across rebuilds, but Gatekeeper will refuse the bundle on a Mac that did not build it.
 **To put a build on another Mac, or to release one, see [`Docs/releasing.md`](Docs/releasing.md).**
 `Docs/packaging.md` explains why the app is built with `xcodebuild` rather than
