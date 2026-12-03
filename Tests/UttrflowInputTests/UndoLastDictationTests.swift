@@ -57,7 +57,7 @@ struct UndoLastDictationTests {
 
     @Test("a field the user has since changed refuses with zero writes, even with a selection to put back")
     func refusesAChangedFieldWithSelection() {
-        let fake = FakeSelectionField("Hi, hello word")
+        let fake = FakeSelectionField("Hi, hello worle")
         #expect(throws: TextInsertionError.self) { try undo(fake, ledger: ledger(replacing: "old words")) }
         #expect(fake.textWrites.isEmpty)
     }
@@ -82,9 +82,9 @@ struct UndoLastDictationTests {
 
     @Test("a field the user has since changed refuses with zero writes")
     func refusesAChangedField() {
-        let fake = FakeSelectionField("Hi, hello word")
+        let fake = FakeSelectionField("Hi, hello worle")
         #expect(throws: TextInsertionError.self) { try undo(fake, ledger: ledger()) }
-        #expect(fake.text == "Hi, hello word")
+        #expect(fake.text == "Hi, hello worle")
         #expect(fake.textWrites.isEmpty)
     }
 
