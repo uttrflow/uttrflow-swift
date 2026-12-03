@@ -11,7 +11,8 @@ Application Support and are never sent anywhere.
 
 The one screen that would need a network is sign-in, and the development build answers it
 on your Mac: `make app-dev` signs in as a stand-in called "Development User", with no browser
-and no account. It also keeps its own settings and data, apart from an installed Uttrflow.
+and no account. It also keeps its own settings and data, apart from an installed Uttrflow;
+quit that one first, because two builds do not run at once.
 `make app` builds the shipping app, which opens nothing until you sign in with Google, so use
 it only to work on sign-in itself. [`Docs/development-build.md`](Docs/development-build.md)
 has the details.
