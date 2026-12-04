@@ -73,6 +73,19 @@ struct FormulaNotationPassTests {
             written(spoken, after: "=SUM(B2:B9) ") == written(spoken, after: "=SUM(B2:B9) ", mode: .prose))
     }
 
+    @Test(
+        "keeps a spoken word beside a reference or number separated without loosening operators",
+        arguments: [
+            ("add a one to the total", "=", "add A1 to the total"),
+            ("sum of a one to a ten", "=", "sum of A1:A10"),
+            ("a one greater than b one and c one", "=", "A1>B1 and C1"),
+            ("a one times tax rate", "=", "A1*tax rate"),
+            ("a one plus b one", "=", "A1+B1"),
+        ])
+    func separatesSpokenWordsBesideReferences(spoken: String, preceding: String, expected: String) {
+        #expect(written(spoken, after: preceding) == expected)
+    }
+
     @Test("continues a formula already in the cell without an opening word")
     func continuesFormula() {
         #expect(written("a one to a ten close paren", after: "=SUM(") == "A1:A10)")
