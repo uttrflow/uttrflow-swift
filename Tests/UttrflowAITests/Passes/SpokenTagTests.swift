@@ -31,6 +31,21 @@ struct SpokenTagTests {
         #expect(pipeline.run(Draft(text: "postgres colon sixteen")).text == "postgres:16")
     }
 
+    @Test(
+        "a layout phrase the recogniser split across two sentences keeps its words, in a terminal too",
+        .bug(id: 8430),
+        arguments: [
+            ("I bought something new. Line up here", "I bought something new line up here"),
+            ("git status. New line. git log", "git status git log"),
+        ])
+    func keepsLayoutWordsSplitAcrossSentences(input: String, expected: String) {
+        let app = AppContext(applicationName: "Terminal", bundleIdentifier: "com.apple.Terminal")
+        let situation = SituationResolver.resolve(from: app)
+        let formatter = DestinationFormatter.standard(for: situation.destination)
+        let pipeline = CleaningPipeline.standard(for: formatter, situation: situation)
+        #expect(pipeline.run(Draft(text: input)).text == expected)
+    }
+
     @Test("keeps a colon before a word as a mark, and a colon outside a command line")
     func leavesOtherColons() {
         let commit = "git commit dash m fix colon add tests"
