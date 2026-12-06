@@ -1,8 +1,8 @@
 # What WhisperKit can say about a doubtful word
 
 Re-ranking a doubtful word needs more than the one per-word probability the pipeline gets
-today. This page records what the pinned WhisperKit (1.1.0) exposes, where, at what cost,
-and what it does not expose at all. Upstream paths below are inside the WhisperKit 1.1.0
+today. This page records what the pinned WhisperKit (1.1.1) exposes, where, at what cost,
+and what it does not expose at all. Upstream paths below are inside the WhisperKit 1.1.1
 checkout (Sources/WhisperKit/Core/...).
 
 The harness is `Tests/UttrflowSpeechTests/DecoderEvidenceProbeTests.swift`: an
@@ -20,13 +20,13 @@ UTTRFLOW_PROBE_AUDIO=/path/a.wav,/path/b.wav swift test --filter DecoderEvidence
 | Log-probability of each chosen token | yes, already returned | `TranscriptionSegment.tokenLogProbs`, one `[token: logProb]` per token | none |
 | Per-word probability | yes, used today | `WordTiming.probability`, exp of the mean token log-probability | none |
 | Top-k alternatives at a position | carried: up to 5 leaders beside the chosen token in `tokenLogProbs` | `EvidenceSampler`, passed in by `LanguageHeldDecoder.decodeText` | 0.31 to 0.39 ms per step, median |
-| No-speech probability | **no**: always 0 | TextDecoder.swift:817 writes the constant | n/a |
+| No-speech probability | **no**: always 0 | TextDecoder.swift:821 writes the constant | n/a |
 | No-speech token at the first sampled step | readable, but measured ~0 even on silence | logits filter | as top-k |
 | Substituting the sampler | yes: the repository owns the loop ([decode-session.md](decode-session.md)) | `DecodeSession.decode`, called by `LanguageHeldDecoder.decodeText` | none |
 
 ## Per-token log-probabilities
 
-- TextDecoder.swift:791-806 builds `tokenLogProbs` as one single-entry dictionary per token,
+- TextDecoder.swift:795-810 builds `tokenLogProbs` as one single-entry dictionary per token,
   the log-probability the sampler gave the token it chose. `SegmentSeeker.swift` slices it per
   segment and averages it per word into `WordTiming.probability` (SegmentSeeker.swift:393-402).
 - The value is computed after every logits filter has run (suppression, timestamp rules), so it
@@ -41,10 +41,10 @@ UTTRFLOW_PROBE_AUDIO=/path/a.wav,/path/b.wav swift test --filter DecoderEvidence
   (TokenSampler.swift:57-73 and 140-180); the greedy path takes the argmax and discards the rest.
 - Two seams see the full logits at every step:
   1. `TextDecoding.logitsFilters`: custom filters run first, before WhisperKit's own
-     (TextDecoder.swift:877-878), every step including the prefill steps. The product already
+     (TextDecoder.swift:881-882), every step including the prefill steps. The product already
      sets this array on every call (`WhisperKitBackend`), so a recorder is one more element.
   2. `TokenSampling.update(tokens:logits:logProbs:)` receives the logits after all filters.
-     `decodeText` takes the sampler as a parameter (TextDecoder.swift:548-553), but WhisperKit
+     `decodeText` takes the sampler as a parameter (TextDecoder.swift:551-556), but WhisperKit
      builds a fresh `GreedyTokenSampler` per fallback temperature (TranscribeTask.swift:337)
      and offers no option to replace it. `TextDecoder.decodeText` is `public`, not `open`, so it
      cannot be overridden either. The one place a substitute can be passed in is a wrapping
@@ -65,7 +65,7 @@ UTTRFLOW_PROBE_AUDIO=/path/a.wav,/path/b.wav swift test --filter DecoderEvidence
 
 ## No-speech probability
 
-- WhisperKit never computes it: TextDecoder.swift:817 sets `noSpeechProb` to 0 with a TODO, so
+- WhisperKit never computes it: TextDecoder.swift:821 sets `noSpeechProb` to 0 with a TODO, so
   `noSpeechThreshold` in `VocabularyPrompt` compares against a constant and never fires
   (SegmentSeeker.swift:59, Models.swift:368). Measured: 0 in every segment of every clip.
 - The no-speech token's own probability, read by the recorder from the raw logits of each of
@@ -85,7 +85,7 @@ UTTRFLOW_PROBE_AUDIO=/path/a.wav,/path/b.wav swift test --filter DecoderEvidence
   log-probabilities over the filtered logits at temperature 0; on a fallback at a higher
   temperature the chosen value is the sampler's and is not on the same scale.
 - Wrapping hides the sampler from WhisperKit's `as? GreedyTokenSampler` read of the temperature
-  (TextDecoder.swift:812), so `LanguageHeldDecoder` restores it.
+  (TextDecoder.swift:816), so `LanguageHeldDecoder` restores it.
 - Per-token log-probabilities and leaders are in the results and are dropped at the backend
   mapping, where only the per-word probability survives.
 - Entropy has no slot in WhisperKit's result types, so it is kept in a record of the repo's own:
