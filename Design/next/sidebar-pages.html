@@ -49,15 +49,13 @@ figcaption{font-size:13px;color:var(--mute);line-height:1.45}figcaption b{color:
 </style>
 <div class="shell">
 <h1>Clipboard and Suggestions pages</h1>
-<p class="lede">Proposed, not built. Today the main window has a page for dictation only: the clipboard can be reached only through the ⇧⌘V panel, and AI suggestions only through one Settings tab. Each option adds a <b>Clipboard</b> page and a <b>Suggestions</b> page. The two options differ only in the sidebar; the pages are the same in both. Every control drawn already exists in the app, in the panel, in Settings or on Insights. The pages gather them in one place and add nothing new. Clips, app names and counts are invented examples. Figures are labelled <span class="tag cur">CURRENT</span> (as shipped) or <span class="tag new">PROPOSED</span>.</p>
+<p class="lede">Approved, not built. Today the main window has a page for dictation only: the clipboard can be reached only through the ⇧⌘V panel, and AI suggestions only through one Settings tab. The change groups the sidebar by what each page belongs to and adds a <b>Clipboard</b> page and a <b>Suggestions</b> page. Every control drawn already exists in the app, in the panel, in Settings or on Insights. The pages gather them in one place and add nothing new. Clips, app names and counts are invented examples. Figures are labelled <span class="tag cur">CURRENT</span> (as shipped) or <span class="tag new">APPROVED</span>.</p>
 
 <h2>Current</h2>
 <div class="grid" id="g0"></div>
-<h2>Option A · Grouped sidebar</h2>
+<h2>Approved · Grouped sidebar</h2>
 <div class="grid" id="gA"></div>
-<h2>Option B · Two rows added</h2>
-<div class="grid" id="gB"></div>
-<p class="lede" style="margin-top:22px">Open questions for approval: whether the Suggestions tab in Settings stays once the page exists, or shrinks to the master switch; whether the Clipboard rows in Settings (Keep clipboard history for, Excluded apps, Clipboard capture) move to the page or appear in both places. The Suggestions page follows the model status shown in Settings, so it never looks empty while the model is downloading or missing.</p>
+<p class="lede" style="margin-top:22px">Left open, so the Settings tabs and rows stay as they are until the owner decides: whether the Suggestions tab in Settings stays once the page exists, or shrinks to the master switch; whether the Clipboard rows in Settings (Keep clipboard history for, Excluded apps, Clipboard capture) move to the page or appear in both places. The Suggestions page follows the model status shown in Settings, so it never looks empty while the model is downloading or missing.</p>
 </div>
 <script>
 const it=(t,on,cls='')=>`<div class="it ${on?'on':''} ${cls}">${t}</div>`;
@@ -66,7 +64,6 @@ const foot=on=>`<div class="ft">${it('Settings',on==='Settings')}<div class="acc
 const SIDES={
  cur:on=>`<div class="side">${it('Home',on==='Home')}${it('History',on==='History')}${it('Insights',on==='Insights')}${gh('YOUR WORDS')}${it('Dictionary',on==='Dictionary')}${it('Snippets',on==='Snippets')}${foot(on)}</div>`,
  A:on=>`<div class="side">${it('Home',on==='Home')}${it('Insights',on==='Insights')}${gh('DICTATION')}${it('History',on==='History')}${it('Dictionary',on==='Dictionary')}${it('Snippets',on==='Snippets')}${gh('WHILE YOU TYPE')}${it('Clipboard',on==='Clipboard','add')}${it('Suggestions',on==='Suggestions','add')}${foot(on)}</div>`,
- B:on=>`<div class="side">${it('Home',on==='Home')}${it('History',on==='History')}${it('Insights',on==='Insights')}${it('Clipboard',on==='Clipboard','add')}${it('Suggestions',on==='Suggestions','add')}${gh('YOUR WORDS')}${it('Dictionary',on==='Dictionary')}${it('Snippets',on==='Snippets')}${foot(on)}</div>`
 };
 const fixSel=s=>s.replace(/class="it on add"/g,'class="it on"');
 const win=(side,body)=>`<div class="win">${fixSel(side)}<div class="main">${body}</div></div>`;
@@ -109,12 +106,10 @@ const sugg=`<h3>Suggestions</h3><p class="sub">Finishes the line you are typing,
 <div class="r"><i>Counts are the ones Insights shows today.</i></div>
 </div></div>`;
 
-const fig=(t,n,d,h)=>`<figure>${h}<figcaption><b><span class="tag ${t}">${t==='cur'?'CURRENT':'PROPOSED'}</span>${n}</b>${d}</figcaption></figure>`;
+const fig=(t,n,d,h)=>`<figure>${h}<figcaption><b><span class="tag ${t}">${t==='cur'?'CURRENT':'APPROVED'}</span>${n}</b>${d}</figcaption></figure>`;
 g0.innerHTML=fig('cur','Current · sidebar as shipped','Home, History, Insights, then Your words (Dictionary, Snippets), with Settings and the account at the foot. There is no row for the clipboard or for AI suggestions.',win(SIDES.cur('Home'),home));
-gA.innerHTML=fig('new','A · Clipboard page','The sidebar is grouped by what each page belongs to: Home and Insights at the top, the dictation pages under Dictation, and the two new pages under While you type. The list stays at eight rows.',win(SIDES.A('Clipboard'),clip))
- +fig('new','A · Suggestions page','The same grouped sidebar. The page gathers the master switch, the model, pause, the per-app lists and the counts that Insights shows today.',win(SIDES.A('Suggestions'),sugg));
-gB.innerHTML=fig('new','B · Clipboard page','The shipped sidebar with two rows added after Insights. Nothing is regrouped, so the top group grows to five rows.',win(SIDES.B('Clipboard'),clip))
- +fig('new','B · Suggestions page','The same page as in A; only the sidebar differs.',win(SIDES.B('Suggestions'),sugg));
+gA.innerHTML=fig('new','Clipboard page','The sidebar is grouped by what each page belongs to: Home and Insights at the top, the dictation pages under Dictation, and the two new pages under While you type. The list stays at eight rows.',win(SIDES.A('Clipboard'),clip))
+ +fig('new','Suggestions page','The same grouped sidebar. The page gathers the master switch, the model, pause, the per-app lists and the counts that Insights shows today.',win(SIDES.A('Suggestions'),sugg));
 </script>
 
 <script>/* light hook */</script>
