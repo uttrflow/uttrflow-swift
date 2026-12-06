@@ -220,9 +220,6 @@ public struct Clip: Sendable, Equatable, Identifiable, Codable {
         return unnamed
     }
 
-    /// E1 — whether this clip carries formatting worth telling the user about.
-    public var isFormatted: Bool { richText != nil }
-
     /// One bounded line for the list, so a clip never grows its row.
     public var summary: String {
         var firstLine = ""

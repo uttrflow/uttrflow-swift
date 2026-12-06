@@ -621,7 +621,9 @@ public struct NumberFormsPass: PieceCleaningPass {
         {
             return Phrase(text: text + suffix.text, count: end + suffix.count - position)
         }
-        if let percent = percentWords(at: end, keys: keys, shapes: shapes) {
+        if let percent = percentWords(at: end, keys: keys, shapes: shapes),
+            !followsSpelledLetters(at: position, keys: keys, shapes: shapes)
+        {
             text += "%"
             end += percent
         } else if let mark = magnitudeMark(
@@ -632,6 +634,12 @@ public struct NumberFormsPass: PieceCleaningPass {
             end += 1
         }
         return end == position + item.count ? nil : Phrase(text: text, count: end - position)
+    }
+
+    /// Whether two spelled letters lead into the number, "s p o 298 percent": the initialism reader writes its percent, as it does for the spoken digits.
+    private static func followsSpelledLetters(at position: Int, keys: [String], shapes: [WordShape]) -> Bool {
+        guard position >= 2, joined(position, shapes), joined(position - 1, shapes) else { return false }
+        return keys[(position - 2)..<position].allSatisfy { $0.count == 1 && $0.allSatisfy(\.isLetter) }
     }
 
     /// A year read in two halves, "nineteen ninety", or a clock time, "ten thirty".

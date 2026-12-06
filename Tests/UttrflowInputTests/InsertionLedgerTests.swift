@@ -12,20 +12,46 @@ struct InsertionLedgerTests {
     private struct PlacedFocus: AccessibilityFocus {
         let place: FieldPlace?
         var secure = false
+        var selected: String?
         func focusedTextField() -> (any FocusedTextField)? { nil }
         func hasFocusedElement() -> Bool { true }
         func isSelfFrontmost() -> Bool { false }
         func focusedFieldIsSecure() -> Bool { secure }
         func focusedFieldPlace() -> FieldPlace? { place }
+        func focusedSelectedText() -> String? { selected }
     }
 
     private func coordinator(
         _ method: TextInsertionMethod, arrival: InsertionArrival = .confirmed,
-        error: TextInsertionError? = nil, place: FieldPlace?, secure: Bool = false, ledger: InsertionLedger
+        error: TextInsertionError? = nil, place: FieldPlace?, secure: Bool = false, selected: String? = nil,
+        ledger: InsertionLedger
     ) -> TextInsertionCoordinator {
         TextInsertionCoordinator(
             strategies: [StubInsertionEngine(method: method, error: error, arrival: arrival)],
-            focus: PlacedFocus(place: place, secure: secure), ledger: ledger)
+            focus: PlacedFocus(place: place, secure: secure, selected: selected), ledger: ledger)
+    }
+
+    @Test("the selection a write replaces is kept with its record, and a bare caret keeps nothing")
+    func recordsReplacedSelection() async throws {
+        let ledger = InsertionLedger()
+        let place = FieldPlace(field: Self.field, caret: 10)
+        try await coordinator(.accessibility, place: place, selected: "old words", ledger: ledger).insert(
+            "héllo")
+        #expect(ledger.records(in: Self.field).last?.replaced == "old words")
+
+        try await coordinator(.accessibility, place: FieldPlace(field: Self.field, caret: 15), ledger: ledger)
+            .insert("there")
+        #expect(ledger.records(in: Self.field).last?.replaced == "")
+    }
+
+    @Test("a replaced selection longer than the text limit leaves nothing to act on")
+    func longReplacedSelectionEmpties() async throws {
+        let ledger = InsertionLedger()
+        let long = String(repeating: "a", count: InsertionLedger.textLimit + 1)
+        try await coordinator(
+            .accessibility, place: FieldPlace(field: Self.field, caret: 5), selected: long, ledger: ledger
+        ).insert("hello")
+        #expect(ledger.records(in: Self.field).isEmpty)
     }
 
     @Test("a confirmed Accessibility write records the span the words now occupy")

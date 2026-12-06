@@ -415,7 +415,8 @@ and pictures (`Pasteboard.setImage`), goes through the `Pasteboard` port. `make 
 A spoken edit command acts on text written earlier into another app, so something has to know
 where it went. `InsertionLedger` holds that, in memory only: it is never persisted and never
 sent. `TextInsertionCoordinator` writes it after every insertion, reading the field and caret
-through `AccessibilityFocus.focusedFieldPlace` once the words are written.
+through `AccessibilityFocus.focusedFieldPlace` once the words are written, and the selection the words
+replace through `AccessibilityFocus.focusedSelectedText` just before, so undoing a dictation can put it back.
 
 Only an Accessibility write whose arrival is `confirmed` is recorded, because only that route
 reads the words back. An unconfirmed write, a paste, a typed write, a clipboard hand-off, a

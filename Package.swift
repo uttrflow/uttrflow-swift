@@ -58,7 +58,7 @@ let package = Package(
         // dictation, and there is no accuracy baseline to answer whether a bump made the
         // words better or worse — see Docs/measuring-accuracy.md. Until there is one, the
         // version moves when somebody decides to move it.
-        .package(url: "https://github.com/argmaxinc/argmax-oss-swift.git", exact: "1.1.0"),
+        .package(url: "https://github.com/argmaxinc/argmax-oss-swift.git", exact: "1.1.1"),
         .package(url: "https://github.com/ml-explore/mlx-swift-lm", exact: "3.31.4"),
         .package(url: "https://github.com/huggingface/swift-transformers", exact: "1.3.4"),
         .package(url: "https://github.com/huggingface/swift-huggingface", exact: "0.13.0"),
@@ -71,9 +71,9 @@ let package = Package(
         // XCFramework downloaded from a release, checksummed in Sparkle's own manifest —
         // so a floating version means the bytes linked into a signed build can change
         // without anything in this repository changing.
-        .package(url: "https://github.com/sparkle-project/Sparkle", exact: "2.7.2"),
+        .package(url: "https://github.com/sparkle-project/Sparkle", exact: "2.9.6"),
         // Opt-in crash and hang reports. Confined to UttrflowDiagnostics; see Docs/crash-reporting.md.
-        .package(url: "https://github.com/getsentry/sentry-cocoa", exact: "9.34.0"),
+        .package(url: "https://github.com/getsentry/sentry-cocoa", exact: "9.35.0"),
     ],
     targets: [
         // Platform-free domain layer: protocols, models, errors. Imports nothing but the stdlib.

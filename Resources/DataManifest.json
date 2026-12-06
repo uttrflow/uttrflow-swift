@@ -449,10 +449,10 @@
       "licence": "MIT",
       "redistribution": true,
       "note": "read through DataTable; see Docs/data-tables.md",
-      "sha256": "96574511b4353b314622e1bd2175fe4886b458fb61cbf83dcd84f52656055d11",
+      "sha256": "c00a19f2b2b098dc8c1c03663b99cf702cb94ec0d156990c9edb34d4deebc4a3",
       "path": "Sources/UttrflowCore/Resources/Tables/spoken-commands.json",
       "origin": "authored",
-      "bytes": 30717
+      "bytes": 31263
     },
     {
       "licence": "MIT",
@@ -746,11 +746,11 @@
     },
     {
       "note": "evaluation cases read through CorpusFile",
-      "sha256": "77e1ec1bcb9d47cbb0519603ca6f6ac5bdd2dad949b90acdc4d928e9e9515c26",
+      "sha256": "d287fbafadf0c3447abc941144398e5ed965ae26357c17cd7f0e9c168348c662",
       "path": "Sources/UttrflowEval/Resources/Corpus/technical.json",
       "origin": "authored",
       "redistribution": true,
-      "bytes": 60873,
+      "bytes": 62927,
       "licence": "MIT"
     },
     {

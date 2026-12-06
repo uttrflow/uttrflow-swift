@@ -429,6 +429,10 @@ public struct SpokenPunctuationPass: PieceCleaningPass {
                 inCommand = true
             }
             if inCommand && shape.key == "dash" { literal.insert(live[position]) }
+            // A dash and one letter before a port pair is the option that maps it, whatever the sentence holds before.
+            if shape.key == "dash", isOptionLetterBeforePortPair(at: position + 1, in: live, of: draft) {
+                literal.insert(live[position])
+            }
             if namesCommand(at: position, in: live, of: draft) { inCommand = true }
             if Self.nameCues.contains(shape.key) && !shape.endsSentence {
                 var joins: Set<Int> = []
@@ -441,6 +445,14 @@ public struct SpokenPunctuationPass: PieceCleaningPass {
             position += 1
         }
         return literal
+    }
+
+    /// Whether the word at `position` is one letter said straight before a valid port pair: "p eight zero eight zero colon eighty".
+    private func isOptionLetterBeforePortPair(at position: Int, in live: [Int], of draft: Draft) -> Bool {
+        guard position + 1 < live.count else { return false }
+        let shape = draft.shape(at: live[position])
+        return shape.key.count == 1 && shape.key.allSatisfy(\.isLetter) && shape.suffix.isEmpty
+            && SpokenAddress.startsPortPair(at: position + 1, in: live, of: draft)
     }
 
     /// Collects the dashes chaining the name after a name cue and returns the position of its last word.
@@ -599,6 +611,7 @@ public struct SpokenPunctuationPass: PieceCleaningPass {
                 $0.words.count == 1 && draft.spells($0.words, at: position, in: live)
             }),
             followsSubcommand(before: position, in: live, of: draft)
+                || isOptionLetterBeforePortPair(at: position + 1, in: live, of: draft)
                 || !MentionGuard.isMentioned(
                     at: position, spanning: 1, in: live, of: draft,
                     reach: MentionGuard.phraseReach, kind: .joining),

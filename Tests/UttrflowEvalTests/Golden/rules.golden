@@ -1513,6 +1513,7 @@ sql-statement-delete	DELETE FROM orders\nWHERE status = cancelled
 sql-statement-delete-less-than	DELETE FROM loans\nWHERE due < 20
 sql-statement-distinct	SELECT DISTINCT city\nFROM customers
 sql-statement-dot	SELECT orders.id\nFROM orders
+sql-statement-equal-to	SELECT id\nFROM orders\nWHERE total = 100
 sql-statement-equals	SELECT *\nFROM orders\nWHERE status = paid
 sql-statement-everything	SELECT *\nFROM orders
 sql-statement-greater-or-equal	SELECT name\nFROM products\nWHERE stock >= 5
@@ -1526,10 +1527,12 @@ sql-statement-insert-columns	INSERT INTO tags (name) VALUES (drama)
 sql-statement-insert-values	INSERT INTO books VALUES (7, poetry)
 sql-statement-is-at-least	SELECT id\nFROM orders\nWHERE total >= 100
 sql-statement-is-at-most	SELECT id\nFROM orders\nWHERE total <= 100
+sql-statement-is-equal-to	SELECT id\nFROM orders\nWHERE total = 100
 sql-statement-is-greater	SELECT id\nFROM orders\nWHERE total > 100
 sql-statement-is-greater-or-equal	SELECT id\nFROM orders\nWHERE total >= 100
 sql-statement-is-less	SELECT id\nFROM orders\nWHERE total < 100
 sql-statement-is-less-or-equal	SELECT id\nFROM orders\nWHERE total <= 100
+sql-statement-is-not-equal-to	SELECT id\nFROM orders\nWHERE total <> 100
 sql-statement-is-not-null	SELECT name\nFROM customers\nWHERE email IS NOT NULL
 sql-statement-is-null	SELECT name\nFROM customers\nWHERE email IS NULL
 sql-statement-join	SELECT books.title, authors.name\nFROM books\n  JOIN authors ON books.author = authors.id
@@ -1538,6 +1541,7 @@ sql-statement-less-or-equal	SELECT name\nFROM products\nWHERE stock <= 3
 sql-statement-less-than	SELECT title\nFROM books\nWHERE year < 2000
 sql-statement-like	SELECT title\nFROM books\nWHERE title LIKE mystery
 sql-statement-not	SELECT id\nFROM orders\nWHERE NOT status = paid
+sql-statement-not-equal-to	SELECT id\nFROM orders\nWHERE total <> 100
 sql-statement-not-equals	SELECT email\nFROM customers\nWHERE status <> closed
 sql-statement-null-and	SELECT *\nFROM loans\nWHERE due IS NULL AND member = 4
 sql-statement-or	SELECT id\nFROM orders\nWHERE status = paid OR status = shipped
