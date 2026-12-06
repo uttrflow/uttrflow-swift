@@ -198,6 +198,22 @@ public actor PasteboardWatcher {
 
     /// Reads the clipboard once, answering a clip only when the user has copied something new.
     public func newClip(at date: Date) async -> NoticedClip? {
+        guard let count = sampledChange() else { return nil }
+        var retryOnNextTick = false
+        defer {
+            if pendingReadCount == count, !retryOnNextTick { markHandled(count) }
+            isReading = false
+        }
+        do {
+            return try await clip(forChange: count, at: date)
+        } catch {
+            retryOnNextTick = true
+            return nil
+        }
+    }
+
+    /// The change this tick reads, or `nil` while a read is still running or nothing new was copied.
+    private func sampledChange() -> Int? {
         // A read another process has to answer is still running; a second one would only queue behind it.
         guard !isReading else {
             let application = ClipboardApplicationSample(source: source)
@@ -214,18 +230,35 @@ public actor PasteboardWatcher {
         }
         pendingReadCount = count
         isReading = true
-        var retryOnNextTick = false
-        defer {
-            if pendingReadCount == count, !retryOnNextTick { markHandled(count) }
-            isReading = false
+        return count
+    }
+
+    /// One change taken through its steps: admit it, read its flavours, then build the clip.
+    private func clip(forChange count: Int, at date: Date) async throws(ClipboardReadTimedOut) -> NoticedClip?
+    {
+        guard let admission = try await admission(ofChange: count) else { return nil }
+
+        // A file copy also carries its names as text, so files are asked first and win over that text.
+        let urls = try await boundedRead(
+            ofChange: count, withdrawing: true, { [source] in source.fileURLs() })
+        if let urls, !urls.isEmpty {
+            guard source.changeCount() == count else { return nil }
+            let references = urls.map(ClipFileReference.init(url:))
+            return NoticedClip(
+                clip: Clip(
+                    text: references.map(\.name).joined(separator: "\n"), kind: .file,
+                    copiedAt: date, source: admission.source, files: references))
         }
+
+        guard let flavours = try await flavours(ofChange: count) else { return nil }
+        return try await builtClip(from: flavours, admitted: admission, change: count, at: date)
+    }
+
+    /// Who wrote a change and whether it may be recorded, decided before any of its contents are read.
+    private func admission(ofChange count: Int) async throws(ClipboardReadTimedOut) -> ClipboardAdmission? {
         // A transient or generated copy is refused before its contents are read.
-        let markerRead = await bounded({ [source] in ClipboardProvenance.reading(from: source) })
-        if lastReadTimedOut {
-            retryOnNextTick = true
-            await reportCaptureDegradedOnce()
-            return nil
-        }
+        let markerRead = try await boundedRead(
+            ofChange: count, withdrawing: false, { [source] in ClipboardProvenance.reading(from: source) })
         guard let provenance = markerRead else { return nil }
         guard source.changeCount() == count else { return nil }
         guard !provenance.excludesDeclaredWriter(from: excludedApplications) else { return nil }
@@ -241,53 +274,28 @@ public actor PasteboardWatcher {
         {
             return nil
         }
-        let markers = provenance.markers
-        guard markers.allowsRecording else {
+        guard provenance.markers.allowsRecording else {
             withdrawAnnouncements(forChange: count)
             return nil
         }
+        return ClipboardAdmission(
+            markers: provenance.markers,
+            source: provenance.sourceName(frontmostName: application.name, isUnknown: provenanceIsUnknown))
+    }
 
-        let clipSource = provenance.sourceName(
-            frontmostName: application.name, isUnknown: provenanceIsUnknown)
-
-        // A file copy also carries its names as text, so files are asked first and win over that text.
-        let filesRead = await bounded({ [source] in source.fileURLs() })
-        if lastReadTimedOut {
-            retryOnNextTick = true
-            await reportCaptureDegradedOnce()
-            withdrawAnnouncements(forChange: count)
-            return nil
-        }
-        if let urls = filesRead, !urls.isEmpty {
-            guard source.changeCount() == count else { return nil }
-            let references = urls.map(ClipFileReference.init(url:))
-            return NoticedClip(
-                clip: Clip(
-                    text: references.map(\.name).joined(separator: "\n"), kind: .file,
-                    copiedAt: date, source: clipSource, files: references))
-        }
-
+    /// The plain text, rich text and picture a change holds, each read once and only when it can matter.
+    private func flavours(ofChange count: Int) async throws(ClipboardReadTimedOut) -> ClipboardFlavours? {
         // Fetched only now, and once, so an idle tick costs one integer read.
-        let copiedRead = await bounded({ [source] in source.text() })
-        if lastReadTimedOut {
-            retryOnNextTick = true
-            await reportCaptureDegradedOnce()
-            withdrawAnnouncements(forChange: count)
-            return nil
-        }
+        let copiedRead = try await boundedRead(
+            ofChange: count, withdrawing: true, { [source] in source.text() })
         guard let copied = copiedRead else {
             withdrawAnnouncements(forChange: count)
             return nil
         }
         let rtf: Data?
         if copied == nil {
-            let rtfRead = await bounded({ [source] in source.rtf() })
-            if lastReadTimedOut {
-                retryOnNextTick = true
-                await reportCaptureDegradedOnce()
-                withdrawAnnouncements(forChange: count)
-                return nil
-            }
+            let rtfRead = try await boundedRead(
+                ofChange: count, withdrawing: true, { [source] in source.rtf() })
             guard let data = rtfRead else {
                 withdrawAnnouncements(forChange: count)
                 return nil
@@ -303,13 +311,8 @@ public actor PasteboardWatcher {
         var read: ClipboardPicture?? = .none
         let hasPicture = source.hasPicture()
         if copied == nil, hasPicture, awaitsPicture(at: count) {
-            let pictureRead = await bounded({ [source] in source.image() })
-            if lastReadTimedOut {
-                retryOnNextTick = true
-                await reportCaptureDegradedOnce()
-                withdrawAnnouncements(forChange: count)
-                return nil
-            }
+            let pictureRead = try await boundedRead(
+                ofChange: count, withdrawing: true, { [source] in source.image() })
             guard let picture = pictureRead else {
                 withdrawAnnouncements(forChange: count)
                 return nil
@@ -320,38 +323,40 @@ public actor PasteboardWatcher {
         // A write during content reads cannot pair text with the markers sampled before them.
         guard source.changeCount() == count else { return nil }
 
-        // K4 — a picture, asked first because the branch below returns for anything textless.
+        // K4 — a picture, asked first because the clip is built for anything textless.
         let picture: ClipboardPicture?
         if let read {
             picture = read
         } else if hasPicture {
-            let pictureRead = await bounded({ [source] in source.image() })
-            if lastReadTimedOut {
-                retryOnNextTick = true
-                await reportCaptureDegradedOnce()
-                return nil
-            }
+            let pictureRead = try await boundedRead(
+                ofChange: count, withdrawing: false, { [source] in source.image() })
             picture = pictureRead ?? nil
         } else {
             picture = nil
         }
-        if copied == nil, !ClipContent.isWorthKeeping(rtfText ?? ""), let picture {
-            guard !markers.contains(.concealed), source.changeCount() == count else { return nil }
+        return ClipboardFlavours(copied: copied, rtfText: rtfText, picture: picture)
+    }
+
+    /// The clip a change's flavours make, reading the HTML form only once the plain text fits the bound.
+    private func builtClip(
+        from flavours: ClipboardFlavours, admitted admission: ClipboardAdmission, change count: Int,
+        at date: Date
+    ) async throws(ClipboardReadTimedOut) -> NoticedClip? {
+        let copied = flavours.copied
+        if copied == nil, !ClipContent.isWorthKeeping(flavours.rtfText ?? ""), let picture = flavours.picture
+        {
+            guard !admission.markers.contains(.concealed), source.changeCount() == count else { return nil }
             return NoticedClip(
                 clip: Clip(
                     text: "", kind: .image, copiedAt: date,
-                    source: clipSource),
+                    source: admission.source),
                 picture: picture)
         }
 
         // Plain text already over the bound is refused before its rich form is copied out.
         guard fitsTheBound(copied ?? "", nil) else { return nil }
-        let htmlRead = await bounded({ [source] in source.html() })
-        if lastReadTimedOut {
-            retryOnNextTick = true
-            await reportCaptureDegradedOnce()
-            return nil
-        }
+        let htmlRead = try await boundedRead(
+            ofChange: count, withdrawing: false, { [source] in source.html() })
         guard let html = htmlRead else { return nil }
         // Again after the last read, so a copy landing during the picture or HTML read is never paired with this one's markers.
         guard source.changeCount() == count else { return nil }
@@ -359,11 +364,11 @@ public actor PasteboardWatcher {
         guard fitsTheBound(copied ?? "", html) else { return nil }
         // E1 — the plain form is derived only here, where the alternative is no clip at all.
         let conversion =
-            copied == nil && rtfText == nil
+            copied == nil && flavours.rtfText == nil
             ? html.map { RichTextPlainForm.conversion(fromHTML: $0, maximumOutputBytes: budget.largestClip) }
             : nil
         guard
-            let text = copied ?? rtfText ?? conversion?.text,
+            let text = copied ?? flavours.rtfText ?? conversion?.text,
             ClipContent.isWorthKeeping(text)
         else { return nil }
 
@@ -373,17 +378,28 @@ public actor PasteboardWatcher {
 
         // A concealed copy is a password to its writer, whatever its shape. See Docs/clipboard-secrets.md.
         let classified =
-            markers.contains(.concealed)
+            admission.markers.contains(.concealed)
             ? ClipClassification(kind: .secret, language: nil) : ClipKindDetector.classification(of: text)
         return NoticedClip(
             clip: Clip(
                 text: text, kind: classified.kind, copiedAt: date,
-                source: clipSource,
+                source: admission.source,
                 // Only of a clip already judged to be code, so prose never pays for the detector.
                 language: classified.language,
                 // E — kept beside the plain form, never instead of it.
                 richText: retainedHTML),
-            picture: picture)
+            picture: flavours.picture)
+    }
+
+    /// One bounded read that throws on a timeout, after reporting it once, so the change is read again next tick.
+    private func boundedRead<Value: Sendable>(
+        ofChange count: Int, withdrawing: Bool, _ read: @escaping @Sendable () -> Value
+    ) async throws(ClipboardReadTimedOut) -> Value? {
+        let value = await bounded(read)
+        guard lastReadTimedOut else { return value }
+        await reportCaptureDegradedOnce()
+        if withdrawing { withdrawAnnouncements(forChange: count) }
+        throw ClipboardReadTimedOut()
     }
 
     /// Whether a picture announcement is armed, asked without reading the clipboard.
@@ -568,4 +584,20 @@ private enum ClipboardRead<Value: Sendable>: Sendable {
 private enum ClipboardReadResult<Value: Sendable>: Sendable {
     case value(Value?)
     case timedOut
+}
+
+/// A clipboard read that passed its deadline, so the change it belongs to is read again next tick.
+private struct ClipboardReadTimedOut: Error {}
+
+/// Who wrote a change, and the markers that decide how it is recorded.
+private struct ClipboardAdmission {
+    let markers: PasteboardMarkers
+    let source: String?
+}
+
+/// A change's plain text, the plain form of its rich text, and its picture.
+private struct ClipboardFlavours {
+    let copied: String?
+    let rtfText: String?
+    let picture: PasteboardWatcher.ClipboardPicture?
 }

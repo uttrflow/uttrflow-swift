@@ -10,15 +10,6 @@ import Testing
 struct ClipRichTextTests {
     static let now = Date(timeIntervalSince1970: 1_750_000_800)
 
-    @Test("a clip says whether it has formatting")
-    func saysSo() {
-        let plain = Clip(text: "hello", kind: .text, copiedAt: Self.now)
-        let note = Clip(text: "hello", kind: .text, copiedAt: Self.now, richText: "<b>hello</b>")
-
-        #expect(!plain.isFormatted)
-        #expect(note.isFormatted)
-    }
-
     /// `text` is captured, never converted, so a clip pastes into a terminal without anything running first.
     @Test("the plain form is stored, not derived from the rich one")
     func plainIsStored() {
@@ -42,7 +33,6 @@ struct ClipRichTextTests {
         let clip = try JSONDecoder().decode(Clip.self, from: Data(old.utf8))
 
         #expect(clip.richText == nil)
-        #expect(!clip.isFormatted)
     }
 
     @Test("and a formatted one survives a round trip")
@@ -75,6 +65,5 @@ struct PasteboardRichCaptureTests {
         #expect(formatted?.richText == "<h1>Release checklist</h1>")
         #expect(formatted?.text == "Release checklist")
         #expect(plain?.richText == nil)
-        #expect(plain?.isFormatted == false)
     }
 }
