@@ -490,14 +490,14 @@ therefore not a word error rate.
   misreading is shown, never what it is.
 - **`firstTokenLogProbThreshold: -1.5` is what makes the outcome a draw.** It ends a window at its
   first sampled token when that token scores below the threshold, leaving no tokens at all
-  (`Core/TextDecoder.swift:674` and `:686`). In a timestamped decode that first token is the
+  (`Core/TextDecoder.swift:678` and `:690`). In a timestamped decode that first token is the
   segment's opening timestamp, so noise over a 0.6 s clip fails it on where the speech starts
   rather than on any word. WhisperKit reads the check ahead of the silence test
   (`Core/Models.swift:366`, "order matters here"), so such a window never gets a no-speech
   probability and is retried warmer instead of being discarded as silence. It fired at temperature
   0 on all 50 runs, and at 1.0 on the 34 that ended empty.
 - **The silence test cannot fire at all in the WhisperKit this package pins.** The decoder sets
-  `noSpeechProb` to a constant 0 (`Core/TextDecoder.swift:817`, marked as not yet implemented), so
+  `noSpeechProb` to a constant 0 (`Core/TextDecoder.swift:821`, marked as not yet implemented), so
   `noSpeechThreshold: 0.6` is never exceeded, neither in the fallback verdict
   (`Core/Models.swift:369`) nor in the segment skip (`Core/Text/SegmentSeeker.swift:59`). That is
   why moving the threshold to 0.4 or 0.8 changes nothing on non-speech clips (#2430). A window of
@@ -622,7 +622,7 @@ tokens.
   as the transcript that came before, so text shaped like a transcript is what it conditions on.
 - The real prompt ceiling is 111 tokens, not the model's 448-token context and not half of it:
   WhisperKit trims the prompt to `(Constants.maxTokenContext / 2) - 1` and `maxTokenContext` is
-  `Int(448 / 2)` (WhisperKit 1.1.0, `Core/TextDecoder.swift:199` and `Core/Models.swift:1340`;
+  `Int(448 / 2)` (WhisperKit 1.1.1, `Core/TextDecoder.swift:199` and `Core/Models.swift:1340`;
   `WhisperKitContractTests` asserts the derivation against the linked package).
   It keeps the *last* 111 tokens and drops the rest without a word, so a best-first vocabulary
   would lose precisely the words worth having; the prompt is packed word by word here instead,
@@ -655,8 +655,8 @@ tokens.
 - No filter holds the end token shut during the prefill. A filter keyed on
   `tokens.count == prefill` matches every prefill iteration *and* the first sampled token, because
   the token array does not grow while the prompt is forced, so no logits filter can tell those
-  steps apart. WhisperKit 1.1.0 ignores an end token sampled during its own prefill
-  (`Core/TextDecoder.swift:679`) and honours one sampled at the last prefill token, where it is a
+  steps apart. WhisperKit 1.1.1 ignores an end token sampled during its own prefill
+  (`Core/TextDecoder.swift:683`) and honours one sampled at the last prefill token, where it is a
   real prediction that the window holds no speech; such a filter would only suppress that
   prediction.
 - A blank biased transcription is re-run without the vocabulary
@@ -697,7 +697,7 @@ call had been replaced by another's.
 - WhisperKit's `SegmentSeeker.addWordTimestamps` reads the decoder's alignment weights from row
   zero, taking it as the start-of-transcript token. Behind a conditioning prompt that row is the
   start-of-previous token, and the transcript's rows begin at `prompt.count + 1`, so every word is
-  aligned against the prompt instead (WhisperKit 1.1.0, `Core/Text/SegmentSeeker.swift`).
+  aligned against the prompt instead (WhisperKit 1.1.1, `Core/Text/SegmentSeeker.swift`).
 - The misaligned timings are not only wrong, they lose words. `TranscribeTask` drops a segment
   whose word timings collapse to zero length, and advances `seek` to the last segment's end, which
   a bad alignment can place past audio never decoded. Sentences vanish from the start, the middle
