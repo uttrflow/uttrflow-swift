@@ -18,14 +18,6 @@ public enum FocusedElementPreference {
         role.map(editableContainerRoles.contains) ?? false
     }
 
-    /// Whether an element belongs to the requested application and not this process.
-    public static func belongsToRequestedApplication(
-        owner: Int32?, requested: Int32?, current: Int32
-    ) -> Bool {
-        guard let owner, let requested else { return false }
-        return owner == requested && owner != current
-    }
-
     /// The process typed text reaches: the focused element's owner, else the frontmost application. See `Docs/insertion.md`.
     public static func destination<Application>(
         focusOwner: Application?, frontmost: Application?
