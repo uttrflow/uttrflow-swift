@@ -3967,6 +3967,7 @@
     "UttrflowInput func focusedFieldIdentity": 2,
     "UttrflowInput func focusedFieldIsSecure": 2,
     "UttrflowInput func focusedFieldPlace": 2,
+    "UttrflowInput func focusedSelectedText": 2,
     "UttrflowInput func focusedTextField": 3,
     "UttrflowInput func focusedWindowNumber": 2,
     "UttrflowInput func focusedWindowTitle": 2,
