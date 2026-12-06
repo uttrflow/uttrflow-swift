@@ -177,12 +177,14 @@ package enum NotationEvidence {
         "select", "insert", "update", "delete", "create", "alter", "drop", "truncate", "with",
     ]
 
-    /// Whether `words` are a statement in a query editor, read from the evidence that writes its notation.
+    /// Whether `words` are a statement in a query editor, read from the evidence that writes its notation: a clause continuing the statement before the caret is one.
     static func isQueryStatement(
-        words: [String], destination: Destination, region: CaretStructure.Region
+        words: [String], destination: Destination, region: CaretStructure.Region,
+        precedingText: String? = nil
     ) -> Bool {
         guard destination == .sqlEditor else { return false }
-        let screen = applicability(destination: destination, region: region)
+        let screen = applicability(
+            destination: destination, region: region, statement: SQLPosition.at(precedingText))
         let opened = applicability(destination: destination, opening: words.first, given: screen)
         return applicability(of: words, given: opened).activates(at: activationThreshold)
     }
