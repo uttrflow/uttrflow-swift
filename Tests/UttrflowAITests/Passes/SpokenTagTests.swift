@@ -31,6 +31,23 @@ struct SpokenTagTests {
         #expect(pipeline.run(Draft(text: "postgres colon sixteen")).text == "postgres:16")
     }
 
+    @Test(
+        "keeps the words of a layout phrase the speaker split across two sentences, in a terminal",
+        .bug(id: 8430),
+        arguments: [
+            ("I bought something new. Line up here", "I bought something new line up here"),
+            ("this is new. Line numbers are wrong", "this is new line numbers are wrong"),
+            ("nothing is new. Paragraph two is wrong", "nothing is new paragraph 2 is wrong"),
+        ]
+    )
+    func keepsSplitLayoutPhraseInTerminal(input: String, expected: String) {
+        let app = AppContext(applicationName: "Terminal", bundleIdentifier: "com.apple.Terminal")
+        let situation = SituationResolver.resolve(from: app)
+        let formatter = DestinationFormatter.standard(for: situation.destination)
+        let pipeline = CleaningPipeline.standard(for: formatter, situation: situation)
+        #expect(pipeline.run(Draft(text: input)).text == expected)
+    }
+
     @Test("keeps a colon before a word as a mark, and a colon outside a command line")
     func leavesOtherColons() {
         let commit = "git commit dash m fix colon add tests"

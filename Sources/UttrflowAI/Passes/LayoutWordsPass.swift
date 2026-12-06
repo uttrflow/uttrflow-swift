@@ -393,6 +393,11 @@ public struct LayoutWordsPass: PieceCleaningPass {
     /// A one-line field takes a spoken list too, written with separators instead of marks.
     private var allowsLists: Bool { layout.contains(.lists) || layout.contains(.singleLine) }
 
+    /// Whether the recogniser ended a sentence after any word of `span` but its last, which an earlier pass may since have taken off the word.
+    private static func wasHeardEndingASentence(inside span: Range<Int>, in live: [Int], of draft: Draft) -> Bool {
+        span.dropLast().contains { WordShape(draft.words[live[$0]].heard).endsSentence }
+    }
+
     /// The layout the words at `position` become: one of the fixed phrases, or a numbered item.
     private func mark(
         at position: Int, in live: [Int], of draft: Draft
@@ -401,6 +406,7 @@ public struct LayoutWordsPass: PieceCleaningPass {
     )? {
         if let found = SpokenCommands.layout.first(where: {
             draft.spells($0.words, at: position, in: live) && (allowsLists || !$0.requiresLists)
+                && !Self.wasHeardEndingASentence(inside: position..<(position + $0.words.count), in: live, of: draft)
         }) {
             // At the head of the text an item has no line to break from.
             let text = draft.nestedMark(
