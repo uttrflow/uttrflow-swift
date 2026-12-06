@@ -692,11 +692,11 @@
     },
     {
       "note": "evaluation cases read through CorpusFile",
-      "sha256": "f97d26215e8e4e67f60424de3e0fd34ef7ab1888e6da6abdb480a90851613941",
+      "sha256": "361616433f65fcaaeea7209a956b2236480f85d328250bc29546301dfbcf4e96",
       "path": "Sources/UttrflowEval/Resources/Corpus/technical.abstention.json",
       "origin": "authored",
       "redistribution": true,
-      "bytes": 232583,
+      "bytes": 235651,
       "licence": "MIT"
     },
     {
