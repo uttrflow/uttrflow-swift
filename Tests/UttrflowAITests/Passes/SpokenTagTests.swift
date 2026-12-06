@@ -46,6 +46,19 @@ struct SpokenTagTests {
         #expect(pipeline.run(Draft(text: input)).text == expected)
     }
 
+    @Test(
+        "writes a spoken option letter before a port pair as the option and the pair, outside a command line",
+        .bug(id: 8431),
+        arguments: [
+            ("map it with dash p eight zero eight zero colon eighty", "map it with -p 8080:80"),
+            ("docker run dash p eight zero eight zero colon eighty", "docker run -p 8080:80"),
+            ("run docker with dash p eight zero eight zero colon eighty", "run docker with -p 8080:80"),
+            ("add a dash p eight zero eight zero", "add a dash p eight zero eight zero"),
+        ])
+    func writesSpokenOptionBeforePortPair(input: String, expected: String) {
+        #expect(cleaned(input, by: prose) == expected)
+    }
+
     @Test("keeps a colon before a word as a mark, and a colon outside a command line")
     func leavesOtherColons() {
         let commit = "git commit dash m fix colon add tests"
