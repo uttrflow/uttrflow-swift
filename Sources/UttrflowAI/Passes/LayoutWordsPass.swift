@@ -401,6 +401,7 @@ public struct LayoutWordsPass: PieceCleaningPass {
     )? {
         if let found = SpokenCommands.layout.first(where: {
             draft.spells($0.words, at: position, in: live) && (allowsLists || !$0.requiresLists)
+                && !Self.heardAcrossSentences($0.words.count, at: position, in: live, of: draft)
         }) {
             // At the head of the text an item has no line to break from.
             let text = draft.nestedMark(
@@ -415,6 +416,15 @@ public struct LayoutWordsPass: PieceCleaningPass {
         else { return nil }
         let lineBreak = position == 0 ? "" : "\n"
         return (item.count + 1, "\(lineBreak)\(item.value). ", true)
+    }
+
+    /// Whether the recogniser ended a sentence inside the phrase, "something new. Line up here": the words are two sentences, not a command, even after an earlier pass took its stops off.
+    private static func heardAcrossSentences(
+        _ count: Int, at position: Int, in live: [Int], of draft: Draft
+    ) -> Bool {
+        live[position..<position + count].dropLast().contains {
+            WordShape(draft.words[$0].heard).endsSentence
+        }
     }
 
     /// The item number, spoken or already a numeral, and how many words it took. A number said straight before a copula or an auxiliary is the subject of a clause, not a marker. See `Docs/cleanup.md`.

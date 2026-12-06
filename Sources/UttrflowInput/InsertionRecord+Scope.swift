@@ -9,7 +9,7 @@ extension CommandScope {
             guard let oldest = run.first else { return nil }
             return InsertionRecord(
                 field: newest.field, range: oldest.range.lowerBound..<newest.range.upperBound,
-                text: run.map(\.text).joined())
+                text: run.map(\.text).joined(), replaced: run.map(\.replaced).joined())
         }
         guard let span = range(in: newest.text) else { return nil }
         let skipped = newest.text[..<span.lowerBound].utf16.count

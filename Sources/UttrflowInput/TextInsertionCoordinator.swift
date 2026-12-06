@@ -55,8 +55,9 @@ public struct TextInsertionCoordinator: TextInserting {
         _ text: String, richText: String?, targeting destination: InsertionDestination?
     ) async throws(TextInsertionError) -> InsertionAttempt {
         do {
+            let replaced = await selectionBeforeWrite()
             let attempt = try await write(text, richText: richText, targeting: destination)
-            await remember(attempt, text: text)
+            await remember(attempt, text: text, replacing: replaced)
             return attempt
         } catch {
             ledger?.clear()
@@ -83,12 +84,18 @@ public struct TextInsertionCoordinator: TextInserting {
         }
     }
 
+    /// The selection the write is about to replace, read only where a ledger will keep it for an undo.
+    private func selectionBeforeWrite() async -> String {
+        guard ledger != nil, let focus else { return "" }
+        return await AccessibilityThread.run(orElse: "") { focus.focusedSelectedText() ?? "" }
+    }
+
     /// Reads the caret after the write, so the ledger holds the span the words occupy now.
-    private func remember(_ attempt: InsertionAttempt, text: String) async {
+    private func remember(_ attempt: InsertionAttempt, text: String, replacing replaced: String) async {
         guard let ledger else { return }
         let focus = focus
         let place = await AccessibilityThread.run(orElse: FieldPlace?.none) { focus?.focusedFieldPlace() }
-        ledger.note(attempt, text: text, endingAt: place)
+        ledger.note(attempt, text: text, replacing: replaced, endingAt: place)
     }
 
     private func write(

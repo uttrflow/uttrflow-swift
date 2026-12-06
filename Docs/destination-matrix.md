@@ -10,7 +10,7 @@ from the destination's primary field, and then needs 8 cases; any other is liste
 |---|---|---|---|---|---|
 | document | 156 | 8 | 8 | 0, none shipped | 0, none shipped |
 | spreadsheet | 8 | 0, none shipped | 8 | 0, none shipped | 0, none shipped |
-| sqlEditor | 57 | 8 | 8 | 0, none shipped | 0, none shipped |
+| sqlEditor | 61 | 8 | 8 | 0, none shipped | 0, none shipped |
 | codeEditor | 196 | 8 | 8 | 0, none shipped | 0, none shipped |
 | terminal | 45 | 0, none shipped | 8 | 0, none shipped | 0, none shipped |
 | messaging | 81 | 8 | 8 | 0, none shipped | 0, none shipped |
