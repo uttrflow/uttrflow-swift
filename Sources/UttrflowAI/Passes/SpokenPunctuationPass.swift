@@ -429,6 +429,9 @@ public struct SpokenPunctuationPass: PieceCleaningPass {
                 inCommand = true
             }
             if inCommand && shape.key == "dash" { literal.insert(live[position]) }
+            if shape.key == "dash", !inCommand, introducesPortOption(at: position, in: live, of: draft) {
+                literal.insert(live[position])
+            }
             if namesCommand(at: position, in: live, of: draft) { inCommand = true }
             if Self.nameCues.contains(shape.key) && !shape.endsSentence {
                 var joins: Set<Int> = []
@@ -441,6 +444,16 @@ public struct SpokenPunctuationPass: PieceCleaningPass {
             position += 1
         }
         return literal
+    }
+
+    /// Whether the dash at `position` and one spelled letter are followed straight by a port pair, "dash p eight zero eight zero colon eighty": the pair is the evidence that the dash opens an option.
+    private func introducesPortOption(at position: Int, in live: [Int], of draft: Draft) -> Bool {
+        guard let (_, length) = letterCluster(after: position, in: live, of: draft), length == 1 else {
+            return false
+        }
+        let end = draft.sentenceEnd(from: position, in: live)
+        return SpokenAddress.portPair(
+            at: position + 2, within: (position + 2)..<end, in: live, of: draft) != nil
     }
 
     /// Collects the dashes chaining the name after a name cue and returns the position of its last word.
@@ -599,6 +612,7 @@ public struct SpokenPunctuationPass: PieceCleaningPass {
                 $0.words.count == 1 && draft.spells($0.words, at: position, in: live)
             }),
             followsSubcommand(before: position, in: live, of: draft)
+                || introducesPortOption(at: position, in: live, of: draft)
                 || !MentionGuard.isMentioned(
                     at: position, spanning: 1, in: live, of: draft,
                     reach: MentionGuard.phraseReach, kind: .joining),

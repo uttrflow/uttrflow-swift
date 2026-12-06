@@ -36,14 +36,23 @@ extension SpokenAddress {
     private static func readPortPair(
         at position: Int, within run: Range<Int>, in live: [Int], of draft: Draft
     ) -> SpokenAddress? {
+        guard let pair = portPair(at: position, within: run, in: live, of: draft),
+            isPortCued(before: position, in: live, of: draft)
+        else { return nil }
+        return joined(pair.text, spanning: position..<(position + pair.length), in: live, of: draft)
+    }
+
+    /// Two port numbers, each 1 to 65535, joined by "colon" from `position`, and how many words say them.
+    static func portPair(
+        at position: Int, within run: Range<Int>, in live: [Int], of draft: Draft
+    ) -> (text: String, length: Int)? {
         let ports = 1...65_535
         guard let (first, used) = portNumber(at: position, within: run, in: live, of: draft),
             ports.contains(first),
             let (second, step) = colonNumber(at: position + used, within: run, in: live, of: draft),
-            ports.contains(second), isPortCued(before: position, in: live, of: draft)
+            ports.contains(second)
         else { return nil }
-        return joined(
-            "\(first):\(second)", spanning: position..<(position + used + step), in: live, of: draft)
+        return ("\(first):\(second)", used + step)
     }
 
     /// Whether an option stands straight before `position`, or a port word within reach before it in its sentence.

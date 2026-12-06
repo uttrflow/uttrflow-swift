@@ -53,6 +53,37 @@ struct SpokenTagTests {
     }
 
     @Test(
+        "writes a spoken flag before a port pair as the option and joins the pair, outside a command line",
+        .bug(id: 8431),
+        arguments: [
+            (
+                "map it with dash p eight zero eight zero colon eighty",
+                "map it with -p 8080:80"
+            ),
+            ("docker run dash p eight zero eight zero colon eighty", "docker run -p 8080:80"),
+            (
+                "run docker with dash p eight zero eight zero colon eighty",
+                "run docker with -p 8080:80"
+            ),
+        ]
+    )
+    func writesSpokenFlagBeforePortPair(input: String, expected: String) {
+        #expect(cleaned(input, by: prose) == expected)
+    }
+
+    @Test(
+        "keeps a dash and a letter as words where no port pair follows",
+        .bug(id: 8431),
+        arguments: [
+            "map it with dash p and then stop", "the dash p eight zero eight zero was open",
+            "map it with dash p eight zero eight zero",
+        ]
+    )
+    func leavesDashWithoutPortPair(input: String) {
+        #expect(!cleaned(input, by: prose).contains("-p"))
+    }
+
+    @Test(
         "writes a port pair whole through the shipped pipeline in plain text and a code editor",
         .bug(id: 7902),
         arguments: [
