@@ -20,7 +20,7 @@ instead.
 | Default size | 1180 × 780 | `windowSize` | 900 × 620 is cramped once the rail carries four figures |
 | Minimum size | 760 × 500 | `minimumWindowSize` | |
 | Sidebar, icons only | 88 | `iconRailWidth` | a 44-point target with room either side, wide enough that the zoom button, whose right edge sits at 79 points, stays inside the island |
-| Sidebar, names showing | 232 | `sidebarWidth` | six rows of 14-point text, the "Your words" heading and the account card |
+| Sidebar, names showing | 232 | `sidebarWidth` | six rows of 14-point text, the "Dictation" heading and the account card |
 | Figures rail | 186 | `railWidth` | at 76 points "Words per minute" wraps one word to a line and "2.7K" truncates |
 
 The sidebar is a dark island floated 10 points off the window's edges. Its expanded state is

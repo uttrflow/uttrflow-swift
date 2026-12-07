@@ -29,7 +29,7 @@ struct SidebarOrderTests {
     func order() {
         #expect(
             HistoryFixture.sidebar().items.map(\.title) == [
-                "Home", "History", "Insights", "Dictionary", "Snippets", "Settings",
+                "Home", "Insights", "History", "Dictionary", "Snippets", "Settings",
             ])
     }
 
@@ -45,13 +45,13 @@ struct SidebarOrderTests {
                 == [.corrections, .account])
     }
 
-    @Test("the rows fall into three groups, with a heading over the user's words")
+    @Test("the rows fall into three groups, with a heading over the dictation pages")
     func sections() {
         let sidebar = HistoryFixture.sidebar()
-        #expect(sidebar.items(in: .main).map(\.title) == ["Home", "History", "Insights"])
-        #expect(sidebar.items(in: .yourWords).map(\.title) == ["Dictionary", "Snippets"])
+        #expect(sidebar.items(in: .main).map(\.title) == ["Home", "Insights"])
+        #expect(sidebar.items(in: .dictation).map(\.title) == ["History", "Dictionary", "Snippets"])
         #expect(sidebar.items(in: .footer).map(\.title) == ["Settings"])
-        #expect(SidebarSection.yourWords.title == "Your words")
+        #expect(SidebarSection.dictation.title == "Dictation")
         #expect(SidebarSection.main.title == nil)
         #expect(SidebarSection.footer.title == nil)
     }
