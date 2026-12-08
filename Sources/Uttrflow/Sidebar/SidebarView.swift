@@ -39,8 +39,8 @@ struct SidebarView: View {
             header
                 .padding(.bottom, isExpanded ? 22 : 16)
             rows(.main)
-            heading(.yourWords)
-            rows(.yourWords)
+            heading(.dictation)
+            rows(.dictation)
             Spacer(minLength: 12)
             rows(.footer)
             SidebarAccountCard(
