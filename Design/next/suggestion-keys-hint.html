@@ -54,7 +54,7 @@ figcaption{font-size:13px;color:var(--mute);line-height:1.45}figcaption b{color:
 </style>
 <div class="shell">
 <h1>Teaching the suggestion keys</h1>
-<p class="lede">Proposed, not built. Today the ghost draws no key hint, and the keys appear only in the footer of the list that ⌥↓ opens. Someone who never presses ⌥↓ never sees them, and VoiceOver names only the accept key. The footer shows accept, next and dismiss under the first suggestions a person sees, and VoiceOver says all three. ⎋ appears only where Escape is routed, as in the footer today. Field text is an invented example. Figures are labelled <span class="tag cur">CURRENT</span> (as shipped) or <span class="tag new">PROPOSED</span>.</p>
+<p class="lede">Proposed, not built. Today the ghost draws no key hint, and the keys appear only in the footer of the list that ⌥↓ opens. Someone who never presses ⌥↓ never sees them, and VoiceOver names only the accept key. The footer shows accept, next and dismiss under the first suggestions a person sees, and VoiceOver says the keys that work in that field. ⎋ appears only where Escape is routed, as in the footer today. Field text is an invented example. Figures are labelled <span class="tag cur">CURRENT</span> (as shipped) or <span class="tag new">PROPOSED</span>.</p>
 <div class="grid">
 <figure><div class="app"><div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="t">Mail · New message</span></div>
 <div class="doc"><p>Thanks for the notes. I will send the revised plan <span class="caret"></span><span class="ghost">by Friday morning.</span></p></div></div>
@@ -64,7 +64,7 @@ figcaption{font-size:13px;color:var(--mute);line-height:1.45}figcaption b{color:
 <figure><div class="app"><div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="t">Mail · New message</span></div>
 <div class="doc"><p>Thanks for the notes. I will send the revised plan <span class="caret"></span><span class="ghost">by Friday morning.</span></p>
 <span class="note dim"><span class="kc">⇥</span> take <span class="kc">⌥↓</span> next <span class="kc">⎋</span> dismiss<span class="x">✕</span></span></div></div>
-<div class="vo"><b>VoiceOver:</b> “AI suggestion: by Friday morning. Tab to accept, Option-Down for more, Escape to dismiss.”</div>
+<div class="vo"><b>VoiceOver:</b> “AI suggestion: by Friday morning. Tab to accept, Option-Down for more, Escape to dismiss.”<br>In a field where Escape is not routed, such as a terminal, VoiceOver drops the Escape clause and the footer omits ⎋: “…Tab to accept, Option-Down for more.”</div>
 <figcaption><b><span class="tag new">PROPOSED</span>The footer under the first ghosts</b>The list footer's own words sit under the ghost, in the slot that holds a notice today, for the first 5 suggestions it appears under. It retires after 5 uses; ✕ hides it sooner, and accepting with the shown key also counts as a use. After that the ghost is drawn as it is now. It is not a Tab cap on every ghost.</figcaption></figure>
 
 </div>
