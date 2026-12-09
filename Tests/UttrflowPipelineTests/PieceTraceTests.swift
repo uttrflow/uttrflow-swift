@@ -59,7 +59,7 @@ struct PieceTraceTests {
             [Transcription(text: "four hundred"), Transcription(text: "and twenty dollars")],
             seeing: AppContext())
 
-        #expect(trace.lines.contains("rejoined   420 dollars"))
+        #expect(trace.lines.contains("rejoined   $420"))
         #expect(trace.lines.contains("tidied     400"))
     }
 
