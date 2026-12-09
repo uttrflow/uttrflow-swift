@@ -40,11 +40,6 @@ PRESENTATION = (Path("Sources/Uttrflow"), Path("Sources/UttrflowUX"))
 
 # (path, rule, the matched text) -> why the platform or architecture needs it.
 ALLOWED = {
-    ("Sources/Uttrflow/MenuBar/MenuBarController.swift", "colour-named", "NSColor.systemGreen"):
-        "the status item's clipboard badge sits in the system menu bar and uses the system's"
-        " dynamic colours, which follow the bar's own appearance rather than the app's",
-    ("Sources/Uttrflow/MenuBar/MenuBarController.swift", "colour-named", "NSColor.systemGray"):
-        "the status item's clipboard badge, off state; as above",
     ("Sources/Uttrflow/MenuBar/MenuBarController.swift", "colour-named", "NSColor.systemBlue"):
         "the development build's menu-bar title, in the menu bar's dynamic system colour",
     ("Sources/Uttrflow/MenuBar/MenuBarController.swift", "colour-named", "NSColor.systemOrange"):

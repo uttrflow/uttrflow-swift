@@ -127,7 +127,7 @@ final class MenuBarController: NSObject {
         }
     }
 
-    /// The icon: a template except when something needs attention, where the colour is the message.
+    /// The icon: a template unless something needs attention, where the colour is the message. No dot.
     static func icon(for presentation: MenuBarPresentation, isDevelopmentBuild: Bool = false) -> NSImage? {
         let resolved: NSImage? =
             switch presentation.icon {
@@ -145,42 +145,14 @@ final class MenuBarController: NSObject {
         } else if isDevelopmentBuild {
             colour = developmentColour
         } else {
-            return clipboardBadge(on: image, isEnabled: presentation.clipboardCaptureEnabled)
+            return image
         }
 
         guard let tinted = image.withSymbolConfiguration(.init(paletteColors: [colour]))
-        else { return clipboardBadge(on: image, isEnabled: presentation.clipboardCaptureEnabled) }
+        else { return image }
         // A template image is recoloured by the menu bar, so keeping the tint means opting out.
         tinted.isTemplate = false
-        return clipboardBadge(on: tinted, isEnabled: presentation.clipboardCaptureEnabled)
-    }
-
-    /// Adds a high-contrast dot so clipboard capture stays visible while another activity owns the icon.
-    private static func clipboardBadge(on image: NSImage, isEnabled: Bool) -> NSImage {
-        let badge = NSImage(size: image.size, flipped: false) { bounds in
-            image.draw(in: bounds)
-            let diameter: CGFloat = 7
-            let circle = NSBezierPath(
-                ovalIn: CGRect(
-                    x: bounds.maxX - diameter + 0.5, y: bounds.minY - 0.5,
-                    width: diameter, height: diameter))
-            NSColor.white.setFill()
-            circle.fill()
-            (isEnabled ? NSColor.systemGreen : NSColor.systemGray).setFill()
-            NSBezierPath(ovalIn: circle.bounds.insetBy(dx: 0.8, dy: 0.8)).fill()
-            if !isEnabled {
-                let mark = NSBezierPath()
-                mark.lineWidth = 0.9
-                mark.move(to: CGPoint(x: bounds.maxX - 5.7, y: bounds.minY + 3))
-                mark.line(to: CGPoint(x: bounds.maxX - 2.3, y: bounds.minY + 3))
-                NSColor.white.setStroke()
-                mark.stroke()
-            }
-            return true
-        }
-        badge.isTemplate = false
-        badge.accessibilityDescription = isEnabled ? "Clipboard capture on" : "Clipboard capture off"
-        return badge
+        return tinted
     }
 
     static func title(isDevelopmentBuild: Bool, iconMissing: Bool) -> NSAttributedString {
