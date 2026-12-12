@@ -136,9 +136,20 @@ private struct Writer {
         }
         return parts.enumerated().reduce(into: "") { text, entry in
             let (position, part) = entry
-            if position > 0, part.isWord, parts[position - 1].isWord { text += " " }
+            if position > 0 {
+                let previous = parts[position - 1]
+                let bothWords = part.isWord && previous.isWord
+                let wordBesideValue = (part.isWord || previous.isWord)
+                    && previous.text.last.map(Self.isJoiningCharacter) == true
+                    && part.text.first.map(Self.isJoiningCharacter) == true
+                if bothWords || wordBesideValue { text += " " }
+            }
             text += part.text
         }
+    }
+
+    private static func isJoiningCharacter(_ character: Character) -> Bool {
+        character.isLetter || character.isNumber || character == "$"
     }
 
     /// The part standing at `at` and how many words it takes.
