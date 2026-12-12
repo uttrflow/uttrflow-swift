@@ -96,7 +96,7 @@ public enum NumberPolicy: Sendable, Equatable {
     case fromTen
 }
 
-/// How much grammar a place wants repaired: only mail and documents repair, never chat, code, a terminal, a one-line field or plain text.
+/// Whether grammar is corrected: everywhere sentences are dictated, never in a value such as a search, a name or an address.
 public enum GrammarPolicy: Sendable, Equatable {
     /// A slip speech left behind is fixed, changing only the form of a word the speaker said.
     case repair
@@ -163,30 +163,30 @@ public struct DestinationFormatter: Sendable, Equatable {
             promptBlock: "document"),
         .spreadsheet: DestinationFormatter(
             destination: .spreadsheet, firstWord: .asSpoken, terminalStop: .never, layout: .singleLine,
-            grammar: .asSpoken, numbers: .always, promptBlock: "spreadsheet"),
+            grammar: .repair, numbers: .always, promptBlock: "spreadsheet"),
         .sqlEditor: DestinationFormatter(
             destination: .sqlEditor, firstWord: .fromInsertionPoint, terminalStop: .always,
-            layout: .preserveNewlines, grammar: .asSpoken, numbers: .always, digits: .none,
+            layout: .preserveNewlines, grammar: .repair, numbers: .always, digits: .none,
             promptBlock: "sqlEditor"),
         .codeEditor: DestinationFormatter(
             destination: .codeEditor, firstWord: .fromInsertionPoint, terminalStop: .never,
-            layout: .preserveNewlines, grammar: .asSpoken, numbers: .always, digits: .none,
+            layout: .preserveNewlines, grammar: .repair, numbers: .always, digits: .none,
             promptBlock: "codeEditor"),
         .terminal: DestinationFormatter(
             destination: .terminal, firstWord: .asSpoken, terminalStop: .never,
-            layout: .singleLine, grammar: .asSpoken, numbers: .always, digits: .none,
+            layout: .singleLine, grammar: .repair, numbers: .always, digits: .none,
             promptBlock: "terminal", consequence: .executes),
         .messaging: DestinationFormatter(
             destination: .messaging, firstWord: .fromInsertionPoint,
             terminalStop: .offForShortMessages(sentences: 2), layout: .paragraphs,
-            grammar: .asSpoken, numbers: .fromTen, promptBlock: "messaging", consequence: .sends),
+            grammar: .repair, numbers: .fromTen, promptBlock: "messaging", consequence: .sends),
         .email: DestinationFormatter(
             destination: .email, firstWord: .fromInsertionPoint, terminalStop: .always,
             layout: [.paragraphs, .lists], grammar: .repair, numbers: .fromTen,
             promptBlock: "email"),
         .plain: DestinationFormatter(
             destination: .plain, firstWord: .fromInsertionPoint, terminalStop: .always,
-            layout: [.paragraphs, .lists], grammar: .asSpoken, numbers: .fromTen, promptBlock: "plain"),
+            layout: [.paragraphs, .lists], grammar: .repair, numbers: .fromTen, promptBlock: "plain"),
     ]
 
     /// Whether a line opening with a program typed at a prompt keeps its heard case: source, never a comment's prose.
@@ -223,7 +223,7 @@ public struct DestinationFormatter: Sendable, Equatable {
         registry[destination]
             ?? DestinationFormatter(
                 destination: .plain, firstWord: .fromInsertionPoint, terminalStop: .always,
-                layout: .paragraphs, grammar: .asSpoken, numbers: .fromTen,
+                layout: .paragraphs, grammar: .repair, numbers: .fromTen,
                 promptBlock: "plain")
     }
 
@@ -258,7 +258,7 @@ public struct DestinationFormatter: Sendable, Equatable {
                 ? .never
                 : (ruleStop ?? (isSingleLine ? base.terminalStop.inOneLineField : base.terminalStop)),
             layout: isSingleLine ? .singleLine : base.layout,
-            grammar: isSingleLine ? .asSpoken : base.grammar,
+            grammar: isSearch || keepsWords ? .asSpoken : base.grammar,
             numbers: isSingleLine && role == .number ? .always : base.numbers,
             digits: base.digits,
             promptBlock: base.promptBlock, consequence: isSearch ? .navigates : base.consequence)
@@ -293,15 +293,15 @@ public struct DestinationFormatter: Sendable, Equatable {
     /// A recipient or subject field's one-line, stopless formatter; `nil` keeps the email policy for any other field.
     private static func emailHeader(_ kind: FieldKind, _ base: DestinationFormatter) -> DestinationFormatter?
     {
-        let firstWord: FirstWordPolicy
+        let (firstWord, grammar): (FirstWordPolicy, GrammarPolicy)
         switch kind {
-        case .recipient: firstWord = .asSpoken
-        case .subject: firstWord = base.firstWord
+        case .recipient: (firstWord, grammar) = (.asSpoken, .asSpoken)
+        case .subject: (firstWord, grammar) = (base.firstWord, base.grammar)
         default: return nil
         }
         return DestinationFormatter(
             destination: base.destination, firstWord: firstWord, terminalStop: .never,
-            layout: .singleLine, grammar: .asSpoken, numbers: base.numbers, digits: base.digits,
+            layout: .singleLine, grammar: grammar, numbers: base.numbers, digits: base.digits,
             promptBlock: base.promptBlock, consequence: base.consequence)
     }
 

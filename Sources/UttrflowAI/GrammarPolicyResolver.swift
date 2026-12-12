@@ -1,0 +1,22 @@
+import UttrflowCore
+
+extension GrammarPolicy {
+    /// The policy one request is judged under: the place's own, except that only English prose is corrected.
+    static func resolved(
+        for request: TransformationRequest, draft: Draft, formatter: DestinationFormatter
+    ) -> GrammarPolicy {
+        guard formatter.grammar == .repair, request.effectiveLanguage == .english else { return .asSpoken }
+        let words = MeaningPreservationGuard.grammarTokens(draft.text).map(\.matching)
+        guard !MeaningPreservationGuard.hasRomanisedHindiWords(words) else { return .asSpoken }
+        // A command typed at a prompt is notation, so no article or tense is ever repaired into it.
+        let destination = request.situation.destination
+        guard
+            !Self.commandPlaces.contains(destination)
+                || !TechnicalLexicon.opensCommandLine(words, in: destination)
+        else { return .asSpoken }
+        return .repair
+    }
+
+    /// The places a dictation can be a command line rather than a sentence.
+    private static let commandPlaces: Set<Destination> = [.terminal, .codeEditor, .sqlEditor]
+}

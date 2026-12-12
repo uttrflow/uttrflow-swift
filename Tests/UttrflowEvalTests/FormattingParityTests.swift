@@ -30,6 +30,8 @@ struct FormattingParityTests {
         "fmt-list-count-not-list",
         // A spoken protocol or tool name said as letters stays words and the clauses run on one line.
         "probe-protocol-names",
+        // An operating system's spelled name and its number, "mac os fourteen", stay as heard.
+        "probe-bug-title",
     ]
 
     /// Cases tagged with a class only the model writes, which the rules are not asked to match.
@@ -84,9 +86,9 @@ struct FormattingParityTests {
             "now closed: \(Self.knownGaps.subtracting(open).sorted())")
     }
 
-    /// Plain text keeps its words as spoken, so the model path does not lay these out either.
+    /// Neither path lays these out.
     static let failOnBothPaths: Set<String> = [
-        "fmt-list-numbered-spoken", "fmt-list-first-second-third", "fmt-correction-actually",
+        "fmt-list-numbered-spoken", "fmt-list-first-second-third",
     ]
 
     @Test("keeps the cases neither path passes in view, so a lost finish cannot hide")

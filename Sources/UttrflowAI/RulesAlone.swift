@@ -28,9 +28,9 @@ public struct RulesAlone: Sendable, Equatable {
             return false
         }
         if count <= mostWords { return true }
-        // A place that repairs grammar asks the model, which the rules cannot stand in for.
-        guard DestinationFormatter.standard(for: request.situation).grammar == .asSpoken else { return false }
-        return proseWordsLeft(after: request, steps: steps) <= mostWords
+        // Mostly data: the rules turned more words into digits or codes than the few prose words they left.
+        let left = proseWordsLeft(after: request, steps: steps)
+        return left <= mostWords && count - left > left
     }
 
     /// The words the rules left as the speaker said them, since a digit run or a spelled code replaces its words.

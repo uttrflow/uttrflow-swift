@@ -73,13 +73,6 @@ public struct GenerativeTextTransformer: TextTransformationEngine {
     ) async throws(TransformationError) -> TransformationResult {
         let prepared = await prepare(request)
         let draft = prepared.draft
-        // A run the recogniser scored low with a reading offered is the model's to choose, which the rules cannot do.
-        if !prepared.readings.contains(where: { $0.reason == .lowScore }),
-            let floor = try await Self.floorSettles(
-                request, draft: draft, formatter: prepared.formatter, steps: steps)
-        {
-            return floor
-        }
         let rewritten = try await timedAnswer(request, prepared)
 
         // Models echo the shape of the worked examples, so the answer is unwrapped before it is judged.
@@ -89,7 +82,14 @@ public struct GenerativeTextTransformer: TextTransformationEngine {
             throw .outputRejected(
                 reason: "the model returned the input unchanged", kind: .unchangedAnswer)
         }
-        let (finishing, polished) = finish(unwrapped, for: request, prepared)
+        var (finishing, polished) = finish(unwrapped, for: request, prepared)
+        // A correction that changed one sentence's words is offered again with that sentence as it was said.
+        if prepared.grammar == .repair,
+            !meaningGuard.verdict(on: guardInput(polished, prepared)).isAccepted,
+            let reverted = SentenceReversion.reverting(unwrapped, to: draft.text)
+        {
+            (finishing, polished) = finish(reverted, for: request, prepared)
+        }
         let finished = polished.text
 
         // A refusal is not a failure: the router moves on, and the floor beneath it cannot invent anything.
@@ -195,27 +195,7 @@ public struct GenerativeTextTransformer: TextTransformationEngine {
         GuardInput(
             draft: prepared.draft, rewritten: polished.text, doubtful: prepared.readings,
             echoed: Self.echo(in: polished), layout: prepared.formatter.layout,
-            grammar: prepared.formatter.grammar, grants: prepared.pipeline.grants)
-    }
-
-    /// The rules' result when a draft owes only its capital and stop and the place repairs no grammar, so the model has nothing to add.
-    private static func floorSettles(
-        _ request: TransformationRequest, draft: Draft, formatter: DestinationFormatter, steps: CleaningSteps
-    ) async throws(TransformationError) -> TransformationResult? {
-        guard request.effectiveLanguage == .english, formatter.grammar != .repair,
-            formatter.owesFormatting(TextTidy.collapseSpacing(draft.text))
-        else { return nil }
-        let tokens = MeaningPreservationGuard.grammarTokens(draft.text)
-        // Romanised Hindi reads as English to the recogniser, so the words are checked as well as the tag.
-        guard !MeaningPreservationGuard.hasRomanisedHindiContext(tokens),
-            // A mark's name the rules kept as a word is one they could not settle: "note colon kal".
-            !tokens.contains(where: { SpokenPunctuationPass.ordinaryNames.contains([$0.matching]) }),
-            !QuestionShape.opensQuestionLater(draft.presentIndices.map(draft.shape(at:)))
-        else { return nil }
-        let floor = try await RuleBasedTransformer(steps: steps).transform(request)
-        let unchanged =
-            MeaningPreservationGuard.grammarTokens(floor.text).map(\.matching) == tokens.map(\.matching)
-        return unchanged ? floor : nil
+            grammar: prepared.grammar, grants: prepared.pipeline.grants)
     }
 
     /// One account of the passes on both sides of the model, a step that ran on both sides counted once.
@@ -253,6 +233,8 @@ struct ModelDraft {
     /// The draft after the passes, so fillers and self-corrections are gone before the model can rewrite them.
     let draft: Draft
     let readings: [DoubtfulSpan]
+    /// Whether this request's grammar is corrected or kept as spoken.
+    let grammar: GrammarPolicy
 
     /// Runs the passes before the model, under the destination's own policies, and reads the doubtful runs.
     init(_ request: TransformationRequest, steps: CleaningSteps, doubtful: DoubtfulWords) async {
@@ -261,6 +243,7 @@ struct ModelDraft {
             for: formatter, situation: request.situation, steps: steps,
             pauses: request.profile.pauses, writesNotation: request.scope.writesNotation)
         draft = pipeline.run(Draft(transcription: request.transcription))
+        grammar = .resolved(for: request, draft: draft, formatter: formatter)
         // The sources answer in milliseconds and run beside each other, so the readings cost the call nothing.
         readings = await doubtful.spans(in: draft, for: request.situation)
     }

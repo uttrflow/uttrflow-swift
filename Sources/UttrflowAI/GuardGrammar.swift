@@ -35,12 +35,13 @@ extension MeaningPreservationGuard {
         let romanisedHindiContext = hasRomanisedHindiContext(keptTokens + rewrittenTokens + echoTokens)
         // A number spoken over several words answers to the one numeral the rewrite wrote for it.
         let composed = composedNumbers(keptTokens, in: Set(written.map(\.matching)))
+        let repairs = policy == .repair
         let removable = removableSpeechArtifacts(in: alignment)
+            .union(repairs ? spokenHabits(in: keptTokens) : [])
         // A symbol named aloud and written as its mark, or a list prefix given way to its label, is accounted for.
         let marked = writtenAsMarks(
             keptTokens, saying: alignment.keptText, in: echoed + "\n" + alignment.rewrittenText)
-        // A destination that repairs grammar lets a kept word change its form; one that keeps it as spoken refused that above.
-        let repairs = policy == .repair
+        // A correction lets a kept word change its form; words kept as spoken refused that above.
         let carried = keptTokens.indices.filter { index in
             let token = keptTokens[index]
             return token.isPlain
@@ -101,6 +102,7 @@ extension MeaningPreservationGuard {
         // A word put back where a pass took it without the grant to is the speaker's, not the model's.
         return inventionVerdict(
             alignment, echo: echoTokens + restored, allowing: doubtful,
+            excusing: repairs ? restoredSubjects(in: alignment) : [],
             allowingRomanisedHindiSpellings: romanisedHindiContext, allowingFormRepairs: repairs)
     }
 
@@ -266,7 +268,7 @@ extension MeaningPreservationGuard {
     /// Refuses a content or meaning-bearing word with no origin in the same aligned run or an offered reading for it.
     static func inventionVerdict(
         _ alignment: RewriteAlignment, echo: [GrammarToken], allowing doubtful: [DoubtfulSpan],
-        allowingRomanisedHindiSpellings: Bool? = nil, allowingFormRepairs: Bool = false
+        excusing excused: Set<Int> = [], allowingRomanisedHindiSpellings: Bool? = nil, allowingFormRepairs: Bool = false
     ) -> GuardVerdict {
         // A draft the checks cannot read romanises into words with no counterpart here, so the base checks keep it.
         guard alignment.kept.allSatisfy(\.isPlain) else { return .accepted }
@@ -282,7 +284,7 @@ extension MeaningPreservationGuard {
         // Each offered run's chosen reading and the words of it written so far: "I scream" covers two.
         var usedReadings: [Int: (candidate: String, parts: Set<Int>)] = [:]
         for index in alignment.rewritten.indices
-        where alignment.rewritten[index].isPlain
+        where alignment.rewritten[index].isPlain && !excused.contains(index)
             && (isContent(alignment.rewritten[index])
                 || FunctionWords.isMeaningBearing(alignment.rewritten[index].lookup))
         {
