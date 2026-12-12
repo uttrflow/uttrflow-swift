@@ -557,11 +557,11 @@
     },
     {
       "note": "evaluation cases read through CorpusFile",
-      "sha256": "f3a6f418b48580ddd774e9ce1e8a0862be65222d820a4961c5ea40dd7ee19b63",
+      "sha256": "d6e2009668910e20914e10089c15be4f76ae2ef187facc875bbea1f54e2469d0",
       "path": "Sources/UttrflowEval/Resources/Corpus/grammar.json",
       "origin": "authored",
       "redistribution": true,
-      "bytes": 15745,
+      "bytes": 18381,
       "licence": "MIT"
     },
     {
