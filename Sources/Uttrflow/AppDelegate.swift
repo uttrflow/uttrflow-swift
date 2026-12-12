@@ -2056,6 +2056,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
             sayNoLastTranscript(to: "undo")
             return
         }
+        if undoState(of: record) == .undone {
+            let message = "Already undone."
+            actionNotice = MainNotice(message: message, symbolName: "info.circle", tone: .neutral)
+            announce(message, urgently: false)
+            refreshMenuBar()
+            return
+        }
         do {
             _ = try await editor.undoLastDictation()
             undoOutcomes[record.id] = .undone
