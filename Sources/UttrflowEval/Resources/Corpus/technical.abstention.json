@@ -6372,5 +6372,95 @@
     "classes": ["abstention"],
     "origin": "synthetic",
     "addedFor": 4223
+  },
+  {
+    "id": "abstain-sql-is-not-equal-code",
+    "spoken": "the answer is not equal to the question",
+    "expected": "The answer is not equal to the question.",
+    "mustKeep": ["answer", "equal", "question"],
+    "mustNotAdd": ["(", ")", "->", ":", ";", "=", ">", ">>", "[", "]", "_", "{", "|", "}"],
+    "context": {
+      "documentName": "report.sql",
+      "precedingText": "SELECT id FROM orders;\n"
+    },
+    "destination": "sqlEditor",
+    "classes": ["abstention"],
+    "origin": "synthetic",
+    "addedFor": 8433
+  },
+  {
+    "id": "abstain-sql-is-not-equal-comment",
+    "spoken": "the answer is not equal to the question",
+    "expected": "The answer is not equal to the question.",
+    "mustKeep": ["answer", "equal", "question"],
+    "mustNotAdd": ["(", ")", "->", ":", ";", "=", ">", ">>", "[", "]", "_", "{", "|", "}"],
+    "context": {
+      "documentName": "report.sql",
+      "precedingText": "-- "
+    },
+    "destination": "sqlEditor",
+    "classes": ["abstention"],
+    "origin": "synthetic",
+    "addedFor": 8433
+  },
+  {
+    "id": "abstain-sql-is-not-equal-string",
+    "spoken": "the answer is not equal to the question",
+    "expected": "The answer is not equal to the question.",
+    "mustKeep": ["answer", "equal", "question"],
+    "mustNotAdd": ["(", ")", "->", ":", ";", "=", ">", ">>", "[", "]", "_", "{", "|", "}"],
+    "context": {
+      "documentName": "report.sql",
+      "precedingText": "UPDATE orders SET note = '"
+    },
+    "destination": "sqlEditor",
+    "classes": ["abstention"],
+    "origin": "synthetic",
+    "addedFor": 8433
+  },
+  {
+    "id": "abstain-sql-is-equal-code",
+    "spoken": "the total is equal to the sum",
+    "expected": "The total is equal to the sum.",
+    "mustKeep": ["total", "equal", "sum"],
+    "mustNotAdd": ["(", ")", "->", ":", ";", "=", ">", ">>", "[", "]", "_", "{", "|", "}"],
+    "context": {
+      "documentName": "report.sql",
+      "precedingText": "SELECT id FROM orders;\n"
+    },
+    "destination": "sqlEditor",
+    "classes": ["abstention"],
+    "origin": "synthetic",
+    "addedFor": 8433
+  },
+  {
+    "id": "abstain-sql-is-equal-comment",
+    "spoken": "the total is equal to the sum",
+    "expected": "The total is equal to the sum.",
+    "mustKeep": ["total", "equal", "sum"],
+    "mustNotAdd": ["(", ")", "->", ":", ";", "=", ">", ">>", "[", "]", "_", "{", "|", "}"],
+    "context": {
+      "documentName": "report.sql",
+      "precedingText": "-- "
+    },
+    "destination": "sqlEditor",
+    "classes": ["abstention"],
+    "origin": "synthetic",
+    "addedFor": 8433
+  },
+  {
+    "id": "abstain-sql-is-equal-string",
+    "spoken": "the total is equal to the sum",
+    "expected": "The total is equal to the sum.",
+    "mustKeep": ["total", "equal", "sum"],
+    "mustNotAdd": ["(", ")", "->", ":", ";", "=", ">", ">>", "[", "]", "_", "{", "|", "}"],
+    "context": {
+      "documentName": "report.sql",
+      "precedingText": "UPDATE orders SET note = '"
+    },
+    "destination": "sqlEditor",
+    "classes": ["abstention"],
+    "origin": "synthetic",
+    "addedFor": 8433
   }
 ]

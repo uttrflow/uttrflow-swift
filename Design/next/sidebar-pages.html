@@ -1,0 +1,116 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clipboard and Suggestions pages</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+:root{--pg:#F2F1EC;--ink:#101316;--mute:#5C6866;--line:#DEDCD4;--f:"Outfit",-apple-system,system-ui,sans-serif;--sys:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--pg:#08090C;--ink:#F4F4F6;--mute:#8B90A0;--line:#1E212A}}
+:root[data-theme="dark"]{color-scheme:dark;--pg:#08090C;--ink:#F4F4F6;--mute:#8B90A0;--line:#1E212A}
+*{box-sizing:border-box}
+body{background:var(--pg);color:var(--ink);font-family:var(--sys);padding-block:28px 48px;padding-inline:16px}
+.shell{max-width:1260px;margin:0 auto}
+h1{font:600 24px var(--f);letter-spacing:-.02em;margin:0 0 4px}
+h2{font:600 17px var(--f);margin:30px 0 4px}
+.lede{color:var(--mute);font-size:13px;margin:0 0 18px;max-width:88ch;line-height:1.5}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:22px;align-items:start;max-width:980px}
+figure{margin:0;display:grid;gap:10px}
+figcaption{font-size:13px;color:var(--mute);line-height:1.45}figcaption b{color:var(--ink);font:600 14px var(--f);display:block}
+.tag{display:inline-block;font:600 10.5px var(--sys);letter-spacing:.06em;padding:2px 8px;border-radius:999px;margin-right:6px;vertical-align:1px}
+.cur{background:#DEDCD4;color:#101316}.new{background:#128077;color:#fff}
+.win{position:relative;border-radius:12px;overflow:hidden;background:#101218;color:#EDEEF2;box-shadow:0 0 0 1px rgba(255,255,255,.08);display:grid;grid-template-columns:168px 1fr;min-height:470px}
+@media (max-width:620px){.win{grid-template-columns:1fr!important}.side{display:none!important}}
+.side{background:#0B0C10;border-right:1px solid rgba(255,255,255,.07);padding:14px 10px;font-size:12.5px;color:rgba(255,255,255,.6);display:flex;flex-direction:column;gap:2px}
+.side .it{padding:6px 9px;border-radius:7px}.side .on{background:rgba(95,224,211,.14);color:#fff;box-shadow:inset 0 0 0 1px rgba(95,224,211,.25)}
+.side .add{color:#5FE0D3}
+.side .gh{font:600 9.5px var(--sys);letter-spacing:.08em;color:rgba(255,255,255,.38);padding:12px 9px 4px}
+.side .ft{margin-top:auto;display:grid;gap:4px}
+.side .acct{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:9px;background:rgba(255,255,255,.05)}
+.side .av{width:20px;height:20px;border-radius:50%;background:linear-gradient(150deg,#C49BF5,#29C0B4)}
+.main{padding:18px 20px 22px;position:relative;min-width:0}
+.main h3{font:600 18px var(--f);margin:0 0 3px}.main p.sub{margin:0 0 12px;font-size:12px;color:rgba(255,255,255,.55)}
+.sec{font:600 10.5px var(--sys);letter-spacing:.06em;color:rgba(255,255,255,.45);margin:14px 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}
+.chip{font:600 11px var(--sys);padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.06);color:rgba(255,255,255,.7)}
+.chip.on{background:rgba(95,224,211,.16);color:#5FE0D3}
+.r{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;min-width:0;padding:8px 10px;border-radius:8px;background:rgba(255,255,255,.04);margin-bottom:5px;font-size:12.5px}
+.r .sp{flex:1 1 140px;min-width:0}.r b{font-weight:600;overflow-wrap:anywhere}.r i{font-style:normal;color:rgba(255,255,255,.55);overflow-wrap:anywhere}
+.k{font:600 9.5px var(--sys);letter-spacing:.05em;padding:2px 6px;border-radius:5px}
+.k.l{background:rgba(107,180,245,.16);color:#6BB4F5}.k.c{background:rgba(196,155,245,.16);color:#C49BF5}.k.t{background:rgba(255,255,255,.08);color:rgba(255,255,255,.7)}.k.s{background:rgba(240,190,99,.16);color:#F0BE63}
+.mono{font:500 11.5px var(--mono)}
+.btn{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.1);font:600 11px var(--sys);color:#fff;white-space:nowrap}
+.btn.q{background:transparent;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}
+.sw{width:28px;height:16px;border-radius:999px;background:#29C0B4;position:relative;flex:none}.sw::after{content:"";position:absolute;right:2px;top:2px;width:12px;height:12px;border-radius:50%;background:#fff}
+.two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px}
+@media (max-width:900px){.two{grid-template-columns:1fr}}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:6px}
+.st{padding:9px 10px;border-radius:8px;background:rgba(255,255,255,.04)}.st b{display:block;font:600 18px var(--f)}.st i{font-style:normal;font-size:11px;color:rgba(255,255,255,.55)}
+.home .card{border-radius:10px;background:rgba(255,255,255,.04);padding:12px;margin-bottom:8px;font-size:12.5px;color:rgba(255,255,255,.7)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<div class="shell">
+<h1>Clipboard and Suggestions pages</h1>
+<p class="lede">Approved, not built. Today the main window has a page for dictation only: the clipboard can be reached only through the ⇧⌘V panel, and AI suggestions only through one Settings tab. The change groups the sidebar by what each page belongs to and adds a <b>Clipboard</b> page and a <b>Suggestions</b> page. Every control drawn already exists in the app, in the panel, in Settings or on Insights. The pages gather them in one place and add nothing new. Clips, app names and counts are invented examples. Figures are labelled <span class="tag cur">CURRENT</span> (as shipped) or <span class="tag new">APPROVED</span>.</p>
+
+<h2>Current</h2>
+<div class="grid" id="g0"></div>
+<h2>Approved · Grouped sidebar</h2>
+<div class="grid" id="gA"></div>
+<p class="lede" style="margin-top:22px">Left open, so the Settings tabs and rows stay as they are until the owner decides: whether the Suggestions tab in Settings stays once the page exists, or shrinks to the master switch; whether the Clipboard rows in Settings (Keep clipboard history for, Excluded apps, Clipboard capture) move to the page or appear in both places. The Suggestions page follows the model status shown in Settings, so it never looks empty while the model is downloading or missing.</p>
+</div>
+<script>
+const it=(t,on,cls='')=>`<div class="it ${on?'on':''} ${cls}">${t}</div>`;
+const gh=t=>`<div class="gh">${t}</div>`;
+const foot=on=>`<div class="ft">${it('Settings',on==='Settings')}<div class="acct"><span class="av"></span>Account</div></div>`;
+const SIDES={
+ cur:on=>`<div class="side">${it('Home',on==='Home')}${it('History',on==='History')}${it('Insights',on==='Insights')}${gh('YOUR WORDS')}${it('Dictionary',on==='Dictionary')}${it('Snippets',on==='Snippets')}${foot(on)}</div>`,
+ A:on=>`<div class="side">${it('Home',on==='Home')}${it('Insights',on==='Insights')}${gh('DICTATION')}${it('History',on==='History')}${it('Dictionary',on==='Dictionary')}${it('Snippets',on==='Snippets')}${gh('WHILE YOU TYPE')}${it('Clipboard',on==='Clipboard','add')}${it('Suggestions',on==='Suggestions','add')}${foot(on)}</div>`,
+};
+const fixSel=s=>s.replace(/class="it on add"/g,'class="it on"');
+const win=(side,body)=>`<div class="win">${fixSel(side)}<div class="main">${body}</div></div>`;
+
+const home=`<div class="home"><h3>Home</h3><p class="sub">Your dictation at a glance.</p>
+<div class="card">The clipboard opens only with <span class="mono">⇧⌘V</span>, from any app. It has no page here.</div>
+<div class="card">AI suggestions are set up in Settings › AI suggestions. They have no page here.</div></div>`;
+
+const clip=`<h3>Clipboard</h3><p class="sub">Everything you copied, kept on this Mac. <span class="mono">⇧⌘V</span> opens the same list in any app.</p>
+<div class="two"><div>
+<div class="chips"><span class="chip on">All</span><span class="chip">Pinned</span><span class="chip">Links</span><span class="chip">Code</span><span class="chip">Images</span><span class="chip">Files</span></div>
+<div class="chips"><span class="chip">Collections</span><span class="chip">Recipes</span><span class="chip">Release notes</span></div>
+<div class="r"><span class="k l">LINK</span><b class="sp">docs.example.com/setup/install</b><i>Safari · 2 min</i></div>
+<div class="r"><span class="k c">CODE</span><b class="sp mono">git log --oneline -5</b><i>Terminal · 9 min · 3×</i></div>
+<div class="r"><span class="k s">SECRET</span><b class="sp">••••••••••••••••</b><i>Terminal · 20 min</i><span class="btn q">This is not a secret</span></div>
+<div class="r"><span class="k t">TEXT</span><b class="sp">Pinned · Meeting moved to Thursday at four.</b><i>Mail · yesterday</i></div>
+<div class="r"><span class="k t">TEXT</span><b class="sp">Two cups flour, one of sugar, a pinch of salt</b><i>Notes · Recipes</i></div>
+</div><div>
+<div class="sec">KEEPING</div>
+<div class="r"><span class="sp">Keep clipboard history for</span><span class="btn">30 days</span></div>
+<div class="r"><i>Pinned, named and filed clips have no time limit.</i></div>
+<div class="r"><span class="sp">Excluded apps</span><span class="btn q">Manage…</span></div>
+<div class="r"><span class="sp">Clipboard capture</span><span class="btn q">Pause for 1 hour</span></div>
+</div></div>`;
+
+const sugg=`<h3>Suggestions</h3><p class="sub">Finishes the line you are typing, from what you have written before. Stays on this Mac.</p>
+<div class="two"><div>
+<div class="r"><span class="sp">Turn on AI suggestions</span><span class="sw"></span></div>
+<div class="r"><span class="sp">Suggestion model<br><i>3.1 GB on this Mac</i></span><span class="btn q">Remove</span></div>
+<div class="r"><span class="sp">Pause for a while<br><i>Stops for 30 minutes, then comes back on its own.</i></span><span class="btn q">Pause 30 min</span></div>
+<div class="sec">USED IN THESE APPS</div>
+<div class="r"><b class="sp">Mail</b><i>Accept with Tab</i><span class="btn q">Leave Alone</span></div>
+<div class="r"><span class="sp">Forget what it learned here<br><i>Forget 214 completions from Mail. Everywhere else is untouched.</i></span><span class="btn q">Forget…</span></div>
+<div class="r"><b class="sp">Terminal</b><i>Accept with →</i><span class="btn q">Leave Alone</span></div>
+<div class="sec">NOT USED IN THESE APPS</div>
+<div class="r"><span class="sp"><b>Banking app</b><br><i>Off here by default (it holds private information)</i></span><span class="btn q">Turn on</span></div>
+</div><div>
+<div class="sec">WHAT IT HAS LEARNED</div>
+<div class="stats"><div class="st"><b>1,284</b><i>Stored lines</i></div><div class="st"><b>312</b><i>Accepted</i></div><div class="st"><b>97</b><i>Typed past</i></div></div>
+<div class="r"><i>Counts are the ones Insights shows today.</i></div>
+</div></div>`;
+
+const fig=(t,n,d,h)=>`<figure>${h}<figcaption><b><span class="tag ${t}">${t==='cur'?'CURRENT':'APPROVED'}</span>${n}</b>${d}</figcaption></figure>`;
+g0.innerHTML=fig('cur','Current · sidebar as shipped','Home, History, Insights, then Your words (Dictionary, Snippets), with Settings and the account at the foot. There is no row for the clipboard or for AI suggestions.',win(SIDES.cur('Home'),home));
+gA.innerHTML=fig('new','Clipboard page','The sidebar is grouped by what each page belongs to: Home and Insights at the top, the dictation pages under Dictation, and the two new pages under While you type. The list stays at eight rows.',win(SIDES.A('Clipboard'),clip))
+ +fig('new','Suggestions page','The same grouped sidebar. The page gathers the master switch, the model, pause, the per-app lists and the counts that Insights shows today.',win(SIDES.A('Suggestions'),sugg));
+</script>
+
+<script>/* light hook */</script>
+<script src="../released/light.js?v=7"></script>
