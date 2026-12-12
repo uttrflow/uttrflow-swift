@@ -146,7 +146,7 @@ private struct Writer {
                 let skipSpaceForNumberRef = previous.isWord
                     && part.text.range(of: #"^[0-9]+$"#, options: .regularExpression) != nil
                     && position + 1 < parts.count
-                    && Set(["!", "("].contains(parts[position + 1].text))
+                    && ["!", "("].contains(parts[position + 1].text)
 
                 if bothWords || (wordBesideValue && !skipSpaceForNumberRef) { text += " " }
             }
