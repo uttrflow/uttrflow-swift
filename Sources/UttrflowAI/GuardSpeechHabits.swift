@@ -16,7 +16,10 @@ extension MeaningPreservationGuard {
                 // "is like very bad", never "looks like rain" or "is like a dream".
                 let followsAuxiliary =
                     FunctionWords.auxiliaries.contains(previous) || ["it's", "its"].contains(previous)
-                if followsAuxiliary, !FunctionWords.determiners.contains(next) {
+                // "is like 12" is an approximation, so a number keeps its "like".
+                if followsAuxiliary, !FunctionWords.determiners.contains(next), !NumberWords.isNumber(next),
+                    !next.contains(where: \.isNumber)
+                {
                     habits.insert(index)
                 }
             case "kind", "sort":
@@ -30,7 +33,7 @@ extension MeaningPreservationGuard {
                 // "my manager he told me": a determined noun already names the subject.
                 if index > 1, index + 1 < words.count, tags[index - 1] == .noun, tags[index + 1] == .verb,
                     FunctionWords.determiners.contains(words[index - 2]),
-                    !isRelativeSubject(before: index + 2, words: words, tags: tags)
+                    !isRelativeSubject(before: index + 2, in: tokens, tags: tags)
                 {
                     habits.insert(index)
                 }
@@ -41,14 +44,18 @@ extension MeaningPreservationGuard {
     }
 
     /// Whether a second verb follows with no subject of its own, as in "the person he likes is here".
-    private static func isRelativeSubject(before start: Int, words: [String], tags: [NLTag?]) -> Bool {
-        for index in start..<words.count {
-            if FunctionWords.determiners.contains(words[index])
-                || FunctionWords.subjectPronouns.contains(words[index])
+    private static func isRelativeSubject(
+        before start: Int, in tokens: [GrammarToken], tags: [NLTag?]
+    ) -> Bool {
+        for index in start..<tokens.count {
+            if tokens[index].startsSentence { return false }
+            let word = tokens[index].lookup
+            if FunctionWords.determiners.contains(word)
+                || FunctionWords.subjectPronouns.contains(word)
             {
                 return false
             }
-            if FunctionWords.auxiliaries.contains(words[index]) || tags[index] == .verb { return true }
+            if FunctionWords.auxiliaries.contains(word) || tags[index] == .verb { return true }
         }
         return false
     }

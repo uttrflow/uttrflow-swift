@@ -67,27 +67,8 @@ extension MeaningPreservationGuard {
                 usedOrigins.insert(ordinal)
                 continue
             }
-            var reading: (span: Int, candidate: String, part: Int)?
-            for (spanIndex, span) in allowance.doubtful.enumerated() where reading == nil {
-                let used = usedReadings[spanIndex]
-                let overlaps = alignment.keptRuns(spelled: DoubtfulSpan.closedUp(span.heard)).enumerated()
-                    .filter { span.isDoubted(at: $0.offset) }.map(\.element).contains { source in
-                        alignment.changes.contains { change in
-                            change.kept.overlaps(source) && change.rewritten.contains(index)
-                        }
-                    }
-                guard overlaps else { continue }
-                // Once a run's reading is chosen, its later words come from that same reading.
-                let candidates = span.candidates.map(\.spelling).filter { candidate in
-                    used.map { $0.candidate == candidate } ?? true
-                }
-                for candidate in candidates {
-                    if let part = unusedPart(of: candidate, writing: token, besides: used?.parts ?? []) {
-                        reading = (spanIndex, candidate, part)
-                        break
-                    }
-                }
-            }
+            let reading = offeredReading(
+                at: index, in: alignment, from: allowance.doubtful, chosen: usedReadings)
             if let reading {
                 usedReadings[reading.span, default: (reading.candidate, [])].parts.insert(reading.part)
             } else {
@@ -95,6 +76,34 @@ extension MeaningPreservationGuard {
             }
         }
         return .accepted
+    }
+
+    /// The offered reading whose unused word this rewritten token writes, over a run the recogniser doubted.
+    private static func offeredReading(
+        at index: Int, in alignment: RewriteAlignment, from doubtful: [DoubtfulSpan],
+        chosen: [Int: (candidate: String, parts: Set<Int>)]
+    ) -> (span: Int, candidate: String, part: Int)? {
+        let token = alignment.rewritten[index]
+        for (spanIndex, span) in doubtful.enumerated() {
+            let used = chosen[spanIndex]
+            let overlaps = alignment.keptRuns(spelled: DoubtfulSpan.closedUp(span.heard)).enumerated()
+                .filter { span.isDoubted(at: $0.offset) }.map(\.element).contains { source in
+                    alignment.changes.contains { change in
+                        change.kept.overlaps(source) && change.rewritten.contains(index)
+                    }
+                }
+            guard overlaps else { continue }
+            // Once a run's reading is chosen, its later words come from that same reading.
+            let candidates = span.candidates.map(\.spelling).filter { candidate in
+                used.map { $0.candidate == candidate } ?? true
+            }
+            for candidate in candidates {
+                if let part = unusedPart(of: candidate, writing: token, besides: used?.parts ?? []) {
+                    return (spanIndex, candidate, part)
+                }
+            }
+        }
+        return nil
     }
 
     /// The place of the offered spelling's word this token writes, each word answering once, never a substring.

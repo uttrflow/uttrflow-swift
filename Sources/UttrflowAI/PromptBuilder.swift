@@ -76,11 +76,15 @@ public struct PromptBuilder: Sendable, Equatable {
         for request: TransformationRequest, spoken: String? = nil, doubtful: [DoubtfulSpan] = [],
         preserving switchedOff: Set<PassID> = [], grammar: GrammarPolicy? = nil
     ) -> String {
+        let policy =
+            grammar
+            ?? GrammarPolicy.resolved(
+                for: request, draft: Draft(text: spoken ?? request.transcription.text),
+                formatter: DestinationFormatter.standard(for: request.situation))
         let spoken =
             "Spoken: \"\(PromptText.markedLines(PromptText.spoken(spoken ?? request.transcription.text)))\""
         let preservedSteps = CleaningSteps.offered.map(\.id).filter(switchedOff.contains)
-        let keepsGrammar = grammar.map { $0 == .asSpoken } ?? !request.profile.correctsEnglish
-        var preferences = keepsGrammar ? [Self.uncorrectedLine] : []
+        var preferences = policy == .asSpoken ? [Self.uncorrectedLine] : []
         if !preservedSteps.isEmpty {
             preferences.append(
                 "\(Self.preservedLabel) "

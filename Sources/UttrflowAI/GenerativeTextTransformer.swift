@@ -82,14 +82,14 @@ public struct GenerativeTextTransformer: TextTransformationEngine {
             throw .outputRejected(
                 reason: "the model returned the input unchanged", kind: .unchangedAnswer)
         }
-        let (finishing, polished) = rescued(unwrapped, for: request, prepared)
+        let (finishing, polished, verdict) = rescued(unwrapped, for: request, prepared)
         let finished = polished.text
 
         // A refusal is not a failure: the router moves on, and the floor beneath it cannot invent anything.
         if case .rejected(let reason, let kind) = scriptVerdict(on: finished, prepared) {
             throw .outputRejected(reason: reason, kind: kind)
         }
-        if case .rejected(let reason, let kind) = meaningGuard.verdict(on: guardInput(polished, prepared)) {
+        if case .rejected(let reason, let kind) = verdict {
             throw .outputRejected(reason: reason, kind: kind)
         }
 
@@ -126,13 +126,17 @@ public struct GenerativeTextTransformer: TextTransformationEngine {
     /// The answer finished, with a sentence whose correction the guard refuses offered again as spoken.
     private func rescued(
         _ unwrapped: String, for request: TransformationRequest, _ prepared: ModelDraft
-    ) -> (finishing: CleaningPipeline, polished: Draft) {
+    ) -> (finishing: CleaningPipeline, polished: Draft, verdict: GuardVerdict) {
         let first = finish(unwrapped, for: request, prepared)
-        guard prepared.grammar == .repair,
-            !meaningGuard.verdict(on: guardInput(first.polished, prepared)).isAccepted,
+        let verdict = meaningGuard.verdict(on: guardInput(first.polished, prepared))
+        guard prepared.grammar == .repair, !verdict.isAccepted,
             let reverted = SentenceReversion.reverting(unwrapped, to: prepared.draft.text)
-        else { return first }
-        return finish(reverted, for: request, prepared)
+        else { return (first.finishing, first.polished, verdict) }
+        let second = finish(reverted, for: request, prepared)
+        return (
+            second.finishing, second.polished,
+            meaningGuard.verdict(on: guardInput(second.polished, prepared))
+        )
     }
 
     /// What the passes before the model made of one request, under the steps and readings this engine was built with.

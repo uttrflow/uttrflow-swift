@@ -31,11 +31,17 @@ public struct RulesAlone: Sendable, Equatable {
         // Mostly data: the rules turn more words into digits or codes than remain as prose.
         let left = proseWordsLeft(after: request, steps: steps)
         guard left <= mostWords, count - left > left else { return false }
-        // A subject left in prose may have a verb to agree with, which only the model repairs.
+        // Prose left with a verb to agree with is the model's, which the rules cannot repair.
         return DestinationFormatter.standard(for: request.situation).grammar == .asSpoken
-            || !WordTokens.words(request.transcription.text, .display).contains {
-                FunctionWords.subjectPronouns.contains(Self.letters(String($0)))
-            }
+            || !mayOweAgreement(request.transcription.text)
+    }
+
+    /// A subject pronoun, or a form of "be" beside what may be a plural, can carry an agreement slip.
+    private func mayOweAgreement(_ text: String) -> Bool {
+        let words = WordTokens.words(text, .display).map { Self.letters(String($0)) }
+        if words.contains(where: FunctionWords.subjectPronouns.contains) { return true }
+        return words.contains(where: FunctionWords.beForms.contains)
+            && words.contains { $0.hasSuffix("s") && !FunctionWords.holds($0) }
     }
 
     /// The words the rules left as the speaker said them, since a digit run or a spelled code replaces its words.
