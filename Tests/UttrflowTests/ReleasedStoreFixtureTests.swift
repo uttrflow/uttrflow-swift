@@ -33,7 +33,9 @@ struct ReleasedStoreFixtureTests {
         let sample: String
     }
 
-    private static let releases = ["v26.0926.0", "v26.1013.0", "v26.1105.0", "v26.1106.0", "v26.1115.0"]
+    private static let releases = [
+        "v26.0926.0", "v26.1013.0", "v26.1105.0", "v26.1106.0", "v26.1115.0", "v26.1214.0",
+    ]
 
     /// Entries with no fixture yet; a new entry fails `everyEntryIsCoveredOrListed` until it is placed.
     private static let uncovered: Set<LocalStoreEntry> = [
@@ -153,12 +155,23 @@ struct ReleasedStoreFixtureTests {
             pausedUntil: Date(timeIntervalSinceReferenceDate: 811_800_000))
     )
 
+    /// `releasedSettings`, plus the choices a release was the first to write.
+    private static func settings(writtenBy release: String) -> Settings {
+        var settings = releasedSettings
+        if release == "v26.1214.0" {
+            settings.profile.correctsEnglish = false
+            settings.shortcuts.add(
+                HotkeyBinding(keyCode: 32, modifiers: [.control, .option]), to: .undoLastDictation)
+        }
+        return settings
+    }
+
     @Test("this build reads each released settings blob with every choice intact", arguments: Self.releases)
     func readsReleasedSettings(release: String) throws {
         let blob = try Data(contentsOf: Self.fixtures.appending(path: "\(release)/settings.v1.json"))
         let store = UserDefaultsSettingsStore(store: SavedBlob(blob: blob))
 
-        #expect(store.load() == Self.releasedSettings)
+        #expect(store.load() == Self.settings(writtenBy: release))
     }
 
     private static func open(
