@@ -143,7 +143,13 @@ private struct Writer {
                     (part.isWord || previous.isWord)
                     && previous.text.last.map(Self.isJoiningCharacter) == true
                     && part.text.first.map(Self.isJoiningCharacter) == true
-                if bothWords || wordBesideValue { text += " " }
+
+                let skipSpaceForNumberRef = previous.isWord
+                    && part.text.range(of: #"^[0-9]+$"#, options: .regularExpression) != nil
+                    && position + 1 < parts.count
+                    && ["!", "("].contains(parts[position + 1].text)
+
+                if bothWords || (wordBesideValue && !skipSpaceForNumberRef) { text += " " }
             }
             text += part.text
         }
