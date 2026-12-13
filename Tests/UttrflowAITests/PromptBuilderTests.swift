@@ -102,7 +102,7 @@ struct PromptBuilderTests {
     @Test("asks every destination for corrected English in the shared contract alone")
     func grammarRuleIsShared() {
         for destination in Destination.allCases {
-            let instructions = builder.instructions(for: destination)
+            let instructions = builder.instructions(for: destination, grammar: .repair)
             #expect(instructions.contains("fix broken English"), "\(destination)")
             #expect(instructions.contains("never a synonym"), "\(destination)")
             #expect(!builder.block(for: destination).rules.contains("grammar"), "\(destination)")

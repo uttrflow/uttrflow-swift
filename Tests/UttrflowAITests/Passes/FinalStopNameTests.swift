@@ -24,6 +24,6 @@ struct FinalStopNameTests {
     func leavesTheStopNameWhole() {
         let written = SpokenPunctuationPass(destination: .terminal)
             .apply(Draft(text: "echo alpha dash full stop")).text
-        #expect(!written.contains("-full") && !written.hasSuffix("stop"))
+        #expect(written == "echo alpha.")
     }
 }

@@ -1,9 +1,9 @@
 // Tests the clean-up scorer, runner, report and corpus hygiene.
 import Foundation
-import UttrflowAI
 import Synchronization
 import Testing
 
+@testable import UttrflowAI
 @testable import UttrflowCore
 @testable import UttrflowEval
 
@@ -708,7 +708,8 @@ struct CorpusIndependenceTests {
     func readsTheExamples() {
         let examples = PromptBuilder.standard.allWorkedExamples
         let shown = Set(
-            (PromptContract.examples + PromptBlocks.standard.values.flatMap(\.examples)).flatMap(\.sentences))
+            (PromptContract.examples + PromptContract.correctingExamples
+                + PromptBlocks.standard.values.flatMap(\.examples)).flatMap(\.sentences))
         #expect(
             Set(examples) == shown && examples.count == shown.count,
             "expected both halves of every block's examples")

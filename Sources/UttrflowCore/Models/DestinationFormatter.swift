@@ -230,8 +230,11 @@ public struct DestinationFormatter: Sendable, Equatable {
     /// The destination formatter under the app's preset, then the final stop and first letter the person fixed for the app.
     public static func standard(for situation: Situation) -> DestinationFormatter {
         let base = destinationDefault(for: situation)
-        // A recipient is a value in any app, however little the field reports about itself.
-        let kept = situation.intent.fieldRole == .recipient ? withGrammar(.asSpoken, base) : base
+        // Recipients, names, addresses and searches are values in any app, so a search box's label is read too.
+        let labelled = FieldRole(accessibilityRole: nil, isMultiline: nil, label: situation.app.fieldLabel)
+        let isValue =
+            [FieldRole.recipient, .name, .address].contains(situation.intent.fieldRole) || labelled == .search
+        let kept = isValue ? withGrammar(.asSpoken, base) : base
         return situation.punctuation.applied(to: situation.preset.applied(to: kept))
     }
 

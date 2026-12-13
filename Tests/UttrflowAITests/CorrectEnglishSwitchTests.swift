@@ -22,9 +22,27 @@ struct CorrectEnglishSwitchTests {
         #expect(resolved == expected)
     }
 
-    @Test("tells the model only when it is off", arguments: [true, false])
-    func prompt(correctsEnglish: Bool) {
-        let prompt = PromptBuilder.standard.userPrompt(for: request(correctsEnglish: correctsEnglish))
-        #expect(prompt.contains(PromptBuilder.uncorrectedLine) != correctsEnglish)
+    private func instructions(for request: TransformationRequest) async throws -> String? {
+        let model = FakeCleanupModel { _ in request.transcription.text }
+        let sut = GenerativeTextTransformer(kind: .foundationModels, model: model)
+        _ = try? await sut.transform(request)
+        return model.calls.first?.instructions
+    }
+
+    @Test("gives the correcting instructions only when it is on", arguments: [true, false])
+    func prompt(correctsEnglish: Bool) async throws {
+        let sent = try await instructions(for: request(correctsEnglish: correctsEnglish))
+        let builder = PromptBuilder.standard
+        let grammar: GrammarPolicy = correctsEnglish ? .repair : .asSpoken
+        #expect(sent == builder.instructions(for: .document, grammar: grammar))
+    }
+
+    @Test("romanised Hindi is sent the instructions that leave grammar alone")
+    func hindiIsNotCorrected() async throws {
+        let hindi = TransformationRequest(
+            transcription: Transcription(text: "acha main kal office aaunga"),
+            context: AppContext(bundleIdentifier: "com.apple.TextEdit"), profile: UserProfile())
+        let sent = try await instructions(for: hindi)
+        #expect(sent == PromptBuilder.standard.instructions(for: .document, grammar: .asSpoken))
     }
 }

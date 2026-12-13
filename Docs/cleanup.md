@@ -435,6 +435,11 @@ the bundle identifier costs no permission at all.
   model can rewrite around them, and "one of them" reaches the model already as "1" where
   the place writes numerals. After the model, `CleaningPipeline.afterModel` runs
   `SpokenPunctuationPass`, `CaretEchoPass` and `CaretCloserPass`, then the message's passes.
+- The contract has two wordings, chosen by the request's grammar policy. A request that keeps its
+  grammar as spoken (romanised Hindi, another language, a command line, a value field, or
+  correction switched off) is sent `PromptContract.text`; English prose under correction is sent
+  `PromptContract.correctingText` and its extra repair example. An instruction to correct must not
+  reach a request the guard will hold to the spoken words, since its repairs are then refused.
 - `PromptBuilder` gives the model its instructions in three layers, each a separate piece
   of data. The **contract** (`PromptContract`: one string and twelve worked examples) is the
   same everywhere: the goal, Tier 1 and the parts of Tier 2 the model does, the two
@@ -736,9 +741,9 @@ corpus (comma F1 against the rules, paired, 95% bootstrap):
   (precision 1.00, recall 0.25) and move a removed word's comma as the mark table above says.
   Commas placed from clause starts did not beat that; clause-start words alone do not justify
   adding a comma.
-- **The rules settle stops and question marks last.** `PauseStopPass`, `SentenceBoundaryPass` and
-  `TerminalStopPass` run after the model too, and are the floor whenever it declines or is not
-  installed. The model may also end a run-on sentence with a full stop or question mark.
+- **The rules settle stops and question marks last.** `SentenceBoundaryPass` and `TerminalStopPass`
+  run after the model too, and are the floor whenever it declines or is not installed.
+  `PauseStopPass` places stops from timed pauses before the model. The model may also end a run-on sentence with a full stop or question mark.
 
 **The rule-placement policy requires a pause.** A rule may add an internal comma or full stop
 only where the recogniser's word timings establish a pause and the boundary evidence permits

@@ -124,8 +124,12 @@ extension SpokenPunctuationPass {
         guard !needsBefore || position > 0, !needsAfter || after < live.count else { return false }
         let fuses =
             kind == .joining && mark.count == 1 && mark.first.map { !MarkSpacing.spacesJoin($0) } == true
-        // A stop's name ending the text is left for the stop, not fused on as the next word.
-        guard !fuses || !Self.namesFinalStop(at: after, in: live, of: draft) else { return false }
+        // A stop's name ending the text is not the next word: this name is read and dropped, and the stop written.
+        if fuses, Self.namesFinalStop(at: after, in: live, of: draft) {
+            for index in live[position..<after] { draft.remove(at: index, by: Self.id) }
+            live.removeSubrange(position..<after)
+            return true
+        }
         if kind == .standalone {
             draft.replace(at: live[position], with: mark, by: Self.id)
             for index in live[(position + 1)..<after] { draft.remove(at: index, by: Self.id) }

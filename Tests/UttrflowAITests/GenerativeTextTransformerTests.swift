@@ -50,7 +50,9 @@ struct GenerativeTextTransformerTests {
 
         _ = try await sut.transform(request("the room is booked do you need a projector"))
 
-        #expect(model.calls.first?.instructions == PromptBuilder.standard.instructions(for: .plain))
+        #expect(
+            model.calls.first?.instructions
+                == PromptBuilder.standard.instructions(for: .plain, grammar: .repair))
         #expect(model.calls.first?.text == "Spoken: \"the room is booked do you need a projector\"")
         #expect(model.calls.first?.kind == .foundationModels)
     }

@@ -48,7 +48,11 @@ public struct GenerativeTextTransformer: TextTransformationEngine {
 
     /// Hands the model the instructions for where the words are going, plain text's when that is not known.
     public func warm(for situation: Situation?) async {
-        await model.warm(instructions: prompts.instructions(for: situation?.destination ?? .plain))
+        // The words are not heard yet, so the place's own policy is the one warmed.
+        let formatter = situation.map(DestinationFormatter.standard(for:)) ?? .standard(for: .plain)
+        await model.warm(
+            instructions: prompts.instructions(
+                for: situation?.destination ?? .plain, grammar: formatter.grammar))
     }
 
     /// Reserves the warm slot for the last piece after earlier model requests have consumed theirs.
@@ -171,8 +175,10 @@ public struct GenerativeTextTransformer: TextTransformationEngine {
         try await model.rewrite(
             prompts.userPrompt(
                 for: request, spoken: prepared.draft.text, doubtful: prepared.readings,
-                preserving: steps.switchedOff, grammar: prepared.grammar),
-            prompt: prompts.conversation(for: request.situation.destination), kind: kind
+                preserving: steps.switchedOff),
+            prompt: prompts.conversation(
+                for: request.situation.destination, grammar: prepared.grammar),
+            kind: kind
         )
     }
 
