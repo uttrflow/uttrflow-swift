@@ -3,6 +3,9 @@
 Thank you for looking. This is a small project, so the process is deliberately
 short.
 
+Try it first: [download Uttrflow](https://github.com/uttrflow/releases/releases/latest/download/Uttrflow.dmg).
+If it's useful, a star helps others find it.
+
 ## You do not need anything of ours to work on this
 
 **No account, no API key, no access to any server of ours.** The app runs entirely on your
