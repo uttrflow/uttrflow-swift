@@ -17,6 +17,7 @@ pkg="$test_root/pkg"
 mkdir -p "$pkg/Scripts" "$pkg/.build/artifacts/sparkle/Sparkle/bin"
 cp "$repo_root/Scripts/publish.sh" "$pkg/Scripts/publish.sh"
 cp "$repo_root/Scripts/appcast.py" "$pkg/Scripts/appcast.py"
+cp "$repo_root/Scripts/homebrew_cask.py" "$pkg/Scripts/homebrew_cask.py"
 cp "$repo_root/Scripts/update_feed_gate.py" "$pkg/Scripts/update_feed_gate.py"
 cp "$repo_root/Scripts/crash_reporting_gate.py" "$pkg/Scripts/crash_reporting_gate.py"
 chmod +x "$pkg/Scripts/publish.sh"
@@ -72,6 +73,27 @@ git -C "$downloads_seed" commit -qm seed
 git init -q --bare -b main "$downloads_bare"
 git -C "$downloads_seed" remote add origin "$downloads_bare"
 git -C "$downloads_seed" push -q origin main
+
+# The Homebrew tap publish.sh updates last, as a real local repository too.
+tap_bare="$test_root/tap.git"
+tap_seed="$test_root/tap-seed"
+git init -q -b main "$tap_seed"
+git -C "$tap_seed" config user.email "publish-test@example.invalid"
+git -C "$tap_seed" config user.name "Publish Test"
+mkdir "$tap_seed/Casks"
+cat > "$tap_seed/Casks/uttrflow.rb" <<'EOF'
+cask "uttrflow" do
+  version "1.0.0"
+  sha256 "0000000000000000000000000000000000000000000000000000000000000000"
+
+  url "https://github.com/uttrflow/releases/releases/download/v#{version}/Uttrflow.dmg"
+end
+EOF
+git -C "$tap_seed" add Casks/uttrflow.rb
+git -C "$tap_seed" commit -qm seed
+git init -q --bare -b main "$tap_bare"
+git -C "$tap_seed" remote add origin "$tap_bare"
+git -C "$tap_seed" push -q origin main
 
 # ---------------------------------------------------------------------------
 # Fakes for every external tool publish.sh shells out to that would otherwise touch the
@@ -175,7 +197,11 @@ case "\$1 \$2" in
         ;;
     "repo clone")
         dest="\$4"
+        [[ "\$3" == "test/tap" ]] && downloads="$tap_bare"
         git clone --quiet --depth 1 "\$downloads" "\$dest"
+        ;;
+    "api user")
+        echo "no-reply@example.invalid"
         ;;
     *)
         echo "fake gh: unhandled \$*" >&2
@@ -187,6 +213,7 @@ chmod +x "$fake_bin/gh"
 
 export PATH="$fake_bin:$PATH"
 export UTTRFLOW_DOWNLOADS_REPO="test/releases"
+export UTTRFLOW_TAP_REPO="test/tap"
 export SENTRY_DSN="synthetic-environment-dsn"
 
 for dsn in absent empty space tab newline mixed; do
@@ -262,6 +289,23 @@ if ! grep -Fq 'with different assets' "$run_log_drift"; then
 fi
 cp "$test_root/image.orig" "$image"
 
+# ---------------------------------------------------------------------------
+# Run 1c: the feed push works and the tap push fails, which must say Homebrew is behind.
+# ---------------------------------------------------------------------------
+chmod -R a-w "$tap_bare"
+run_log_tap="$test_root/run-tap.log"
+if "$pkg/Scripts/publish.sh" "$image" > "$run_log_tap" 2>&1; then
+    echo "error: a failed tap push was reported as a finished publish" >&2
+    cat "$run_log_tap" >&2
+    exit 1
+fi
+if ! grep -Fq 'Homebrew still installs the previous version' "$run_log_tap"; then
+    echo "error: the failed tap push did not say Homebrew is behind" >&2
+    cat "$run_log_tap" >&2
+    exit 1
+fi
+chmod -R u+w "$tap_bare"
+
 # The archive is rebuilt with the same size and different bytes, as a re-signed build would be.
 printf 'NOT a real binary, never executed\n' > "$app_src/fixture"
 
@@ -305,6 +349,39 @@ published_signature="fake-$(shasum -a 256 "$gh_state/files-v2026.9.14/Uttrflow.z
 if ! grep -Fq "$published_signature" "$verify_clone/appcast.xml"; then
     echo "error: the appcast signature is not the signature of the published archive" >&2
     cat "$verify_clone/appcast.xml" >&2
+    exit 1
+fi
+
+# ---------------------------------------------------------------------------
+# The tap must name the resumed version and the uploaded image, under the no-reply address.
+# ---------------------------------------------------------------------------
+tap_clone="$test_root/tap-clone"
+git clone --quiet "$tap_bare" "$tap_clone"
+published_digest="$(shasum -a 256 "$gh_state/files-v2026.9.14/Uttrflow.dmg" | cut -d' ' -f1)"
+if ! grep -Fq 'version "2026.9.14"' "$tap_clone/Casks/uttrflow.rb" \
+    || ! grep -Fq "sha256 \"$published_digest\"" "$tap_clone/Casks/uttrflow.rb"; then
+    echo "error: the cask does not name the published version and image" >&2
+    cat "$tap_clone/Casks/uttrflow.rb" >&2
+    exit 1
+fi
+if [[ "$(git -C "$tap_clone" log -1 --format=%ae)" != "no-reply@example.invalid" ]]; then
+    echo "error: the tap commit does not use the account's no-reply address" >&2
+    exit 1
+fi
+
+# ---------------------------------------------------------------------------
+# A release candidate, and a publish to another repository, both leave the tap alone.
+# ---------------------------------------------------------------------------
+tap_head="$(git -C "$tap_bare" rev-parse main)"
+run_log_rc="$test_root/run-rc.log"
+GITHUB_REF_NAME="v2026.9.14-rc.1" "$pkg/Scripts/publish.sh" "$image" > "$run_log_rc" 2>&1 \
+    || { echo "error: the release candidate did not publish" >&2; cat "$run_log_rc" >&2; exit 1; }
+run_log_elsewhere="$test_root/run-elsewhere.log"
+env -u UTTRFLOW_TAP_REPO "$pkg/Scripts/publish.sh" "$image" > "$run_log_elsewhere" 2>&1 \
+    || { echo "error: the publish without a tap did not finish" >&2; cat "$run_log_elsewhere" >&2; exit 1; }
+if grep -Fq 'Pointing the Homebrew cask' "$run_log_rc" "$run_log_elsewhere" \
+    || [[ "$(git -C "$tap_bare" rev-parse main)" != "$tap_head" ]]; then
+    echo "error: a release candidate or another repository's publish moved the tap" >&2
     exit 1
 fi
 

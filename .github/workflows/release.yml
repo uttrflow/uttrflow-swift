@@ -35,7 +35,8 @@
 #   SPARKLE_PRIVATE_KEY     the base64 EdDSA private half, from `generate_keys -x`. Without
 #                             it the archive cannot be signed and installed copies would
 #                             refuse the update.
-#   RELEASES_TOKEN          a PAT with contents:write on uttrflow/releases. The built-in
+#   RELEASES_TOKEN          a PAT with contents:write on uttrflow/releases and
+#                             uttrflow/homebrew-tap. The built-in
 #                             GITHUB_TOKEN cannot write to another repository, which is the
 #                             whole reason downloads live in one.
 name: Release
