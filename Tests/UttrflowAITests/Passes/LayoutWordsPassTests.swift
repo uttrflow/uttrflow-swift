@@ -238,24 +238,6 @@ struct LayoutWordsPassTests {
         #expect(cleaned(input, by: sut) == input)
     }
 
-    @Test(
-        "lists three or more numbered items each introduced with is",
-        .bug(id: 8464),
-        arguments: [
-            (
-                "I want to finish three things number one is call the bank number two is book the venue number three is send the invites",
-                "I want to finish three things\n1. call the bank\n2. book the venue\n3. send the invites"
-            ),
-            (
-                "Here is the plan. Number 1 is call the bank. Number 2 is book the venue. Number 3 is send the invites.",
-                "Here is the plan.\n1. call the bank.\n2. book the venue.\n3. send the invites."
-            ),
-        ]
-    )
-    func listsItemsIntroducedByACopula(input: String, expected: String) {
-        #expect(cleaned(input, by: sut) == expected)
-    }
-
     /// Issue 254: with no lookback to ask, a phrase opening its sentence is an item only if the speaker set it off.
     @Test(
         "reads a phrase opening its sentence as layout only when a mark sets it off",

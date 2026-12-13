@@ -600,6 +600,7 @@ enum PieceJoiner {
         where steps.runs(.selfCorrection) && restate(&draft, at: starts[opening], in: &live) {
             absorbed.insert(opening)
         }
+        if formatter.layout.contains(.lists) { LayoutWordsPass.layOutCopulaSeries(&draft) }
         let items = formatter.layout.contains(.lists) ? listItems(in: draft, starts: starts) : []
         for listItem in items {
             if let mark = itemise(&draft, listItem, starts: starts) {
@@ -907,7 +908,8 @@ enum PieceJoiner {
     private static func sequence(
         _ draft: Draft, _ live: [Int], at word: Int, starts: [Int], counted: [Int: Set<Int>]
     ) -> (value: Int, kind: SequenceKind, length: Int)? {
-        guard let position = livePosition(of: word, in: live) else { return nil }
+        // A mark already laid out is no spoken sequence word.
+        guard let position = livePosition(of: word, in: live), !draft.words[word].isLayoutMark else { return nil }
         var length = 0
         if position + 1 < live.count, Self.prefixes.contains(draft.shape(at: live[position]).key) {
             length = 1

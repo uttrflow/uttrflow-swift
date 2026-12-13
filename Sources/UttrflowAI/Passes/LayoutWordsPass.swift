@@ -15,7 +15,6 @@ public struct LayoutWordsPass: PieceCleaningPass {
     private let readsWholeText: Bool
 
     /// The word that opens a numbered item. It has no row in `SpokenCommands.layout` because the number after it picks the mark.
-    static let numbering = "number"
 
     public init(
         layout: LayoutPolicy = [.paragraphs, .lists], insertionPoint: InsertionPoint = .unknown,
@@ -374,22 +373,6 @@ public struct LayoutWordsPass: PieceCleaningPass {
         return LexicalClass.tag(at: range.lowerBound, in: context) != .verb
     }
 
-    /// Whether a numbered item opens at `position` and the item after it is said later, so the words are a list.
-    static func opensList(at position: Int, in live: [Int], of draft: Draft) -> Bool {
-        guard let value = itemValue(at: position, in: live, of: draft), value < Int.max else { return false }
-        return live.indices.contains { $0 > position && itemValue(at: $0, in: live, of: draft) == value + 1 }
-    }
-
-    /// The number of the item "number" opens at `position`, or nil where no item opens.
-    private static func itemValue(at position: Int, in live: [Int], of draft: Draft) -> Int? {
-        guard live.indices.contains(position), draft.shape(at: live[position]).key == Self.numbering,
-            position + 1 < live.count
-        else {
-            return nil
-        }
-        return Self.itemNumber(at: position + 1, in: live, of: draft)?.value
-    }
-
     /// A one-line field takes a spoken list too, written with separators instead of marks.
     private var allowsLists: Bool { layout.contains(.lists) || layout.contains(.singleLine) }
 
@@ -425,63 +408,5 @@ public struct LayoutWordsPass: PieceCleaningPass {
         live[position..<position + count].dropLast().contains {
             WordShape(draft.words[$0].heard).endsSentence
         }
-    }
-
-    /// The item number, spoken or already a numeral, and how many words it took. A number said straight before a copula or an auxiliary is the subject of a clause, not a marker. See `Docs/cleanup.md`.
-    static func itemNumber(
-        at position: Int, in live: [Int], of draft: Draft
-    ) -> (value: Int, count: Int)? {
-        // A mark an earlier run wrote is a laid-out item, not a numeral said after "number".
-        guard live.indices.contains(position), !draft.words[live[position]].isLayoutMark else { return nil }
-        guard let number = spokenNumber(at: position, in: live, of: draft) else { return nil }
-        let next = position + number.count
-        guard live.indices.contains(next), predicateOpeners.contains(draft.shape(at: live[next]).key) else {
-            return number
-        }
-        // "is" only introduces the item inside a long enough series, and then belongs to the marker.
-        guard draft.shape(at: live[next]).key == copula, isInSeries(number.value, in: live, of: draft) else {
-            return nil
-        }
-        return (number.value, number.count + 1)
-    }
-
-    /// The copula a speaker may put between the number of an item and the item itself.
-    private static let copula = "is"
-
-    /// The fewest consecutive items from one that show a number said before "is" opens an item, not a clause.
-    private static let shortestCopulaSeries = 3
-
-    /// Whether `value` belongs to an unbroken series of numbered items counted from one.
-    private static func isInSeries(_ value: Int, in live: [Int], of draft: Draft) -> Bool {
-        let spoken = live.indices.dropLast().compactMap { position -> Int? in
-            guard draft.shape(at: live[position]).key == numbering else { return nil }
-            return spokenNumber(at: position + 1, in: live, of: draft)?.value
-        }
-        // An item already laid out keeps its place in the series.
-        let written = live.compactMap { index -> Int? in
-            guard draft.words[index].isListMark else { return nil }
-            return Int(draft.words[index].text.filter(\.isNumber))
-        }
-        let values = Set(spoken + written)
-        var last = 0
-        while values.contains(last + 1) { last += 1 }
-        return last >= shortestCopulaSeries && (1...last).contains(value)
-    }
-
-    /// Auxiliaries that open the predicate of a clause; "do" and "have" are left out since a list item can open on them as a command.
-    static let predicateOpeners = FunctionWords.auxiliaries.subtracting(["do", "have"])
-
-    private static func spokenNumber(
-        at position: Int, in live: [Int], of draft: Draft
-    ) -> (value: Int, count: Int)? {
-        guard live.indices.contains(position) else { return nil }
-        let key = draft.shape(at: live[position]).key
-        if let digits = NumberWords.digits(key) {
-            guard let value = Int(digits), value > 0 else { return nil }
-            return (value, 1)
-        }
-        let keys = live[draft.sentenceRun(from: position, in: live)].map { draft.shape(at: $0).key }
-        guard let spoken = NumberWords.cardinal(keys[...]), spoken.value > 0 else { return nil }
-        return spoken
     }
 }
