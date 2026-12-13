@@ -74,11 +74,17 @@ extension MeaningPreservationGuard {
                     change.kept.lowerBound > 0
                 else { return false }
                 // Only a clause already complete, "very simple should", lacks a subject for the modal.
-                let before = alignment.kept[..<change.kept.lowerBound].map(\.lookup)
-                return heard[change.kept.lowerBound - 1] == .adjective
-                    // Opening a sentence, "that" points rather than relates.
-                    && !before.dropFirst().contains { ["who", "which", "that"].contains($0) }
+                let end = change.kept.lowerBound
+                return heard[end - 1] == .adjective
+                    && !(1..<end).contains { relates(at: $0, in: alignment.kept, tagged: heard) }
             })
+    }
+
+    /// Whether the word opens a relative clause: "who" or "which", or "that" straight after what it describes.
+    private static func relates(at index: Int, in words: [GrammarToken], tagged tags: [NLTag?]) -> Bool {
+        let word = words[index].lookup
+        return word == "who" || word == "which"
+            || word == "that" && (tags[index - 1] == .noun || tags[index - 1] == .pronoun)
     }
 
     /// Whether the words hold Hindi written in Latin letters, whose grammar is never corrected as English.
