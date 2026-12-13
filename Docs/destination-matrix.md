@@ -8,7 +8,7 @@ from the destination's primary field, and then needs 8 cases; any other is liste
 
 | Destination | primary | one-line | search | recipient | subject |
 |---|---|---|---|---|---|
-| document | 156 | 8 | 8 | 0, none shipped | 0, none shipped |
+| document | 157 | 8 | 8 | 0, none shipped | 0, none shipped |
 | spreadsheet | 8 | 0, none shipped | 8 | 0, none shipped | 0, none shipped |
 | sqlEditor | 61 | 8 | 8 | 0, none shipped | 0, none shipped |
 | codeEditor | 196 | 8 | 8 | 0, none shipped | 0, none shipped |
