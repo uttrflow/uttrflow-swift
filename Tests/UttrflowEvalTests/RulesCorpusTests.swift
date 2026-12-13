@@ -178,7 +178,7 @@ struct RulesCorpusTests {
 
     @Test("covers every grammar case in the leave-alone list, so a new slip cannot skip the floor")
     func grammarCasesAreAllHeld() {
-        #expect(EvaluationCorpus.cases(in: .grammar).count == 34)
+        #expect(EvaluationCorpus.cases(in: .grammar).count == 39)
     }
 
     @Test("writes every second-language case as spoken, with no article, preposition or tense repaired")

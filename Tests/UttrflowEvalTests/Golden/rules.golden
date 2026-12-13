@@ -46,6 +46,11 @@ bare-subdomain-message	docs.example.org
 bare-url	https://example.com
 bare-www-host	www.example.com
 bec1	I stayed home because it was raining.
+broken-chat-past-tense	Yesterday I go to office and my manager he told me the report is not send yet
+broken-plain-article	We should use new server to kind of handle the load.
+broken-plain-filler-like	The colour of the buttons is like very dull and we should be changing it.
+broken-plain-run-on	The new design has to be very simple should follow the old layout and so on.
+broken-terminal-prose	can you fixes the failing test and telling me why it was broke
 but1	I wanted to come. But my train was cancelled.
 calendar-title-keeps-question-mark	Should we move the dentist appointment to 11:30?
 capital-after-a-stop-following-a-negative-number	It dropped to -12. Overnight it snowed heavily.

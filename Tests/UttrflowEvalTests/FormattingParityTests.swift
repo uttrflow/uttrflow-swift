@@ -32,6 +32,8 @@ struct FormattingParityTests {
         "probe-protocol-names",
         // An operating system's spelled name and its number, "mac os fourteen", stay as heard.
         "probe-bug-title",
+        // A list said in ordinals and a correction before a counted noun are laid out only by the model path.
+        "fmt-list-first-second-third", "fmt-correction-actually", "fmt-list-numbered-spoken",
     ]
 
     /// Cases tagged with a class only the model writes, which the rules are not asked to match.
@@ -87,9 +89,7 @@ struct FormattingParityTests {
     }
 
     /// Neither path lays these out.
-    static let failOnBothPaths: Set<String> = [
-        "fmt-list-numbered-spoken", "fmt-list-first-second-third",
-    ]
+    static let failOnBothPaths: Set<String> = []
 
     @Test("keeps the cases neither path passes in view, so a lost finish cannot hide")
     func failOnBothPathsStayVisible() async throws {
