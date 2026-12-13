@@ -9,7 +9,7 @@ extension MeaningPreservationGuard {
         let prepared = await ModelDraft(request, steps: .default, doubtful: .standard)
         return verdict(
             draft: prepared.draft, rewritten: expected, offering: prepared.readings,
-            layout: prepared.formatter.layout, grammar: prepared.formatter.grammar,
+            layout: prepared.formatter.layout, grammar: prepared.grammar,
             grants: prepared.pipeline.grants)
     }
 }

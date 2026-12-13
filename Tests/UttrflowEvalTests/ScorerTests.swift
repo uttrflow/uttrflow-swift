@@ -1,9 +1,9 @@
 // Tests the clean-up scorer, runner, report and corpus hygiene.
 import Foundation
-import UttrflowAI
 import Synchronization
 import Testing
 
+@testable import UttrflowAI
 @testable import UttrflowCore
 @testable import UttrflowEval
 
@@ -708,7 +708,8 @@ struct CorpusIndependenceTests {
     func readsTheExamples() {
         let examples = PromptBuilder.standard.allWorkedExamples
         let shown = Set(
-            (PromptContract.examples + PromptBlocks.standard.values.flatMap(\.examples)).flatMap(\.sentences))
+            (PromptContract.examples + PromptContract.correctingExamples
+                + PromptBlocks.standard.values.flatMap(\.examples)).flatMap(\.sentences))
         #expect(
             Set(examples) == shown && examples.count == shown.count,
             "expected both halves of every block's examples")
@@ -756,9 +757,9 @@ struct GrammarRepairTests {
         #expect(!score.passed, "\(testCase.id) passes with the slip left in")
     }
 
-    @Test("counts twenty-four grammar cases as asking for a repair, so the check above is not vacuous")
+    @Test("counts twenty-nine grammar cases as asking for a repair, so the check above is not vacuous")
     func repairCasesAreCounted() {
-        #expect(EvaluationCorpus.cases(in: .grammar).filter(Self.asksForARepair).count == 24)
+        #expect(EvaluationCorpus.cases(in: .grammar).filter(Self.asksForARepair).count == 29)
     }
 
     @Test(

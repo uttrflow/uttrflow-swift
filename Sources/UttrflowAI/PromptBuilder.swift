@@ -14,6 +14,19 @@ public struct PromptBuilder: Sendable, Equatable {
     /// The most characters of preceding text quoted to the model.
     public static let caretLimit = 120
 
+    /// The shared rules and examples for one grammar policy.
+    struct Wording: Sendable, Equatable {
+        let contract: String
+        let examples: [WorkedExample]
+
+        /// The wording for English prose with correction on.
+        static let correcting = Wording(
+            contract: PromptContract.correctingText, examples: PromptContract.correctingExamples)
+    }
+
+    /// What a repairing request is shown in place of `contract` and `contractExamples`.
+    let correcting: Wording
+
     /// The rules every destination shares.
     public let contract: String
     /// The examples every destination is shown, ahead of its block's own.
@@ -21,6 +34,17 @@ public struct PromptBuilder: Sendable, Equatable {
     public let blocks: [PromptBlockID: PromptBlock]
 
     public init(contract: String, contractExamples: [WorkedExample], blocks: [PromptBlockID: PromptBlock]) {
+        // A prompt given one wording shows it under either policy.
+        self.init(
+            contract: contract, contractExamples: contractExamples, blocks: blocks,
+            correcting: Wording(contract: contract, examples: contractExamples))
+    }
+
+    init(
+        contract: String, contractExamples: [WorkedExample], blocks: [PromptBlockID: PromptBlock],
+        correcting: Wording
+    ) {
+        self.correcting = correcting
         self.contract = contract
         self.contractExamples = contractExamples
         self.blocks = blocks
@@ -29,7 +53,7 @@ public struct PromptBuilder: Sendable, Equatable {
     /// The shipping prompt.
     public static let standard = PromptBuilder(
         contract: PromptContract.text, contractExamples: PromptContract.examples,
-        blocks: PromptBlocks.standard)
+        blocks: PromptBlocks.standard, correcting: .correcting)
 
     // MARK: Instructions
 
@@ -40,30 +64,38 @@ public struct PromptBuilder: Sendable, Equatable {
     }
 
     /// The contract, the destination's style rules, then the shared and the destination's examples.
-    public func instructions(for destination: Destination) -> String {
-        conversation(for: destination).instructions
+    public func instructions(for destination: Destination, grammar: GrammarPolicy = .asSpoken) -> String {
+        conversation(for: destination, grammar: grammar).instructions
     }
 
     /// The same contract, rules and examples, with the examples kept apart so a chat model can be shown them as turns.
-    public func conversation(for destination: Destination) -> ModelPrompt {
+    public func conversation(for destination: Destination, grammar: GrammarPolicy = .asSpoken) -> ModelPrompt
+    {
         let block = block(for: destination)
+        let wording =
+            grammar == .repair ? correcting : Wording(contract: contract, examples: contractExamples)
         return ModelPrompt(
-            rules: [contract, block.rules].joined(separator: "\n\n"),
-            examples: contractExamples + block.examples)
+            rules: [wording.contract, block.rules].joined(separator: "\n\n"),
+            examples: wording.examples + block.examples)
     }
 
     /// Every sentence the model is shown for a destination, so a test can prove the corpus reuses none of them.
     public func workedExamples(for destination: Destination) -> [String] {
-        (contractExamples + block(for: destination).examples).flatMap(\.sentences)
+        (everyContractExample + block(for: destination).examples).flatMap(\.sentences)
     }
 
     /// Every sentence any destination is shown, each once.
     public var allWorkedExamples: [String] {
         var seen: Set<String> = []
         return
-            (contractExamples + blocks.values.sorted { $0.id.rawValue < $1.id.rawValue }.flatMap(\.examples))
+            (everyContractExample
+            + blocks.values.sorted { $0.id.rawValue < $1.id.rawValue }.flatMap(\.examples))
             .flatMap(\.sentences)
             .filter { seen.insert($0).inserted }
+    }
+
+    private var everyContractExample: [WorkedExample] {
+        contractExamples + correcting.examples.filter { !contractExamples.contains($0) }
     }
 
     // MARK: The user prompt

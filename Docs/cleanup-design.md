@@ -137,11 +137,11 @@ The eight shipped values (`DestinationFormatter.registry`):
 | Destination | First word | Terminal stop | Layout | Grammar | Numbers | Digits |
 |---|---|---|---|---|---|---|
 | document | from caret | always | paragraphs, lists | repair | numerals ≥10 | 12,000 |
-| spreadsheet | as spoken | never | single line | as spoken | always numerals | 12,000 |
-| sqlEditor | from caret | always | preserve newlines | as spoken | always numerals | 12000 |
-| codeEditor | from caret | never in code, always in a comment | preserve newlines | as spoken | always numerals | 12000 |
-| terminal | as spoken | never | single line | as spoken | always numerals | 12000 |
-| messaging | from caret | off for ≤2 sentences | paragraphs | as spoken | numerals ≥10 | 12,000 |
+| spreadsheet | as spoken | never | single line | repair | always numerals | 12,000 |
+| sqlEditor | from caret | always | preserve newlines | repair | always numerals | 12000 |
+| codeEditor | from caret | never in code, always in a comment | preserve newlines | repair | always numerals | 12000 |
+| terminal | as spoken | never | single line | repair | always numerals | 12000 |
+| messaging | from caret | off for ≤2 sentences | paragraphs | repair | numerals ≥10 | 12,000 |
 | email | from caret | always | paragraphs, lists | repair | numerals ≥10 | 12,000 |
 | plain | from caret | always | paragraphs, lists | repair | numerals ≥10 | 12,000 |
 
@@ -272,8 +272,8 @@ or adds or removes an article or a preposition; it never changes which content w
 are present or their order.** The guard enforces exactly that: every content word in the
 draft must survive in the output, in order, and the function words changed are capped per
 sentence. Dialect and deliberate informality are not slips — "gonna", "ain't", "me and him
-went" stay — and the formatter's `GrammarPolicy` decides how much grammar a place wants: a
-document gets the repair, a message keeps "he don't" if that is how the speaker talks.
+went" stay — and the `GrammarPolicy` decides whether words are corrected at all: sentences are
+everywhere, a command or a value field keeps what was said.
 Grammar has its own corpus category (`grammar`), so the bake-off shows per destination
 whether the repair helped or overreached.
 

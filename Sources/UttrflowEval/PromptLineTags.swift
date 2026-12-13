@@ -55,6 +55,10 @@ public enum PromptLineTags {
         PromptLineTag(
             nil, "- place commas, fix capitalisation",
             .repairsWords([.commas, .capitalisationAndTokens])),
+        PromptLineTag(nil, "- fix broken English", .repairsWords([])),
+        PromptLineTag(
+            nil, "- split run-on speech",
+            .repairsWords([.sentenceBoundaries, .commas, .capitalisationAndTokens])),
         PromptLineTag(nil, "- keep every other word said", .keepsWords),
         PromptLineTag(nil, "- keep technical terms and units", .formats([.capitalisationAndTokens])),
         PromptLineTag(nil, "- Write only English in the Latin alphabet", .formats([.hinglish])),
@@ -64,8 +68,7 @@ public enum PromptLineTags {
         PromptLineTag(
             "document", "- full sentences; keep the breaks",
             .formats([.sentenceBoundaries, .paragraphs, .lists])),
-        PromptLineTag("document", "- fix a grammar slip", .repairsWords([])),
-        PromptLineTag("document", "- change a word's form", .keepsWords),
+        PromptLineTag("document", "- write whole sentences", .formats([.sentenceBoundaries])),
 
         PromptLineTag(
             "spreadsheet", "- one line for one cell", .formats([.perDestination, .sentenceBoundaries])),
@@ -89,8 +92,6 @@ public enum PromptLineTags {
 
         PromptLineTag("email", "- leave a greeting paragraph", .formats([.perDestination, .commas])),
         PromptLineTag("email", "- at the end only", .formats([.perDestination])),
-        PromptLineTag("email", "- fix a grammar slip", .repairsWords([])),
-        PromptLineTag("email", "- change a word's form", .keepsWords),
 
         PromptLineTag("plain", "- an exclamation mark only", .formats([.sentenceBoundaries])),
         PromptLineTag("plain", "- keep every line break", .formats([.paragraphs])),

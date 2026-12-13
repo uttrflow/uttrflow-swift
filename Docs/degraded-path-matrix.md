@@ -12,21 +12,21 @@ below the floor fails the test.
 
 | Off | Cases | Passed | Invented | Deleted | Lost | Broke shape | Below floor |
 |---|---|---|---|---|---|---|---|
-| none (default) | 1636 | 1536 | 39 | 9 | 14 | 67 | 0 |
-| recogniser-bias | 1636 | 1532 | 39 | 9 | 14 | 71 | 0 |
-| evidence-capture | 1636 | 1534 | 39 | 9 | 14 | 69 | 0 |
-| candidate-generation | 1636 | 1534 | 39 | 9 | 14 | 69 | 0 |
-| scoring | 1636 | 1534 | 39 | 9 | 14 | 69 | 0 |
-| override-gate | 1636 | 1534 | 39 | 9 | 14 | 69 | 0 |
-| formatting | 1636 | 683 | 179 | 10 | 325 | 815 | 0 |
-| recogniser-bias + evidence-capture | 1636 | 1530 | 39 | 9 | 14 | 73 | 0 |
-| evidence-capture + candidate-generation | 1636 | 1534 | 39 | 9 | 14 | 69 | 0 |
-| evidence-capture + scoring | 1636 | 1534 | 39 | 9 | 14 | 69 | 0 |
-| candidate-generation + scoring | 1636 | 1534 | 39 | 9 | 14 | 69 | 0 |
-| candidate-generation + override-gate | 1636 | 1534 | 39 | 9 | 14 | 69 | 0 |
-| scoring + override-gate | 1636 | 1534 | 39 | 9 | 14 | 69 | 0 |
-| recogniser-bias + formatting | 1636 | 683 | 179 | 10 | 325 | 815 | 0 |
-| override-gate + formatting | 1636 | 683 | 179 | 10 | 325 | 815 | 0 |
+| none (default) | 1641 | 1536 | 43 | 12 | 16 | 71 | 0 |
+| recogniser-bias | 1641 | 1532 | 43 | 12 | 16 | 75 | 0 |
+| evidence-capture | 1641 | 1534 | 43 | 12 | 16 | 73 | 0 |
+| candidate-generation | 1641 | 1534 | 43 | 12 | 16 | 73 | 0 |
+| scoring | 1641 | 1534 | 43 | 12 | 16 | 73 | 0 |
+| override-gate | 1641 | 1534 | 43 | 12 | 16 | 73 | 0 |
+| formatting | 1641 | 683 | 183 | 13 | 327 | 826 | 0 |
+| recogniser-bias + evidence-capture | 1641 | 1530 | 43 | 12 | 16 | 77 | 0 |
+| evidence-capture + candidate-generation | 1641 | 1534 | 43 | 12 | 16 | 73 | 0 |
+| evidence-capture + scoring | 1641 | 1534 | 43 | 12 | 16 | 73 | 0 |
+| candidate-generation + scoring | 1641 | 1534 | 43 | 12 | 16 | 73 | 0 |
+| candidate-generation + override-gate | 1641 | 1534 | 43 | 12 | 16 | 73 | 0 |
+| scoring + override-gate | 1641 | 1534 | 43 | 12 | 16 | 73 | 0 |
+| recogniser-bias + formatting | 1641 | 683 | 183 | 13 | 327 | 826 | 0 |
+| override-gate + formatting | 1641 | 683 | 183 | 13 | 327 | 826 | 0 |
 
 ## Each layer's marginal contribution
 
@@ -34,20 +34,20 @@ Each degraded path paired against the default set over the same cases, as the ch
 
 | Off | Failed cases (pp) | Interval | MDC | Meaning errors (pp) | Interval | MDC | False overrides | Verdict |
 |---|---|---|---|---|---|---|---|---|
-| recogniser-bias | +0.24 | [+0.06, +0.49] | +0.34 | 0.00 | [0.00, 0.00] | 0.00 | 0 (0.00) | keep |
-| evidence-capture | +0.12 | [0.00, +0.31] | +0.24 | 0.00 | [0.00, 0.00] | 0.00 | 0 (0.00) | remove |
-| candidate-generation | +0.12 | [0.00, +0.31] | +0.24 | 0.00 | [0.00, 0.00] | 0.00 | 0 (0.00) | remove |
-| scoring | +0.12 | [0.00, +0.31] | +0.24 | 0.00 | [0.00, 0.00] | 0.00 | 0 (0.00) | remove |
-| override-gate | +0.12 | [0.00, +0.31] | +0.24 | 0.00 | [0.00, 0.00] | 0.00 | 0 (0.00) | remove |
-| formatting | +52.14 | [+49.75, +54.52] | +3.48 | +3.48 | [+2.98, +4.06] | +0.76 | 3 (+0.18) | keep |
+| recogniser-bias | +0.24 | [+0.06, +0.49] | +0.32 | 0.00 | [0.00, 0.00] | 0.00 | 0 (0.00) | keep |
+| evidence-capture | +0.12 | [0.00, +0.30] | +0.25 | 0.00 | [0.00, 0.00] | 0.00 | 0 (0.00) | remove |
+| candidate-generation | +0.12 | [0.00, +0.30] | +0.25 | 0.00 | [0.00, 0.00] | 0.00 | 0 (0.00) | remove |
+| scoring | +0.12 | [0.00, +0.30] | +0.25 | 0.00 | [0.00, 0.00] | 0.00 | 0 (0.00) | remove |
+| override-gate | +0.12 | [0.00, +0.30] | +0.25 | 0.00 | [0.00, 0.00] | 0.00 | 0 (0.00) | remove |
+| formatting | +51.98 | [+49.60, +54.48] | +3.50 | +3.46 | [+2.97, +4.01] | +0.73 | 3 (+0.18) | keep |
 | recogniser-bias + evidence-capture | +0.37 | [+0.12, +0.67] | +0.42 | 0.00 | [0.00, 0.00] | 0.00 | 0 (0.00) | keep |
-| evidence-capture + candidate-generation | +0.12 | [0.00, +0.31] | +0.24 | 0.00 | [0.00, 0.00] | 0.00 | 0 (0.00) | remove |
-| evidence-capture + scoring | +0.12 | [0.00, +0.31] | +0.24 | 0.00 | [0.00, 0.00] | 0.00 | 0 (0.00) | remove |
-| candidate-generation + scoring | +0.12 | [0.00, +0.31] | +0.24 | 0.00 | [0.00, 0.00] | 0.00 | 0 (0.00) | remove |
-| candidate-generation + override-gate | +0.12 | [0.00, +0.31] | +0.24 | 0.00 | [0.00, 0.00] | 0.00 | 0 (0.00) | remove |
-| scoring + override-gate | +0.12 | [0.00, +0.31] | +0.24 | 0.00 | [0.00, 0.00] | 0.00 | 0 (0.00) | remove |
-| recogniser-bias + formatting | +52.14 | [+49.75, +54.52] | +3.48 | +3.48 | [+2.98, +4.06] | +0.76 | 3 (+0.18) | keep |
-| override-gate + formatting | +52.14 | [+49.75, +54.52] | +3.48 | +3.48 | [+2.98, +4.06] | +0.76 | 3 (+0.18) | keep |
+| evidence-capture + candidate-generation | +0.12 | [0.00, +0.30] | +0.25 | 0.00 | [0.00, 0.00] | 0.00 | 0 (0.00) | remove |
+| evidence-capture + scoring | +0.12 | [0.00, +0.30] | +0.25 | 0.00 | [0.00, 0.00] | 0.00 | 0 (0.00) | remove |
+| candidate-generation + scoring | +0.12 | [0.00, +0.30] | +0.25 | 0.00 | [0.00, 0.00] | 0.00 | 0 (0.00) | remove |
+| candidate-generation + override-gate | +0.12 | [0.00, +0.30] | +0.25 | 0.00 | [0.00, 0.00] | 0.00 | 0 (0.00) | remove |
+| scoring + override-gate | +0.12 | [0.00, +0.30] | +0.25 | 0.00 | [0.00, 0.00] | 0.00 | 0 (0.00) | remove |
+| recogniser-bias + formatting | +51.98 | [+49.60, +54.48] | +3.50 | +3.46 | [+2.97, +4.01] | +0.73 | 3 (+0.18) | keep |
+| override-gate + formatting | +51.98 | [+49.60, +54.48] | +3.50 | +3.46 | [+2.97, +4.01] | +0.73 | 3 (+0.18) | keep |
 
 ## The user's own words on each fallback rung
 

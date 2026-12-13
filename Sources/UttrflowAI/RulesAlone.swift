@@ -28,9 +28,23 @@ public struct RulesAlone: Sendable, Equatable {
             return false
         }
         if count <= mostWords { return true }
-        // A place that repairs grammar asks the model, which the rules cannot stand in for.
-        guard DestinationFormatter.standard(for: request.situation).grammar == .asSpoken else { return false }
-        return proseWordsLeft(after: request, steps: steps) <= mostWords
+        // Mostly data: the rules turn more words into digits or codes than remain as prose.
+        let left = proseWordsLeft(after: request, steps: steps)
+        guard left <= mostWords, count - left > left else { return false }
+        // Prose left with a verb to agree with is the model's, which the rules cannot repair.
+        return DestinationFormatter.standard(for: request.situation).grammar == .asSpoken
+            || !mayOweAgreement(request.transcription.text)
+    }
+
+    /// A subject pronoun, or a form of "be" beside what may be a plural, can carry an agreement slip.
+    private func mayOweAgreement(_ text: String) -> Bool {
+        let words = WordTokens.words(text, .display).map { Self.letters(String($0)) }
+        if words.contains(where: FunctionWords.subjectPronouns.contains) { return true }
+        return words.contains(where: FunctionWords.beForms.contains)
+            && words.contains {
+                LayoutSeriesWords.irregularPlurals.contains($0)
+                    || $0.hasSuffix("s") && !FunctionWords.holds($0)
+            }
     }
 
     /// The words the rules left as the speaker said them, since a digit run or a spelled code replaces its words.
