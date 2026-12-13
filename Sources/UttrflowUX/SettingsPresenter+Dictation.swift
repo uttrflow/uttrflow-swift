@@ -3,6 +3,13 @@ import UttrflowSettings
 extension SettingsPresenter {
     // MARK: - Dictation
 
+    /// The switch that corrects broken English, which only the standard level can do.
+    static func correctEnglishRow(_ settings: Settings, _ capabilities: SettingsCapabilities) -> SettingsRow {
+        toggleRow(
+            .correctsEnglish, label: "Correct my English",
+            explanation: "Fixes grammar and broken sentences, never your meaning", settings, capabilities)
+    }
+
     /// Dictation: how it is transcribed, where the words go, the clean-up steps, and what was learned.
     static func dictation(
         _ settings: Settings,
@@ -17,6 +24,9 @@ extension SettingsPresenter {
             title: title(of: .dictation),
             banner: nil,
             groups: [
+                SettingsGroup(
+                    id: "recognition", title: "Speech recognition",
+                    rows: [correctEnglishRow(settings, capabilities)]),
                 SettingsDestinations.places(
                     settings.destinations, recentApps: personalisation.recentDictationApps),
                 SettingsDestinations.adapterModes(

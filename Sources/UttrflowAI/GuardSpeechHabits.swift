@@ -14,7 +14,8 @@ extension MeaningPreservationGuard {
             switch words[index] {
             case "like" where tags[index] != .verb:
                 // "is like very bad", never "looks like rain" or "is like a dream".
-                if fillerLikeAfter.contains(previous), !FunctionWords.determiners.contains(next) {
+                let followsAuxiliary = FunctionWords.auxiliaries.contains(previous) || ["it's", "its"].contains(previous)
+                if followsAuxiliary, !FunctionWords.determiners.contains(next) {
                     habits.insert(index)
                 }
             case "kind", "sort":
@@ -37,7 +38,7 @@ extension MeaningPreservationGuard {
         return habits
     }
 
-    /// Rewritten words a split sentence owes and the speaker left out: an "it" heading a new sentence before its verb.
+    /// Rewritten words a split sentence needs and the speech lacks: an "it" heading a new sentence before its verb.
     static func restoredSubjects(in alignment: RewriteAlignment) -> Set<Int> {
         let written = alignment.rewritten
         return Set(
@@ -47,11 +48,6 @@ extension MeaningPreservationGuard {
                     && alignment.changes.contains { $0.rewritten.contains(index) && $0.kept.isEmpty }
             })
     }
-
-    /// The words a filler "like" follows.
-    private static let fillerLikeAfter: Set<String> = [
-        "is", "are", "was", "were", "be", "been", "has", "have", "had", "it's", "its",
-    ]
 
     /// Whether the words hold Hindi written in Latin letters, whose grammar is never corrected as English.
     static func hasRomanisedHindiWords(_ words: [String]) -> Bool {

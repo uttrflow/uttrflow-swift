@@ -83,7 +83,7 @@ public struct GenerativeTextTransformer: TextTransformationEngine {
                 reason: "the model returned the input unchanged", kind: .unchangedAnswer)
         }
         var (finishing, polished) = finish(unwrapped, for: request, prepared)
-        // A correction that changed one sentence's words is offered again with that sentence as it was said.
+        // A correction changing one sentence's words is offered again with that sentence as spoken.
         if prepared.grammar == .repair,
             !meaningGuard.verdict(on: guardInput(polished, prepared)).isAccepted,
             let reverted = SentenceReversion.reverting(unwrapped, to: draft.text)

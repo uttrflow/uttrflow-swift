@@ -11,6 +11,9 @@ public struct PromptBuilder: Sendable, Equatable {
     /// The label the cleanup steps the user switched off sit behind.
     static let preservedLabel =
         "Cleanup steps switched off by the user; preserve these words, even when examples suggest otherwise:"
+    /// The line sent when the user has switched English correction off.
+    static let uncorrectedLine =
+        "Correction switched off by the user; keep their grammar as spoken, even when examples suggest otherwise."
     /// The most characters of preceding text quoted to the model.
     public static let caretLimit = 120
 
@@ -76,13 +79,12 @@ public struct PromptBuilder: Sendable, Equatable {
         let spoken =
             "Spoken: \"\(PromptText.markedLines(PromptText.spoken(spoken ?? request.transcription.text)))\""
         let preservedSteps = CleaningSteps.offered.map(\.id).filter(switchedOff.contains)
-        let preferences =
-            preservedSteps.isEmpty
-            ? []
-            : [
+        var preferences = request.profile.correctsEnglish ? [] : [Self.uncorrectedLine]
+        if !preservedSteps.isEmpty {
+            preferences.append(
                 "\(Self.preservedLabel) "
-                    + preservedSteps.map { CleaningSteps.name(of: $0) }.joined(separator: ", ")
-            ]
+                    + preservedSteps.map { CleaningSteps.name(of: $0) }.joined(separator: ", "))
+        }
         let preceding =
             request.scope == .piece
             ? Self.finalSentence(of: request.precedingPiece).map { ["\(Self.precedingLabel) \"\($0)\""] }

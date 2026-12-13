@@ -67,11 +67,11 @@ enum SentenceReversion {
 
     /// A text's written words, addressed by the grammar token each one opens.
     private struct Words {
-        private let words: [Substring]
+        private let words: [String]
         private let start: [Int: Int]
 
         init?(_ text: String, tokens: Int) {
-            words = text.split(whereSeparator: \.isWhitespace)
+            words = WordTokens.words(text, .display)
             var start: [Int: Int] = [:]
             var token = 0
             for (index, word) in words.enumerated() {

@@ -41,7 +41,7 @@ extension MeaningPreservationGuard {
         // A symbol named aloud and written as its mark, or a list prefix given way to its label, is accounted for.
         let marked = writtenAsMarks(
             keptTokens, saying: alignment.keptText, in: echoed + "\n" + alignment.rewrittenText)
-        // A correction lets a kept word change its form; words kept as spoken refused that above.
+        // A correction lets a kept word change its form; under words kept as spoken it is refused above.
         let carried = keptTokens.indices.filter { index in
             let token = keptTokens[index]
             return token.isPlain
@@ -268,7 +268,8 @@ extension MeaningPreservationGuard {
     /// Refuses a content or meaning-bearing word with no origin in the same aligned run or an offered reading for it.
     static func inventionVerdict(
         _ alignment: RewriteAlignment, echo: [GrammarToken], allowing doubtful: [DoubtfulSpan],
-        excusing excused: Set<Int> = [], allowingRomanisedHindiSpellings: Bool? = nil, allowingFormRepairs: Bool = false
+        excusing excused: Set<Int> = [], allowingRomanisedHindiSpellings: Bool? = nil,
+        allowingFormRepairs: Bool = false
     ) -> GuardVerdict {
         // A draft the checks cannot read romanises into words with no counterpart here, so the base checks keep it.
         guard alignment.kept.allSatisfy(\.isPlain) else { return .accepted }

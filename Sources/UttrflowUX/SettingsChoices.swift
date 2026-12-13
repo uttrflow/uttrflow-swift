@@ -24,8 +24,8 @@ public enum SettingsTidyingLevel: String, Sendable, Equatable, CaseIterable {
     public static let rowLabel = "How much clean-up"
     /// What the row says underneath on both screens that draw it.
     public static let rowExplanation = """
-        Both levels remove filler sounds and stammers and add punctuation. Standard also \
-        repairs grammar slips. \
+        Both levels remove filler sounds and stammers and add punctuation. Standard can also \
+        correct your English. \
         Neither level changes, reorders or drops the words you meant. \
         The steps that run are listed under Dictation, in Clean-up steps.
         """

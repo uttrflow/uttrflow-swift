@@ -28,7 +28,7 @@ public struct RulesAlone: Sendable, Equatable {
             return false
         }
         if count <= mostWords { return true }
-        // Mostly data: the rules turned more words into digits or codes than the few prose words they left.
+        // Mostly data: the rules turn more words into digits or codes than remain as prose.
         let left = proseWordsLeft(after: request, steps: steps)
         return left <= mostWords && count - left > left
     }

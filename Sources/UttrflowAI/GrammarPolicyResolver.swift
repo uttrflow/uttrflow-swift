@@ -5,7 +5,9 @@ extension GrammarPolicy {
     static func resolved(
         for request: TransformationRequest, draft: Draft, formatter: DestinationFormatter
     ) -> GrammarPolicy {
-        guard formatter.grammar == .repair, request.effectiveLanguage == .english else { return .asSpoken }
+        guard request.profile.correctsEnglish, formatter.grammar == .repair,
+            request.effectiveLanguage == .english
+        else { return .asSpoken }
         let words = MeaningPreservationGuard.grammarTokens(draft.text).map(\.matching)
         guard !MeaningPreservationGuard.hasRomanisedHindiWords(words) else { return .asSpoken }
         // A command typed at a prompt is notation, so no article or tense is ever repaired into it.
