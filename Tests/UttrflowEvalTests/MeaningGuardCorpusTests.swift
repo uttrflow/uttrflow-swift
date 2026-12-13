@@ -51,7 +51,7 @@ struct MeaningGuardCorpusTests {
     }
 
     @Test(
-        "as-spoken destinations refuse a small word a second-language sentence did not say",
+        "words kept as spoken refuse a small word a second-language sentence did not say",
         arguments: [
             ("i need to buy new laptop", "I need to buy a new laptop."),
             ("he went to doctor yesterday", "He went to the doctor yesterday."),
@@ -66,20 +66,19 @@ struct MeaningGuardCorpusTests {
         ]
     )
     func asSpokenRefusesAddedSmallWords(spoken: String, repaired: String) {
-        let messaging = DestinationFormatter.standard(for: .messaging).grammar
         let verdict = MeaningPreservationGuard().verdict(
-            draft: Draft(text: spoken), rewritten: repaired, grammar: messaging)
+            draft: Draft(text: spoken), rewritten: repaired, grammar: .asSpoken)
         #expect(!verdict.isAccepted, "\(spoken) → \(repaired)")
     }
 
-    @Test("as-spoken destinations accept every second-language case written as spoken")
+    @Test("words kept as spoken accept every second-language case written as spoken")
     func asSpokenAcceptsSecondLanguageCases() {
         let guarder = MeaningPreservationGuard()
         #expect(EvaluationCorpus.secondLanguage.count == 40)
         for sample in EvaluationCorpus.secondLanguage {
             let verdict = guarder.verdict(
                 draft: Draft(text: sample.spoken), rewritten: sample.expected,
-                grammar: DestinationFormatter.standard(for: sample.destination).grammar)
+                grammar: .asSpoken)
             #expect(verdict.isAccepted, "\(sample.id): \(verdict)")
         }
     }

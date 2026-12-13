@@ -78,19 +78,6 @@ struct CleaningScopeTests {
         #expect(whole.text == "On my way, see you soon")
     }
 
-    @Test("a piece the rules settle is left to them unfinished, and the whole message takes its policy")
-    func rulesSettleAPieceWithoutTheModel() async throws {
-        let model = FakeCleanupModel { _ in "On my way." }
-        let sut = GenerativeTextTransformer(kind: .foundationModels, model: model)
-
-        let piece = try await sut.transform(request("on my way", scope: .piece))
-        let whole = try await sut.transform(request("on my way", scope: .message))
-
-        #expect(model.calls.isEmpty)
-        #expect(piece.text == "on my way")
-        #expect(whole.text == "On my way")
-    }
-
     @Test("the router's message stage asks the short-message rule once, of the joined text")
     func routerFinishesTheMessage() async {
         let router = TransformerRouter(

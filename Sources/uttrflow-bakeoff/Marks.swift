@@ -116,7 +116,9 @@ struct Marks: AsyncParsableCommand {
         try await model.prepare()
         for testCase in cases {
             let request = testCase.transformationRequest()
-            let conversation = PromptBuilder.standard.conversation(for: request.situation.destination)
+            let conversation = PromptBuilder.standard.conversation(
+                for: request.situation.destination,
+                grammar: DestinationFormatter.standard(for: request.situation).grammar)
             let question = PromptBuilder.standard.userPrompt(for: request)
             let block = try await model.rewrite(
                 question, instructions: conversation.instructions, kind: .localModel)

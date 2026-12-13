@@ -160,7 +160,8 @@ struct MeaningPreservationGuardSurvivorTests {
     func notationUsesUpItsWordsInPlace() {
         let invented = { (draft: String, rewritten: String) in
             MeaningPreservationGuard.inventionVerdict(
-                RewriteAlignment(kept: draft, rewritten: rewritten), echo: [], allowing: []) != .accepted
+                RewriteAlignment(kept: draft, rewritten: rewritten), echo: [], under: InventionAllowance())
+                != .accepted
         }
         #expect(!invented("tag corner bakes", "Tag @cornerbakes."))
         #expect(invented("tag corner bakes", "Tag @cornerbakes corner bakes."))

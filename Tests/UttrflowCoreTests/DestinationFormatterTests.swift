@@ -18,16 +18,16 @@ struct DestinationFormatterTests {
     static let table:
         [(Destination, FirstWordPolicy, TerminalStopPolicy, LayoutPolicy, GrammarPolicy, NumberPolicy)] = [
             (.document, .fromInsertionPoint, .always, [.paragraphs, .lists], .repair, .fromTen),
-            (.spreadsheet, .asSpoken, .never, .singleLine, .asSpoken, .always),
-            (.sqlEditor, .fromInsertionPoint, .always, .preserveNewlines, .asSpoken, .always),
-            (.codeEditor, .fromInsertionPoint, .never, .preserveNewlines, .asSpoken, .always),
-            (.terminal, .asSpoken, .never, .singleLine, .asSpoken, .always),
+            (.spreadsheet, .asSpoken, .never, .singleLine, .repair, .always),
+            (.sqlEditor, .fromInsertionPoint, .always, .preserveNewlines, .repair, .always),
+            (.codeEditor, .fromInsertionPoint, .never, .preserveNewlines, .repair, .always),
+            (.terminal, .asSpoken, .never, .singleLine, .repair, .always),
             (
                 .messaging, .fromInsertionPoint, .offForShortMessages(sentences: 2), .paragraphs,
-                .asSpoken, .fromTen
+                .repair, .fromTen
             ),
             (.email, .fromInsertionPoint, .always, [.paragraphs, .lists], .repair, .fromTen),
-            (.plain, .fromInsertionPoint, .always, [.paragraphs, .lists], .asSpoken, .fromTen),
+            (.plain, .fromInsertionPoint, .always, [.paragraphs, .lists], .repair, .fromTen),
         ]
 
     @Test(

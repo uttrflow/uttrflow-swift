@@ -11,6 +11,42 @@ Each released version is a git tag and a build at
 
 ## [Unreleased]
 
+## [26.1214.0] — 2026-12-14
+
+### Added
+- **Correct my English**, a switch on the Dictation tab in Settings, on by default. It asks the
+  on-device model to repair broken grammar in dictated English sentences. Commands, code, search
+  boxes, recipient fields and Hindi or Hinglish words stay as spoken (#8461, #8475).
+- **Undo the last dictation** from the menu bar, the floating button or ⌃⌥Z. It takes the words back
+  out, and puts back the selection they replaced, only while the field still holds exactly what was
+  typed; otherwise the words are copied (#4206, #8401, #8410).
+- **Recently learnt words are listed on the Dictionary page**, each with an Undo (#4471).
+- **The floating button shows that it is listening as soon as you press the key**, before the
+  microphone has opened (#3942).
+- **Go, Rust and Java operators can be spoken in code editors** (#4223).
+
+### Changed
+- **The sidebar groups History, Dictionary and Snippets under a Dictation heading** (#131).
+- **The menu bar icon no longer carries a clipboard dot** (#8447).
+- **Whether a dictation is code or other notation is decided once, from all of it**, not piece by
+  piece (#4192, #8388).
+- **The Corrections page says that Undo leaves text already in another app unchanged** (#692).
+
+### Fixed
+- **SQL**: a comparison said with "is" or "equal to" is written as its symbol, a date after a
+  comparison word is quoted, and a clause that continues the statement before the caret takes no
+  full stop (#8389, #8433, #4232).
+- **Spreadsheet formulas** keep spoken words apart from cell references and numbers, and "sheet one
+  bang a one" is written `sheet1!A1` (#8434, #8459).
+- **A spoken option letter before a port pair** is written as `-p 8080:80` (#8431).
+- **Three or more items each introduced with "is" become a list** (#8464).
+- **A layout phrase split across two sentences no longer loses its words** (#8430).
+- **A key still waiting when AI suggestions stop watching the keyboard is no longer acted on**
+  (#8474).
+
+### Security
+- **The updater library, Sparkle, is now 2.9.6**, which fixes its published advisories (#8425).
+
 ## [26.1115.0] — 2026-11-15
 
 ### Added
@@ -846,6 +882,7 @@ where its code became readable.
   disagree.
 
 [Unreleased]: https://github.com/uttrflow/uttrflow-swift/commits/main
+[26.1214.0]: https://github.com/uttrflow/releases/releases
 [26.1115.0]: https://github.com/uttrflow/releases/releases
 [26.1106.0]: https://github.com/uttrflow/releases/releases
 [26.1105.0]: https://github.com/uttrflow/releases/releases
