@@ -264,7 +264,7 @@ public struct DestinationFormatter: Sendable, Equatable {
                 ? .never
                 : (ruleStop ?? (isSingleLine ? base.terminalStop.inOneLineField : base.terminalStop)),
             layout: isSingleLine ? .singleLine : base.layout,
-            grammar: isSearch || keepsWords ? .asSpoken : base.grammar,
+            grammar: isSearch ? .asSpoken : base.grammar,
             numbers: isSingleLine && role == .number ? .always : base.numbers,
             digits: base.digits,
             promptBlock: base.promptBlock, consequence: isSearch ? .navigates : base.consequence)
