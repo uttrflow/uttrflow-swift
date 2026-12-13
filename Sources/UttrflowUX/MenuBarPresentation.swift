@@ -426,7 +426,7 @@ public struct MenuBarPresentation: Sendable, Equatable {
     public let emphasis: MenuBarEmphasis
     /// Read aloud by VoiceOver, for whom the icon is often the only part of Uttrflow on screen.
     public let accessibilityLabel: String
-    /// Whether the status item marks clipboard capture as available.
+    /// Whether clipboard capture is on, for the status item's accessibility label.
     public let clipboardCaptureEnabled: Bool
     /// The popover's top line: the talk hint at rest, or what is happening instead.
     public let header: MenuBarHeader
