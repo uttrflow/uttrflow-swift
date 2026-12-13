@@ -229,7 +229,10 @@ public struct DestinationFormatter: Sendable, Equatable {
 
     /// The destination formatter under the app's preset, then the final stop and first letter the person fixed for the app.
     public static func standard(for situation: Situation) -> DestinationFormatter {
-        situation.punctuation.applied(to: situation.preset.applied(to: destinationDefault(for: situation)))
+        let base = destinationDefault(for: situation)
+        // A recipient is a value in any app, however little the field reports about itself.
+        let kept = situation.intent.fieldRole == .recipient ? withGrammar(.asSpoken, base) : base
+        return situation.punctuation.applied(to: situation.preset.applied(to: kept))
     }
 
     /// The formatter the destination, the field and the app's row give, before the person's own punctuation choice.
@@ -258,7 +261,7 @@ public struct DestinationFormatter: Sendable, Equatable {
                 ? .never
                 : (ruleStop ?? (isSingleLine ? base.terminalStop.inOneLineField : base.terminalStop)),
             layout: isSingleLine ? .singleLine : base.layout,
-            grammar: isSearch || keepsWords || role == .recipient ? .asSpoken : base.grammar,
+            grammar: isSearch || keepsWords ? .asSpoken : base.grammar,
             numbers: isSingleLine && role == .number ? .always : base.numbers,
             digits: base.digits,
             promptBlock: base.promptBlock, consequence: isSearch ? .navigates : base.consequence)
@@ -302,6 +305,17 @@ public struct DestinationFormatter: Sendable, Equatable {
         return DestinationFormatter(
             destination: base.destination, firstWord: firstWord, terminalStop: .never,
             layout: .singleLine, grammar: grammar, numbers: base.numbers, digits: base.digits,
+            promptBlock: base.promptBlock, consequence: base.consequence)
+    }
+
+    private static func withGrammar(
+        _ grammar: GrammarPolicy, _ base: DestinationFormatter
+    )
+        -> DestinationFormatter
+    {
+        DestinationFormatter(
+            destination: base.destination, firstWord: base.firstWord, terminalStop: base.terminalStop,
+            layout: base.layout, grammar: grammar, numbers: base.numbers, digits: base.digits,
             promptBlock: base.promptBlock, consequence: base.consequence)
     }
 

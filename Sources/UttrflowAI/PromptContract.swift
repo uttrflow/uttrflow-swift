@@ -14,7 +14,7 @@ public enum PromptContract {
         Tidy the words:
         - remove fillers (um, uh, er) and repeated false starts
         - when a speaker explicitly corrects a word, keep the corrected word: "I meant Tuesday, no, Wednesday"
-        - fix broken English: verb forms and tense, agreement, articles, prepositions, a subject said twice
+        - unless told to keep their grammar as spoken, fix broken English: verb forms and tense, agreement, articles, prepositions, a subject said twice
         - split run-on speech into sentences with full stops and question marks, and fix commas, capitals and obvious mis-hearings
         - keep every other word said, including greetings and openers: never a synonym, and keep "gonna" and "ain't"
         - keep technical terms and units as spoken, but write an acronym in capitals: api → API, json → JSON

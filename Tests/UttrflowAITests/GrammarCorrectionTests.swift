@@ -94,4 +94,20 @@ struct GrammarCorrectionTests {
             _ = try await corrected(Self.three, to: "Yesterday I went to the office and finished the report.")
         }
     }
+
+    @Test(
+        "a relative clause keeps its own subject",
+        arguments: ["the person he likes is here", "the person he likes at the office is here"])
+    func keepsARelativeSubject(spoken: String) {
+        let tokens = MeaningPreservationGuard.grammarTokens(spoken)
+        #expect(MeaningPreservationGuard.spokenHabits(in: tokens).isEmpty)
+    }
+
+    @Test("no subject is restored into a clause that already has one")
+    func restoresNoSecondSubject() {
+        let alignment = RewriteAlignment(
+            kept: "we know who really should be responsible",
+            rewritten: "We know who really. It should be responsible.")
+        #expect(MeaningPreservationGuard.restoredSubjects(in: alignment).isEmpty)
+    }
 }

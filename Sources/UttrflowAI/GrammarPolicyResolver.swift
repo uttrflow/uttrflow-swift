@@ -14,7 +14,7 @@ extension GrammarPolicy {
         let destination = request.situation.destination
         guard
             !Self.commandPlaces.contains(destination)
-                || !Self.opensCommand(words, in: destination)
+                || !(Self.opensCommand(words, in: destination) || Self.holdsNotation(draft.text))
         else { return .asSpoken }
         return .repair
     }
@@ -24,6 +24,11 @@ extension GrammarPolicy {
         guard words.count >= 2, let first = words.first else { return false }
         return TechnicalLexicon.opensCommandLine(words, in: destination)
             || !(FunctionWords.holds(first) || LexicalClass.isKnownEnglishWord(first))
+    }
+
+    /// Whether the words hold a flag or a path, which only a command or code carries.
+    private static func holdsNotation(_ text: String) -> Bool {
+        WordTokens.words(text, .display).contains { ($0.hasPrefix("-") && $0.count > 1) || $0.contains("/") }
     }
 
     /// The places a dictation can be a command line rather than a sentence.

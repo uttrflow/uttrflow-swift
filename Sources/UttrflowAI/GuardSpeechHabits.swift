@@ -30,9 +30,9 @@ extension MeaningPreservationGuard {
                     habits.formUnion([index, index + 1])
                 }
             case "he", "she", "it", "they":
-                // "my manager he told me": a determined noun already names the subject.
+                // "my manager he told me": a possessed noun names the subject; "the person he likes" may not.
                 if index > 1, index + 1 < words.count, tags[index - 1] == .noun, tags[index + 1] == .verb,
-                    FunctionWords.determiners.contains(words[index - 2]),
+                    FunctionWords.possessives.contains(words[index - 2]),
                     !isRelativeSubject(before: index + 2, in: tokens, tags: tags)
                 {
                     habits.insert(index)
@@ -74,8 +74,9 @@ extension MeaningPreservationGuard {
                     change.kept.lowerBound > 0
                 else { return false }
                 // Only a clause already complete, "very simple should", lacks a subject for the modal.
-                let before = heard[change.kept.lowerBound - 1]
-                return before == .adjective || before == .adverb
+                let before = alignment.kept[..<change.kept.lowerBound].map(\.lookup)
+                return heard[change.kept.lowerBound - 1] == .adjective
+                    && !before.contains { ["who", "which", "that"].contains($0) }
             })
     }
 

@@ -52,7 +52,8 @@ public enum PromptLineTags {
     public static let all: [PromptLineTag] = [
         PromptLineTag(nil, "- remove fillers", .formats([.corrections])),
         PromptLineTag(nil, "- when a speaker explicitly corrects", .formats([.corrections])),
-        PromptLineTag(nil, "- fix broken English", .repairsWords([])),
+        PromptLineTag(
+            nil, "- unless told to keep their grammar as spoken, fix broken English", .repairsWords([])),
         PromptLineTag(
             nil, "- split run-on speech",
             .repairsWords([.sentenceBoundaries, .commas, .capitalisationAndTokens])),

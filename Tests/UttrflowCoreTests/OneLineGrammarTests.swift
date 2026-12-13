@@ -15,6 +15,13 @@ struct OneLineGrammarTests {
         #expect(grammar(AppContext(fieldLabel: "To"), in: .email) == .asSpoken)
     }
 
+    @Test("a recipient field is a value even with no role reported, and in a Markdown editor")
+    func recipientsAreValuesEverywhere() {
+        #expect(grammar(AppContext(fieldLabel: "To"), in: .plain) == .asSpoken)
+        let notes = AppContext(documentName: "notes.md", fieldLabel: "To")
+        #expect(grammar(notes, in: .codeEditor) == .asSpoken)
+    }
+
     @Test("a one-line sentence, an email's subject and its body are corrected")
     func sentencesAreCorrected() {
         let field = AppContext(documentName: "Notes", accessibilityRole: "AXTextField")

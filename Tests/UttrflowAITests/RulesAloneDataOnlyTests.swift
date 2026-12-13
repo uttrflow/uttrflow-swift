@@ -54,6 +54,11 @@ struct RulesAloneDataOnlyTests {
         #expect(!RulesAlone.shortReplies.covers(request("there is one thousand two hundred errors")))
     }
 
+    @Test("a noun subject beside \"be\" stays on the model in a repairing place")
+    func nounSubjectKeepsTheModel() {
+        #expect(!RulesAlone.shortReplies.covers(request("dogs was late 12 13 14 15")))
+    }
+
     @Test("a long request never skips the model when routing is off")
     func neverStaysOff() {
         #expect(!RulesAlone.never.covers(request("nine eight seven six five four three two one zero")))
