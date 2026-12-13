@@ -78,7 +78,8 @@ final class SwallowedKeyHandling {
         watching?.cancel()
         watching = Task { [weak self] in
             for await event in events {
-                guard let self else { return }
+                // A cancelled stream still hands over what it had buffered.
+                guard let self, !Task.isCancelled else { return }
                 await handle(event, effects: effects)
             }
         }

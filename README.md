@@ -120,6 +120,9 @@ Homebrew quarantines what it downloads too, so the command is needed after eithe
 
 ## 🤝 Build it with us
 
+Try it first: [download Uttrflow](https://github.com/uttrflow/releases/releases/latest/download/Uttrflow.dmg).
+If it's useful, a star helps others find it.
+
 Every merged pull request puts you on the wall below. You need no account, API key or
 server of ours, so a clone builds and runs complete.
 
