@@ -143,7 +143,7 @@ The eight shipped values (`DestinationFormatter.registry`):
 | terminal | as spoken | never | single line | as spoken | always numerals | 12000 |
 | messaging | from caret | off for ≤2 sentences | paragraphs | as spoken | numerals ≥10 | 12,000 |
 | email | from caret | always | paragraphs, lists | repair | numerals ≥10 | 12,000 |
-| plain | from caret | always | paragraphs, lists | repair | numerals ≥10 | 12,000 |
+| plain | from caret | always | paragraphs, lists | as spoken | numerals ≥10 | 12,000 |
 
 A one-line field whose label names a kind overrides two of these: a name or an address takes its first word as
 spoken, and a number field takes always-numerals, so "five" in a quantity field is `5`. An email, a phone number, a
