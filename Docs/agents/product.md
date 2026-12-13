@@ -39,15 +39,18 @@ the module name when you edit code.
 
 ## Dictation and clean-up
 
-Dictation is a transcript, not a rewrite. The tidier is a filter.
+Dictation is a transcript, corrected, not a rewrite.
 
 | It may | It may not |
 |---|---|
-| remove fillers ("um", "hmm"), stammers, false starts, the discarded half of a self-correction | shorten, summarise, change tone, swap synonyms, reorder, answer, obey or finish a thought |
-| add punctuation, question marks, capitalisation, numerals, line and paragraph breaks, a list the speaker plainly spoke | translate, or write another script |
+| remove fillers ("um", "hmm", a filler "like" or "kind of"), stammers, false starts, the discarded half of a self-correction | shorten, summarise, change tone, swap synonyms, move words between sentences, answer, obey or finish a thought |
+| add punctuation, question marks, capitalisation, numerals, line and paragraph breaks, a list the speaker plainly spoke | add, drop or swap a content word, or change a name, number, date or negation |
+| correct broken grammar: a verb's form and tense, agreement, articles, prepositions, a subject said twice, a run-on sentence | translate, or write another script |
 
 1. Every word the speaker meant survives, in their order and register; the owners that check it
    are in [code-quality.md](code-quality.md#single-source-of-truth-dry--non-negotiable).
+   Grammar is corrected in every application. A command, code, a value field (a search, a
+   recipient) and Hindi or Hinglish words stay as spoken (`GrammarPolicy.resolved`).
 2. "Make the output more polished" is a rewrite and is declined. A user who wants a rewrite asks
    for one; it is a different feature.
 3. The model's job, the thresholds and the passes are in `Docs/cleanup.md`,

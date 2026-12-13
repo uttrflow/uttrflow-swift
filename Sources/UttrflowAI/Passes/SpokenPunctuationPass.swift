@@ -744,12 +744,22 @@ public struct SpokenPunctuationPass: PieceCleaningPass {
         guard Self.ordinaryNames.contains(words) else { return true }
         let next = position + words.count
         if closes(at: next, in: live, of: draft) || repeated.contains(live[position]) { return true }
+        // A stop's name that ends the text ends the sentence once written, so it is read as one already.
+        if Self.namesFinalStop(at: next, in: live, of: draft) { return true }
         if position > 0 && draft.shape(at: live[position - 1]).endsClause { return true }
         if words == ["comma"], closesSalutation(at: position, in: live, of: draft) { return true }
         return next == live.count
             || next < live.count
                 && (isFunctionWordEvidence(draft.shape(at: live[next]).key)
                     || closesAPhrase(words, at: position, in: live, of: draft))
+    }
+
+    /// Whether the rest of the text is a full stop's name.
+    private static func namesFinalStop(at position: Int, in live: [Int], of draft: Draft) -> Bool {
+        SpokenCommands.marks.contains {
+            $0.text == "." && position + $0.words.count == live.count
+                && draft.spells($0.words, at: position, in: live)
+        }
     }
 
     /// Names that stand between two phrases, where the noun "comma" or "colon" would instead be the object or modifier of the word before.
