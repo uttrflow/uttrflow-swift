@@ -41,7 +41,10 @@ public struct RulesAlone: Sendable, Equatable {
         let words = WordTokens.words(text, .display).map { Self.letters(String($0)) }
         if words.contains(where: FunctionWords.subjectPronouns.contains) { return true }
         return words.contains(where: FunctionWords.beForms.contains)
-            && words.contains { $0.hasSuffix("s") && !FunctionWords.holds($0) }
+            && words.contains {
+                LayoutSeriesWords.irregularPlurals.contains($0)
+                    || $0.hasSuffix("s") && !FunctionWords.holds($0)
+            }
     }
 
     /// The words the rules left as the speaker said them, since a digit run or a spelled code replaces its words.
