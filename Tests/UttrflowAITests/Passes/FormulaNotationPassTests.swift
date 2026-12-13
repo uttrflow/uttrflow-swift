@@ -81,6 +81,10 @@ struct FormulaNotationPassTests {
             ("a one greater than b one and c one", "=", "A1>B1 and C1"),
             ("a one times tax rate", "=", "A1*tax rate"),
             ("a one plus b one", "=", "A1+B1"),
+            ("sheet one bang a one", "=", "sheet1!A1"),
+            ("sheet two exclamation b three plus a one", "=", "sheet2!B3+A1"),
+            ("log ten open paren a one close paren", "=", "log10(A1)"),
+            ("a one times tax rate two", "=", "A1*tax rate 2"),
         ])
     func separatesSpokenWordsBesideReferences(spoken: String, preceding: String, expected: String) {
         #expect(written(spoken, after: preceding) == expected)
