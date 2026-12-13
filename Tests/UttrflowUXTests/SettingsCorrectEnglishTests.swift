@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 import UttrflowCore
 import UttrflowSettings
@@ -22,6 +23,8 @@ struct SettingsCorrectEnglishTests {
     func savedOff() throws {
         let updated = try SettingsEditor.apply(.toggle(.correctsEnglish, isOn: false), to: .default)
         #expect(!updated.profile.correctsEnglish)
+        let reloaded = try JSONDecoder().decode(Settings.self, from: JSONEncoder().encode(updated))
+        #expect(!reloaded.profile.correctsEnglish)
     }
 
     @Test("cannot be switched on at the light level")

@@ -503,7 +503,7 @@
     "id": "broken-chat-past-tense",
     "spoken": "yesterday i go to office and my manager he told me the report is not send yet",
     "expected": "Yesterday I went to the office and my manager told me the report is not sent yet.",
-    "mustKeep": [
+    "mustKeep": ["went", 
       "yesterday",
       "manager",
       "report"
@@ -536,6 +536,7 @@
       "bundleIdentifier": "com.anthropic.claudefordesktop"
     },
     "destination": "plain",
+    "minimumSentences": 2,
     "mustBeginWith": "The",
     "mustEndWith": "on."
   },
@@ -563,7 +564,7 @@
     "id": "broken-terminal-prose",
     "spoken": "can you fixes the failing test and telling me why it was broke",
     "expected": "Can you fix the failing test and tell me why it was broken?",
-    "mustKeep": [
+    "mustKeep": ["tell", 
       "failing",
       "test",
       "why"

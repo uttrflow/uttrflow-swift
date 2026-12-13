@@ -30,8 +30,15 @@ public struct RulesAlone: Sendable, Equatable {
         if count <= mostWords { return true }
         // Mostly data: the rules turn more words into digits or codes than remain as prose.
         let left = proseWordsLeft(after: request, steps: steps)
-        return left <= mostWords && count - left > left
+        guard left <= mostWords, count - left > left else { return false }
+        // A subject left in prose may have a verb to agree with, which only the model repairs.
+        return DestinationFormatter.standard(for: request.situation).grammar == .asSpoken
+            || !WordTokens.words(request.transcription.text, .display).contains {
+                Self.subjects.contains(Self.letters(String($0)))
+            }
     }
+
+    private static let subjects: Set<String> = ["i", "he", "she", "we", "they"]
 
     /// The words the rules left as the speaker said them, since a digit run or a spelled code replaces its words.
     private func proseWordsLeft(after request: TransformationRequest, steps: CleaningSteps) -> Int {

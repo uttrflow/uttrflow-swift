@@ -236,7 +236,7 @@ public struct DestinationFormatter: Sendable, Equatable {
     private static func destinationDefault(for situation: Situation) -> DestinationFormatter {
         let base = standard(for: situation.destination)
         let preceding = situation.insertion.precedingText
-        if situation.destination == .codeEditor {
+        if situation.destination == .codeEditor, fieldKind(of: situation) != .search {
             let region = situation.intent.region
             if region == .prose { return proseInCodeEditor(base) }
             // A statement opens no sentence, so source takes its first word as spoken, as a terminal does.
@@ -258,7 +258,7 @@ public struct DestinationFormatter: Sendable, Equatable {
                 ? .never
                 : (ruleStop ?? (isSingleLine ? base.terminalStop.inOneLineField : base.terminalStop)),
             layout: isSingleLine ? .singleLine : base.layout,
-            grammar: isSearch || keepsWords ? .asSpoken : base.grammar,
+            grammar: isSearch || keepsWords || role == .recipient ? .asSpoken : base.grammar,
             numbers: isSingleLine && role == .number ? .always : base.numbers,
             digits: base.digits,
             promptBlock: base.promptBlock, consequence: isSearch ? .navigates : base.consequence)

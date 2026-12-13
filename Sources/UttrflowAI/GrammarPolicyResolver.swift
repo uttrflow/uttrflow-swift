@@ -14,9 +14,16 @@ extension GrammarPolicy {
         let destination = request.situation.destination
         guard
             !Self.commandPlaces.contains(destination)
-                || !TechnicalLexicon.opensCommandLine(words, in: destination)
+                || !Self.opensCommand(words, in: destination)
         else { return .asSpoken }
         return .repair
+    }
+
+    /// A bundled program opens a command, and so may any first word that is not English.
+    private static func opensCommand(_ words: [String], in destination: Destination) -> Bool {
+        guard words.count >= 2, let first = words.first else { return false }
+        return TechnicalLexicon.opensCommandLine(words, in: destination)
+            || !(FunctionWords.holds(first) || LexicalClass.isKnownEnglishWord(first))
     }
 
     /// The places a dictation can be a command line rather than a sentence.

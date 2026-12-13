@@ -29,7 +29,8 @@ extension MeaningPreservationGuard {
             case "he", "she", "it", "they":
                 // "my manager he told me": a determined noun already names the subject.
                 if index > 1, index + 1 < words.count, tags[index - 1] == .noun, tags[index + 1] == .verb,
-                    FunctionWords.determiners.contains(words[index - 2])
+                    FunctionWords.determiners.contains(words[index - 2]),
+                    !isRelativeSubject(before: index + 2, words: words, tags: tags)
                 {
                     habits.insert(index)
                 }
@@ -39,21 +40,41 @@ extension MeaningPreservationGuard {
         return habits
     }
 
+    /// Whether a second verb follows with no subject of its own, as in "the person he likes is here".
+    private static func isRelativeSubject(before start: Int, words: [String], tags: [NLTag?]) -> Bool {
+        for index in start..<words.count {
+            if FunctionWords.determiners.contains(words[index]) || subjects.contains(words[index]) { return false }
+            if FunctionWords.auxiliaries.contains(words[index]) || tags[index] == .verb { return true }
+        }
+        return false
+    }
+
+    private static let subjects: Set<String> = ["i", "you", "he", "she", "it", "we", "they"]
+
     /// Rewritten words a split sentence needs and the speech lacks: an "it" heading a new sentence before its verb.
     static func restoredSubjects(in alignment: RewriteAlignment) -> Set<Int> {
         let written = alignment.rewritten
+        let heard = LexicalClass.tags(ofWords: alignment.kept.map(\.lookup))
         return Set(
             written.indices.dropLast().filter { index in
-                index > 0 && written[index].startsSentence && written[index].lookup == "it"
-                    && FunctionWords.auxiliaries.contains(written[index + 1].lookup)
-                    && alignment.changes.contains { $0.rewritten.contains(index) && $0.kept.isEmpty }
+                guard index > 0, written[index].startsSentence, written[index].lookup == "it",
+                    modals.contains(written[index + 1].lookup),
+                    let change = alignment.changes.first(where: { $0.rewritten.contains(index) && $0.kept.isEmpty }),
+                    change.kept.lowerBound > 0
+                else { return false }
+                // Only a clause already complete, "very simple should", lacks a subject for the modal.
+                let before = heard[change.kept.lowerBound - 1]
+                return before == .adjective || before == .adverb
             })
     }
+
+    private static let modals: Set<String> = ["can", "could", "may", "might", "must", "should", "will", "would"]
 
     /// Whether the words hold Hindi written in Latin letters, whose grammar is never corrected as English.
     static func hasRomanisedHindiWords(_ words: [String]) -> Bool {
         words.contains { word in
-            !FunctionWords.holds(word) && !LexicalClass.isKnownEnglishWord(word)
+            !(FunctionWords.holds(word) && !HindiWords.functionWords.contains(word))
+                && !LexicalClass.isKnownEnglishWord(word)
                 && (HindiWords.negations.contains(word) || WordForms.hindiVerbStems.contains(word)
                     || WordForms.hindiVerbForms.contains(word) || !HindiWords.classes(of: word).isEmpty)
         }

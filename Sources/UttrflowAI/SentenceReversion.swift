@@ -10,11 +10,13 @@ enum SentenceReversion {
         else { return nil }
         let cuts = boundaries(in: alignment, kept: keptWords, written: writtenWords)
         var sentences: [String] = []
+        var separators: [String] = []
         var refused = 0
         var refusedWords = 0
         for (from, to) in zip(cuts, cuts.dropFirst()) {
             let said = keptWords.text(from: from.kept, to: to.kept)
             let answer = writtenWords.text(from: from.written, to: to.written)
+            separators.append(writtenWords.separator(before: from.written))
             if isFaithful(answer, to: said) {
                 sentences.append(answer)
             } else {
@@ -25,7 +27,7 @@ enum SentenceReversion {
         }
         // Only a long answer with a small part wrong is rescued; a short or mostly wrong one is refused whole.
         guard sentences.count >= 3, refused > 0, refusedWords * 3 <= alignment.kept.count else { return nil }
-        return sentences.joined(separator: " ")
+        return zip(separators, sentences).map { $0 + $1 }.joined()
     }
 
     private static func isFaithful(_ answer: String, to said: String) -> Bool {
@@ -67,16 +69,18 @@ enum SentenceReversion {
 
     /// A text's written words, addressed by the grammar token each one opens.
     private struct Words {
-        private let words: [String]
+        private let source: String
+        private let words: [WordToken]
         private let start: [Int: Int]
 
         init?(_ text: String, tokens: Int) {
-            words = WordTokens.words(text, .display)
+            source = text
+            words = WordTokens.tokens(text, .display)
             var start: [Int: Int] = [:]
             var token = 0
             for (index, word) in words.enumerated() {
                 if start[token] == nil { start[token] = index }
-                token += MeaningPreservationGuard.grammarTokens(String(word)).count
+                token += MeaningPreservationGuard.grammarTokens(word.text).count
             }
             // Words that read as one token together would shift every later place, so nothing is cut.
             guard token == tokens else { return nil }
@@ -86,10 +90,23 @@ enum SentenceReversion {
 
         func startsWord(at token: Int) -> Bool { start[token] != nil }
 
+        /// The words between two tokens with the line breaks and spaces written among them.
         func text(from: Int, to: Int) -> String {
+            let range = span(from: from, to: to)
+            guard !range.isEmpty else { return "" }
+            return String(source[words[range.lowerBound].range.lowerBound..<words[range.upperBound - 1].range.upperBound])
+        }
+
+        /// What was written between the words before the token and the word it opens.
+        func separator(before token: Int) -> String {
+            let index = span(from: token, to: token).lowerBound
+            guard index > 0, index < words.count else { return "" }
+            return String(source[words[index - 1].range.upperBound..<words[index].range.lowerBound])
+        }
+
+        private func span(from: Int, to: Int) -> Range<Int> {
             let lower = from == 0 ? 0 : start[from] ?? words.count
-            let upper = start[to] ?? words.count
-            return words[lower..<max(lower, upper)].joined(separator: " ")
+            return lower..<max(lower, start[to] ?? words.count)
         }
     }
 }

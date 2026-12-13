@@ -1,3 +1,4 @@
+import UttrflowCore
 import UttrflowSettings
 
 extension SettingsEditor {
@@ -67,8 +68,31 @@ extension SettingsEditor {
         case .quietSuggestions:
             settings.suggestions.isEnabled ? nil : suggestionsAreOff
         case .correctsEnglish:
-            SettingsTidyingLevel(preference: settings.engines.transformerPreference) == .light
+            SettingsTidyingLevel(preference: settings.engines.transformerPreference) == .light && !settings.profile.correctsEnglish
                 ? "Choose Standard under Languages to correct your English." : nil
         }
+    }
+
+    /// Why macOS will not open Uttrflow at login, or `nil` when it will.
+    static func reasonLoginIsUnavailable(_ status: LaunchAtLoginStatus) -> String? {
+        switch status {
+        case .enabled, .disabled:
+            nil
+        case .requiresApproval:
+            "macOS is waiting for you to allow Uttrflow under Login Items in System Settings."
+        case .unavailable:
+            "This copy of Uttrflow is not installed as an app, so macOS has no login item for it."
+        }
+    }
+
+    /// Refuses a shortcut another one already holds, naming it so the user knows what to change.
+    static func clash(
+        for action: ShortcutAction, binding: HotkeyBinding, in settings: Settings
+    ) -> SettingsRejection? {
+        guard let other = settings.shortcuts.action(holding: binding, besides: action) else {
+            return nil
+        }
+        return SettingsRejection(
+            reason: "That is already the \(ShortcutRegistry.label(for: other).lowercased()) shortcut.")
     }
 }

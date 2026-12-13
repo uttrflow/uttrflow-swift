@@ -754,14 +754,6 @@ public struct SpokenPunctuationPass: PieceCleaningPass {
                     || closesAPhrase(words, at: position, in: live, of: draft))
     }
 
-    /// Whether the rest of the text is a full stop's name.
-    private static func namesFinalStop(at position: Int, in live: [Int], of draft: Draft) -> Bool {
-        SpokenCommands.marks.contains {
-            $0.text == "." && position + $0.words.count == live.count
-                && draft.spells($0.words, at: position, in: live)
-        }
-    }
-
     /// Names that stand between two phrases, where the noun "comma" or "colon" would instead be the object or modifier of the word before.
     static let seamNames: Set<[String]> = [["comma"], ["colon"]]
 
@@ -792,16 +784,6 @@ public struct SpokenPunctuationPass: PieceCleaningPass {
         // A sentence's first verb is an imperative, which takes the name as its object only when a noun follows it: "reduce comma usage".
         if before == 0, tag == .verb { return !(after < keys.count && tags[after] == .noun) }
         return !Self.nounTakers.contains(tag)
-    }
-
-    /// Whether a word is a noun after both "the" and "a", which a word read alone as an adjective or a verb can still be: "the subject", "a subject".
-    private static func isNoun(_ word: String) -> Bool {
-        ["the", "a"].allSatisfy { LexicalClass.tag(ofWordAt: 1, in: [$0, word]) == .noun }
-    }
-
-    /// Whether a word completes "it was", as a participle does and a plural or a present-tense verb does not: "separated", not "logins".
-    private static func isParticiple(_ word: String) -> Bool {
-        LexicalClass.tag(ofWordAt: 2, in: ["it", "was", word]) == .verb
     }
 
     private func isFunctionWordEvidence(_ word: String) -> Bool {

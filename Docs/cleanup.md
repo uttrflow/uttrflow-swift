@@ -359,15 +359,15 @@ the caption and the style block cannot name two different places (`Docs/ai-conte
 | Destination | `firstWord` | `terminalStop` | `layout` | `grammar` | `numbers` | `digits` |
 |---|---|---|---|---|---|---|
 | document | `.fromInsertionPoint` | `.always` | paragraphs, lists | `.repair` | `.fromTen` | `.thousands` |
-| spreadsheet | `.asSpoken` | `.never` | singleLine | `.asSpoken` | `.always` | `.thousands` |
-| sqlEditor | `.fromInsertionPoint` | `.always` | preserveNewlines | `.asSpoken` | `.always` | `.none` |
-| codeEditor | `.fromInsertionPoint` | `.never` (`.always` in a comment) | preserveNewlines | `.asSpoken` | `.always` | `.none` |
-| terminal | `.asSpoken` | `.never` | singleLine | `.asSpoken` | `.always` | `.none` |
-| messaging | `.fromInsertionPoint` | `.offForShortMessages(sentences: 2)` | paragraphs | `.asSpoken` | `.fromTen` | `.thousands` |
+| spreadsheet | `.asSpoken` | `.never` | singleLine | `.repair` | `.always` | `.thousands` |
+| sqlEditor | `.fromInsertionPoint` | `.always` | preserveNewlines | `.repair` | `.always` | `.none` |
+| codeEditor | `.fromInsertionPoint` | `.never` (`.always` in a comment) | preserveNewlines | `.repair` | `.always` | `.none` |
+| terminal | `.asSpoken` | `.never` | singleLine | `.repair` | `.always` | `.none` |
+| messaging | `.fromInsertionPoint` | `.offForShortMessages(sentences: 2)` | paragraphs | `.repair` | `.fromTen` | `.thousands` |
 | email | `.fromInsertionPoint` | `.always` | paragraphs, lists | `.repair` | `.fromTen` | `.thousands` |
-| plain | `.fromInsertionPoint` | `.always` | paragraphs, lists | `.asSpoken` | `.fromTen` | `.thousands` |
+| plain | `.fromInsertionPoint` | `.always` | paragraphs, lists | `.repair` | `.fromTen` | `.thousands` |
 
-**Grammar repair is decided once, here.** `DestinationFormatter.grammar` is `.repair` in every destination; a search box, a recipient field and a field that keeps its words are `.asSpoken`, and `GrammarPolicy.resolved` also keeps a command line in a terminal or editor, romanised Hindi and a language other than English as spoken. The prompt and the meaning guard read that value. When the guard refuses a few sentences of a long answer, `SentenceReversion` puts the speaker's words back for those sentences alone. The rules never repair a slip (`rulesLeaveGrammarAlone`), so the model owns every repair.
+**Grammar repair is decided once, here.** `DestinationFormatter.grammar` is `.repair` in every destination; a search box, a recipient field and a field that keeps its words are `.asSpoken`, and `GrammarPolicy.resolved` also keeps a command line in a terminal or editor (a bundled program, or a first word that is not English), romanised Hindi and a language other than English as spoken. The prompt and the meaning guard read that value. When the guard refuses a few sentences of a long answer, `SentenceReversion` puts the speaker's words back for those sentences alone. The rules never repair a slip (`rulesLeaveGrammarAlone`), so the model owns every repair.
 
 `DestinationFormatter.standard(for: Situation)` adjusts that value for the field: a row of the
 table may carry its own `terminalStop`, an `AXSearchField` or a field of a row marked

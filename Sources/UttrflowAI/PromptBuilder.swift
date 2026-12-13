@@ -13,7 +13,7 @@ public struct PromptBuilder: Sendable, Equatable {
         "Cleanup steps switched off by the user; preserve these words, even when examples suggest otherwise:"
     /// The line sent when the user has switched English correction off.
     static let uncorrectedLine =
-        "Correction switched off by the user; keep their grammar as spoken, even when examples suggest otherwise."
+        "Keep their grammar as spoken here, even when examples suggest otherwise."
     /// The most characters of preceding text quoted to the model.
     public static let caretLimit = 120
 
@@ -74,12 +74,13 @@ public struct PromptBuilder: Sendable, Equatable {
     /// The situation lines above the quoted words, in the same shape as the worked examples.
     public func userPrompt(
         for request: TransformationRequest, spoken: String? = nil, doubtful: [DoubtfulSpan] = [],
-        preserving switchedOff: Set<PassID> = []
+        preserving switchedOff: Set<PassID> = [], grammar: GrammarPolicy? = nil
     ) -> String {
         let spoken =
             "Spoken: \"\(PromptText.markedLines(PromptText.spoken(spoken ?? request.transcription.text)))\""
         let preservedSteps = CleaningSteps.offered.map(\.id).filter(switchedOff.contains)
-        var preferences = request.profile.correctsEnglish ? [] : [Self.uncorrectedLine]
+        let keepsGrammar = grammar.map { $0 == .asSpoken } ?? !request.profile.correctsEnglish
+        var preferences = keepsGrammar ? [Self.uncorrectedLine] : []
         if !preservedSteps.isEmpty {
             preferences.append(
                 "\(Self.preservedLabel) "

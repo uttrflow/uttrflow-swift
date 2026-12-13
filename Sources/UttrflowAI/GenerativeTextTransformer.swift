@@ -82,14 +82,7 @@ public struct GenerativeTextTransformer: TextTransformationEngine {
             throw .outputRejected(
                 reason: "the model returned the input unchanged", kind: .unchangedAnswer)
         }
-        var (finishing, polished) = finish(unwrapped, for: request, prepared)
-        // A correction changing one sentence's words is offered again with that sentence as spoken.
-        if prepared.grammar == .repair,
-            !meaningGuard.verdict(on: guardInput(polished, prepared)).isAccepted,
-            let reverted = SentenceReversion.reverting(unwrapped, to: draft.text)
-        {
-            (finishing, polished) = finish(reverted, for: request, prepared)
-        }
+        let (finishing, polished) = rescued(unwrapped, for: request, prepared)
         let finished = polished.text
 
         // A refusal is not a failure: the router moves on, and the floor beneath it cannot invent anything.
@@ -122,13 +115,24 @@ public struct GenerativeTextTransformer: TextTransformationEngine {
     ) async throws(TransformationError) -> (answer: String, finished: String, checks: [GuardCheckResult]) {
         let prepared = await prepare(request)
         let answer = try await answer(request, prepared)
-        let polished = finish(
-            ResponseUnwrapper.unwrap(answer, spoken: prepared.draft.text), for: request, prepared
-        ).polished
+        let unwrapped = ResponseUnwrapper.unwrap(answer, spoken: prepared.draft.text)
+        let polished = rescued(unwrapped, for: request, prepared).polished
         let script = GuardCheckResult(name: "script", verdict: scriptVerdict(on: polished.text, prepared))
         return (
             answer, polished.text, [script] + meaningGuard.checkResults(on: guardInput(polished, prepared))
         )
+    }
+
+    /// The answer finished, with a sentence whose correction the guard refuses offered again as spoken.
+    private func rescued(
+        _ unwrapped: String, for request: TransformationRequest, _ prepared: ModelDraft
+    ) -> (finishing: CleaningPipeline, polished: Draft) {
+        let first = finish(unwrapped, for: request, prepared)
+        guard prepared.grammar == .repair,
+            !meaningGuard.verdict(on: guardInput(first.polished, prepared)).isAccepted,
+            let reverted = SentenceReversion.reverting(unwrapped, to: prepared.draft.text)
+        else { return first }
+        return finish(reverted, for: request, prepared)
     }
 
     /// What the passes before the model made of one request, under the steps and readings this engine was built with.
@@ -163,7 +167,7 @@ public struct GenerativeTextTransformer: TextTransformationEngine {
         try await model.rewrite(
             prompts.userPrompt(
                 for: request, spoken: prepared.draft.text, doubtful: prepared.readings,
-                preserving: steps.switchedOff),
+                preserving: steps.switchedOff, grammar: prepared.grammar),
             prompt: prompts.conversation(for: request.situation.destination), kind: kind
         )
     }

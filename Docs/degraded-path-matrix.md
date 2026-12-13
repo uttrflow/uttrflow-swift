@@ -12,21 +12,21 @@ below the floor fails the test.
 
 | Off | Cases | Passed | Invented | Deleted | Lost | Broke shape | Below floor |
 |---|---|---|---|---|---|---|---|
-| none (default) | 1641 | 1536 | 43 | 12 | 14 | 70 | 0 |
-| recogniser-bias | 1641 | 1532 | 43 | 12 | 14 | 74 | 0 |
-| evidence-capture | 1641 | 1534 | 43 | 12 | 14 | 72 | 0 |
-| candidate-generation | 1641 | 1534 | 43 | 12 | 14 | 72 | 0 |
-| scoring | 1641 | 1534 | 43 | 12 | 14 | 72 | 0 |
-| override-gate | 1641 | 1534 | 43 | 12 | 14 | 72 | 0 |
-| formatting | 1641 | 683 | 183 | 13 | 325 | 825 | 0 |
-| recogniser-bias + evidence-capture | 1641 | 1530 | 43 | 12 | 14 | 76 | 0 |
-| evidence-capture + candidate-generation | 1641 | 1534 | 43 | 12 | 14 | 72 | 0 |
-| evidence-capture + scoring | 1641 | 1534 | 43 | 12 | 14 | 72 | 0 |
-| candidate-generation + scoring | 1641 | 1534 | 43 | 12 | 14 | 72 | 0 |
-| candidate-generation + override-gate | 1641 | 1534 | 43 | 12 | 14 | 72 | 0 |
-| scoring + override-gate | 1641 | 1534 | 43 | 12 | 14 | 72 | 0 |
-| recogniser-bias + formatting | 1641 | 683 | 183 | 13 | 325 | 825 | 0 |
-| override-gate + formatting | 1641 | 683 | 183 | 13 | 325 | 825 | 0 |
+| none (default) | 1641 | 1536 | 43 | 12 | 16 | 71 | 0 |
+| recogniser-bias | 1641 | 1532 | 43 | 12 | 16 | 75 | 0 |
+| evidence-capture | 1641 | 1534 | 43 | 12 | 16 | 73 | 0 |
+| candidate-generation | 1641 | 1534 | 43 | 12 | 16 | 73 | 0 |
+| scoring | 1641 | 1534 | 43 | 12 | 16 | 73 | 0 |
+| override-gate | 1641 | 1534 | 43 | 12 | 16 | 73 | 0 |
+| formatting | 1641 | 683 | 183 | 13 | 327 | 826 | 0 |
+| recogniser-bias + evidence-capture | 1641 | 1530 | 43 | 12 | 16 | 77 | 0 |
+| evidence-capture + candidate-generation | 1641 | 1534 | 43 | 12 | 16 | 73 | 0 |
+| evidence-capture + scoring | 1641 | 1534 | 43 | 12 | 16 | 73 | 0 |
+| candidate-generation + scoring | 1641 | 1534 | 43 | 12 | 16 | 73 | 0 |
+| candidate-generation + override-gate | 1641 | 1534 | 43 | 12 | 16 | 73 | 0 |
+| scoring + override-gate | 1641 | 1534 | 43 | 12 | 16 | 73 | 0 |
+| recogniser-bias + formatting | 1641 | 683 | 183 | 13 | 327 | 826 | 0 |
+| override-gate + formatting | 1641 | 683 | 183 | 13 | 327 | 826 | 0 |
 
 ## Each layer's marginal contribution
 

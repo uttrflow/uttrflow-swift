@@ -7,7 +7,7 @@ extension SettingsPresenter {
     static func correctEnglishRow(_ settings: Settings, _ capabilities: SettingsCapabilities) -> SettingsRow {
         toggleRow(
             .correctsEnglish, label: "Correct my English",
-            explanation: "Fixes grammar and broken sentences, never your meaning", settings, capabilities)
+            explanation: "Fixes grammar and broken sentences", settings, capabilities)
     }
 
     /// Dictation: how it is transcribed, where the words go, the clean-up steps, and what was learned.
