@@ -279,7 +279,7 @@ public struct DestinationFormatter: Sendable, Equatable {
         let role = situation.app.accessibilityRole
         // A browser's address bar takes a query as one is typed into a search box: as spoken, with no stop.
         if role == "AXSearchField" || rule(for: situation)?.field == .search
-            || situation.intent.fieldRole == .addressBar
+            || situation.intent.fieldRole == .addressBar || situation.intent.fieldRole == .search
         {
             return .search
         }

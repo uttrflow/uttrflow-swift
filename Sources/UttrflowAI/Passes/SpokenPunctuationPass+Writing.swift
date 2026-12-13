@@ -122,6 +122,10 @@ extension SpokenPunctuationPass {
         let needsBefore = !kind.attachesAfter
         let needsAfter = kind.attachesAfter || kind == .standalone
         guard !needsBefore || position > 0, !needsAfter || after < live.count else { return false }
+        let fuses =
+            kind == .joining && mark.count == 1 && mark.first.map { !MarkSpacing.spacesJoin($0) } == true
+        // A stop's name ending the text is left for the stop, not fused on as the next word.
+        guard !fuses || !Self.namesFinalStop(at: after, in: live, of: draft) else { return false }
         if kind == .standalone {
             draft.replace(at: live[position], with: mark, by: Self.id)
             for index in live[(position + 1)..<after] { draft.remove(at: index, by: Self.id) }
@@ -134,7 +138,7 @@ extension SpokenPunctuationPass {
                 mark == "\"" && following.hasSuffix("'")
                 ? String(following.dropLast()) + mark : following
             draft.replace(at: live[after], with: mark + balanced, by: Self.id)
-        } else if kind == .joining, mark.count == 1, let only = mark.first, !MarkSpacing.spacesJoin(only) {
+        } else if fuses {
             let joined = draft.words[live[position - 1]].text + mark + draft.words[live[after]].text
             draft.replace(at: live[position - 1], with: joined, by: Self.id)
             draft.remove(at: live[after], by: Self.id)

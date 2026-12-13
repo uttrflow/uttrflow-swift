@@ -27,8 +27,10 @@ extension GrammarPolicy {
     }
 
     /// Whether the words hold a flag or a path, which only a command or code carries.
-    private static func holdsNotation(_ text: String) -> Bool {
-        WordTokens.words(text, .display).contains { ($0.hasPrefix("-") && $0.count > 1) || $0.contains("/") }
+    static func holdsNotation(_ text: String) -> Bool {
+        WordTokens.words(text, .display).contains {
+            $0.count > 1 && ($0.hasPrefix("-") || $0.hasPrefix("/")) || TechnicalToken.classify($0) == .path
+        }
     }
 
     /// The places a dictation can be a command line rather than a sentence.

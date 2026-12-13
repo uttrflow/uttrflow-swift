@@ -12,4 +12,18 @@ struct FinalStopNameTests {
         #expect(!once.text.contains("comma"))
         #expect(pass.apply(once).text == once.text)
     }
+
+    @Test("the later of a mark name and a stop name is the one written")
+    func writesTheLaterName() {
+        let pass = SpokenPunctuationPass()
+        #expect(pass.apply(Draft(text: "pass comma period")).text == "pass.")
+        #expect(pass.apply(Draft(text: "pass period")).text == "pass.")
+    }
+
+    @Test("a dash never takes the first word of the final stop name")
+    func leavesTheStopNameWhole() {
+        let written = SpokenPunctuationPass(destination: .terminal)
+            .apply(Draft(text: "echo alpha dash full stop")).text
+        #expect(!written.contains("-full") && !written.hasSuffix("stop"))
+    }
 }

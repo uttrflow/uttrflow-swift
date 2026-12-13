@@ -76,7 +76,8 @@ extension MeaningPreservationGuard {
                 // Only a clause already complete, "very simple should", lacks a subject for the modal.
                 let before = alignment.kept[..<change.kept.lowerBound].map(\.lookup)
                 return heard[change.kept.lowerBound - 1] == .adjective
-                    && !before.contains { ["who", "which", "that"].contains($0) }
+                    // Opening a sentence, "that" points rather than relates.
+                    && !before.dropFirst().contains { ["who", "which", "that"].contains($0) }
             })
     }
 

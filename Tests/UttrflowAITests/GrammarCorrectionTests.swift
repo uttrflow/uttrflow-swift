@@ -110,4 +110,19 @@ struct GrammarCorrectionTests {
             rewritten: "We know who really. It should be responsible.")
         #expect(MeaningPreservationGuard.restoredSubjects(in: alignment).isEmpty)
     }
+
+    @Test("a sentence opening on \"that\" still gets its restored subject")
+    func restoresASubjectAfterADemonstrative() {
+        let alignment = RewriteAlignment(
+            kept: "that design has to be very simple should follow the old layout",
+            rewritten: "That design has to be very simple. It should follow the old layout.")
+        #expect(!MeaningPreservationGuard.restoredSubjects(in: alignment).isEmpty)
+    }
+
+    @Test("slash-joined words are prose, a path is notation")
+    func readsASlashByItsShape() {
+        let prose = "we was working and/or waiting yesterday"
+        #expect(GrammarPolicy.holdsNotation(prose) == false)
+        #expect(GrammarPolicy.holdsNotation("open src/app/main.swift") == true)
+    }
 }
