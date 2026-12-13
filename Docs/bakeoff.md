@@ -10,7 +10,7 @@ and the scorer is `Scorer` (`Sources/UttrflowEval/Scorer.swift`). Why each row a
 
 ## The corpus
 
-**The corpus is 1,442 cases in sixteen categories** — `everyday` 301, `contextual` 261, `grammar` 34,
+**The corpus is 1,447 cases in sixteen categories** — `everyday` 301, `contextual` 261, `grammar` 39,
 `technical` 375, `multilingual` 187, `notARequest` 107, `oneLineField` 29, `secondLanguage` 40,
 `bareLiteral` 27, `commandInput` 8, `longInput` 4, `developerGenre` 25, `dictionary` 22,
 `webDestination` 3, `homophone` 12, `hinglishReply` 7 — and everything in it is

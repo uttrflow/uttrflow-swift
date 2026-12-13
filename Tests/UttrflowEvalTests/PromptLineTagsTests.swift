@@ -1,15 +1,22 @@
 import Testing
-import UttrflowAI
 import UttrflowCore
 
+@testable import UttrflowAI
 @testable import UttrflowEval
 
 /// Every bullet line of the shipped prompt carries one tag, and no new line asks the model for a class the rules own.
 @Suite("Prompt line tags")
 struct PromptLineTagsTests {
+    /// The bullet lines of both contract wordings, each once.
+    static let contractLines: [String] =
+        PromptLineTags.bullets(in: PromptContract.text)
+        + PromptLineTags.bullets(in: PromptContract.correctingText).filter {
+            !PromptLineTags.bullets(in: PromptContract.text).contains($0)
+        }
+
     /// Each scope's bullet lines: the contract under `nil`, then each shipped block.
     static let scopes: [(PromptBlockID?, [String])] =
-        [(nil, PromptLineTags.bullets(in: PromptContract.text))]
+        [(nil, contractLines)]
         + PromptBlocks.standard.values.map { ($0.id, PromptLineTags.bullets(in: $0.rules)) }
 
     /// The lines that still ask the model for a rules-owned class; removing one needs a `make bakeoff` run, and this set never grows.

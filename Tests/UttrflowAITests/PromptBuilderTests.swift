@@ -98,27 +98,14 @@ struct PromptBuilderTests {
         #expect(builder.block(for: .plain).rules.contains("add none"))
     }
 
-    /// The registry's grammar policy and the block wording must agree about where slips are repaired.
-    @Test("teaches the slip repair exactly where the formatter's grammar policy is repair")
-    func grammarRuleFollowsThePolicy() {
+    /// Correction is asked once, of every destination, so no block restates or narrows it.
+    @Test("asks every destination for corrected English in the shared contract alone")
+    func grammarRuleIsShared() {
         for destination in Destination.allCases {
-            let repairs = DestinationFormatter.standard(for: destination).grammar == .repair
-            let rules = builder.block(for: destination).rules
-            #expect(rules.contains("fix a grammar slip") == repairs, "\(destination)")
-            #expect(rules.contains("dialect stays") == repairs, "\(destination)")
-        }
-    }
-
-    /// A worked example must never show the model repairing a form the dialect rule keeps.
-    @Test("names the dialect verb forms it keeps and shows no example repairing one")
-    func dialectVerbFormsStay() {
-        for destination in Destination.allCases
-        where DestinationFormatter.standard(for: destination).grammar == .repair {
-            let rules = builder.block(for: destination).rules
-            for form in ["\"we was\"", "\"I seen\"", "\"I done\"", "\"he come\"", "\"she don't\""] {
-                #expect(rules.contains(form), "\(destination) \(form)")
-            }
-            #expect(!builder.workedExamples(for: destination).contains("she have went"), "\(destination)")
+            let instructions = builder.instructions(for: destination, grammar: .repair)
+            #expect(instructions.contains("fix broken English"), "\(destination)")
+            #expect(instructions.contains("never a synonym"), "\(destination)")
+            #expect(!builder.block(for: destination).rules.contains("grammar"), "\(destination)")
         }
     }
 

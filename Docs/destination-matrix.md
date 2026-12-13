@@ -12,9 +12,9 @@ from the destination's primary field, and then needs 8 cases; any other is liste
 | spreadsheet | 8 | 0, none shipped | 8 | 0, none shipped | 0, none shipped |
 | sqlEditor | 61 | 8 | 8 | 0, none shipped | 0, none shipped |
 | codeEditor | 196 | 8 | 8 | 0, none shipped | 0, none shipped |
-| terminal | 45 | 0, none shipped | 8 | 0, none shipped | 0, none shipped |
-| messaging | 81 | 8 | 8 | 0, none shipped | 0, none shipped |
+| terminal | 46 | 0, none shipped | 8 | 0, none shipped | 0, none shipped |
+| messaging | 82 | 8 | 8 | 0, none shipped | 0, none shipped |
 | email | 17 | 8 | 8 | 8 | 8 |
-| plain | 921 | 29 | 9 | 0, none shipped | 0, none shipped |
+| plain | 924 | 29 | 9 | 0, none shipped | 0, none shipped |
 
 Cells under the floor: none.
