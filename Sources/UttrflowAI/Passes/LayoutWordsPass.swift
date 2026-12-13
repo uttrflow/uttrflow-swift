@@ -435,10 +435,37 @@ public struct LayoutWordsPass: PieceCleaningPass {
         guard live.indices.contains(position), !draft.words[live[position]].isLayoutMark else { return nil }
         guard let number = spokenNumber(at: position, in: live, of: draft) else { return nil }
         let next = position + number.count
-        if live.indices.contains(next), predicateOpeners.contains(draft.shape(at: live[next]).key) {
+        guard live.indices.contains(next), predicateOpeners.contains(draft.shape(at: live[next]).key) else {
+            return number
+        }
+        // "is" only introduces the item inside a long enough series, and then belongs to the marker.
+        guard draft.shape(at: live[next]).key == copula, isInSeries(number.value, in: live, of: draft) else {
             return nil
         }
-        return number
+        return (number.value, number.count + 1)
+    }
+
+    /// The copula a speaker may put between the number of an item and the item itself.
+    private static let copula = "is"
+
+    /// The fewest consecutive items from one that show a number said before "is" opens an item, not a clause.
+    private static let shortestCopulaSeries = 3
+
+    /// Whether `value` belongs to an unbroken series of numbered items counted from one.
+    private static func isInSeries(_ value: Int, in live: [Int], of draft: Draft) -> Bool {
+        let spoken = live.indices.dropLast().compactMap { position -> Int? in
+            guard draft.shape(at: live[position]).key == numbering else { return nil }
+            return spokenNumber(at: position + 1, in: live, of: draft)?.value
+        }
+        // An item already laid out keeps its place in the series.
+        let written = live.compactMap { index -> Int? in
+            guard draft.words[index].isListMark else { return nil }
+            return Int(draft.words[index].text.filter(\.isNumber))
+        }
+        let values = Set(spoken + written)
+        var last = 0
+        while values.contains(last + 1) { last += 1 }
+        return last >= shortestCopulaSeries && (1...last).contains(value)
     }
 
     /// Auxiliaries that open the predicate of a clause; "do" and "have" are left out since a list item can open on them as a command.
