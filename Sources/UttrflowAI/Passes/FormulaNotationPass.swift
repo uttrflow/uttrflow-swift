@@ -139,7 +139,8 @@ private struct Writer {
             if position > 0 {
                 let previous = parts[position - 1]
                 let bothWords = part.isWord && previous.isWord
-                let wordBesideValue = (part.isWord || previous.isWord)
+                let wordBesideValue =
+                    (part.isWord || previous.isWord)
                     && previous.text.last.map(Self.isJoiningCharacter) == true
                     && part.text.first.map(Self.isJoiningCharacter) == true
                 if bothWords || wordBesideValue { text += " " }
