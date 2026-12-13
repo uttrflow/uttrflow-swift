@@ -56,3 +56,9 @@ wait-sorry-opens-an-apology-kept@2 the piece joiner writes a stop or capital at 
 wait-sorry-opens-an-apology-kept@3 the piece joiner writes a stop or capital at this cut, as it does at the cuts the baseline lists
 wait-sorry-opens-an-apology-kept@4 the piece joiner writes a stop or capital at this cut, as it does at the cuts the baseline lists
 wait-sorry-opens-an-apology-kept@5 the piece joiner writes a stop or capital at this cut, as it does at the cuts the baseline lists
+numbered-list-with-copula-document@2 the piece joiner writes a stop or capital at this cut, as it does at the cuts the baseline lists
+numbered-list-with-copula-document@4 the piece joiner writes a stop or capital at this cut, as it does at the cuts the baseline lists
+numbered-list-with-copula-document@5 the piece joiner writes a stop or capital at this cut, as it does at the cuts the baseline lists
+numbered-list-with-copula-document@6 the piece joiner writes a stop or capital at this cut, as it does at the cuts the baseline lists
+numbered-list-with-copula-document@8 the cut parts "number" or its number from "is", so the stop the joiner writes there keeps the words
+numbered-list-with-copula-document@14 the cut parts "number" or its number from "is", so the stop the joiner writes there keeps the words

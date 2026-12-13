@@ -600,16 +600,10 @@ enum PieceJoiner {
         where steps.runs(.selfCorrection) && restate(&draft, at: starts[opening], in: &live) {
             absorbed.insert(opening)
         }
-        let items = formatter.layout.contains(.lists) ? listItems(in: draft, starts: starts) : []
-        for listItem in items {
-            if let mark = itemise(&draft, listItem, starts: starts) {
-                marks[listItem.opening] = mark
-                evidence[listItem.opening] = .ordinalEnumeration
-            }
-        }
-        if let last = items.last, last.bodyEnd < draft.words.count {
-            marks[last.bodyEnd] = "\n\n"
-            evidence[last.bodyEnd] = .ordinalEnumeration
+        let items = layOutLists(&draft, at: starts, under: formatter, steps: steps)
+        for (opening, mark) in items.marks {
+            marks[opening] = mark
+            evidence[opening] = .ordinalEnumeration
         }
         let swallowed = Set(absorbed.map { starts[$0] })
         let breaking = starts.dropFirst().compactMap { pauseBefore[$0] }.filter { $0 > .zero }
@@ -617,7 +611,7 @@ enum PieceJoiner {
         let counted = ordinalsBefore(openings, in: draft, starts: starts)
         for opening in openings.dropFirst() {
             guard paragraphs(formatter), !swallowed.contains(opening),
-                !items.contains(where: { $0.opening == opening }), !insideBracket(before: opening, in: draft)
+                !items.openings.contains(opening), !insideBracket(before: opening, in: draft)
             else { continue }
             if let topic = topicEvidence(
                 draft, at: opening, starts: starts, afterPause: starts.contains(opening), counted: counted)
@@ -639,6 +633,21 @@ enum PieceJoiner {
         return StructureVerifier.verified(
             draft, breaksPer100Words: formatter.inferredBreaksPer100Words, by: id
         ).draft.text
+    }
+
+    /// Lists a series and the items counted across pieces, giving the pieces that open an item and the marks still to write.
+    private static func layOutLists(
+        _ draft: inout Draft, at starts: [Int], under formatter: DestinationFormatter, steps: CleaningSteps
+    ) -> (openings: Set<Int>, marks: [Int: String]) {
+        guard formatter.layout.contains(.lists) else { return ([], [:]) }
+        if steps.runs(.layoutWords) { LayoutWordsPass.layOutCopulaSeries(&draft) }
+        let items = listItems(in: draft, starts: starts)
+        var marks: [Int: String] = [:]
+        for item in items {
+            if let mark = itemise(&draft, item, starts: starts) { marks[item.opening] = mark }
+        }
+        if let last = items.last, last.bodyEnd < draft.words.count { marks[last.bodyEnd] = "\n\n" }
+        return (Set(items.map(\.opening)), marks)
     }
 
     /// Turns an explicit layout phrase at a noninitial piece boundary into its mark.
@@ -907,7 +916,10 @@ enum PieceJoiner {
     private static func sequence(
         _ draft: Draft, _ live: [Int], at word: Int, starts: [Int], counted: [Int: Set<Int>]
     ) -> (value: Int, kind: SequenceKind, length: Int)? {
-        guard let position = livePosition(of: word, in: live) else { return nil }
+        // A mark already laid out is no spoken sequence word.
+        guard let position = livePosition(of: word, in: live), !draft.words[word].isLayoutMark else {
+            return nil
+        }
         var length = 0
         if position + 1 < live.count, Self.prefixes.contains(draft.shape(at: live[position]).key) {
             length = 1
