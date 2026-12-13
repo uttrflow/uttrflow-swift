@@ -1,4 +1,4 @@
-public import UttrflowCore
+package import UttrflowCore
 
 extension LayoutWordsPass {
     static let numbering = "number"
@@ -41,7 +41,7 @@ extension LayoutWordsPass {
     }
 
     /// Lists a series whose items each open "number … is", over text whose pieces were cleaned too short to show it.
-    public static func layOutCopulaSeries(_ draft: inout Draft) {
+    package static func layOutCopulaSeries(_ draft: inout Draft) {
         var live = draft.presentIndices
         let series = copulaSeries(in: live, of: draft)
         var position = 0
@@ -54,7 +54,8 @@ extension LayoutWordsPass {
             else { continue }
             if position > 0 {
                 let before = live[position - 1]
-                draft.replace(at: before, with: WordShape.withoutTrailingStop(draft.words[before].text), by: id)
+                draft.replace(
+                    at: before, with: WordShape.withoutTrailingStop(draft.words[before].text), by: id)
             }
             let lineBreak = position == 0 ? "" : "\n"
             draft.replace(at: live[position], with: "\(lineBreak)\(number.value). ", by: id)
@@ -101,7 +102,9 @@ extension LayoutWordsPass {
         return number.value
     }
 
-    private static func opensPredicate(after count: Int, from position: Int, in live: [Int], of draft: Draft)
+    private static func opensPredicate(
+        after count: Int, from position: Int, in live: [Int], of draft: Draft
+    )
         -> Bool
     {
         let next = position + count
@@ -109,13 +112,17 @@ extension LayoutWordsPass {
     }
 
     /// Whether "is" follows the number inside its own sentence.
-    private static func isCopula(after count: Int, from position: Int, in live: [Int], of draft: Draft) -> Bool {
+    private static func isCopula(
+        after count: Int, from position: Int, in live: [Int], of draft: Draft
+    ) -> Bool {
         let next = position + count
         return live.indices.contains(next) && draft.shape(at: live[next]).key == copula
             && !draft.shape(at: live[next - 1]).endsSentence
     }
 
-    private static func spokenNumber(at position: Int, in live: [Int], of draft: Draft)
+    private static func spokenNumber(
+        at position: Int, in live: [Int], of draft: Draft
+    )
         -> (value: Int, count: Int)?
     {
         guard live.indices.contains(position) else { return nil }

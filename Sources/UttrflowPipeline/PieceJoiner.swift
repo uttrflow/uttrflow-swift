@@ -909,7 +909,9 @@ enum PieceJoiner {
         _ draft: Draft, _ live: [Int], at word: Int, starts: [Int], counted: [Int: Set<Int>]
     ) -> (value: Int, kind: SequenceKind, length: Int)? {
         // A mark already laid out is no spoken sequence word.
-        guard let position = livePosition(of: word, in: live), !draft.words[word].isLayoutMark else { return nil }
+        guard let position = livePosition(of: word, in: live), !draft.words[word].isLayoutMark else {
+            return nil
+        }
         var length = 0
         if position + 1 < live.count, Self.prefixes.contains(draft.shape(at: live[position]).key) {
             length = 1

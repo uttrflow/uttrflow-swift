@@ -27,7 +27,8 @@ struct LayoutWordsCopulaSeriesTests {
 
     @Test("keeps the label of every item")
     func keepsEveryLabelledItem() {
-        let text = cleaned("reason number one is speed reason number two is cost reason number three is trust")
+        let text = cleaned(
+            "reason number one is speed reason number two is cost reason number three is trust")
         #expect(text == "Reason 1: speed\nReason 2: cost\nReason 3: trust")
     }
 

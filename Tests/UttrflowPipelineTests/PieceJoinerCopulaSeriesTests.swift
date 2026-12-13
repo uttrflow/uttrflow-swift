@@ -13,6 +13,7 @@ struct PieceJoinerCopulaSeriesTests {
                 "Number 2 is book the venue.", "Number 3 is send the invites.",
             ], under: DestinationFormatter.standard(for: .document))
         #expect(
-            joined == "I want to finish three things\n1. Call the bank\n2. Book the venue\n3. Send the invites")
+            joined
+                == "I want to finish three things\n1. Call the bank\n2. Book the venue\n3. Send the invites")
     }
 }
