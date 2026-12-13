@@ -68,16 +68,15 @@ struct MenuBarPanelTests {
         #expect(title.attribute(.foregroundColor, at: 0, effectiveRange: nil) as? NSColor == .systemBlue)
     }
 
-    @Test("shows clipboard capture state in the status item badge")
-    func clipboardCaptureBadgeTracksPresentation() {
+    @Test("the icon is the plain mark whether clipboard capture is on or off")
+    func iconCarriesNoDotInEitherCaptureState() {
         let enabled = MenuBarPresenter.present(MenuBarState())
         let disabled = MenuBarPresenter.present(MenuBarState(features: MenuBarFeatures(clipboard: false)))
         let enabledIcon = MenuBarController.icon(for: enabled)
         let disabledIcon = MenuBarController.icon(for: disabled)
 
-        #expect(enabledIcon?.accessibilityDescription == "Clipboard capture on")
-        #expect(disabledIcon?.accessibilityDescription == "Clipboard capture off")
-        #expect(enabledIcon?.isTemplate == false)
-        #expect(disabledIcon?.isTemplate == false)
+        #expect(enabledIcon?.isTemplate == true)
+        #expect(disabledIcon?.isTemplate == true)
+        #expect(enabledIcon?.tiffRepresentation == disabledIcon?.tiffRepresentation)
     }
 }
