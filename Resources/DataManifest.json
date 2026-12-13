@@ -548,11 +548,11 @@
     },
     {
       "note": "evaluation cases read through CorpusFile",
-      "sha256": "17c5a8e987f820ffde78d93cc52de50f3c7e486c1c1209bebcf3b5e7d11a0535",
+      "sha256": "9b53100a05f5cbf0ddba69ceca4691b3519f6d4b14f65c167608b6300012ea6b",
       "path": "Sources/UttrflowEval/Resources/Corpus/everyday.json",
       "origin": "authored",
       "redistribution": true,
-      "bytes": 81308,
+      "bytes": 82038,
       "licence": "MIT"
     },
     {

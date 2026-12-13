@@ -25,7 +25,7 @@ extension SettingsPresenter {
             banner: nil,
             groups: [
                 SettingsGroup(
-                    id: "recognition", title: "Speech recognition",
+                    id: "correction", title: "Speech recognition",
                     rows: [correctEnglishRow(settings, capabilities)]),
                 SettingsDestinations.places(
                     settings.destinations, recentApps: personalisation.recentDictationApps),

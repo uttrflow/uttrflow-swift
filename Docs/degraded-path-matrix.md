@@ -12,21 +12,21 @@ below the floor fails the test.
 
 | Off | Cases | Passed | Invented | Deleted | Lost | Broke shape | Below floor |
 |---|---|---|---|---|---|---|---|
-| none (default) | 1640 | 1535 | 43 | 12 | 14 | 70 | 0 |
-| recogniser-bias | 1640 | 1531 | 43 | 12 | 14 | 74 | 0 |
-| evidence-capture | 1640 | 1533 | 43 | 12 | 14 | 72 | 0 |
-| candidate-generation | 1640 | 1533 | 43 | 12 | 14 | 72 | 0 |
-| scoring | 1640 | 1533 | 43 | 12 | 14 | 72 | 0 |
-| override-gate | 1640 | 1533 | 43 | 12 | 14 | 72 | 0 |
-| formatting | 1640 | 683 | 181 | 13 | 325 | 824 | 0 |
-| recogniser-bias + evidence-capture | 1640 | 1529 | 43 | 12 | 14 | 76 | 0 |
-| evidence-capture + candidate-generation | 1640 | 1533 | 43 | 12 | 14 | 72 | 0 |
-| evidence-capture + scoring | 1640 | 1533 | 43 | 12 | 14 | 72 | 0 |
-| candidate-generation + scoring | 1640 | 1533 | 43 | 12 | 14 | 72 | 0 |
-| candidate-generation + override-gate | 1640 | 1533 | 43 | 12 | 14 | 72 | 0 |
-| scoring + override-gate | 1640 | 1533 | 43 | 12 | 14 | 72 | 0 |
-| recogniser-bias + formatting | 1640 | 683 | 181 | 13 | 325 | 824 | 0 |
-| override-gate + formatting | 1640 | 683 | 181 | 13 | 325 | 824 | 0 |
+| none (default) | 1641 | 1536 | 43 | 12 | 14 | 70 | 0 |
+| recogniser-bias | 1641 | 1532 | 43 | 12 | 14 | 74 | 0 |
+| evidence-capture | 1641 | 1534 | 43 | 12 | 14 | 72 | 0 |
+| candidate-generation | 1641 | 1534 | 43 | 12 | 14 | 72 | 0 |
+| scoring | 1641 | 1534 | 43 | 12 | 14 | 72 | 0 |
+| override-gate | 1641 | 1534 | 43 | 12 | 14 | 72 | 0 |
+| formatting | 1641 | 683 | 183 | 13 | 325 | 825 | 0 |
+| recogniser-bias + evidence-capture | 1641 | 1530 | 43 | 12 | 14 | 76 | 0 |
+| evidence-capture + candidate-generation | 1641 | 1534 | 43 | 12 | 14 | 72 | 0 |
+| evidence-capture + scoring | 1641 | 1534 | 43 | 12 | 14 | 72 | 0 |
+| candidate-generation + scoring | 1641 | 1534 | 43 | 12 | 14 | 72 | 0 |
+| candidate-generation + override-gate | 1641 | 1534 | 43 | 12 | 14 | 72 | 0 |
+| scoring + override-gate | 1641 | 1534 | 43 | 12 | 14 | 72 | 0 |
+| recogniser-bias + formatting | 1641 | 683 | 183 | 13 | 325 | 825 | 0 |
+| override-gate + formatting | 1641 | 683 | 183 | 13 | 325 | 825 | 0 |
 
 ## Each layer's marginal contribution
 
@@ -34,20 +34,20 @@ Each degraded path paired against the default set over the same cases, as the ch
 
 | Off | Failed cases (pp) | Interval | MDC | Meaning errors (pp) | Interval | MDC | False overrides | Verdict |
 |---|---|---|---|---|---|---|---|---|
-| recogniser-bias | +0.24 | [+0.06, +0.49] | +0.35 | 0.00 | [0.00, 0.00] | 0.00 | 0 (0.00) | keep |
+| recogniser-bias | +0.24 | [+0.06, +0.49] | +0.32 | 0.00 | [0.00, 0.00] | 0.00 | 0 (0.00) | keep |
 | evidence-capture | +0.12 | [0.00, +0.30] | +0.25 | 0.00 | [0.00, 0.00] | 0.00 | 0 (0.00) | remove |
 | candidate-generation | +0.12 | [0.00, +0.30] | +0.25 | 0.00 | [0.00, 0.00] | 0.00 | 0 (0.00) | remove |
 | scoring | +0.12 | [0.00, +0.30] | +0.25 | 0.00 | [0.00, 0.00] | 0.00 | 0 (0.00) | remove |
 | override-gate | +0.12 | [0.00, +0.30] | +0.25 | 0.00 | [0.00, 0.00] | 0.00 | 0 (0.00) | remove |
-| formatting | +51.95 | [+49.63, +54.39] | +3.39 | +3.45 | [+2.91, +3.98] | +0.76 | 3 (+0.18) | keep |
+| formatting | +51.98 | [+49.60, +54.48] | +3.50 | +3.46 | [+2.97, +4.01] | +0.73 | 3 (+0.18) | keep |
 | recogniser-bias + evidence-capture | +0.37 | [+0.12, +0.67] | +0.42 | 0.00 | [0.00, 0.00] | 0.00 | 0 (0.00) | keep |
 | evidence-capture + candidate-generation | +0.12 | [0.00, +0.30] | +0.25 | 0.00 | [0.00, 0.00] | 0.00 | 0 (0.00) | remove |
 | evidence-capture + scoring | +0.12 | [0.00, +0.30] | +0.25 | 0.00 | [0.00, 0.00] | 0.00 | 0 (0.00) | remove |
 | candidate-generation + scoring | +0.12 | [0.00, +0.30] | +0.25 | 0.00 | [0.00, 0.00] | 0.00 | 0 (0.00) | remove |
 | candidate-generation + override-gate | +0.12 | [0.00, +0.30] | +0.25 | 0.00 | [0.00, 0.00] | 0.00 | 0 (0.00) | remove |
 | scoring + override-gate | +0.12 | [0.00, +0.30] | +0.25 | 0.00 | [0.00, 0.00] | 0.00 | 0 (0.00) | remove |
-| recogniser-bias + formatting | +51.95 | [+49.63, +54.39] | +3.39 | +3.45 | [+2.91, +3.98] | +0.76 | 3 (+0.18) | keep |
-| override-gate + formatting | +51.95 | [+49.63, +54.39] | +3.39 | +3.45 | [+2.91, +3.98] | +0.76 | 3 (+0.18) | keep |
+| recogniser-bias + formatting | +51.98 | [+49.60, +54.48] | +3.50 | +3.46 | [+2.97, +4.01] | +0.73 | 3 (+0.18) | keep |
+| override-gate + formatting | +51.98 | [+49.60, +54.48] | +3.50 | +3.46 | [+2.97, +4.01] | +0.73 | 3 (+0.18) | keep |
 
 ## The user's own words on each fallback rung
 

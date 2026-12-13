@@ -14,7 +14,8 @@ extension MeaningPreservationGuard {
             switch words[index] {
             case "like" where tags[index] != .verb:
                 // "is like very bad", never "looks like rain" or "is like a dream".
-                let followsAuxiliary = FunctionWords.auxiliaries.contains(previous) || ["it's", "its"].contains(previous)
+                let followsAuxiliary =
+                    FunctionWords.auxiliaries.contains(previous) || ["it's", "its"].contains(previous)
                 if followsAuxiliary, !FunctionWords.determiners.contains(next) {
                     habits.insert(index)
                 }

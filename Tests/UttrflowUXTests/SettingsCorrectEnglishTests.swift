@@ -14,7 +14,7 @@ struct SettingsCorrectEnglishTests {
     @Test("sits under speech recognition on the Dictation tab")
     func onDictationTab() {
         let pane = SettingsPresenter.dictation(.default, .everything, .nothing)
-        let recognition = pane.groups.first { $0.id == "recognition" }
+        let recognition = pane.groups.first { $0.id == "correction" }
         #expect(recognition?.rows.contains { $0.id == SettingsToggleField.correctsEnglish.rawValue } == true)
     }
 
