@@ -9,6 +9,6 @@ struct PromptCost: ParsableCommand {
     )
 
     func run() {
-        print(PromptBuilder.standard.ablationCostTable())
+        print(PromptBuilder.standard.ablationCostTable(grammar: .repair))
     }
 }

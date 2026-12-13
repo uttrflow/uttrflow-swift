@@ -27,11 +27,12 @@ extension PromptBuilder {
         case .contractRule(let line):
             return PromptBuilder(
                 contract: Self.removingRuleLine(line, from: contract), contractExamples: contractExamples,
-                blocks: blocks)
+                blocks: blocks, correcting: correcting)
         case .contractExample(let index):
             var examples = contractExamples
             examples.remove(at: index)
-            return PromptBuilder(contract: contract, contractExamples: examples, blocks: blocks)
+            return PromptBuilder(
+                contract: contract, contractExamples: examples, blocks: blocks, correcting: correcting)
         case .blockRule(let id, let line):
             guard let block = blocks[id] else { return self }
             return replacing(
@@ -62,7 +63,8 @@ extension PromptBuilder {
     private func replacing(_ block: PromptBlock) -> PromptBuilder {
         var changed = blocks
         changed[block.id] = block
-        return PromptBuilder(contract: contract, contractExamples: contractExamples, blocks: changed)
+        return PromptBuilder(
+            contract: contract, contractExamples: contractExamples, blocks: changed, correcting: correcting)
     }
 
     /// The non-blank lines of a rule text, which a leave-one-out run takes out one at a time.
@@ -81,11 +83,18 @@ extension PromptBuilder {
     }
 
     /// Each element with the tokens it costs, largest first, then the whole; the pass-rate column needs a model run.
-    package func ablationCostTable() -> String {
-        let rows = elements.map { ($0, tokenCost(of: $0)) }.sorted { $0.1 > $1.1 }
+    package func ablationCostTable(grammar: GrammarPolicy = .asSpoken) -> String {
+        // The repairing wording is a different prompt, so it is costed only when asked for.
+        let shown =
+            grammar == .repair
+            ? PromptBuilder(
+                contract: correcting.contract, contractExamples: correcting.examples, blocks: blocks,
+                correcting: correcting) : self
+        let rows = shown.elements.map { ($0, shown.tokenCost(of: $0)) }.sorted { $0.1 > $1.1 }
         let lines = rows.map { "\(String($0.1).padding(toLength: 6, withPad: " ", startingAt: 0))\($0.0)" }
         let total = rows.reduce(0) { $0 + $1.1 }
-        return (["tokens element"] + lines + ["\(total) tokens over \(rows.count) elements"])
+        return
+            (["tokens element (\(grammar) wording)"] + lines + ["\(total) tokens over \(rows.count) elements"])
             .joined(separator: "\n")
     }
 }

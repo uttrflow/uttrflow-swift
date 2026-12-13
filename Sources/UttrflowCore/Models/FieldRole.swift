@@ -37,6 +37,17 @@ public enum FieldRole: String, Sendable, Equatable, CaseIterable, Codable {
     /// A one-line field whose label asks for a card number, a security or one-time code, an account or identity number or a recovery key.
     case sensitive
 
+    /// Whether the field takes a value written as said rather than a sentence.
+    var holdsValue: Bool {
+        switch self {
+        case .recipient, .name, .address, .number, .date, .email, .phone, .postalCode, .webAddress,
+            .sensitive,
+            .search, .addressBar:
+            true
+        default: false
+        }
+    }
+
     /// Exact labels that name each role. Labels are supplied by the field and may contain arbitrary page text.
     static let labelWords: [(role: FieldRole, phrases: Set<String>)] = [
         (.recipient, ["to", "cc", "bcc", "recipient", "recipients"]),
