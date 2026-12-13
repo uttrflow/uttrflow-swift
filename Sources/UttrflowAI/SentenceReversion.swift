@@ -94,7 +94,9 @@ enum SentenceReversion {
         func text(from: Int, to: Int) -> String {
             let range = span(from: from, to: to)
             guard !range.isEmpty else { return "" }
-            return String(source[words[range.lowerBound].range.lowerBound..<words[range.upperBound - 1].range.upperBound])
+            return String(
+                source[
+                    words[range.lowerBound].range.lowerBound..<words[range.upperBound - 1].range.upperBound])
         }
 
         /// What was written between the words before the token and the word it opens.

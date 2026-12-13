@@ -43,13 +43,15 @@ extension MeaningPreservationGuard {
     /// Whether a second verb follows with no subject of its own, as in "the person he likes is here".
     private static func isRelativeSubject(before start: Int, words: [String], tags: [NLTag?]) -> Bool {
         for index in start..<words.count {
-            if FunctionWords.determiners.contains(words[index]) || subjects.contains(words[index]) { return false }
+            if FunctionWords.determiners.contains(words[index])
+                || FunctionWords.subjectPronouns.contains(words[index])
+            {
+                return false
+            }
             if FunctionWords.auxiliaries.contains(words[index]) || tags[index] == .verb { return true }
         }
         return false
     }
-
-    private static let subjects: Set<String> = ["i", "you", "he", "she", "it", "we", "they"]
 
     /// Rewritten words a split sentence needs and the speech lacks: an "it" heading a new sentence before its verb.
     static func restoredSubjects(in alignment: RewriteAlignment) -> Set<Int> {
@@ -58,8 +60,10 @@ extension MeaningPreservationGuard {
         return Set(
             written.indices.dropLast().filter { index in
                 guard index > 0, written[index].startsSentence, written[index].lookup == "it",
-                    modals.contains(written[index + 1].lookup),
-                    let change = alignment.changes.first(where: { $0.rewritten.contains(index) && $0.kept.isEmpty }),
+                    FunctionWords.modals.contains(written[index + 1].lookup),
+                    let change = alignment.changes.first(where: {
+                        $0.rewritten.contains(index) && $0.kept.isEmpty
+                    }),
                     change.kept.lowerBound > 0
                 else { return false }
                 // Only a clause already complete, "very simple should", lacks a subject for the modal.
@@ -67,8 +71,6 @@ extension MeaningPreservationGuard {
                 return before == .adjective || before == .adverb
             })
     }
-
-    private static let modals: Set<String> = ["can", "could", "may", "might", "must", "should", "will", "would"]
 
     /// Whether the words hold Hindi written in Latin letters, whose grammar is never corrected as English.
     static func hasRomanisedHindiWords(_ words: [String]) -> Bool {

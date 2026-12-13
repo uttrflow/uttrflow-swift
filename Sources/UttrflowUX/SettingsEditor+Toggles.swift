@@ -68,7 +68,8 @@ extension SettingsEditor {
         case .quietSuggestions:
             settings.suggestions.isEnabled ? nil : suggestionsAreOff
         case .correctsEnglish:
-            SettingsTidyingLevel(preference: settings.engines.transformerPreference) == .light && !settings.profile.correctsEnglish
+            SettingsTidyingLevel(preference: settings.engines.transformerPreference) == .light
+                && !settings.profile.correctsEnglish
                 ? "Choose Standard under Languages to correct your English." : nil
         }
     }

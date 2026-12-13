@@ -34,11 +34,9 @@ public struct RulesAlone: Sendable, Equatable {
         // A subject left in prose may have a verb to agree with, which only the model repairs.
         return DestinationFormatter.standard(for: request.situation).grammar == .asSpoken
             || !WordTokens.words(request.transcription.text, .display).contains {
-                Self.subjects.contains(Self.letters(String($0)))
+                FunctionWords.subjectPronouns.contains(Self.letters(String($0)))
             }
     }
-
-    private static let subjects: Set<String> = ["i", "he", "she", "we", "they"]
 
     /// The words the rules left as the speaker said them, since a digit run or a spelled code replaces its words.
     private func proseWordsLeft(after request: TransformationRequest, steps: CleaningSteps) -> Int {

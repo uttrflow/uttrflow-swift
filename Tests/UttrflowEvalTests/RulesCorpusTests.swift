@@ -168,9 +168,18 @@ struct RulesCorpusTests {
         ("message-dialect-i-seen", "I seen it yesterday"),
         ("message-dialect-they-was", "They was at the shop"),
         ("message-dialect-we-was", "We was just talking about you"),
-        ("broken-chat-past-tense", "Yesterday I go to office and my manager he told me the report is not send yet"),
-        ("broken-plain-run-on", "The new design has to be very simple should follow the old layout and so on."),
-        ("broken-plain-filler-like", "The colour of the buttons is like very dull and we should be changing it."),
+        (
+            "broken-chat-past-tense",
+            "Yesterday I go to office and my manager he told me the report is not send yet"
+        ),
+        (
+            "broken-plain-run-on",
+            "The new design has to be very simple should follow the old layout and so on."
+        ),
+        (
+            "broken-plain-filler-like",
+            "The colour of the buttons is like very dull and we should be changing it."
+        ),
         ("broken-terminal-prose", "can you fixes the failing test and telling me why it was broke"),
         ("broken-plain-article", "We should use new server to kind of handle the load."),
     ]
