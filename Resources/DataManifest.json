@@ -494,11 +494,11 @@
     },
     {
       "note": "evaluation cases read through CorpusFile",
-      "sha256": "56a795529317f048e158ab3c81dc58eb74aba1f552e46a250879aa6c2d214e9e",
+      "sha256": "89df058854baddcabc878b2839c7799ff6f7413da578c231bf18442cec79cf5e",
       "path": "Sources/UttrflowEval/Resources/Corpus/bareLiteral.json",
       "origin": "authored",
       "redistribution": true,
-      "bytes": 5546,
+      "bytes": 5532,
       "licence": "MIT"
     },
     {
@@ -548,11 +548,11 @@
     },
     {
       "note": "evaluation cases read through CorpusFile",
-      "sha256": "9b53100a05f5cbf0ddba69ceca4691b3519f6d4b14f65c167608b6300012ea6b",
+      "sha256": "8720ffd5292c9dc71bb7d2c8d7cd7b5685b75f4269692bb1f267b7e250944ba0",
       "path": "Sources/UttrflowEval/Resources/Corpus/everyday.json",
       "origin": "authored",
       "redistribution": true,
-      "bytes": 82038,
+      "bytes": 81950,
       "licence": "MIT"
     },
     {

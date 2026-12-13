@@ -18,15 +18,15 @@ below the floor fails the test.
 | candidate-generation | 1641 | 1534 | 43 | 12 | 16 | 73 | 0 |
 | scoring | 1641 | 1534 | 43 | 12 | 16 | 73 | 0 |
 | override-gate | 1641 | 1534 | 43 | 12 | 16 | 73 | 0 |
-| formatting | 1641 | 683 | 183 | 13 | 327 | 826 | 0 |
+| formatting | 1641 | 682 | 183 | 8 | 327 | 826 | 0 |
 | recogniser-bias + evidence-capture | 1641 | 1530 | 43 | 12 | 16 | 77 | 0 |
 | evidence-capture + candidate-generation | 1641 | 1534 | 43 | 12 | 16 | 73 | 0 |
 | evidence-capture + scoring | 1641 | 1534 | 43 | 12 | 16 | 73 | 0 |
 | candidate-generation + scoring | 1641 | 1534 | 43 | 12 | 16 | 73 | 0 |
 | candidate-generation + override-gate | 1641 | 1534 | 43 | 12 | 16 | 73 | 0 |
 | scoring + override-gate | 1641 | 1534 | 43 | 12 | 16 | 73 | 0 |
-| recogniser-bias + formatting | 1641 | 683 | 183 | 13 | 327 | 826 | 0 |
-| override-gate + formatting | 1641 | 683 | 183 | 13 | 327 | 826 | 0 |
+| recogniser-bias + formatting | 1641 | 682 | 183 | 8 | 327 | 826 | 0 |
+| override-gate + formatting | 1641 | 682 | 183 | 8 | 327 | 826 | 0 |
 
 ## Each layer's marginal contribution
 
@@ -39,15 +39,15 @@ Each degraded path paired against the default set over the same cases, as the ch
 | candidate-generation | +0.12 | [0.00, +0.30] | +0.25 | 0.00 | [0.00, 0.00] | 0.00 | 0 (0.00) | remove |
 | scoring | +0.12 | [0.00, +0.30] | +0.25 | 0.00 | [0.00, 0.00] | 0.00 | 0 (0.00) | remove |
 | override-gate | +0.12 | [0.00, +0.30] | +0.25 | 0.00 | [0.00, 0.00] | 0.00 | 0 (0.00) | remove |
-| formatting | +51.98 | [+49.60, +54.48] | +3.50 | +3.46 | [+2.97, +4.01] | +0.73 | 3 (+0.18) | keep |
+| formatting | +52.04 | [+49.66, +54.54] | +3.50 | +3.42 | [+2.94, +3.97] | +0.72 | 3 (+0.18) | keep |
 | recogniser-bias + evidence-capture | +0.37 | [+0.12, +0.67] | +0.42 | 0.00 | [0.00, 0.00] | 0.00 | 0 (0.00) | keep |
 | evidence-capture + candidate-generation | +0.12 | [0.00, +0.30] | +0.25 | 0.00 | [0.00, 0.00] | 0.00 | 0 (0.00) | remove |
 | evidence-capture + scoring | +0.12 | [0.00, +0.30] | +0.25 | 0.00 | [0.00, 0.00] | 0.00 | 0 (0.00) | remove |
 | candidate-generation + scoring | +0.12 | [0.00, +0.30] | +0.25 | 0.00 | [0.00, 0.00] | 0.00 | 0 (0.00) | remove |
 | candidate-generation + override-gate | +0.12 | [0.00, +0.30] | +0.25 | 0.00 | [0.00, 0.00] | 0.00 | 0 (0.00) | remove |
 | scoring + override-gate | +0.12 | [0.00, +0.30] | +0.25 | 0.00 | [0.00, 0.00] | 0.00 | 0 (0.00) | remove |
-| recogniser-bias + formatting | +51.98 | [+49.60, +54.48] | +3.50 | +3.46 | [+2.97, +4.01] | +0.73 | 3 (+0.18) | keep |
-| override-gate + formatting | +51.98 | [+49.60, +54.48] | +3.50 | +3.46 | [+2.97, +4.01] | +0.73 | 3 (+0.18) | keep |
+| recogniser-bias + formatting | +52.04 | [+49.66, +54.54] | +3.50 | +3.42 | [+2.94, +3.97] | +0.72 | 3 (+0.18) | keep |
+| override-gate + formatting | +52.04 | [+49.66, +54.54] | +3.50 | +3.42 | [+2.94, +3.97] | +0.72 | 3 (+0.18) | keep |
 
 ## The user's own words on each fallback rung
 

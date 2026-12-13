@@ -43,7 +43,7 @@ struct CleanedDictationTests {
             [Transcription(text: "four hundred"), Transcription(text: "and twenty dollars")],
             seeing: AppContext())
 
-        #expect(cleaned.pieces == ["400", "and 20 dollars"])
+        #expect(cleaned.pieces == ["400", "and $20"])
         let whole = await pipeline().clean(
             [Transcription(text: "four hundred and twenty dollars")], seeing: AppContext())
         #expect(cleaned.text == whole.text)
