@@ -1,5 +1,5 @@
 {
-  "originHash" : "bb1bdb14a1897ae46da0a092c050ddbbcf2e83fdb84040c7f1b1ef7110016ffe",
+  "originHash" : "ee68d4ce4fd2b14d8fa9341e076c87fe864b2b9cf974c4fdd73792dc0d9c44ff",
   "pins" : [
     {
       "identity" : "argmax-oss-swift",
@@ -42,8 +42,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/getsentry/sentry-cocoa",
       "state" : {
-        "revision" : "344d969872e431ccb9c5b4fc1d02fe6933436e9f",
-        "version" : "9.36.1"
+        "revision" : "4053467f0f37ed29ca8ba8c8e7e00775d10a2966",
+        "version" : "9.37.0"
       }
     },
     {
