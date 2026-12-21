@@ -44,9 +44,10 @@ wakes the process 1.7 times a second ([`performance-idle.md`](performance-idle.m
 
 **Dictation alone, with AI suggestions off, is nearly free on memory too.** Peak footprint 379 MB,
 peak resident 536 MB, with clean-up on, and ten consecutive dictations left the process smaller
-than it started. AI suggestions on is a separate, multi-gigabyte mode — up to 3.0 GB between
-passes and 3.5 GB at a pass's peak, close to half of memory on an 8 GB Mac — covered in "The
-memory budget" below; this headline does not cover it.
+than it started. AI suggestions on is a separate, multi-gigabyte mode — the budget is 3.0 GB between passes
+and 3.5 GB at a pass's peak; measured between passes is 3,169–3,201 MB with the kept cache
+(performance-suggestions.md), close to half of memory on an 8 GB Mac — covered in "The memory
+budget" below; this headline does not cover it.
 
 ## The energy budget
 
@@ -170,7 +171,7 @@ One `profile` run, Debug, with clean-up on:
 holds 219 MB of footprint / 409 MB resident for the session, whether or not the user ever
 dictates. The load is not required — the engine loads on demand if nobody prepared it — so loading
 at launch trades that memory for a first dictation 4–9 seconds faster. The model is released only
-under memory pressure (below).
+at critical memory pressure.
 
 ## The hardware floor
 
@@ -188,7 +189,7 @@ Measured on Release builds with `/usr/bin/time -l` and MLX's own counters.
 
 | holder | loaded when | released when | cost |
 |---|---|---|---|
-| speech model, Whisper large-v3 turbo on CoreML | launch, `loadSpeechModel()` | memory pressure or quit | +114 MB footprint loaded, 267 MB peak footprint and 340 MB peak resident mid-dictation; the weights are file-mapped, so macOS can drop them itself |
+| speech model, Whisper large-v3 turbo on CoreML | launch, `loadSpeechModel()` | critical memory pressure or quit | +114 MB footprint loaded, 267 MB peak footprint and 340 MB peak resident mid-dictation; the weights are file-mapped, so macOS can drop them themselves |
 | suggestion model, Gemma 3 4B QAT on MLX | launch or the moment AI suggestions is turned on, only for somebody who turned it on | AI suggestions turned off; no query for `IdleRelease.tight` (3 minutes) on a Mac under 16 GB, `IdleRelease.roomy` (10 minutes) otherwise; memory pressure; or quit | 2,485 MB of GPU memory, 3,036 MB at a pass's peak, 3,464 MB peak process footprint; anonymous, so nothing but a release frees it |
 | MLX's buffer cache | during a pass | the end of every pass | capped at 256 MB (`GPUBufferCache.limit`), 0 MB between passes |
 | the last pass's prompt in a KV cache | the end of a suggestion pass | the next pass trims it, or the weights are dropped | 91 MB of GPU memory over one typed reply |

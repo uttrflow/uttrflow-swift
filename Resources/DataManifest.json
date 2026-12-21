@@ -311,10 +311,10 @@
       "licence": "MIT",
       "redistribution": true,
       "note": "read through DataTable; see Docs/data-tables.md",
-      "sha256": "5d5c960c762b8cfd7a7f5da8126ca66f4a13fd31b8d2880cd0f259e2ed2b36b2",
+      "sha256": "14402f49e5bd80770a43f635f529425b91f86b126a65abc497726955fa56cd03",
       "path": "Sources/UttrflowCore/Resources/Tables/function-words.json",
       "origin": "authored",
-      "bytes": 18033
+      "bytes": 18159
     },
     {
       "licence": "MIT",
@@ -548,20 +548,20 @@
     },
     {
       "note": "evaluation cases read through CorpusFile",
-      "sha256": "17c5a8e987f820ffde78d93cc52de50f3c7e486c1c1209bebcf3b5e7d11a0535",
+      "sha256": "9b53100a05f5cbf0ddba69ceca4691b3519f6d4b14f65c167608b6300012ea6b",
       "path": "Sources/UttrflowEval/Resources/Corpus/everyday.json",
       "origin": "authored",
       "redistribution": true,
-      "bytes": 81308,
+      "bytes": 82038,
       "licence": "MIT"
     },
     {
       "note": "evaluation cases read through CorpusFile",
-      "sha256": "f3a6f418b48580ddd774e9ce1e8a0862be65222d820a4961c5ea40dd7ee19b63",
+      "sha256": "b17f3bda44b1a1db1505a906af7063f417f31e2405ec4c9bc53423004e9c07f3",
       "path": "Sources/UttrflowEval/Resources/Corpus/grammar.json",
       "origin": "authored",
       "redistribution": true,
-      "bytes": 15745,
+      "bytes": 18424,
       "licence": "MIT"
     },
     {

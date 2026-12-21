@@ -90,8 +90,11 @@ public enum FunctionWords {
     /// Words a bare verb follows inside one clause, beyond the inverting verbs ("do", "must", "let").
     static let bareVerbLeaders = words(in: .bareVerbLeader)
 
+    /// Pronouns that can be the subject of a verb ("I", "they").
+    package static let subjectPronouns = words(in: .subjectPronoun)
+
     /// Modal verbs, which need a verb after them.
-    static let modals = words(in: .modal)
+    package static let modals = words(in: .modal)
 
     /// Possessive determiners that are never a pronoun, so each needs a noun after it ("their", "your").
     package static let possessives = words(in: .possessive)
@@ -133,7 +136,7 @@ public enum FunctionWords {
             auxiliary, boundaryDeterminer, neverLast, neverFronted, imperativeObject, bareVerbLeader, modal,
             commaPreposition, seamPreposition, httpMethod, multiplierComparison, closesWhenStopped,
             relativeWhichTail, coordinator, objectGapHead, possessive, beForm, objectOnly, runOnSeamLower,
-            headCarryOn
+            headCarryOn, subjectPronoun
     }
 
     /// One small word and the lists it belongs to.

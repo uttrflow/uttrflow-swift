@@ -26,7 +26,10 @@ extension PromptBuilder {
 
     /// The fingerprint of the instructions for every place, the situation labels and the answer's schema.
     func version(answeringIn schema: String) -> String {
-        Self.fingerprint(Destination.allCases.map { instructions(for: $0) } + Self.labels + [schema])
+        let destinations = Destination.allCases
+        let asSpoken = destinations.map { instructions(for: $0, grammar: .asSpoken) }
+        let repaired = destinations.map { instructions(for: $0, grammar: .repair) }
+        return Self.fingerprint(asSpoken + repaired + Self.labels + [schema])
     }
 
     /// Twelve hex digits of a SHA-256 over the parts, each length-prefixed so no two splits of one text collide.
