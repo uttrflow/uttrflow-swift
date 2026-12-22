@@ -38,6 +38,9 @@ struct LayoutWordsCopulaSeriesTests {
             "Number one. Is broken. Number two. Is missing. Number three. Is ready.",
             "Number 3 is bronze. Number 1 is gold. Number 2 is silver.",
             "number one was broken. number two is working. number three is missing.",
+            "The bus number one is late. The bus number two is full. The bus number three is here.",
+            "our phone number one is for sales our phone number two is for support our phone number three is for billing",
+            "my top reason number one is speed my top reason number two is cost my top reason number three is trust",
         ])
     func keptAsWords(input: String) {
         #expect(cleaned(input) == input)

@@ -135,7 +135,8 @@ public struct LayoutWordsPass: PieceCleaningPass {
         }
         return groups.values.reduce(into: [:]) { labels, items in
             guard items.count > 1,
-                zip(items, items.dropFirst()).allSatisfy({ pair in pair.1.value == pair.0.value + 1 })
+                zip(items, items.dropFirst()).allSatisfy({ pair in pair.1.value == pair.0.value + 1 }),
+                !Self.repeatsPhrase(before: items.map(\.marker), in: live, of: draft)
             else { return }
             for item in items { labels[item.marker] = item.label }
         }

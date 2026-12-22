@@ -106,12 +106,26 @@ extension LayoutWordsPass {
         return Dictionary(uniqueKeysWithValues: zip(run, labels))
     }
 
+    /// Whether the label before each later "number" repeats with the same word before it, so the label is the tail of a longer phrase.
+    static func repeatsPhrase(before markers: [Int], in live: [Int], of draft: Draft) -> Bool {
+        let pairs = markers.dropFirst().map { marker -> [String]? in
+            guard let position = live.firstIndex(of: marker), position > 1,
+                !draft.shape(at: live[position - 1]).endsSentence,
+                !draft.shape(at: live[position - 2]).endsSentence
+            else { return nil }
+            return [draft.shape(at: live[position - 1]).key, draft.shape(at: live[position - 2]).key]
+        }
+        return pairs.count > 1 && pairs[0] != nil && Set(pairs.map { $0 ?? [] }).count == 1
+    }
+
     /// The words that open the items of each run of three or more counted up from one in the order said.
     private static func copulaRuns(in live: [Int], of draft: Draft) -> [[Int]] {
         var runs: [[Int]] = []
         var run: [Int] = []
         func close() {
-            if run.count >= shortestCopulaSeries { runs.append(run) }
+            if run.count >= shortestCopulaSeries, !repeatsPhrase(before: run, in: live, of: draft) {
+                runs.append(run)
+            }
             run = []
         }
         for position in live.indices {
