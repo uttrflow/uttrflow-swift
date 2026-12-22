@@ -108,6 +108,26 @@ Homebrew quarantines what it downloads too, so the command is needed after eithe
 
 </details>
 
+## Questions people ask
+
+**Does Uttrflow work offline?**
+Yes. Uttrflow transcribes on the Mac itself, so dictation works without a connection after you sign in once.
+
+**Does Uttrflow upload my voice?**
+No. Recognition runs on the Mac and no recording is uploaded. Audio stays on the Mac and is deleted after a day; if transcription fails it is kept so you can retry. Audio from a password field is deleted at once. See [`Docs/recordings.md`](Docs/recordings.md).
+
+**Is Uttrflow open source?**
+Yes, under the MIT licence. The source is at [github.com/uttrflow/uttrflow-swift](https://github.com/uttrflow/uttrflow-swift).
+
+**What does it need?**
+Apple silicon and macOS 26 or later.
+
+**How do I dictate?**
+Hold Control and Option in any app, talk, and let go. The words land at the cursor.
+
+**What else does it do?**
+A searchable clipboard history (Beta, shortcut Shift-Command-V) and AI typing suggestions (Beta).
+
 ## Find your way around
 
 | I want to work on… | Start in | Read first |
