@@ -69,7 +69,7 @@ public struct PromptBuilder: Sendable, Equatable {
     }
 
     /// The same contract, rules and examples, with the examples kept apart so a chat model can be shown them as turns.
-    public func conversation(for destination: Destination, grammar: GrammarPolicy = .asSpoken) -> ModelPrompt {
+    func conversation(for destination: Destination, grammar: GrammarPolicy = .asSpoken) -> ModelPrompt {
         let block = block(for: destination)
         let wording =
             grammar == .repair ? correcting : Wording(contract: contract, examples: contractExamples)
