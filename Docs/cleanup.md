@@ -441,8 +441,8 @@ the bundle identifier costs no permission at all.
   `PromptContract.correctingText` and its extra repair example. An instruction to correct must not
   reach a request the guard will hold to the spoken words, since its repairs are then refused.
 - `PromptBuilder` gives the model its instructions in three layers, each a separate piece
-  of data. The **contract** (`PromptContract`: one string and twelve worked examples) is the
-  same everywhere: the goal, Tier 1 and the parts of Tier 2 the model does, the two
+  of data. The **contract** (`PromptContract`: one frame in two wordings, with twelve worked
+  examples and one more under correction) is the same in every place: the goal, Tier 1 and the parts of Tier 2 the model does, the two
   restraints the model still needs spelled out ("never invent or change a name, number,
   date or amount", "when unsure, keep the original wording"), how to read the "Typed into:"
   line (spelling only) and the "Text before the caret:" line (continue the sentence, repeat
