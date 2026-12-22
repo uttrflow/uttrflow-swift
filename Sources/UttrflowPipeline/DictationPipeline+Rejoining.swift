@@ -9,17 +9,21 @@ extension DictationPipeline {
         going situation: Situation, seeing appContext: AppContext,
         recording metrics: any MetricsRecording, for mine: Int?
     ) async -> [Piece] {
-        if !pieces.isEmpty,
-            NotationEvidence.writesNotation(
+        // A cut is a pause, not a sentence end, so the words are tidied once as one dictation and punctuated over the whole.
+        let notated =
+            !pieces.isEmpty
+            && NotationEvidence.writesNotation(
                 in: pieces.map(\.corrected.text).joined(separator: " "), situation: situation)
-        {
+        if pieces.count > 1 || notated {
             let whole = PieceJoiner.join(pieces, under: formatter)
             let cleaned = await tidy(
-                whole.heard, saying: whole.corrected, seeing: appContext, as: .notated,
+                whole.heard, saying: whole.corrected, seeing: appContext, as: notated ? .notated : .piece,
                 recording: metrics, for: mine)
             // A tidy that gave up returns the raw words, which would throw away what the pieces already finished.
-            guard cleaned.producedBy != .untidied else { return pieces }
-            return [Piece(heard: whole.heard, corrected: whole.corrected, cleaned: cleaned)]
+            if cleaned.producedBy != .untidied {
+                return [Piece(heard: whole.heard, corrected: whole.corrected, cleaned: cleaned)]
+            }
+            if notated { return pieces }
         }
         var groups: [[Piece]] = []
         for piece in pieces {

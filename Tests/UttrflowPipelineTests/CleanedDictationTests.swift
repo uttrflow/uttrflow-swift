@@ -49,6 +49,17 @@ struct CleanedDictationTests {
         #expect(cleaned.text == whole.text)
     }
 
+    @Test("a cut mid-sentence writes no stop: the pieces are tidied once as one dictation")
+    func cutIsNotASentenceEnd() async {
+        let cleaned = await pipeline().clean(
+            [
+                Transcription(text: "the whole thing we created"), Transcription(text: "utter flow"),
+                Transcription(text: "thinking that it is not good enough"),
+            ], seeing: AppContext())
+
+        #expect(cleaned.text == "The whole thing we created utter flow thinking that it is not good enough.")
+    }
+
     @Test("a dictionary word split by a pause is corrected across the seam")
     func dictionaryAcrossSeam() async {
         let cleaned = await pipeline(knowing: [Self.entry]).clean(
