@@ -20,16 +20,40 @@ rather than appearing only after something fails.
 
 So: clone, build, run. Everything works.
 
+## Quickstart: five steps
+
+You need an Apple Silicon Mac, macOS 26 or later, and Xcode 26.6 or later.
+
+1. **Fork and clone.** Fork on GitHub, then:
+   ```bash
+   git clone https://github.com/<your-username>/uttrflow-swift.git
+   cd uttrflow-swift
+   export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
+   ```
+2. **Install the git hooks, once per clone.** `make hooks` checks every commit message and
+   every push for the things that must never be published.
+3. **Run the gate.** `make verify` runs lint, the audits, the build, the tests and the
+   coverage floor. A clean run on an untouched clone is your proof that the setup works.
+4. **Build and open the app.** `make app` builds and ad-hoc signs `dist/Uttrflow.app`.
+   If you already have Uttrflow installed, use `make app-dev` instead: it has its own
+   settings and permissions, and the two builds can then not fight over the dictation key
+   ([details](Docs/development-build.md)).
+5. **Pick something small.** Open the
+   [`good first issue`](https://github.com/uttrflow/uttrflow-swift/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22+-label%3Aclaimed)
+   list. Each one names the files and says how to know it is done. For work that needs more
+   Swift experience, see [`help wanted`](https://github.com/uttrflow/uttrflow-swift/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22+-label%3Aclaimed).
+
+Docs fixes, tests, translations of the docs, accessibility fixes and reproductions of a bug
+are all contributions, and each has issues labelled for it.
+
 ```bash
-git clone https://github.com/uttrflow/uttrflow-swift.git
-cd uttrflow-swift
+make hooks
 make verify        # lint, PII audit, build, tests, coverage floor, offline audit
 make app           # builds and ad-hoc signs dist/Uttrflow.app
 open dist/Uttrflow.app
 ```
 
-Requirements: an Apple Silicon Mac, macOS 26 or later, and Xcode 26.6 or later.
-`export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer` before any Swift command.
+`swift test --filter <TestCase>` runs one test case, which is the fast loop while you work.
 
 The test suites that check this app against fixtures emitted by the backend service, which
 is not open source, are skipped for you and say so when they are. They are the only part of
@@ -64,7 +88,50 @@ UTTRFLOW_SEED=<n> swift test --filter <TestCase>
 A test that finds a bug adds the minimal failing case as a fixed example in the same pull
 request.
 
-## How a change gets in
+## Your first pull request, step by step
+
+1. **Claim the issue** with one comment: "I'll take this." You can start straight away.
+2. **Branch from the latest `main`:**
+   ```bash
+   git fetch upstream   # or origin, if you cloned the main repository
+   git switch -c fix/short-description upstream/main
+   ```
+   In a fork, add the main repository once with
+   `git remote add upstream https://github.com/uttrflow/uttrflow-swift.git`.
+3. **Write the check first.** The issue says what "done" looks like. Add the test that fails
+   now, and see it fail: `swift test --filter <TestCase>`.
+4. **Make the change**, touching only what the issue needs. Reformatting and renames
+   elsewhere become a separate issue.
+5. **Run `make verify`** and read the end of its output. Green means the pull request can be
+   reviewed; red means the failing line names the audit to read.
+6. **Commit the files you changed, by name** (`git add path/to/file`, never `git add .`),
+   push to your fork, and open the pull request against `main`. The template asks what changed,
+   why, and how you know it works; one honest sentence for each is enough.
+7. **Review.** A maintainer replies within a working day, usually sooner. Review comments are
+   about the change, not about you. Answer them, push, and bring in `main` with a merge,
+   never a rebase of a branch under review.
+
+Stuck at any step? Say so on the issue, or ask in
+[Discussions](https://github.com/uttrflow/uttrflow-swift/discussions). Asking early is
+expected, not a bother.
+
+## Where to ask for help
+
+| You want to | Go to |
+|---|---|
+| ask how something works, or whether an idea fits | [Discussions](https://github.com/uttrflow/uttrflow-swift/discussions) |
+| ask about the issue you claimed | a comment on that issue |
+| report a bug or a wrong dictation | an issue, using the template |
+| report a security problem | [`SECURITY.md`](SECURITY.md), privately |
+
+## How you are credited
+
+Once your pull request is merged, your avatar joins the contributors wall in
+[`README.md`](README.md#contributing), which GitHub builds from the contributor graph, and the
+next release's [`CHANGELOG.md`](CHANGELOG.md) entry for your change names you by your GitHub
+handle. Docs, tests and bug reproductions are credited the same way as code.
+
+## The rules behind those steps
 
 1. **Fork, and branch from `main`.** Short-lived branches, please — a branch that lives for
    weeks is a merge conflict being written slowly.
