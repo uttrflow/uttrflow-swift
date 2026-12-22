@@ -52,6 +52,9 @@ final class GuardInput {
     ).filter(\.isPlain)
     lazy var alignment = RewriteAlignment(kept: original, rewritten: rewritten)
     lazy var readings = MeaningPreservationGuard.readingVerdict(doubtful, in: alignment)
+    /// The words an offered reading or the dictation's own topic accounts for, which the word checks leave to that evidence.
+    lazy var excused = readings.excused.union(
+        MeaningPreservationGuard.contextBacked(draft, aligned: alignment))
     /// Whether the rewrite writes the kept words in their order, so only marks, case and layout changed.
     lazy var sameWords = MeaningPreservationGuard.sameWords(original, rewritten)
 }
@@ -126,7 +129,7 @@ extension MeaningPreservationGuard {
             },
             GuardCheck("readings", sameWords: .proven) { $0.readings.verdict },
             GuardCheck("confidentHomophone", sameWords: .proven) {
-                confidentHomophoneVerdict($0.draft, aligned: $0.alignment, excusing: $0.readings.excused)
+                confidentHomophoneVerdict($0.draft, aligned: $0.alignment, excusing: $0.excused)
             },
             GuardCheck("layout") {
                 layoutVerdict(kept: $0.original, rewritten: $0.rewritten, layout: $0.layout)
@@ -138,7 +141,7 @@ extension MeaningPreservationGuard {
                 }
             ) {
                 grammarVerdict(
-                    $0.alignment, excusing: $0.readings.excused, echoed: $0.echoed, allowing: $0.doubtful,
+                    $0.alignment, excusing: $0.excused, echoed: $0.echoed, allowing: $0.doubtful,
                     restoring: $0.restorable, policy: $0.grammar,
                     styled: MeaningPreservationGuard.styledCapitals(in: $0.draft))
             },

@@ -160,6 +160,26 @@ public struct MeaningPreservationGuard: Sendable {
         return .accepted
     }
 
+    /// The kept words the rewrite replaced with a word that sounds like them and that the speaker said elsewhere in the dictation: the topic correcting a mishearing.
+    static func contextBacked(_ draft: Draft, aligned: RewriteAlignment) -> Set<Int> {
+        let settled = Set(draft.words.filter(\.settled).map { WordShape($0.text).key })
+        var said: [String: Int] = [:]
+        for token in aligned.kept { said[token.matching, default: 0] += 1 }
+        var backed: Set<Int> = []
+        for change in aligned.changes where change.kept.count == change.rewritten.count {
+            for (index, place) in zip(change.kept, change.rewritten) {
+                let heard = aligned.kept[index].matching
+                let meant = aligned.rewritten[place].matching
+                guard heard != meant, said[meant, default: 0] > 0, !settled.contains(heard),
+                    GeneralVocabulary.soundAlikes(of: heard).contains(meant)
+                        || LoanwordRestoration.soundsAlike(heard, meant)
+                else { continue }
+                backed.insert(index)
+            }
+        }
+        return backed
+    }
+
     /// The content words and negations among removals no grant covers, each with the pass that took it.
     static func restored(_ removals: [UnauthorisedRemoval]) -> [(pass: PassID, token: GrammarToken)] {
         removals.flatMap { removal in
