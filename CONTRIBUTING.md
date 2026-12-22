@@ -23,6 +23,7 @@ So: clone, build, run. Everything works.
 ```bash
 git clone https://github.com/uttrflow/uttrflow-swift.git
 cd uttrflow-swift
+make bootstrap     # checks your toolchain, installs the git hooks, fetches packages, builds
 make verify        # lint, PII audit, build, tests, coverage floor, offline audit
 make app           # builds and ad-hoc signs dist/Uttrflow.app
 open dist/Uttrflow.app

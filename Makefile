@@ -509,6 +509,16 @@ rules-scorecard-update: ## Record the rules scorecard as Scripts/rules_scorecard
 
 # Hooks are not cloned — .git/hooks is local to a checkout — so this points git at a
 # directory that is. One command per clone, and the gate cannot be forgotten after that.
+.PHONY: bootstrap
+bootstrap: ## First run on a fresh clone: check the toolchain, install the hooks, fetch packages, build.
+	@test "$$(uname -m)" = arm64 || { echo "bootstrap: an Apple Silicon Mac is required"; exit 1; }
+	@test "$$(sw_vers -productVersion | cut -d. -f1)" -ge 26 || { echo "bootstrap: macOS 26 or later is required"; exit 1; }
+	@test -x "$(DEVELOPER_DIR)/usr/bin/xcodebuild" || { echo "bootstrap: Xcode not found at $(DEVELOPER_DIR). Install Xcode 26.6 or later, or set DEVELOPER_DIR."; exit 1; }
+	@$(MAKE) --no-print-directory hooks
+	@$(SWIFT) package resolve
+	@$(MAKE) --no-print-directory build
+	@echo "Bootstrap done. Next: make test, then make verify before you push."
+
 .PHONY: hooks
 hooks: ## Install the commit-msg and pre-push gates.
 	@git config core.hooksPath .githooks
