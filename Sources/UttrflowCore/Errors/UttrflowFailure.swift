@@ -28,7 +28,7 @@ public enum RecoveryAction: Sendable, Equatable {
     case showHistory
     /// The text is retained as the latest transcript and can be copied with an explicit user action.
     case copyTranscript
-    /// The words were lost but the audio was not: the Dictation page lists it with a Retry.
+    /// The words were lost but the audio was not: the History page lists it with a Retry.
     case retryFromRecording
     /// A recording was cancelled but kept for a short window: run it again to get its words back.
     case restoreRecording
