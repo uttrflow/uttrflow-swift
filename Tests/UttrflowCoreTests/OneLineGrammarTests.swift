@@ -17,6 +17,10 @@ struct OneLineGrammarTests {
         let search = AppContext(accessibilityRole: "AXTextField", isMultiline: false, fieldLabel: "Search")
         #expect(grammar(search, in: .plain) == .asSpoken)
         #expect(grammar(AppContext(fieldLabel: "Name"), in: .plain) == .asSpoken)
+        for label in ["Email", "Phone"] {
+            let value = AppContext(accessibilityRole: "AXTextField", isMultiline: false, fieldLabel: label)
+            #expect(grammar(value, in: .plain) == .asSpoken, "\(label)")
+        }
     }
 
     @Test("a recipient field is a value even with no role reported, and in a Markdown editor")

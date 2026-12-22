@@ -126,6 +126,10 @@ extension SpokenPunctuationPass {
             kind == .joining && mark.count == 1 && mark.first.map { !MarkSpacing.spacesJoin($0) } == true
         // A stop's name ending the text is not the next word: this name is read and dropped, and the stop written.
         if fuses, Self.namesFinalStop(at: after, in: live, of: draft) {
+            // A name carrying a mark already written stays, since dropping it would drop that mark too.
+            guard live[position..<after].allSatisfy({ draft.shape(at: $0).prefix.isEmpty }) else {
+                return false
+            }
             for index in live[position..<after] { draft.remove(at: index, by: Self.id) }
             live.removeSubrange(position..<after)
             return true
