@@ -37,7 +37,7 @@ enum SentenceReversion {
 
     private static func closed(_ sentence: String, unlessLast isLast: Bool) -> String {
         guard !isLast, let last = sentence.last, !".?!".contains(last) else { return sentence }
-        return sentence + "."
+        return (last == "," ? String(sentence.dropLast()) : sentence) + "."
     }
 
     /// The places both texts can be cut: each rewritten sentence start whose kept place the alignment knows exactly.
