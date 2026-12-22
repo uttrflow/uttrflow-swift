@@ -58,7 +58,7 @@ that points at this repository.
 
 Each links to its one home, where the limit and the check live.
 
-1. [Dictation is a transcript, not a rewrite.](Docs/agents/product.md#dictation-and-clean-up)
+1. [Dictation is what the speaker meant, read in context.](Docs/agents/product.md#dictation-and-clean-up)
 2. [Latin letters only; Hindi is romanised, never translated.](Docs/agents/product.md#dictation-and-clean-up)
 3. [The user's data stays on this Mac.](Docs/agents/product.md#across-every-feature)
 4. [Fix the root cause, with one implementation per capability.](Docs/agents/code-quality.md#fixing-a-defect)

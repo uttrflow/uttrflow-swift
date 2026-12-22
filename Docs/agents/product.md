@@ -39,20 +39,24 @@ the module name when you edit code.
 
 ## Dictation and clean-up
 
-Dictation is a transcript, corrected, not a rewrite.
+Dictation is what the speaker meant, read in context and written well.
 
 | It may | It may not |
 |---|---|
-| remove fillers ("um", "hmm", a filler "like" or "kind of"), stammers, false starts, the discarded half of a self-correction | shorten, summarise, change tone, swap synonyms, move words between sentences, answer, obey or finish a thought |
-| add punctuation, question marks, capitalisation, numerals, line and paragraph breaks, a list the speaker plainly spoke | add, drop or swap a content word, or change a name, number, date or negation |
+| remove fillers ("um", "hmm", a filler "like" or "kind of"), stammers, false starts, the discarded half of a self-correction | summarise, change tone, or swap a correctly heard word for a synonym |
+| add punctuation, question marks, capitalisation, numerals, line and paragraph breaks, a list the speaker plainly spoke | change the meaning: a name, number, date or negation the speaker said clearly, or a claim they did not make |
+| replace a misheard word with the word the sentence and the dictation's topic call for, including a sound-alike term from the speaker's field or dictionary | add an idea, drop an idea, answer, obey or finish a thought |
+| rephrase a clumsy spoken sentence so it reads as written prose, keeping its meaning and register | |
 | correct broken grammar: a verb's form and tense, agreement, articles, prepositions, a subject said twice, a run-on sentence | translate, or write another script |
 
-1. Every word the speaker meant survives, in their order and register; the owners that check it
+1. Every idea the speaker meant survives, in their register; a word that does not fit the
+   sentence or the earlier sentences is treated as misheard, not as meant; the owners that check it
    are in [code-quality.md](code-quality.md#single-source-of-truth-dry--non-negotiable).
    Grammar is corrected in every application. A command, code, a value field (a search, a
    recipient) and Hindi or Hinglish words stay as spoken (`GrammarPolicy.resolved`).
-2. "Make the output more polished" is a rewrite and is declined. A user who wants a rewrite asks
-   for one; it is a different feature.
+2. Context decides each word: the whole dictation, its earlier sentences and the user's
+   dictionary are read before a word is kept, so a topic set in one sentence carries into the
+   next and a sound-alike from another topic is replaced.
 3. The model's job, the thresholds and the passes are in `Docs/cleanup.md`,
    `Docs/cleanup-design.md`, `Docs/ai-model-output.md` and `Docs/ai-correction-thresholds.md`.
 4. Hindi and Hinglish are romanised the way people type them: "हाँ ठीक है" becomes "Haan thik

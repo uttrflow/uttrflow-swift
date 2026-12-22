@@ -1,10 +1,10 @@
 # What the tidier may do to your words
 
 The goal of dictation in Uttrflow is **an accurate transcript of what the speaker said,
-cleaned of the noise of speaking and laid out the way they would have typed it.** It is
-not a rewrite. The tidier is a filter that removes what was never meant as words and
-adds the punctuation and layout that speech leaves implicit. Every word the speaker
-meant survives, in the order they said it, in the register they said it in.
+cleaned of the noise of speaking and laid out the way they would have typed it.** It reads
+each word in the context of the whole dictation, replaces a word that was misheard with the
+one the context calls for, corrects grammar and rephrases clumsy speech into written prose.
+Every idea the speaker meant survives, in the register they said it in.
 
 This page is the catalogue of what that cleaning consists of, sorted by how sure the
 tidier must be before it acts. The deterministic passes live in `Sources/UttrflowAI/Passes/`
