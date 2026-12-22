@@ -44,7 +44,7 @@ public enum FieldRole: String, Sendable, Equatable, CaseIterable, Codable {
             .sensitive,
             .search, .addressBar:
             true
-        default: false
+        case .subject, .message, .singleLine, .unknown, .title: false
         }
     }
 

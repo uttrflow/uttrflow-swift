@@ -25,14 +25,19 @@ extension PromptBuilder {
     package func leavingOut(_ element: PromptElement) -> PromptBuilder {
         switch element {
         case .contractRule(let line):
+            let shortened = Self.removingRuleLine(line, from: contract)
+            // A prompt that shows one wording under both policies loses the line under both.
+            let repairing = correcting.contract == contract ? shortened : correcting.contract
             return PromptBuilder(
-                contract: Self.removingRuleLine(line, from: contract), contractExamples: contractExamples,
-                blocks: blocks, correcting: correcting)
+                contract: shortened, contractExamples: contractExamples, blocks: blocks,
+                correcting: Wording(contract: repairing, examples: correcting.examples))
         case .contractExample(let index):
             var examples = contractExamples
             examples.remove(at: index)
+            let repairing = correcting.examples == contractExamples ? examples : correcting.examples
             return PromptBuilder(
-                contract: contract, contractExamples: examples, blocks: blocks, correcting: correcting)
+                contract: contract, contractExamples: examples, blocks: blocks,
+                correcting: Wording(contract: correcting.contract, examples: repairing))
         case .blockRule(let id, let line):
             guard let block = blocks[id] else { return self }
             return replacing(
