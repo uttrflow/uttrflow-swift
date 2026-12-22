@@ -79,6 +79,12 @@ request.
    place follows [`Docs/adding-a-pass.md`](Docs/adding-a-pass.md) or
    [`Docs/adding-a-destination.md`](Docs/adding-a-destination.md).
 3. **Open a pull request against `main`.** CI runs on it. It must be green.
+   A green pull request means the static checks passed on a Linux runner, about two minutes after
+   the push. They need no secrets, so they run the same for a fork. The Swift build, unit tests and
+   signed-bundle check run on macOS before a release, not on every pull request, so run
+   `make verify` yourself. The corpus lane (`make eval`) runs only when the change touches
+   what it reads. If a first pull request shows "Approve and run", a maintainer approves it
+   within hours; later pull requests run without it.
 4. **A maintainer reviews and merges.** Nobody can push to `main` directly, including the
    maintainer.
 
@@ -121,8 +127,9 @@ The ones a first pull request most often misses:
 
 There is one long-lived branch: `main`. A release is a **tag**, not a branch.
 
-The gate is on the pull request, not after it: CI builds and runs the full suite against the
-merge result before the merge is allowed, so there is no staging branch. A release candidate is
+The gate is on the pull request, not after it: the required static checks run against the
+merge result before the merge is allowed, and the full macOS gate runs again on the release tag,
+so there is no staging branch. A release candidate is
 a prerelease tag such as `v26.0926.0-rc.1`; `v26.0926.0` ships it.
 
 Full detail in [`RELEASING.md`](RELEASING.md).
