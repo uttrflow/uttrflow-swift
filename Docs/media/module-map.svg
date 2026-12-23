@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1520 655" width="1520" height="655" role="img" aria-labelledby="ttl dsc" font-family="-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue',Arial,sans-serif">
+<title id="ttl">How the Uttrflow modules fit together</title>
+<desc id="dsc">A layered diagram. The Uttrflow app at the top depends on every module. Below it, platform modules Audio, Permissions and Diagnostics; feature modules Input, PredictCapture, UX, Speech, Pipeline and LocalModel; data and domain modules Context, Predict, PredictStore, Settings, Clipboard, History, Account, Dictionary and AI. Every module depends on UttrflowCore at the bottom. Arrows point from a module to what it depends on. Pipeline depends only on AI and Core, not on Speech or Audio. Tooling targets are listed separately.</desc>
+<defs><marker id="ar" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#555"/></marker>
+<marker id="ar2" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#aaa"/></marker>
+<style>.e{fill:none;stroke:#555;stroke-width:1.3}.r{fill:none;stroke:#bbb;stroke-width:1.2}.t{font-size:15px;font-weight:600}.s{font-size:12px}.m{font-size:11.5px;font-weight:600}.k{font-size:12px;fill:#555}</style></defs>
+<rect width="100%" height="100%" fill="#fff"/>
+<path d="M1090,297 V320 H1196 V410" class="e" marker-end="url(#ar)"/>
+<path d="M1380,410 V392 H1220 V410" class="e" marker-end="url(#ar)"/>
+<path d="M1250,297 V336 H1364 V410" class="e" marker-end="url(#ar)"/>
+<path d="M159,297 V344 H100 V410" class="e" marker-end="url(#ar)"/>
+<path d="M191,297 V352 H212 V410" class="e" marker-end="url(#ar)"/>
+<path d="M1394,297 V360 H1396 V410" class="e" marker-end="url(#ar)"/>
+<path d="M1426,297 V368 H231 V410" class="e" marker-end="url(#ar)"/>
+<path d="M580,410 V392 H260 V410" class="e" marker-end="url(#ar)"/>
+<path d="M420,410 V386 H260 V410" class="e" marker-end="url(#ar)"/>
+<path d="M386,297 V320 H724 V410" class="e" marker-end="url(#ar)"/>
+<path d="M410,297 V328 H289 V410" class="e" marker-end="url(#ar)"/>
+<path d="M434,297 V336 H420 V410" class="e" marker-end="url(#ar)"/>
+<path d="M712,297 V344 H1060 V410" class="e" marker-end="url(#ar)"/>
+<path d="M731,297 V352 H756 V410" class="e" marker-end="url(#ar)"/>
+<path d="M750,297 V360 H1244 V410" class="e" marker-end="url(#ar)"/>
+<path d="M770,297 V368 H900 V410" class="e" marker-end="url(#ar)"/>
+<path d="M789,297 V376 H308 V410" class="e" marker-end="url(#ar)"/>
+<path d="M808,297 V384 H580 V410" class="e" marker-end="url(#ar)"/>
+<path d="M100,482 H1380" class="r"/>
+<path d="M100,452 V482" class="r"/>
+<path d="M260,452 V482" class="r"/>
+<path d="M420,452 V482" class="r"/>
+<path d="M580,452 V482" class="r"/>
+<path d="M740,452 V482" class="r"/>
+<path d="M900,452 V482" class="r"/>
+<path d="M1060,452 V482" class="r"/>
+<path d="M1220,452 V482" class="r"/>
+<path d="M1380,452 V482" class="r"/>
+<path d="M740,482 V500" class="r" marker-end="url(#ar2)"/>
+<rect x="40" y="40" width="1440" height="52" rx="8" fill="#1C1C22"/>
+<text x="64" y="63" class="t" fill="#fff">Uttrflow (the app)</text>
+<text x="64" y="81" class="s" fill="#C9C9D2">Owns the wiring, windows and menu bar. Depends on every module below except UttrflowEval. Adds Sparkle (updates).</text>
+<rect x="25.0" y="410" width="150" height="42" rx="6" fill="#E3F1E8" stroke="#2F6B45"/>
+<text x="100" y="435" class="m" text-anchor="middle" fill="#2F6B45">UttrflowContext</text>
+<rect x="185.0" y="410" width="150" height="42" rx="6" fill="#E3F1E8" stroke="#2F6B45"/>
+<text x="260" y="435" class="m" text-anchor="middle" fill="#2F6B45">UttrflowPredict</text>
+<rect x="345.0" y="410" width="150" height="42" rx="6" fill="#E3F1E8" stroke="#2F6B45"/>
+<text x="420" y="435" class="m" text-anchor="middle" fill="#2F6B45">UttrflowPredictStore</text>
+<rect x="505.0" y="410" width="150" height="42" rx="6" fill="#E3F1E8" stroke="#2F6B45"/>
+<text x="580" y="435" class="m" text-anchor="middle" fill="#2F6B45">UttrflowSettings</text>
+<rect x="665.0" y="410" width="150" height="42" rx="6" fill="#E3F1E8" stroke="#2F6B45"/>
+<text x="740" y="435" class="m" text-anchor="middle" fill="#2F6B45">UttrflowClipboard</text>
+<rect x="825.0" y="410" width="150" height="42" rx="6" fill="#E3F1E8" stroke="#2F6B45"/>
+<text x="900" y="435" class="m" text-anchor="middle" fill="#2F6B45">UttrflowHistory</text>
+<rect x="985.0" y="410" width="150" height="42" rx="6" fill="#E3F1E8" stroke="#2F6B45"/>
+<text x="1060" y="435" class="m" text-anchor="middle" fill="#2F6B45">UttrflowAccount</text>
+<rect x="1145.0" y="410" width="150" height="42" rx="6" fill="#E3F1E8" stroke="#2F6B45"/>
+<text x="1220" y="435" class="m" text-anchor="middle" fill="#2F6B45">UttrflowDictionary</text>
+<rect x="1305.0" y="410" width="150" height="42" rx="6" fill="#E3F1E8" stroke="#2F6B45"/>
+<text x="1380" y="435" class="m" text-anchor="middle" fill="#2F6B45">UttrflowAI</text>
+<rect x="640.0" y="500" width="200" height="42" rx="6" fill="#E9E9EE" stroke="#444"/>
+<text x="740" y="525" class="m" text-anchor="middle" fill="#444">UttrflowCore</text>
+<rect x="100.0" y="255" width="150" height="42" rx="6" fill="#E2EBF8" stroke="#2B5496"/>
+<text x="175" y="280" class="m" text-anchor="middle" fill="#2B5496">UttrflowInput</text>
+<rect x="335.0" y="255" width="150" height="42" rx="6" fill="#E2EBF8" stroke="#2B5496"/>
+<text x="410" y="280" class="m" text-anchor="middle" fill="#2B5496">UttrflowPredictCapture</text>
+<rect x="590.0" y="255" width="340" height="42" rx="6" fill="#E2EBF8" stroke="#2B5496"/>
+<text x="760" y="280" class="m" text-anchor="middle" fill="#2B5496">UttrflowUX</text>
+<rect x="1015.0" y="255" width="150" height="42" rx="6" fill="#E2EBF8" stroke="#2B5496"/>
+<text x="1090" y="280" class="m" text-anchor="middle" fill="#2B5496">UttrflowSpeech</text>
+<rect x="1175.0" y="255" width="150" height="42" rx="6" fill="#E2EBF8" stroke="#2B5496"/>
+<text x="1250" y="280" class="m" text-anchor="middle" fill="#2B5496">UttrflowPipeline</text>
+<rect x="1335.0" y="255" width="150" height="42" rx="6" fill="#E2EBF8" stroke="#2B5496"/>
+<text x="1410" y="280" class="m" text-anchor="middle" fill="#2B5496">UttrflowLocalModel</text>
+<rect x="25.0" y="150" width="150" height="42" rx="6" fill="#FBEBD6" stroke="#8A5A12"/>
+<text x="100" y="175" class="m" text-anchor="middle" fill="#8A5A12">UttrflowAudio</text>
+<rect x="185.0" y="150" width="150" height="42" rx="6" fill="#FBEBD6" stroke="#8A5A12"/>
+<text x="260" y="175" class="m" text-anchor="middle" fill="#8A5A12">UttrflowPermissions</text>
+<rect x="345.0" y="150" width="150" height="42" rx="6" fill="#FBEBD6" stroke="#8A5A12"/>
+<text x="420" y="175" class="m" text-anchor="middle" fill="#8A5A12">UttrflowDiagnostics</text>
+<text x="40" y="138" class="k">PLATFORM EDGES: hardware, permissions, crash reports (need only Core)</text>
+<text x="40" y="243" class="k">FEATURES: decide and orchestrate</text>
+<text x="40" y="500" class="k">DATA AND DOMAIN: stores, vocabulary, text</text>
+<rect x="40" y="575" width="1440" height="56" rx="8" fill="none" stroke="#777" stroke-dasharray="5 4"/>
+<text x="58" y="597" class="t" fill="#333">Tooling, never shipped in the app</text>
+<text x="58" y="617" class="s" fill="#444">UttrflowEval (scoring) · uttrflow-dev · uttrflow-eval · uttrflow-bakeoff · uttrflow-insertion-fixture · UttrflowTestSupport (test fakes)</text>
+<text x="870" y="526" class="k">Every module depends on UttrflowCore; the grey rail shows it for the data row only.</text><text x="870" y="544" class="k">Black arrows point from a module to another module it uses.</text>
+<text x="40" y="530" class="k" text-anchor="start"></text>
+</svg>
