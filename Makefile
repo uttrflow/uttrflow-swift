@@ -507,6 +507,10 @@ quality-grid-scorecard: eval-tests ## Compare all six quality grids with the rec
 rules-scorecard-update: ## Record the rules scorecard as Scripts/rules_scorecard.json, after `make rules-scorecard`.
 	@python3 Scripts/rules_scorecard.py --update --measured $(SCORECARD)
 
+.PHONY: bootstrap
+bootstrap: ## First run on a fresh clone: check the machine, install hooks, build once.
+	@Scripts/bootstrap.sh
+
 # Hooks are not cloned — .git/hooks is local to a checkout — so this points git at a
 # directory that is. One command per clone, and the gate cannot be forgotten after that.
 .PHONY: hooks
