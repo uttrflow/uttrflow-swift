@@ -80,7 +80,9 @@ request.
    [`Docs/adding-a-destination.md`](Docs/adding-a-destination.md).
 3. **Open a pull request against `main`.** CI runs on it. It must be green.
 4. **A maintainer reviews and merges.** Nobody can push to `main` directly, including the
-   maintainer.
+   maintainer. What the reviewer checks, and
+   the small fixes we make ourselves instead of sending your PR back, are in
+   [`Docs/reviewing-a-first-pull-request.md`](Docs/reviewing-a-first-pull-request.md).
 
 Small PRs get reviewed. Large ones get reviewed eventually. If you are planning something
 substantial, open an issue first so you do not build something that then gets declined for
