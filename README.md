@@ -151,7 +151,7 @@ make app        # builds and signs dist/Uttrflow.app for this Mac
   </a>
 </p>
 
-Thank you to everyone who has sent a fix, filed an issue or asked a good question. Merged code from: Aaqibhafeez Khan, Arman Balian, Arnav Panicker, Bimo _o, Efe, eunwoo song, Flávio Martil, Igor Baranov, isaim0011, Kostiantyn Madiar, mikemikimike, nishthasagta, NginxL, nooraja, Rayan Abdul Cader, Rayan-and-beyond, SIDDHARTH U, Sonali21, Sophonie Sapeya Kanedja, sukritigupta, Suman Luitel, tayfuryldzz, timtim, Tiyatrotist, vijit-vishnoi.
+Thank you to everyone who has sent a fix, filed an issue or asked a good question. Merged code from: Aaqibhafeez Khan, Arman Balian, Arnav Panicker, Bimo _o, Efe, eunwoo song, Flávio Martil, Igor Baranov, isaim0011, Kostiantyn Madiar, M. Arsalan Siddique, mikemikimike, nishthasagta, NginxL, nooraja, Rayan Abdul Cader, Rayan-and-beyond, SIDDHARTH U, Sonali21, Sophonie Sapeya Kanedja, sukritigupta, Suman Luitel, tayfuryldzz, timtim, Tiyatrotist, vijit-vishnoi.
 
 ## Using it, in detail
 
