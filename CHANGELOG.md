@@ -14,6 +14,9 @@ Each released version is a git tag and a build at
 ### Thanks
 - Documentation fixes from outside contributors: @flaviomartil (#8453, #8462), @5UM-4N (#8476) and Sophonie Sapeya Kanedja (@sapeyasapeya-create, #8492).
 - Code cleanup from an outside contributor: @flaviomartil removed an unused panel field (#8573, #8534).
+- More documentation and design fixes: @Aaqibhafeezkhan (#8385, #8386) and @MuhammadArsalanSiddique (#8557).
+- Wording fix from an outside contributor: @tnalbant wrote counts of one in the singular across the app (#8055, #7913).
+- Spreadsheet formulas, in 26.1214.0: @NginxL fixed the word spacing beside formula values (#8434).
 
 ## [26.1214.0] — 2026-12-14
 
