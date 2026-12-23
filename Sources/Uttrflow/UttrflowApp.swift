@@ -47,6 +47,11 @@ enum UttrflowApp {
             } ?? LaunchAtLogin()
         // Before any model or keyboard monitor exists, so a second copy never builds either.
         guard let instance = claimTheOnlyInstance(in: container) else { exit(0) }
+        let encryptedStore = EncryptedStore(markerURL: EncryptedStore.productionLegacyMigrationMarkerURL())
+        // Before the delegate opens its stores, so the first read already sees the invented content.
+        SeedFixture.seed(
+            container: container, environment: ProcessInfo.processInfo.environment,
+            encryptedStore: encryptedStore)
         let (reloads, reported) = AsyncStream<IdleReload>.makeStream()
         // One model both validates a remembered suggestion and invents one where there is none; its weights are fetched when the feature is first built, never at launch.
         let configuredModel =
@@ -82,7 +87,7 @@ enum UttrflowApp {
                 release: { await scoring.release() }, readBytes: { configuredModel.cachedBytes },
                 removeFiles: { try configuredModel.removeCachedFiles() }),
             allowModelReload: { await scoring.allowReloadAfterRelease() },
-            encryptedStore: EncryptedStore(markerURL: EncryptedStore.productionLegacyMigrationMarkerURL()),
+            encryptedStore: encryptedStore,
             localTidier: local)
         application.delegate = delegate
         // A reload after an idle release is shown where the user is looking, not only in Settings.
