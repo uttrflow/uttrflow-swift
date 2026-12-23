@@ -240,6 +240,7 @@ the code and these pages call it.
 | [agents/code-quality.md](agents/code-quality.md) | Code quality |
 | [agents/product.md](agents/product.md) | Product rules |
 | [agents/workflow.md](agents/workflow.md) | Workflow: from branch to merged pull request |
+| [review-replies.md](review-replies.md) | Review replies for first pull requests |
 | [agents/public-boundary.md](agents/public-boundary.md) | What must never reach a tracked file |
 | [disclosure-gate.md](disclosure-gate.md) | The disclosure gate |
 | [tooling-traps.md](tooling-traps.md) | Tooling traps |
