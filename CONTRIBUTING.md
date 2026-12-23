@@ -64,6 +64,57 @@ UTTRFLOW_SEED=<n> swift test --filter <TestCase>
 A test that finds a bug adds the minimal failing case as a fixed example in the same pull
 request.
 
+## Your first pull request, step by step
+
+Start to finish this takes about 10 minutes of your own time, plus a one-off first build
+(about 6 minutes on an Apple Silicon Mac; later builds are incremental). Needs: Xcode 26.6 or
+later, [`git`](https://git-scm.com), and the [GitHub CLI](https://cli.github.com) (`gh`, optional).
+
+1. **Pick a task.** Open the
+   [good first issues](https://github.com/uttrflow/uttrflow-swift/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22).
+   Each names the files, the steps and the test. Comment "I'll take this" on it; that is the
+   whole claim (see below).
+2. **Fork and clone.**
+   ```bash
+   gh repo fork uttrflow/uttrflow-swift --clone
+   cd uttrflow-swift
+   export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
+   ```
+   Without `gh`: fork on GitHub, then `git clone` your fork.
+3. **Branch from `main`.**
+   ```bash
+   git switch -c fix/short-name
+   ```
+4. **Build once.** This is the slow step, and you do it once.
+   ```bash
+   swift build
+   ```
+5. **Make the change the issue describes**, then run only the test it names:
+   ```bash
+   swift test --filter <TestCase>
+   ```
+   A docs-only change needs no build; run `make docs-audit` instead.
+6. **Run the gate before you push.**
+   ```bash
+   make verify
+   ```
+   It runs the lint, audits, tests and the coverage floor. A failing check names the file and
+   the rule. If it fails on something you did not touch, see "If the build or tests
+   misbehave" above.
+7. **Commit and push.**
+   ```bash
+   git add <the files you changed>
+   git commit -m "Short sentence saying what changed"
+   git push -u origin HEAD
+   ```
+8. **Open the pull request** against `main`, link the issue, and say which commands you ran.
+   ```bash
+   gh pr create --fill
+   ```
+   CI runs on it and must be green. A maintainer reviews it.
+
+Stuck at any step? Say so on the issue; a half-finished branch is fine to ask about.
+
 ## How a change gets in
 
 1. **Fork, and branch from `main`.** Short-lived branches, please — a branch that lives for
