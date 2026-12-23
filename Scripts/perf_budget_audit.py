@@ -94,6 +94,7 @@ WAKEUPS_BOUND_BY = {
     ("Sources/UttrflowClipboard/PasteboardWatcher.swift", "interval"): ("PasteboardWatcher.pollInterval",),
     ("Sources/Uttrflow/UsageTelemetry.swift", "interval"): ("UsageTelemetry.flushInterval",),
     ("Sources/UttrflowPermissions/PermissionWatcher.swift", "self.interval"): ("PermissionWatcher.defaultInterval",),
+    ("Sources/Uttrflow/Suggestion/SecureInputPause.swift", "interval"): ("SuggestionTicking.interval",),
     ("Sources/Uttrflow/Suggestion/SuggestionCoordinator.swift", "interval"): (
         "SuggestionTicking.interval", "SuggestionTicking.ghostInterval", "SuggestionTicking.activeSelectionInterval",
     ),
@@ -841,7 +842,7 @@ def check_suggestion_path(tree, findings, report):
         findings.fail("suggestions", coordinator_path, line_of(coordinator, monitor.start()) if monitor else 1, "the key callback contains an allocation-heavy operation", (coordinator_path, "callback-allocation"))
     elif key_handler and monitor:
         report.append("  ✓ key callback has no allocation-heavy collection or string work")
-    same_draw_guards = re.findall(r"if isActuallyShowing, next\.draws\(sameAs: request\) \{ return true \}", panel)
+    same_draw_guards = re.findall(r"if isActuallyShowing, next\.draws\(sameAs: request\), drawn\.statusMessage == statusMessage \{\s*return true\s*\}", panel)
     if len(same_draw_guards) < 2:
         findings.fail("suggestions", panel_path, 1, "identical visible suggestions are rendered again", (panel_path, "duplicate-draw"))
     else:
@@ -1001,6 +1002,10 @@ def quality_layers(tree):
     text = tree.read("Sources/UttrflowCore/Support/QualityLayer.swift")
     start = text.find("enum QualityLayer")
     body = text[start : matching(text, text.find("{", start))] if start >= 0 else ""
+    # A nested enum's cases are its own, not layers.
+    nested = re.compile(r"\benum\s+\w+[^{]*\{")
+    while (inner := nested.search(body, body.find("{") + 1)) is not None:
+        body = body[: inner.start()] + body[matching(body, inner.end() - 1) + 1 :]
     return [raw or name for name, raw in LAYER_CASE.findall(body)]
 
 
@@ -1320,8 +1325,8 @@ INJECTIONS = (
     ),
     (
         "Sources/Uttrflow/Suggestion/SuggestionPanelController.swift",
-        "if isActuallyShowing, next.draws(sameAs: request) { return true }",
-        "if isActuallyShowing, next.draws(sameAs: request) { return false }",
+        "if isActuallyShowing, next.draws(sameAs: request), drawn.statusMessage == statusMessage {\n            return true",
+        "if isActuallyShowing, next.draws(sameAs: request), drawn.statusMessage == statusMessage {\n            return false",
         "suggestions", "identical visible suggestions are rendered again",
     ),
 )
@@ -1380,14 +1385,16 @@ def main():
             print(f"  ✗ {breach}", file=sys.stderr)
         return 1 if breaches else 0
     findings = audit(options.root)
-    if options.self_test and self_test(options.root):
+    stale_self_test = bool(options.self_test and self_test(options.root))
+    if stale_self_test:
         print("\n  ✗ the self-test found a check that no longer fails on its injected violation\n", file=sys.stderr)
-        return 1
     if findings.failures:
         print(f"\n  ✗ {len(findings.failures)} breach(es) of the budget in Docs/performance.md:", file=sys.stderr)
         for failure in findings.failures:
             print(f"    {failure}", file=sys.stderr)
         print("    Fix the code, or list a wakeup with the reason it is not an idle cost.\n", file=sys.stderr)
+        return 1
+    if stale_self_test:
         return 1
     print("\nperf budget audit: the source keeps to the budget.\n")
     return 0

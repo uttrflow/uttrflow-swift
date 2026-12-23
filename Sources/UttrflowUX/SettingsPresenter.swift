@@ -259,6 +259,7 @@ public enum SettingsPresenter {
         case .quietSuggestions: settings.suggestions.isQuiet
         case .learnsFromDictation: settings.learnsFromDictation
         case .keepsNoTranscripts: settings.keepsNoTranscripts
+        case .correctsEnglish: settings.profile.correctsEnglish
         }
     }
 }

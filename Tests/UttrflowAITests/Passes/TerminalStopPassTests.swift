@@ -757,4 +757,18 @@ struct TerminalStopPassTests {
         let bare = "Packing list\nsocks\nshirts\ntowel."
         #expect(document.apply(Draft(keepingLineBreaks: bare)).text == "Packing list\nsocks\nshirts\ntowel")
     }
+
+    @Test(
+        "a clause continuing the statement before the caret in a query editor takes no stop",
+        arguments: [
+            ("SELECT * FROM orders\n", "WHERE total > 12000", "WHERE total > 12000"),
+            ("SELECT id FROM orders WHERE total > 5\n", "AND status = 'paid'", "AND status = 'paid'"),
+            ("SELECT id FROM orders;\n", "the totals look right", "the totals look right."),
+        ])
+    func continuedClauseTakesNoStop(before: String, input: String, expected: String) {
+        let sut = TerminalStopPass(
+            layout: .preserveNewlines, insertionPoint: InsertionPoint(precedingText: before),
+            destination: .sqlEditor, region: .code)
+        #expect(sut.apply(Draft(text: input)).text == expected)
+    }
 }

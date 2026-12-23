@@ -32,9 +32,9 @@ struct SQLNotationTests {
         #expect(!pipeline.run(Draft(text: "select orders dot one from orders")).text.contains("orders.1"))
     }
 
-    @Test("writes all forty statements exactly")
+    @Test("writes all fifty statements exactly")
     func writesEveryStatement() {
-        #expect(Self.statements.count == 40)
+        #expect(Self.statements.count == 50)
         for testCase in Self.statements {
             #expect(Self.written(testCase) == testCase.expected, "\(testCase.id)")
         }
@@ -86,7 +86,7 @@ struct SQLNotationTests {
     @Test("ends a statement with no full stop, and with a semicolon only when one was said")
     func statementTerminator() async throws {
         let cases = Self.statements + EvaluationCorpus.all.filter { $0.id == "sql-terminated-semicolon-said" }
-        #expect(cases.count == 41)
+        #expect(cases.count == 51)
         for testCase in cases {
             let output = try await RuleBasedTransformer().transform(testCase.transformationRequest()).text
             #expect(output == testCase.expected, "\(testCase.id)")

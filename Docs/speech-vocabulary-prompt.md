@@ -19,7 +19,7 @@ Not the model's 448-token context, and not half of it either. WhisperKit trims t
 `(Constants.maxTokenContext / 2) - 1`, and `maxTokenContext` is itself `Int(448 / 2)` — 224 —
 so the real ceiling is 111.
 
-> WhisperKit 1.1.0: `Core/TextDecoder.swift:199` for the expression, `Core/Models.swift:1340`
+> WhisperKit 1.1.1: `Core/TextDecoder.swift:199` for the expression, `Core/Models.swift:1340`
 > for the constant. Both numbers are asserted against the linked package by
 > `WhisperKitContractTests`, so a bump that moves them fails the build rather than this page.
 
@@ -137,10 +137,10 @@ WhisperKit forces a fixed run of tokens through the decoder before the transcrip
 
 The language and task tokens are absent when the model only knows English.
 
-> WhisperKit 1.1.0, `Core/TextDecoder.swift:163-223`.
+> WhisperKit 1.1.1, `Core/TextDecoder.swift:163-223`.
 
-WhisperKit 1.1.0 ignores an end token sampled while it is still forcing the prompt, when whatever
-the sampler produces is thrown away anyway (`Core/TextDecoder.swift:679-686`), and honours one
+WhisperKit 1.1.1 ignores an end token sampled while it is still forcing the prompt, when whatever
+the sampler produces is thrown away anyway (`Core/TextDecoder.swift:683-690`), and honours one
 sampled at the last prefill token, which is the first real prediction.
 
 `DecoderPrefill` counts that run once, and it is the only place the count is written. A prompt
@@ -206,7 +206,7 @@ prefill and again with the prefix cache transplanted from the next clip. "Whole 
 every forced token but the last; "prompt only" is `<|startofprev|>` and the prompt, with the
 start, language and task tokens recomputed on the clip's own audio; "library prefill" is
 WhisperKit's `TextDecoderContextPrefill` model, a lookup table indexed by language and task
-that sees no audio. WhisperKit 1.1.0 ships that model but never loads it.
+that sees no audio. WhisperKit 1.1.1 ships that model but never loads it.
 
 | Prompt tokens | Cache | Max logit difference | Top-1 same | Transcripts same | Largest key or value difference, layers 0 / 1 / 2 / 3 |
 |---|---|---|---|---|---|

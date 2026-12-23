@@ -75,7 +75,7 @@ A device that never comes back is refused rather than handed over: audio
 captured *before* the change survives, so a recording that ends this way can still contain
 speech, and half a sentence reads as a whole one. The refusal is `.engineFailed`, and the WAV
 is finished before the refusal, so `DictationPipeline` claims that recording and the notice offers
-`.retryFromRecording` (the Dictation page's Retry, which delivers to the clipboard) and never
+`.retryFromRecording` (the History page's Retry, which delivers to the clipboard) and never
 `.retry`, which would open the microphone for a new dictation in place of the kept one. See
 [`recordings.md`](recordings.md).
 

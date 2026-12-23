@@ -434,6 +434,14 @@ public struct AXAccessibilityFocus: AcceptanceFieldReader {
         return FieldPlace(field: field, caret: range.location)
     }
 
+    /// The selected text, read before a write so undoing the write can put it back; never read from a secure field.
+    public func focusedSelectedText() -> String? {
+        guard let element = focusedElement(), !isSecureField(element), let range = selectionRange(of: element)
+        else { return nil }
+        guard range.length > 0 else { return "" }
+        return stringForRange(range.location..<(range.location + range.length), of: element)
+    }
+
     public func focusedFieldIdentity() -> FieldIdentity? {
         focusedElement().flatMap(Self.identity(of:))
     }

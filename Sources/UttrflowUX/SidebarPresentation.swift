@@ -13,16 +13,16 @@ public enum SidebarDestination: Sendable, Equatable, Hashable {
 
 /// Which group a sidebar row sits in, top to bottom.
 public enum SidebarSection: String, Sendable, Equatable, CaseIterable {
-    /// The pages about what was said.
+    /// The pages about the person and their day: Home and Insights.
     case main
-    /// The pages about the user's own words.
-    case yourWords
+    /// The pages about what was said and the user's own words.
+    case dictation
     /// Settings, pinned to the foot above the account card.
     case footer
 
     /// The heading over the group; absent for groups drawn without one.
     public var title: String? {
-        self == .yourWords ? "Your words" : nil
+        self == .dictation ? "Dictation" : nil
     }
 }
 
@@ -165,7 +165,7 @@ public enum SidebarPresenter {
 
     /// Every row in the design's order; the account card, not a row, leads to the Account page.
     public static let order: [SidebarDestination] = [
-        .page(.home), .page(.history), .page(.insights), .page(.dictionary), .page(.snippets),
+        .page(.home), .page(.insights), .page(.history), .page(.dictionary), .page(.snippets),
         .settings(.general),
     ]
 
@@ -199,7 +199,7 @@ public enum SidebarPresenter {
     static func section(for destination: SidebarDestination) -> SidebarSection {
         switch destination {
         case .settings: .footer
-        case .page(.dictionary), .page(.snippets): .yourWords
+        case .page(.history), .page(.dictionary), .page(.snippets): .dictation
         case .page: .main
         }
     }

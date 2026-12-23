@@ -35,11 +35,11 @@ false, and it would be inserted. Insertion through the Accessibility route write
 ## Why WhisperKit's own guard does not fire
 
 `DecodingOptions.noSpeechThreshold` (0.6, set in `VocabularyPrompt.decodingOptions`) is consulted
-in two places, `DecodingFallback.init` and `SegmentSeeker`, but in WhisperKit 1.1.0 the value it
+in two places, `DecodingFallback.init` and `SegmentSeeker`, but in WhisperKit 1.1.1 the value it
 is compared against is a constant:
 
 ```swift
-// WhisperKit 1.1.0, Core/TextDecoder.swift:817
+// WhisperKit 1.1.1, Core/TextDecoder.swift:821
 let noSpeechProb: Float = 0 // TODO: implement no speech prob
 ```
 

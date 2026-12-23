@@ -13,11 +13,20 @@ public struct FieldPlace: Sendable, Equatable {
     }
 }
 
-/// One confirmed write: the field, the UTF-16 span it now occupies and the words themselves.
+/// One confirmed write: the field, the UTF-16 span it now occupies, the words themselves and the selection they replaced.
 public struct InsertionRecord: Sendable, Equatable {
     public let field: FieldIdentity
     public let range: Range<Int>
     public let text: String
+    /// What the write replaced, empty when it landed at a bare caret or the field would not say.
+    let replaced: String
+
+    init(field: FieldIdentity, range: Range<Int>, text: String, replaced: String = "") {
+        self.field = field
+        self.range = range
+        self.text = text
+        self.replaced = replaced
+    }
 
     /// Whether the words are still exactly where they were written, in `fieldText` read now.
     public func stillThere(in fieldText: String) -> Bool {
@@ -45,17 +54,19 @@ public final class InsertionLedger: Sendable {
 
     public init() {}
 
-    /// Records a confirmed write that ended at `place.caret`; any other kind of write empties the ledger.
+    /// Records a confirmed write that ended at `place.caret` over `replaced`; any other kind of write empties the ledger.
     func note(
-        _ attempt: InsertionAttempt, text: String, endingAt place: FieldPlace?,
+        _ attempt: InsertionAttempt, text: String, replacing replaced: String = "",
+        endingAt place: FieldPlace?,
         at now: ContinuousClock.Instant = .now
     ) {
         let units = text.utf16.count
         guard attempt.method == .accessibility, attempt.arrival == .confirmed, !attempt.intoSecureField,
-            let place, units > 0, units <= Self.textLimit, place.caret >= units
+            let place, units > 0, units <= Self.textLimit, replaced.utf16.count <= Self.textLimit,
+            place.caret >= units
         else { return clear() }
         let range = (place.caret - units)..<place.caret
-        let record = InsertionRecord(field: place.field, range: range, text: text)
+        let record = InsertionRecord(field: place.field, range: range, text: text, replaced: replaced)
         records.withLock { records in
             // A different field starts a fresh ledger, since its offsets mean nothing in the old one.
             if records.last?.record.field != place.field { records.removeAll() }

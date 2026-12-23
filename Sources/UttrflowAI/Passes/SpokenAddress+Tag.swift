@@ -46,6 +46,18 @@ extension SpokenAddress {
             "\(first):\(second)", spanning: position..<(position + used + step), in: live, of: draft)
     }
 
+    /// Whether a valid port pair, two port numbers joined by "colon", is said from `position` to the end of its sentence: the evidence that a spoken flag before it is an option.
+    static func startsPortPair(at position: Int, in live: [Int], of draft: Draft) -> Bool {
+        let run = position..<live.count
+        let ports = 1...65_535
+        guard position < live.count,
+            let (first, used) = portNumber(at: position, within: run, in: live, of: draft),
+            ports.contains(first),
+            let (second, _) = colonNumber(at: position + used, within: run, in: live, of: draft)
+        else { return false }
+        return ports.contains(second)
+    }
+
     /// Whether an option stands straight before `position`, or a port word within reach before it in its sentence.
     private static func isPortCued(before position: Int, in live: [Int], of draft: Draft) -> Bool {
         if position > 0, draft.shape(at: live[position - 1]).isOption { return true }

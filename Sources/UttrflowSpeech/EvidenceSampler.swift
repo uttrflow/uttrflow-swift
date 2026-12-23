@@ -14,10 +14,13 @@ enum TokenLeaders {
         let count = logits.shape.last?.intValue ?? 0
         let stride = logits.strides.last?.intValue ?? 1
         return switch logits.dataType {
-        case .float16:
-            logits.withUnsafeBufferPointer(ofType: Float16.self) { row in
-                (0..<count).map { Float(row[$0 * stride]) }
-            }
+        // Float16 does not exist on Intel, where only the code scanner ever builds this.
+        #if arch(arm64)
+            case .float16:
+                logits.withUnsafeBufferPointer(ofType: Float16.self) { row in
+                    (0..<count).map { Float(row[$0 * stride]) }
+                }
+        #endif
         default:
             logits.withUnsafeBufferPointer(ofType: Float.self) { row in (0..<count).map { row[$0 * stride] } }
         }

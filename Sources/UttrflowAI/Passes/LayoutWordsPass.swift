@@ -15,7 +15,6 @@ public struct LayoutWordsPass: PieceCleaningPass {
     private let readsWholeText: Bool
 
     /// The word that opens a numbered item. It has no row in `SpokenCommands.layout` because the number after it picks the mark.
-    static let numbering = "number"
 
     public init(
         layout: LayoutPolicy = [.paragraphs, .lists], insertionPoint: InsertionPoint = .unknown,
@@ -59,11 +58,7 @@ public struct LayoutWordsPass: PieceCleaningPass {
             if let label = labelledItems[live[position]],
                 let item = Self.itemNumber(at: position + 1, in: live, of: draft)
             {
-                let labelText = WordShape.capitalised(draft.shape(at: label).core)
-                // At the head of the text a labelled item has no line to break from, as a numbered item has none.
-                let lineBreak = live.first == label ? "" : "\n"
-                let written = "\(lineBreak)\(labelText) \(item.value)\(Draft.labelStop)"
-                draft.replace(at: label, with: written, by: Self.id)
+                Self.writeLabelled(&draft, label: label, value: item.value, in: live)
                 for index in live[position..<position + found.length] { draft.remove(at: index, by: Self.id) }
                 live.removeSubrange(position..<position + found.length)
                 continue
@@ -84,58 +79,6 @@ public struct LayoutWordsPass: PieceCleaningPass {
         layOutEnumeratedSeries(&draft)
         layOutLetteredItems(&draft)
         if layout.contains(.singleLine) { Self.joinOnOneLine(&draft, by: Self.id) }
-        return draft
-    }
-
-    /// Lays every break and item mark on one line, writing the list separator at each boundary between items unless `separated` is false.
-    static func joinOnOneLine(_ draft: inout Draft, by pass: PassID, separated: Bool = true) {
-        var items: [[Int]] = [[]]
-        for index in draft.presentIndices {
-            let word = draft.words[index]
-            guard word.isLayoutMark else {
-                items[items.count - 1].append(index)
-                continue
-            }
-            let label = word.isListMark ? "" : word.text.trimmingCharacters(in: .whitespacesAndNewlines)
-            if !items[items.count - 1].isEmpty { items.append([]) }
-            if label.isEmpty {
-                draft.remove(at: index, by: pass)
-            } else {
-                draft.replace(at: index, with: label, by: pass)
-                items[items.count - 1].append(index)
-            }
-        }
-        let filled = items.filter { !$0.isEmpty }
-        guard separated else { return }
-        // A comma inside an item would blur its edges, so the items are then kept apart with semicolons.
-        let holdsComma = filled.contains { item in
-            item.dropLast().contains { draft.shape(at: $0).suffix.contains(",") }
-        }
-        let separator = holdsComma ? ";" : ","
-        for item in filled.dropLast() {
-            guard let last = item.last, !draft.shape(at: last).endsSentence else { continue }
-            draft.replace(at: last, with: WordShape.marked(draft.words[last].text, with: separator), by: pass)
-        }
-    }
-
-    /// Lays out each sentence and each line as a bulleted item, as "make that a list" asks; nil when there is only one.
-    static func listingSentences(_ draft: Draft) -> Draft? {
-        var draft = draft
-        var starts: [Int] = []
-        var opensItem = true
-        for index in draft.presentIndices {
-            if draft.words[index].isLayoutMark {
-                draft.remove(at: index, by: Self.id)
-                opensItem = true
-                continue
-            }
-            if opensItem { starts.append(index) }
-            opensItem = draft.shape(at: index).endsSentence
-        }
-        guard starts.count > 1 else { return nil }
-        for (offset, start) in starts.enumerated().reversed() {
-            draft.insert(offset == 0 ? Draft.bullet : "\n" + Draft.bullet, at: start, by: Self.id)
-        }
         return draft
     }
 
@@ -374,22 +317,6 @@ public struct LayoutWordsPass: PieceCleaningPass {
         return LexicalClass.tag(at: range.lowerBound, in: context) != .verb
     }
 
-    /// Whether a numbered item opens at `position` and the item after it is said later, so the words are a list.
-    static func opensList(at position: Int, in live: [Int], of draft: Draft) -> Bool {
-        guard let value = itemValue(at: position, in: live, of: draft), value < Int.max else { return false }
-        return live.indices.contains { $0 > position && itemValue(at: $0, in: live, of: draft) == value + 1 }
-    }
-
-    /// The number of the item "number" opens at `position`, or nil where no item opens.
-    private static func itemValue(at position: Int, in live: [Int], of draft: Draft) -> Int? {
-        guard live.indices.contains(position), draft.shape(at: live[position]).key == Self.numbering,
-            position + 1 < live.count
-        else {
-            return nil
-        }
-        return Self.itemNumber(at: position + 1, in: live, of: draft)?.value
-    }
-
     /// A one-line field takes a spoken list too, written with separators instead of marks.
     private var allowsLists: Bool { layout.contains(.lists) || layout.contains(.singleLine) }
 
@@ -401,6 +328,7 @@ public struct LayoutWordsPass: PieceCleaningPass {
     )? {
         if let found = SpokenCommands.layout.first(where: {
             draft.spells($0.words, at: position, in: live) && (allowsLists || !$0.requiresLists)
+                && !Self.heardAcrossSentences($0.words.count, at: position, in: live, of: draft)
         }) {
             // At the head of the text an item has no line to break from.
             let text = draft.nestedMark(
@@ -417,34 +345,12 @@ public struct LayoutWordsPass: PieceCleaningPass {
         return (item.count + 1, "\(lineBreak)\(item.value). ", true)
     }
 
-    /// The item number, spoken or already a numeral, and how many words it took. A number said straight before a copula or an auxiliary is the subject of a clause, not a marker. See `Docs/cleanup.md`.
-    static func itemNumber(
-        at position: Int, in live: [Int], of draft: Draft
-    ) -> (value: Int, count: Int)? {
-        // A mark an earlier run wrote is a laid-out item, not a numeral said after "number".
-        guard live.indices.contains(position), !draft.words[live[position]].isLayoutMark else { return nil }
-        guard let number = spokenNumber(at: position, in: live, of: draft) else { return nil }
-        let next = position + number.count
-        if live.indices.contains(next), predicateOpeners.contains(draft.shape(at: live[next]).key) {
-            return nil
+    /// Whether the recogniser ended a sentence inside the phrase, "something new. Line up here": the words are two sentences, not a command, even after an earlier pass took its stops off.
+    private static func heardAcrossSentences(
+        _ count: Int, at position: Int, in live: [Int], of draft: Draft
+    ) -> Bool {
+        live[position..<position + count].dropLast().contains {
+            WordShape(draft.words[$0].heard).endsSentence
         }
-        return number
-    }
-
-    /// Auxiliaries that open the predicate of a clause; "do" and "have" are left out since a list item can open on them as a command.
-    static let predicateOpeners = FunctionWords.auxiliaries.subtracting(["do", "have"])
-
-    private static func spokenNumber(
-        at position: Int, in live: [Int], of draft: Draft
-    ) -> (value: Int, count: Int)? {
-        guard live.indices.contains(position) else { return nil }
-        let key = draft.shape(at: live[position]).key
-        if let digits = NumberWords.digits(key) {
-            guard let value = Int(digits), value > 0 else { return nil }
-            return (value, 1)
-        }
-        let keys = live[draft.sentenceRun(from: position, in: live)].map { draft.shape(at: $0).key }
-        guard let spoken = NumberWords.cardinal(keys[...]), spoken.value > 0 else { return nil }
-        return spoken
     }
 }

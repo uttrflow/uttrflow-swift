@@ -120,6 +120,9 @@ Homebrew quarantines what it downloads too, so the command is needed after eithe
 
 ## 🤝 Build it with us
 
+Try it first: [download Uttrflow](https://github.com/uttrflow/releases/releases/latest/download/Uttrflow.dmg).
+If it's useful, a star helps others find it.
+
 Every merged pull request puts you on the wall below. You need no account, API key or
 server of ours, so a clone builds and runs complete.
 
@@ -362,7 +365,7 @@ tools, the tests, the pre-push gate — and `make app` — never need the Metal 
 Dictation happens entirely on your Mac. **Audio is kept on this Mac for a day, and only so a
 dictation can be retried**: every recording is written beside the buffer the recogniser
 reads. If the words are lost — the recogniser fails, or the app dies mid-dictation — the
-recording sits at the top of the Dictation page with a Retry. If they land, it stays so a word
+recording is listed on the History page, at the time it was made, with a Retry. If they land, it stays so a word
 fixed from History can be retried. Either way it is deleted after a day, and a password
 field's audio at once. The recording is encrypted in authenticated
 chunks with a device-only Keychain key; nothing about it leaves the Mac. See

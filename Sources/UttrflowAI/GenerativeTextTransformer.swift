@@ -17,6 +17,8 @@ public struct GenerativeTextTransformer: TextTransformationEngine {
     private let doubtful: DoubtfulWords
     /// How fast this model has recently answered, which sizes the next request's allowance.
     private let throughput: ModelThroughput
+    /// The policy the last request was answered under where the place repairs grammar.
+    private let lastGrammar = LastGrammar()
     /// What an answer's time is measured against; injected so a test need not wait out a slow model.
     private let clock: any Clock<Duration>
 
@@ -48,7 +50,11 @@ public struct GenerativeTextTransformer: TextTransformationEngine {
 
     /// Hands the model the instructions for where the words are going, plain text's when that is not known.
     public func warm(for situation: Situation?) async {
-        await model.warm(instructions: prompts.instructions(for: situation?.destination ?? .plain))
+        // The words are not heard yet: where the place repairs, the last request's policy is the best guess.
+        let formatter = situation.map(DestinationFormatter.standard(for:)) ?? .standard(for: .plain)
+        let grammar = formatter.grammar == .repair ? lastGrammar.policy ?? .repair : .asSpoken
+        await model.warm(
+            instructions: prompts.instructions(for: situation?.destination ?? .plain, grammar: grammar))
     }
 
     /// Reserves the warm slot for the last piece after earlier model requests have consumed theirs.
@@ -73,13 +79,6 @@ public struct GenerativeTextTransformer: TextTransformationEngine {
     ) async throws(TransformationError) -> TransformationResult {
         let prepared = await prepare(request)
         let draft = prepared.draft
-        // A run the recogniser scored low with a reading offered is the model's to choose, which the rules cannot do.
-        if !prepared.readings.contains(where: { $0.reason == .lowScore }),
-            let floor = try await Self.floorSettles(
-                request, draft: draft, formatter: prepared.formatter, steps: steps)
-        {
-            return floor
-        }
         let rewritten = try await timedAnswer(request, prepared)
 
         // Models echo the shape of the worked examples, so the answer is unwrapped before it is judged.
@@ -89,14 +88,14 @@ public struct GenerativeTextTransformer: TextTransformationEngine {
             throw .outputRejected(
                 reason: "the model returned the input unchanged", kind: .unchangedAnswer)
         }
-        let (finishing, polished) = finish(unwrapped, for: request, prepared)
+        let (finishing, polished, verdict) = rescued(unwrapped, for: request, prepared)
         let finished = polished.text
 
         // A refusal is not a failure: the router moves on, and the floor beneath it cannot invent anything.
         if case .rejected(let reason, let kind) = scriptVerdict(on: finished, prepared) {
             throw .outputRejected(reason: reason, kind: kind)
         }
-        if case .rejected(let reason, let kind) = meaningGuard.verdict(on: guardInput(polished, prepared)) {
+        if case .rejected(let reason, let kind) = verdict {
             throw .outputRejected(reason: reason, kind: kind)
         }
 
@@ -122,12 +121,27 @@ public struct GenerativeTextTransformer: TextTransformationEngine {
     ) async throws(TransformationError) -> (answer: String, finished: String, checks: [GuardCheckResult]) {
         let prepared = await prepare(request)
         let answer = try await answer(request, prepared)
-        let polished = finish(
-            ResponseUnwrapper.unwrap(answer, spoken: prepared.draft.text), for: request, prepared
-        ).polished
+        let unwrapped = ResponseUnwrapper.unwrap(answer, spoken: prepared.draft.text)
+        let polished = rescued(unwrapped, for: request, prepared).polished
         let script = GuardCheckResult(name: "script", verdict: scriptVerdict(on: polished.text, prepared))
         return (
             answer, polished.text, [script] + meaningGuard.checkResults(on: guardInput(polished, prepared))
+        )
+    }
+
+    /// The answer finished, with a sentence whose correction the guard refuses offered again as spoken.
+    private func rescued(
+        _ unwrapped: String, for request: TransformationRequest, _ prepared: ModelDraft
+    ) -> (finishing: CleaningPipeline, polished: Draft, verdict: GuardVerdict) {
+        let first = finish(unwrapped, for: request, prepared)
+        let verdict = meaningGuard.verdict(on: guardInput(first.polished, prepared))
+        guard prepared.grammar == .repair, !verdict.isAccepted,
+            let reverted = SentenceReversion.reverting(unwrapped, to: prepared.draft.text)
+        else { return (first.finishing, first.polished, verdict) }
+        let second = finish(reverted, for: request, prepared)
+        return (
+            second.finishing, second.polished,
+            meaningGuard.verdict(on: guardInput(second.polished, prepared))
         )
     }
 
@@ -160,11 +174,14 @@ public struct GenerativeTextTransformer: TextTransformationEngine {
     private func answer(
         _ request: TransformationRequest, _ prepared: ModelDraft
     ) async throws(TransformationError) -> String {
-        try await model.rewrite(
+        if prepared.formatter.grammar == .repair { lastGrammar.policy = prepared.grammar }
+        return try await model.rewrite(
             prompts.userPrompt(
                 for: request, spoken: prepared.draft.text, doubtful: prepared.readings,
                 preserving: steps.switchedOff),
-            prompt: prompts.conversation(for: request.situation.destination), kind: kind
+            prompt: prompts.conversation(
+                for: request.situation.destination, grammar: prepared.grammar),
+            kind: kind
         )
     }
 
@@ -174,7 +191,7 @@ public struct GenerativeTextTransformer: TextTransformationEngine {
     ) -> (finishing: CleaningPipeline, polished: Draft) {
         let spoken = prepared.draft.text
         let finishing =
-            request.scope == .piece
+            request.scope.waitsForMessage
             ? CleaningPipeline.afterModelPiece(
                 digits: request.situation.digits(for: prepared.formatter), situation: request.situation,
                 heard: request.transcription.text, spoken: spoken)
@@ -195,27 +212,7 @@ public struct GenerativeTextTransformer: TextTransformationEngine {
         GuardInput(
             draft: prepared.draft, rewritten: polished.text, doubtful: prepared.readings,
             echoed: Self.echo(in: polished), layout: prepared.formatter.layout,
-            grammar: prepared.formatter.grammar, grants: prepared.pipeline.grants)
-    }
-
-    /// The rules' result when a draft owes only its capital and stop and the place repairs no grammar, so the model has nothing to add.
-    private static func floorSettles(
-        _ request: TransformationRequest, draft: Draft, formatter: DestinationFormatter, steps: CleaningSteps
-    ) async throws(TransformationError) -> TransformationResult? {
-        guard request.effectiveLanguage == .english, formatter.grammar != .repair,
-            formatter.owesFormatting(TextTidy.collapseSpacing(draft.text))
-        else { return nil }
-        let tokens = MeaningPreservationGuard.grammarTokens(draft.text)
-        // Romanised Hindi reads as English to the recogniser, so the words are checked as well as the tag.
-        guard !MeaningPreservationGuard.hasRomanisedHindiContext(tokens),
-            // A mark's name the rules kept as a word is one they could not settle: "note colon kal".
-            !tokens.contains(where: { SpokenPunctuationPass.ordinaryNames.contains([$0.matching]) }),
-            !QuestionShape.opensQuestionLater(draft.presentIndices.map(draft.shape(at:)))
-        else { return nil }
-        let floor = try await RuleBasedTransformer(steps: steps).transform(request)
-        let unchanged =
-            MeaningPreservationGuard.grammarTokens(floor.text).map(\.matching) == tokens.map(\.matching)
-        return unchanged ? floor : nil
+            grammar: prepared.grammar, grants: prepared.pipeline.grants)
     }
 
     /// One account of the passes on both sides of the model, a step that ran on both sides counted once.
@@ -253,14 +250,17 @@ struct ModelDraft {
     /// The draft after the passes, so fillers and self-corrections are gone before the model can rewrite them.
     let draft: Draft
     let readings: [DoubtfulSpan]
+    /// Whether this request's grammar is corrected or kept as spoken.
+    let grammar: GrammarPolicy
 
     /// Runs the passes before the model, under the destination's own policies, and reads the doubtful runs.
     init(_ request: TransformationRequest, steps: CleaningSteps, doubtful: DoubtfulWords) async {
         formatter = DestinationFormatter.standard(for: request.situation)
         pipeline = CleaningPipeline.beforeModel(
             for: formatter, situation: request.situation, steps: steps,
-            pauses: request.profile.pauses)
+            pauses: request.profile.pauses, writesNotation: request.scope.writesNotation)
         draft = pipeline.run(Draft(transcription: request.transcription))
+        grammar = .resolved(for: request, draft: draft, formatter: formatter)
         // The sources answer in milliseconds and run beside each other, so the readings cost the call nothing.
         readings = await doubtful.spans(in: draft, for: request.situation)
     }

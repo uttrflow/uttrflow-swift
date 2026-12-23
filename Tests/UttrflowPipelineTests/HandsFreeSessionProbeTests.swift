@@ -149,7 +149,7 @@ struct HandsFreeSessionProbeTests {
         #expect(
             steps[3].announcements.last
                 == "That isn't an edit command Uttrflow knows, so nothing was changed.",
-            "no edit command is registered, so a spoken correction changes nothing")
+            "the correction was not a command, so nothing changed")
         #expect(await probe.inserted.count == 1, "the correction typed nothing, and changed nothing")
     }
 
@@ -187,7 +187,7 @@ struct HandsFreeSessionProbeTests {
         #expect(
             steps[3].announcements.last
                 == "That isn't an edit command Uttrflow knows, so nothing was changed.",
-            "no edit command is registered, so a spoken correction changes nothing")
+            "the correction was not a command, so nothing changed")
         #expect(await probe.inserted.count == 1, "the correction typed nothing, and changed nothing")
     }
 }

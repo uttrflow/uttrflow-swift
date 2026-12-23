@@ -38,7 +38,7 @@ struct PictureFlavourTests {
     @Test("PNG bytes are kept exactly as they arrived, sized from the header")
     func pngKeptAsIs() throws {
         let png = try Self.encoded(Self.image(), as: .png)
-        let picture = try #require(PictureFlavour.fromPNG(png))
+        let picture = try #require(PictureFlavour.readingPNG(png, within: .standard).picture)
         #expect(picture.data == png)
         #expect(picture.width == 40)
         #expect(picture.height == 30)
@@ -46,8 +46,10 @@ struct PictureFlavourTests {
 
     @Test("bytes that only claim to be PNG are refused, so the next flavour is tried")
     func notPNGRefused() throws {
-        #expect(PictureFlavour.fromPNG(Data("not a picture".utf8)) == nil)
-        #expect(PictureFlavour.fromPNG(try Self.encoded(Self.image(), as: .tiff)) == nil)
+        #expect(PictureFlavour.readingPNG(Data("not a picture".utf8), within: .standard).picture == nil)
+        #expect(
+            PictureFlavour.readingPNG(try Self.encoded(Self.image(), as: .tiff), within: .standard).picture
+                == nil)
     }
 
     @Test(

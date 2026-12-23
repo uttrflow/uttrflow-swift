@@ -51,7 +51,9 @@ public struct TerminalStopPass: WholeTextCleaningPass {
         }
         let isStatement =
             destination.map {
-                NotationEvidence.isQueryStatement(words: words, destination: $0, region: region)
+                NotationEvidence.isQueryStatement(
+                    words: words, destination: $0, region: region,
+                    precedingText: insertionPoint.precedingText)
             } ?? false
         switch isStatement || opensHeading ? TerminalStopPolicy.never : policy {
         case .always:

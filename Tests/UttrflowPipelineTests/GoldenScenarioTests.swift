@@ -227,7 +227,7 @@ enum GoldenScenarios {
                 "The backend migration is finished.\nThe new layout follows the design review.\nThe release is planned for next week."
         ),
         GoldenRow(
-            "G4.3", "spoken ordinals become a numbered list", knownIssue: "#3629",
+            "G4.3", "spoken ordinals become a numbered list", knownIssue: "#8416",
             said(notes, "First fix the login bug second speed up the export third update the docs"),
             writes: "1. Fix the login bug\n2. Speed up the export\n3. Update the docs"),
         GoldenRow(
@@ -262,7 +262,7 @@ enum GoldenScenarios {
             said(chat, "meet at six thirty and it costs three pounds fifty"),
             writes: "Meet at 6:30 and it costs £3.50"),
         GoldenRow(
-            "G5.4", "a comparison in SQL is a bare symbol and number", knownIssue: "#8389",
+            "G5.4", "a comparison in SQL is a bare symbol and number",
             said(sql(before: "SELECT * FROM orders\n"), "where total is greater than twelve thousand"),
             writes: "WHERE total > 12000"),
         GoldenRow(

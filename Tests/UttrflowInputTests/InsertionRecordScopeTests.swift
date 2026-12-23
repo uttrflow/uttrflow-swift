@@ -27,6 +27,15 @@ struct InsertionRecordScopeTests {
         #expect(CommandScope.sentence.span(in: records)?.text == " Send it, now.")
     }
 
+    @Test("a dictation keeps what each insertion in its run replaced, oldest first")
+    func dictationJoinsReplacedSelections() {
+        let records = [
+            InsertionRecord(field: Self.field, range: 6..<10, text: "One.", replaced: "first"),
+            InsertionRecord(field: Self.field, range: 10..<15, text: " Two.", replaced: " second"),
+        ]
+        #expect(CommandScope.dictation.span(in: records)?.replaced == "first second")
+    }
+
     @Test("a piece is the newest insertion only")
     func pieceIsNewest() {
         let records = [record("One.", endingAt: 10), record(" Two.", endingAt: 15)]

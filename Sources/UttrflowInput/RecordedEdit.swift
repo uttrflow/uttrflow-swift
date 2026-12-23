@@ -86,7 +86,7 @@ public struct RecordedEditor: Sendable {
         }
     }
 
-    /// Takes the last dictation out of the field in front, writing nothing unless the field holds exactly what was typed.
+    /// Takes the last dictation out of the field in front and puts back what it replaced, writing nothing unless the field holds exactly what was typed.
     public func undoLastDictation() async throws(TextInsertionError) -> String {
         let focus = focus
         let ledger = ledger
@@ -102,7 +102,7 @@ public struct RecordedEditor: Sendable {
         }
     }
 
-    /// Removes the last dictation from `field` and returns its text; split out so it runs against a fake field in tests.
+    /// Replaces the last dictation in `field` with what it replaced and returns its text; split out so it runs against a fake field in tests.
     static func undoDictation(
         on field: any RecordedSpanEditing, ledger: InsertionLedger, history: EditHistory,
         focused: FieldIdentity?, isSecure: Bool
@@ -111,7 +111,7 @@ public struct RecordedEditor: Sendable {
             throw .insertionRejected(description: "there is no dictation here to edit")
         }
         let target = EditTarget(record: record, focused: focused, isSecure: isSecure)
-        try write("", over: target, in: field, ledger: ledger, history: history)
+        try write(record.replaced, over: target, in: field, ledger: ledger, history: history)
         return record.text
     }
 

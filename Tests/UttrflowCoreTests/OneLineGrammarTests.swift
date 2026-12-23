@@ -2,18 +2,39 @@ import Testing
 
 @testable import UttrflowCore
 
-@Suite("A one-line field keeps its words as spoken", .bug(id: 4453))
+@Suite("A value field keeps its words as spoken", .bug(id: 4453))
 struct OneLineGrammarTests {
-    @Test("a document's text field and an email's subject do not repair grammar")
-    func oneLineFieldsKeepGrammar() {
+    private func grammar(_ context: AppContext, in destination: Destination) -> GrammarPolicy {
+        let situation = Situation(app: context, insertion: context.insertionPoint, destination: destination)
+        return DestinationFormatter.standard(for: situation).grammar
+    }
+
+    @Test("a search box and a recipient field are values, never corrected")
+    func valueFieldsKeepTheirWords() {
+        #expect(grammar(AppContext(accessibilityRole: "AXSearchField"), in: .plain) == .asSpoken)
+        #expect(grammar(AppContext(fieldLabel: "To"), in: .email) == .asSpoken)
+        #expect(grammar(AppContext(fieldLabel: "Search"), in: .plain) == .asSpoken)
+        let search = AppContext(accessibilityRole: "AXTextField", isMultiline: false, fieldLabel: "Search")
+        #expect(grammar(search, in: .plain) == .asSpoken)
+        #expect(grammar(AppContext(fieldLabel: "Name"), in: .plain) == .asSpoken)
+        for label in ["Email", "Phone"] {
+            let value = AppContext(accessibilityRole: "AXTextField", isMultiline: false, fieldLabel: label)
+            #expect(grammar(value, in: .plain) == .asSpoken, "\(label)")
+        }
+    }
+
+    @Test("a recipient field is a value even with no role reported, and in a Markdown editor")
+    func recipientsAreValuesEverywhere() {
+        #expect(grammar(AppContext(fieldLabel: "To"), in: .plain) == .asSpoken)
+        let notes = AppContext(documentName: "notes.md", fieldLabel: "To")
+        #expect(grammar(notes, in: .codeEditor) == .asSpoken)
+    }
+
+    @Test("a one-line sentence, an email's subject and its body are corrected")
+    func sentencesAreCorrected() {
         let field = AppContext(documentName: "Notes", accessibilityRole: "AXTextField")
-        let document = Situation(app: field, insertion: field.insertionPoint, destination: .document)
-        #expect(DestinationFormatter.standard(for: document).grammar == .asSpoken)
-        let subject = AppContext(fieldLabel: "Subject")
-        let mail = Situation(app: subject, insertion: subject.insertionPoint, destination: .email)
-        #expect(DestinationFormatter.standard(for: mail).grammar == .asSpoken)
-        let body = AppContext(documentName: "Draft")
-        let message = Situation(app: body, insertion: body.insertionPoint, destination: .email)
-        #expect(DestinationFormatter.standard(for: message).grammar == .repair)
+        #expect(grammar(field, in: .document) == .repair)
+        #expect(grammar(AppContext(fieldLabel: "Subject"), in: .email) == .repair)
+        #expect(grammar(AppContext(documentName: "Draft"), in: .email) == .repair)
     }
 }

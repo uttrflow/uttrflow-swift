@@ -82,7 +82,6 @@ struct PictureBoundTests {
     func oversizePNGRefused() {
         let png = Self.headerOnlyPNG(side: 20_000)
         #expect(Self.refusal(PictureFlavour.readingPNG(png, within: .standard)) == [20_000, 20_000])
-        #expect(PictureFlavour.fromPNG(png) == nil)
         #expect(PictureFlavour.converting(png) == nil)
     }
 
@@ -158,7 +157,8 @@ struct PictureBoundTests {
     func pngOverEdgeKept() throws {
         let png = try PictureFlavourTests.encoded(
             PictureFlavourTests.image(width: 400, height: 300), as: .png)
-        #expect(PictureFlavour.fromPNG(png, within: .standard.limiting(pictureEdge: 100))?.data == png)
+        #expect(
+            PictureFlavour.readingPNG(png, within: .standard.limiting(pictureEdge: 100)).picture?.data == png)
     }
 
     @Test("unreadable bytes are neither kept nor refused")

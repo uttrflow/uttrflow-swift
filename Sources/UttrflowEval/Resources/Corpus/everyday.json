@@ -2199,5 +2199,26 @@
     "expected": "We met at the office at five.",
     "mustKeep": ["at", "office", "five"],
     "mustNotAdd": ["@"]
+  },
+  {
+    "id": "numbered-list-with-copula-document",
+    "addedFor": 8464,
+    "spoken": "I want to finish three things number one is call the bank number two is book the venue number three is send the invites",
+    "expected": "I want to finish three things\n1. Call the bank\n2. Book the venue\n3. Send the invites",
+    "expectedExact": "I want to finish three things\n1. Call the bank\n2. Book the venue\n3. Send the invites",
+    "mustKeep": [
+      "Call the bank",
+      "Book the venue",
+      "Send the invites"
+    ],
+    "mustNotAdd": [
+      "is call",
+      "is book"
+    ],
+    "context": {
+      "applicationName": "TextEdit",
+      "bundleIdentifier": "com.apple.TextEdit"
+    },
+    "destination": "document"
   }
 ]

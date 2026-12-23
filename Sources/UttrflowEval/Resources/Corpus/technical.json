@@ -1728,5 +1728,53 @@
     "destination": "sqlEditor",
     "mustBeginWith": "SELECT",
     "addedFor": 8389
+  },
+  {
+    "id": "sql-statement-is-not-equal-to",
+    "spoken": "select id from orders where total is not equal to one hundred",
+    "expected": "SELECT id\nFROM orders\nWHERE total <> 100",
+    "expectedExact": "SELECT id\nFROM orders\nWHERE total <> 100",
+    "mustKeep": ["<>", "100"],
+    "mustNotAdd": [";"],
+    "context": {"applicationName": "TablePlus", "bundleIdentifier": "com.tinyapp.TablePlus", "documentName": "shop.sql"},
+    "destination": "sqlEditor",
+    "mustBeginWith": "SELECT",
+    "addedFor": 8433
+  },
+  {
+    "id": "sql-statement-not-equal-to",
+    "spoken": "select id from orders where total not equal to one hundred",
+    "expected": "SELECT id\nFROM orders\nWHERE total <> 100",
+    "expectedExact": "SELECT id\nFROM orders\nWHERE total <> 100",
+    "mustKeep": ["<>", "100"],
+    "mustNotAdd": [";"],
+    "context": {"applicationName": "TablePlus", "bundleIdentifier": "com.tinyapp.TablePlus", "documentName": "shop.sql"},
+    "destination": "sqlEditor",
+    "mustBeginWith": "SELECT",
+    "addedFor": 8433
+  },
+  {
+    "id": "sql-statement-is-equal-to",
+    "spoken": "select id from orders where total is equal to one hundred",
+    "expected": "SELECT id\nFROM orders\nWHERE total = 100",
+    "expectedExact": "SELECT id\nFROM orders\nWHERE total = 100",
+    "mustKeep": ["=", "100"],
+    "mustNotAdd": [";"],
+    "context": {"applicationName": "TablePlus", "bundleIdentifier": "com.tinyapp.TablePlus", "documentName": "shop.sql"},
+    "destination": "sqlEditor",
+    "mustBeginWith": "SELECT",
+    "addedFor": 8433
+  },
+  {
+    "id": "sql-statement-equal-to",
+    "spoken": "select id from orders where total equal to one hundred",
+    "expected": "SELECT id\nFROM orders\nWHERE total = 100",
+    "expectedExact": "SELECT id\nFROM orders\nWHERE total = 100",
+    "mustKeep": ["=", "100"],
+    "mustNotAdd": [";"],
+    "context": {"applicationName": "TablePlus", "bundleIdentifier": "com.tinyapp.TablePlus", "documentName": "shop.sql"},
+    "destination": "sqlEditor",
+    "mustBeginWith": "SELECT",
+    "addedFor": 8433
   }
 ]

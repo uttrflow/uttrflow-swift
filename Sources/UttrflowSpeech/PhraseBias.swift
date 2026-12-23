@@ -101,13 +101,16 @@ final class PhraseBiasFilter: LogitsFiltering {
         guard !next.isEmpty else { return logits }
         let count = logits.count
         switch logits.dataType {
-        case .float16:
-            let pointer = logits.dataPointer.bindMemory(to: Float16.self, capacity: count)
-            let scores = (0..<count).map { Float(pointer[$0]) }
-            let raised = bias.biased(scores, continuing: next)
-            for token in next where scores.indices.contains(token) {
-                pointer[token] = Float16(raised[token])
-            }
+        // Float16 does not exist on Intel, where only the code scanner ever builds this.
+        #if arch(arm64)
+            case .float16:
+                let pointer = logits.dataPointer.bindMemory(to: Float16.self, capacity: count)
+                let scores = (0..<count).map { Float(pointer[$0]) }
+                let raised = bias.biased(scores, continuing: next)
+                for token in next where scores.indices.contains(token) {
+                    pointer[token] = Float16(raised[token])
+                }
+        #endif
         case .float32:
             let pointer = logits.dataPointer.bindMemory(to: Float.self, capacity: count)
             let scores = (0..<count).map { pointer[$0] }

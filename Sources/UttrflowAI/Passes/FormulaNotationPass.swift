@@ -3,6 +3,14 @@ import UttrflowCore
 
 /// Writes a spoken spreadsheet formula as the formula: "a one to a ten" as `A1:A10`, function names in capitals, and operators and brackets as their marks.
 struct FormulaNotationPass: PieceCleaningPass {
+    /// The caret's cell, trimmed, when it can take a formula: one holding a formula or an empty one, outside plain prose.
+    static func eligibleCell(_ caretText: String?, mode: AdapterMode) -> String? {
+        guard mode != .prose, let cell = caretText?.trimmingCharacters(in: .whitespacesAndNewlines),
+            cell.hasPrefix("=") || cell.isEmpty
+        else { return nil }
+        return cell
+    }
+
     static let id: PassID = .formulaNotation
     // Writing a reference adds a digit and a name that were spoken as words, so only these two laws hold.
     static let laws: Set<PassLaw> = [.idempotent, .latinOnly]
@@ -45,7 +53,7 @@ struct FormulaNotationPass: PieceCleaningPass {
     }
 
     /// The word that opens a formula in an empty cell.
-    private static let openers: Set<String> = ["equals", "formula"]
+    static let openers: Set<String> = ["equals", "formula"]
 
     /// A word without the stop or comma the recogniser put after it.
     fileprivate static func trimmed(_ text: String) -> String {
@@ -128,9 +136,28 @@ private struct Writer {
         }
         return parts.enumerated().reduce(into: "") { text, entry in
             let (position, part) = entry
-            if position > 0, part.isWord, parts[position - 1].isWord { text += " " }
+            if position > 0 {
+                let previous = parts[position - 1]
+                let bothWords = part.isWord && previous.isWord
+                let wordBesideValue =
+                    (part.isWord || previous.isWord)
+                    && previous.text.last.map(Self.isJoiningCharacter) == true
+                    && part.text.first.map(Self.isJoiningCharacter) == true
+
+                let skipSpaceForNumberRef =
+                    previous.isWord
+                    && part.text.range(of: #"^[0-9]+$"#, options: .regularExpression) != nil
+                    && position + 1 < parts.count
+                    && ["!", "("].contains(parts[position + 1].text)
+
+                if bothWords || (wordBesideValue && !skipSpaceForNumberRef) { text += " " }
+            }
             text += part.text
         }
+    }
+
+    private static func isJoiningCharacter(_ character: Character) -> Bool {
+        character.isLetter || character.isNumber || character == "$"
     }
 
     /// The part standing at `at` and how many words it takes.

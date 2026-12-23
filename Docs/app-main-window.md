@@ -1,6 +1,6 @@
 # Main window: sizing, colours, Home and the clipboard demonstration
 
-The main window holds Home, History, Insights, the clipboard pages and Settings. Its window is
+The main window holds Home, Insights, History, Dictionary, Corrections, Snippets, Account and Settings. Its window is
 `MainWindowController` and its views are in `Sources/Uttrflow/Main/`, with sizes in `MainMetrics`
 (`MainPieces.swift`); every colour is in `Sources/Uttrflow/Brand/BrandPalette.swift`; what Home
 draws is decided by `HomeDashboard` in `Sources/UttrflowUX/`. Related:
@@ -20,7 +20,7 @@ instead.
 | Default size | 1180 × 780 | `windowSize` | 900 × 620 is cramped once the rail carries four figures |
 | Minimum size | 760 × 500 | `minimumWindowSize` | |
 | Sidebar, icons only | 88 | `iconRailWidth` | a 44-point target with room either side, wide enough that the zoom button, whose right edge sits at 79 points, stays inside the island |
-| Sidebar, names showing | 232 | `sidebarWidth` | six rows of 14-point text, the "Your words" heading and the account card |
+| Sidebar, names showing | 232 | `sidebarWidth` | six rows of 14-point text, the "Dictation" heading and the account card |
 | Figures rail | 186 | `railWidth` | at 76 points "Words per minute" wraps one word to a line and "2.7K" truncates |
 
 The sidebar is a dark island floated 10 points off the window's edges. Its expanded state is
@@ -66,7 +66,7 @@ fails below the floor.
   hero. The page redraws at the next boundary hour or midnight (`HomeMood.nextBoundary`).
 - **Tiles.** Words today; the streak, days in a row with a dictation ending today or yesterday,
   since a day not over yet has not broken it; pace, pooled over every timed dictation kept; and the
-  share left as dictated, the same measure the Dictation page uses: spoken words the clean-up kept
+  share left as dictated, the same measure the History page shows: spoken words the clean-up kept
   as said, over every measured dictation kept. A figure with nothing measured behind it is a dash.
   The rings fill at `dailyWordGoal` (1,000 words), `streakGoal` (7 days), `paceGoal` (150 words a
   minute, an ordinary conversational rate) and 100%.

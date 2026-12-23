@@ -770,6 +770,8 @@ struct NumberFormsPassTests {
             ("bp is one fifty over ninety five", "bp is 150/95"),
             ("ldl one sixty five", "ldl 165"),
             ("he weighs one ninety", "he weighs 190"),
+            ("s p o 298 percent", "s p o 298 percent"),
+            ("about 98 percent", "about 98%"),
             ("route one twenty eight", "route 128"),
             ("flight one twenty three", "flight 123"),
             ("interstate four fifty", "interstate 450"),
