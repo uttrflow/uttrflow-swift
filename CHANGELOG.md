@@ -12,7 +12,7 @@ Each released version is a git tag and a build at
 ## [Unreleased]
 
 ### Thanks
-- Documentation fixes from outside contributors: @flaviomartil (#8453, #8462) and @5UM-4N (#8476).
+- Documentation fixes from outside contributors: @flaviomartil (#8453, #8462), @5UM-4N (#8476) and Sophonie Sapeya Kanedja (@sapeyasapeya-create, #8492).
 
 ## [26.1214.0] — 2026-12-14
 
