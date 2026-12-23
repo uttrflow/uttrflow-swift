@@ -476,3 +476,4 @@ informed decision about what is reading their microphone.
 
 Sign-in provider marks belong to their owners and are not in this repository at all; see
 `Scripts/fetch-provider-marks.sh`.
+| [formatting-coverage-matrix.md](formatting-coverage-matrix.md) | Generated formatting coverage matrix |
