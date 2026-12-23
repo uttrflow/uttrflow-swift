@@ -1,0 +1,103 @@
+name: Task for a contributor
+description: A small, scoped piece of work written for someone new to the code (maintainers)
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For maintainers writing a task that someone else will pick up. Bugs and ideas
+        from users go in the other forms. Read
+        [Docs/good-first-issue.md](https://github.com/uttrflow/uttrflow-swift/blob/main/Docs/good-first-issue.md)
+        first: it says what makes a task small enough to label `good first issue`.
+
+  - type: textarea
+    id: goal
+    attributes:
+      label: What changes, and why it helps
+      description: Two or three sentences a newcomer can read without knowing the codebase.
+    validations:
+      required: true
+
+  - type: textarea
+    id: verified
+    attributes:
+      label: Verified against
+      description: The source file and line that make the task true, and the short commit of main you checked them on. A task about a doc names both the doc line and the code line it disagrees with. Re-check it, and update the commit, when main moves under those lines.
+      placeholder: |
+        Docs/example.md:12 says "Run make setup"; Makefile:40 defines bootstrap, not setup.
+        Checked on main at abc1234.
+    validations:
+      required: true
+
+  - type: textarea
+    id: files
+    attributes:
+      label: Files to touch
+      description: One path per line, with a word on what changes in each, including the test file.
+      placeholder: |
+        Sources/UttrflowCore/Example.swift: add the case
+        Tests/UttrflowCoreTests/ExampleTests.swift: one new test
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps
+      description: Numbered, concrete, in the order to do them. Name the existing code to copy the shape from.
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result, exactly
+      description: The exact string, or the file and line, that must exist afterwards. Quote it character for character and do not paraphrase it anywhere else on the thread.
+      placeholder: |
+        The toast reads exactly: Already undone.
+        Docs/example.md line 12 says "Run make bootstrap", not "Run make setup".
+    validations:
+      required: true
+
+  - type: textarea
+    id: check
+    attributes:
+      label: Steps to check by hand
+      description: What to run or click to see the change working, and what you should see. Write "none, no visible change" if there is nothing to see.
+    validations:
+      required: true
+
+  - type: textarea
+    id: test
+    attributes:
+      label: Test to add
+      description: The test file, the test name to add, and what it asserts. It fails before the change and passes after.
+      placeholder: "Tests/UttrflowCoreTests/ExampleTests.swift: testAlreadyUndoneMessage asserts the string above"
+    validations:
+      required: true
+
+  - type: textarea
+    id: done
+    attributes:
+      label: Done when
+      description: A command and its expected result, for example `swift test --filter ExampleTests` passes.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: time
+    attributes:
+      label: Time for someone who knows Swift but not this repository
+      options:
+        - About 30 minutes
+        - About an hour
+        - Half a day
+    validations:
+      required: true
+
+  - type: textarea
+    id: docs
+    attributes:
+      label: Read first
+      description: Links to the one or two pages in Docs/ that matter. Leave empty if none.
+    validations:
+      required: false
