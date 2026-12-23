@@ -28,6 +28,18 @@ make app           # builds and ad-hoc signs dist/Uttrflow.app
 open dist/Uttrflow.app
 ```
 
+`make verify` is the full gate. Measured on an Apple M5 Pro (18 cores), a fresh clone takes about
+15 minutes the first time, because it compiles everything, and about 2.5 minutes on a later run.
+`make check` takes about 20 minutes the first time for the same reason and about 25 seconds after.
+While you work, use the quick loop instead:
+
+```bash
+make check         # lint, build, and the tests of only the modules your branch changes
+```
+
+`make check` compares your branch with `origin/main` and does not replace `make verify`, which you
+still run before you push.
+
 Requirements: an Apple Silicon Mac, macOS 26 or later, and Xcode 26.6 or later.
 `export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer` before any Swift command.
 
