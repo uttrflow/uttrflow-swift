@@ -182,7 +182,7 @@ extension DictationPipeline {
     /// Asks the cleaner for the message's own passes once over the joined pieces; untidied words stay as they were.
     func finishMessage(
         _ joined: Piece, going situation: Situation, seeing appContext: AppContext, vocabulary: [String],
-        for mine: Int? = nil
+        withoutSeamStops stopFree: String? = nil, for mine: Int? = nil
     ) async -> Piece {
         guard joined.cleaned.producedBy != .untidied else { return joined }
         guard let allowed = tailLimit(StageTimeout.transformation, for: mine) else {
@@ -200,7 +200,12 @@ extension DictationPipeline {
             let finished = try? await withinTail(
                 allowed, for: mine,
                 {
-                    await cleaner.finishMessage(text, for: request)
+                    // A model reads the pieces as one, without the stops their pauses wrote; the rules finish its answer.
+                    let model = joined.cleaned.producedBy == .rules ? nil : stopFree
+                    guard let model, let whole = await cleaner.finishWhole(model, for: request) else {
+                        return await cleaner.finishMessage(text, for: request)
+                    }
+                    return await cleaner.finishMessage(whole, for: request)
                 })
         else {
             skipped(.finish, allowed.budgeted ? .budget : .timeout, for: mine)
@@ -265,8 +270,10 @@ extension DictationPipeline {
             steps: situation.cleaningSteps(runningCleaner.cleaningSteps))
         let correctedAtSeams = await correctAcrossSeams(
             pieces, in: joined, seeing: appContext, recording: metrics, correcting: corrector, for: mine)
+        let stopFree = pieces.count > 1 ? Self.withoutPauseStops(correctedAtSeams.cleaned.text) : nil
         let whole = await finishMessage(
-            correctedAtSeams, going: situation, seeing: appContext, vocabulary: vocabulary, for: mine)
+            correctedAtSeams, going: situation, seeing: appContext, vocabulary: vocabulary,
+            withoutSeamStops: stopFree, for: mine)
         // Dictation writes Latin letters only, including snippet expansions. See `Docs/latin-output.md`.
         let enforcement = LatinScript.enforcement(of: whole.cleaned.text)
         let written = PreferredSpelling.applied(
@@ -282,6 +289,18 @@ extension DictationPipeline {
             rejoined: pieces, laid: joined, acrossSeams: correctedAtSeams,
             whole: whole, formatter: formatter, expanded: expanded,
             scriptConversions: ScriptConversions(enforcement))
+    }
+
+    /// The joined text with each full stop inside it taken out, since a pause wrote most of them; an abbreviation keeps its own.
+    static func withoutPauseStops(_ text: String) -> String {
+        let words = text.split(separator: " ", omittingEmptySubsequences: false)
+        return words.indices.map { index in
+            let word = words[index]
+            guard index < words.count - 1, word.hasSuffix("."), !word.hasSuffix(".."),
+                !word.dropLast().contains("."), !Abbreviations.ownsStop(WordShape(String(word)).core)
+            else { return String(word) }
+            return String(word.dropLast())
+        }.joined(separator: " ")
     }
 
     /// What a phrase said on its own reaches the snippet matcher as: the dictionary, then the rules, no model.

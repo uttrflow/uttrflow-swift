@@ -71,6 +71,19 @@ public struct TransformerRouter: TranscriptCleaning {
         return message.run(Draft(keepingLineBreaks: text)).text
     }
 
+    /// The models on the route reading the whole message once, so a pause is a sentence end only where the words end one.
+    public func finishWhole(_ text: String, for request: TransformationRequest) async -> String? {
+        let models = preference.filter { $0 != .rules }
+        guard !models.isEmpty else { return nil }
+        let whole = TransformationRequest(
+            transcription: Transcription(text: text), context: request.context, profile: request.profile,
+            situation: request.situation, scope: .message, vocabulary: request.vocabulary)
+        let reader = TransformerRouter(
+            engines: engines, preference: models, clock: clock, cleaningSteps: cleaningSteps)
+        guard let answer = try? await reader.transform(whole), answer.producedBy != .rules else { return nil }
+        return answer.text
+    }
+
     /// Warms the route for the last request so its session is ready when the user releases the key.
     public func reserveFinalPiece(_ situation: Situation?) async {
         for engine in orderedEngines { await engine.warm(for: situation) }

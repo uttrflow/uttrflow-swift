@@ -49,15 +49,22 @@ struct CleanedDictationTests {
         #expect(cleaned.text == whole.text)
     }
 
-    @Test("a cut mid-sentence writes no stop: the pieces are tidied once as one dictation")
-    func cutIsNotASentenceEnd() async {
-        let cleaned = await pipeline().clean(
-            [
-                Transcription(text: "the whole thing we created"), Transcription(text: "utter flow"),
-                Transcription(text: "thinking that it is not good enough"),
-            ], seeing: AppContext())
+    @Test("a model reads the joined pieces once, without their pause stops, and places the sentence ends")
+    func modelReadsWholeMessage() async {
+        let model = WholeReadingModel(answer: "The whole thing we created, Uttrflow, is not good enough.")
+        let router = TransformerRouter(
+            engines: [model, RuleBasedTransformer()], preference: [.localModel, .rules], clock: ManualClock())
+        let pipeline = DictationPipeline(
+            capture: FakeAudioCaptureEngine(), speech: FakeSpeechEngine(), cleaner: router,
+            context: FakeContextEngine(), inserter: FakeTextInserter())
 
-        #expect(cleaned.text == "The whole thing we created utter flow thinking that it is not good enough.")
+        let cleaned = await pipeline.clean(
+            [Transcription(text: "The whole thing we created."), Transcription(text: "Uttrflow is not good enough.")],
+            seeing: AppContext())
+
+        let read = await model.wholeReads.events.map(\.transcription.text)
+        #expect(read == ["The whole thing we created Uttrflow is not good enough."])
+        #expect(cleaned.text == "The whole thing we created, Uttrflow, is not good enough.")
     }
 
     @Test("a dictionary word split by a pause is corrected across the seam")
@@ -132,5 +139,26 @@ struct CleanedDictationTests {
         let cleaned = await pipeline().clean([Transcription(text: "...")], seeing: AppContext())
 
         #expect(cleaned.text == nil)
+    }
+}
+
+/// A model that keeps each piece as heard and answers the whole message with a set reading.
+private actor WholeReadingModel: TextTransformationEngine {
+    nonisolated let kind = TransformerKind.localModel
+    let wholeReads = CallLog<TransformationRequest>()
+    private let answer: String
+
+    init(answer: String) { self.answer = answer }
+
+    func availability(for request: TransformationRequest) async -> TransformerAvailability { .available }
+
+    func transform(
+        _ request: TransformationRequest
+    ) async throws(TransformationError) -> TransformationResult {
+        guard request.scope == .message else {
+            return TransformationResult(text: request.transcription.text, producedBy: kind)
+        }
+        await wholeReads.append(request)
+        return TransformationResult(text: answer, producedBy: kind)
     }
 }
