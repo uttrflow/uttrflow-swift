@@ -7,13 +7,14 @@ no maintainer branch touches its lines (see "Claiming an issue" in
 
 ## File it from the form
 
-Open a new issue and choose **Task for a contributor**. The form asks for the eight things
+Open a new issue and choose **Task for a contributor**. The form asks for the nine things
 below, and the issue is not ready until each is filled in. Add the `good first issue` label
 only after the checklist passes.
 
 | Field | What goes in it |
 |---|---|
 | What changes, and why it helps | Two or three plain sentences, no jargon from inside the codebase |
+| Verified against | The file and line that make the task true, and the short commit of `main` you checked them on. A docs task names the doc line and the code line it disagrees with |
 | Files to touch | One path per line, with what changes there, including the test file |
 | Steps | Numbered, concrete, naming existing code to copy the shape from |
 | Expected result, exactly | The exact string, or file and line, quoted character for character. Never reworded in a later comment |
@@ -27,7 +28,10 @@ only after the checklist passes.
 1. One change, one pull request, well under the 400-line limit in
    [agents/workflow.md](agents/workflow.md).
 2. About 30 minutes. A task that needs half a day is `help wanted`, not `good first issue`.
-3. Every file is named, and a path you wrote exists on `main` today.
+3. Every file is named, and a path you wrote exists on `main` today. The "Verified against"
+   commit is no more than a few days behind `main`, and `git log <commit>..origin/main --
+   <file>` prints nothing for each file the task cites; if it prints a commit, re-read the
+   lines and update the issue before anyone starts.
 4. It needs no decision. A choice between two designs is a discussion first.
 5. It builds and tests with `swift test --filter <TestCase>`, as in
    [CONTRIBUTING](../CONTRIBUTING.md); it does not need a microphone, an account or a

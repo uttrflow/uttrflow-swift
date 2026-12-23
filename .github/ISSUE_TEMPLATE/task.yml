@@ -18,6 +18,17 @@ body:
       required: true
 
   - type: textarea
+    id: verified
+    attributes:
+      label: Verified against
+      description: The source file and line that make the task true, and the short commit of main you checked them on. A task about a doc names both the doc line and the code line it disagrees with. Re-check it, and update the commit, when main moves under those lines.
+      placeholder: |
+        Docs/example.md:12 says "Run make setup"; Makefile:40 defines bootstrap, not setup.
+        Checked on main at abc1234.
+    validations:
+      required: true
+
+  - type: textarea
     id: files
     attributes:
       label: Files to touch
