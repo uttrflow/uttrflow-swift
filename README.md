@@ -5,15 +5,22 @@
   </a>
 </p>
 
-<p align="center"><b>Dictation, a smart clipboard and AI suggestions, in one native macOS app.</b></p>
+<p align="center"><b>Hold ⌃ ⌥, talk, and your words land at your cursor in any app. Dictation, a smart clipboard and AI suggestions, in one native macOS app.</b></p>
 
 <p align="center">Open source. Your voice never leaves your Mac.</p>
 
+```bash
+brew install --cask uttrflow/tap/uttrflow
+```
+
+Apple Silicon Mac, macOS 26 or later. No Homebrew? [Download the DMG](https://github.com/uttrflow/releases/releases/latest/download/Uttrflow.dmg).
+If macOS says the app is "damaged", see [Install](#install) for the one-line fix.
+
 <p align="center">
+  <a href="https://github.com/uttrflow/uttrflow-swift"><b>⭐ Star this repository</b></a> if it is useful ·
+  <a href="CONTRIBUTING.md"><b>Fork to first pull request</b></a> ·
   <a href="https://uttrflow.com">uttrflow.com</a> ·
-  <a href="#install">Install</a> ·
-  <a href="#find-your-way-around">Find your way around</a> ·
-  <a href="#-build-it-with-us">Contribute</a>
+  <a href="#find-your-way-around">Find your way around</a>
 </p>
 
 <p align="center">
