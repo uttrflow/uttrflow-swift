@@ -12,7 +12,7 @@ Each released version is a git tag and a build at
 ## [Unreleased]
 
 ### Thanks
-- Documentation fixes from outside contributors: @flaviomartil (#8453, #8462) and @5UM-4N (#8476).
+- Merged contributions from outside contributors since September 2026: @sukriti-g, @sonalisrisivani, @mikemikimike, @be-student, @nishthasagta, @vijit-vishnoi, @Rayan-and-beyond, @addu2612, @Arman16-1998, @tayfuryldz, @iibaranov-IG, @kmadiar, @isaim0011, @Cid-oe, @nooraja, @Tiyatrotist, @Aaqibhafeezkhan, @efegokdemir, @minutechreview, @tnalbant, @flaviomartil, @NginxL, @5UM-4N, @sapeyasapeya-create. The full list is in the README.
 
 ## [26.1214.0] — 2026-12-14
 

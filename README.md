@@ -143,7 +143,7 @@ make app        # builds and signs dist/Uttrflow.app for this Mac
   </a>
 </p>
 
-Thank you to everyone who has sent a fix, filed an issue or asked a good question.
+Thank you to everyone who has had a pull request merged: [@sukriti-g](https://github.com/sukriti-g), [@sonalisrisivani](https://github.com/sonalisrisivani), [@mikemikimike](https://github.com/mikemikimike), [@be-student](https://github.com/be-student), [@nishthasagta](https://github.com/nishthasagta), [@vijit-vishnoi](https://github.com/vijit-vishnoi), [@Rayan-and-beyond](https://github.com/Rayan-and-beyond), [@addu2612](https://github.com/addu2612), [@Arman16-1998](https://github.com/Arman16-1998), [@tayfuryldz](https://github.com/tayfuryldz), [@iibaranov-IG](https://github.com/iibaranov-IG), [@kmadiar](https://github.com/kmadiar), [@isaim0011](https://github.com/isaim0011), [@Cid-oe](https://github.com/Cid-oe), [@nooraja](https://github.com/nooraja), [@Tiyatrotist](https://github.com/Tiyatrotist), [@Aaqibhafeezkhan](https://github.com/Aaqibhafeezkhan), [@efegokdemir](https://github.com/efegokdemir), [@minutechreview](https://github.com/minutechreview), [@tnalbant](https://github.com/tnalbant), [@flaviomartil](https://github.com/flaviomartil), [@NginxL](https://github.com/NginxL), [@5UM-4N](https://github.com/5UM-4N), [@sapeyasapeya-create](https://github.com/sapeyasapeya-create). Docs, tests and bug fixes all count. Thanks also to everyone who filed an issue or asked a good question.
 
 ## Using it, in detail
 
