@@ -13,6 +13,18 @@ Each released version is a git tag and a build at
 
 ### Thanks
 - Documentation fixes from outside contributors: @flaviomartil (#8453, #8462), @5UM-4N (#8476) and Sophonie Sapeya Kanedja (@sapeyasapeya-create, #8492).
+- Twenty-five people outside the maintainer team have had a pull request merged. Thank you, by GitHub login:
+  @sukriti-g (Homebrew install instructions), @sonalisrisivani (docs test count and module paths),
+  @mikemikimike (offline setup description), @be-student (removed unused profile metrics, #117),
+  @nishthasagta (45 pull requests, from spoken numbering to how a layout phrase is read),
+  @vijit-vishnoi (spoken dates and money amounts), @Rayan-and-beyond (an evaluation case that changed
+  prose spelling), @addu2612 (release docs reconciled, #471), @Arman16-1998 (clipboard panel shortcuts),
+  @tayfuryldz (tests for refused suggestions), @iibaranov-IG (blocked recovery opens the right System
+  Settings pane), @kmadiar (#829), @isaim0011 (#1034), @Cid-oe (#1196), @nooraja (#1331),
+  @Tiyatrotist (cold-load descriptions), @Aaqibhafeezkhan (picture checks and brand typography),
+  @efegokdemir (#3467), @minutechreview (#5476, #5477), @tnalbant (#6054, #6333, #6671, #8055),
+  @timerloggedout-spec (#3719), @flaviomartil, @NginxL (word spacing beside formula values),
+  @5UM-4N and @sapeyasapeya-create.
 
 ## [26.1214.0] — 2026-12-14
 
