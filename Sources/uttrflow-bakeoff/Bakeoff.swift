@@ -249,9 +249,7 @@ struct Bakeoff: AsyncParsableCommand {
                 let raw =
                     (try? await cleanup.rewrite(
                         PromptBuilder.standard.userPrompt(for: request),
-                        instructions: PromptBuilder.standard.instructions(
-                            for: request.situation.destination,
-                            grammar: DestinationFormatter.standard(for: request.situation).grammar),
+                        instructions: PromptBuilder.standard.conversation(for: request).instructions,
                         kind: .localModel
                     )) ?? "<failed>"
                 print("  spoken   \(testCase.spoken)")

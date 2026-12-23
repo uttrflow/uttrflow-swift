@@ -69,14 +69,21 @@ public struct PromptBuilder: Sendable, Equatable {
     }
 
     /// The same contract, rules and examples, with the examples kept apart so a chat model can be shown them as turns.
-    public func conversation(for destination: Destination, grammar: GrammarPolicy = .asSpoken) -> ModelPrompt
-    {
+    func conversation(for destination: Destination, grammar: GrammarPolicy = .asSpoken) -> ModelPrompt {
         let block = block(for: destination)
         let wording =
             grammar == .repair ? correcting : Wording(contract: contract, examples: contractExamples)
         return ModelPrompt(
             rules: [wording.contract, block.rules].joined(separator: "\n\n"),
             examples: wording.examples + block.examples)
+    }
+
+    /// The conversation one request is answered under, its grammar policy resolved from its words.
+    public func conversation(for request: TransformationRequest, spoken: String? = nil) -> ModelPrompt {
+        let policy = GrammarPolicy.resolved(
+            for: request, draft: Draft(text: spoken ?? request.transcription.text),
+            formatter: DestinationFormatter.standard(for: request.situation))
+        return conversation(for: request.situation.destination, grammar: policy)
     }
 
     /// Every sentence the model is shown for a destination, so a test can prove the corpus reuses none of them.
