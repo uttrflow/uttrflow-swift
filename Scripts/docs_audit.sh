@@ -841,6 +841,12 @@ else
     fail "the documented-path self-test failed"
 fi
 
+if python3 Scripts/contributing_scope_test.py; then
+    pass "CONTRIBUTING keeps its diff-scope section before the pull request step"
+else
+    fail "the CONTRIBUTING diff-scope self-test failed"
+fi
+
 # ---------------------------------------------------------------------------
 # 2. No stale hard-coded test count.
 # ---------------------------------------------------------------------------

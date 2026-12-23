@@ -78,13 +78,36 @@ request.
    says which command, how long it takes and what it needs. A new cleaning or a new kind of
    place follows [`Docs/adding-a-pass.md`](Docs/adding-a-pass.md) or
    [`Docs/adding-a-destination.md`](Docs/adding-a-destination.md).
-3. **Open a pull request against `main`.** CI runs on it. It must be green.
-4. **A maintainer reviews and merges.** Nobody can push to `main` directly, including the
+3. **Keep the diff to the issue, then read it once as a reviewer.** `git diff --stat origin/main`
+   lists only files the issue needs, and a rule or fact that already has a home is extended
+   there, not stated a second time. See [Keeping the diff to the issue](#keeping-the-diff-to-the-issue).
+4. **Open a pull request against `main`.** CI runs on it. It must be green.
+5. **A maintainer reviews and merges.** Nobody can push to `main` directly, including the
    maintainer.
 
 Small PRs get reviewed. Large ones get reviewed eventually. If you are planning something
 substantial, open an issue first so you do not build something that then gets declined for
 a reason that could have been said in a paragraph.
+
+## Keeping the diff to the issue
+
+Two things stall a first pull request more than a failing test: a second copy of something that
+already exists, and a tidy-up nobody asked for. Both are easy to avoid.
+
+**Search for the thing before you add it.** Before adding a row, a paragraph or a function, grep
+for its name and extend what is there. An issue about a set-aside file name that is already taken
+asked for one clause on the row that describes that name, and the merged change is exactly that:
+[`7c9317198b`](https://github.com/uttrflow/uttrflow-swift/commit/7c9317198b), one line in
+[`Docs/clipboard-store.md`](Docs/clipboard-store.md). A second row for the same name leaves two
+places to keep true, and a reviewer has to ask you to merge them.
+
+**Leave the call sites the issue does not name.** If you add a helper, use it where the issue
+says to. Moving other callers onto it is a good change, and it is a separate issue and a separate
+pull request: it is a different review, and it makes the one you opened harder to approve. Write
+the idea down as an issue and carry on.
+
+Before you push, run `git diff --stat origin/main`. Every file listed should be one the issue
+needs; if one is not, either drop it or open an issue for it.
 
 ## Claiming an issue, and what claiming it guarantees you
 
