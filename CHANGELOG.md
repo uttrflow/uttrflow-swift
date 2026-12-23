@@ -14,6 +14,15 @@ Each released version is a git tag and a build at
 ### Thanks
 - Documentation fixes from outside contributors: @flaviomartil (#8453, #8462), @5UM-4N (#8476) and Sophonie Sapeya Kanedja (@sapeyasapeya-create, #8492).
 - Code cleanup from an outside contributor: @flaviomartil removed an unused panel field (#8573, #8534).
+- Accessibility: @SyedFrazAli hid the decorative callout icon in Settings from VoiceOver and moved the rejection notice into its own file (#8639).
+- Wording: @tnalbant made counts of one read "1 character" rather than "1 characters" in clipboard rows, the typing-interrupted message, Diagnostics and Insights (#8055).
+- README: @GITTANNAGARI changed the Download badge to a darker colour so its text is easier to read (#8656).
+- Documentation fixes from outside contributors:
+  - @SyedFrazAli listed `code-mixing-matrix.md` in the Docs index (#8616).
+  - @sapeya-dev listed `destination-matrix.md` in the Docs index (#8611).
+  - @MuhammadArsalanSiddique listed `learning-simulator.md` in the Docs index (#8557).
+  - @Aaqibhafeezkhan wrote down how `clipboard-store.md` names an unreadable file that is set aside when the name is taken (#8385).
+  - @flaviomartil corrected `startup.md`, which described a clipboard dot on the menu bar icon, to say the icon's accessibility label reports whether clipboard capture is on (#8473).
 
 ## [26.1214.0] — 2026-12-14
 
