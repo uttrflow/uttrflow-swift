@@ -61,14 +61,14 @@
 
 **⇧⌘V** opens it · **↑↓** choose · **⌘1** All · **⌘2–⌘9** choose a collection · **⏎** paste · **⌘⏎** paste as plain text · **⌘Z** undo a delete · **esc** close
 
-- It knows code (with a language chip), links, colours, images and paths.
+- It tells code (with a language chip), links, colours, images and paths apart.
 - It re-indents or formats code, and shows you the diff first.
 - Secrets are masked. Clips can be pinned, aliased and filed into folders.
 
 **In the code:** `UttrflowClipboard` and `Sources/Uttrflow/Panel`. Read
 [`Docs/panel.md`](Docs/panel.md) and [`Docs/clipboard-secrets.md`](Docs/clipboard-secrets.md).
 
-## ⇥ AI suggestions (Beta): Any tool, get suggestions as you type
+## ⇥ AI suggestions (Beta): grey ghost text finishes your line, in any app
 
 <p align="center">
   <img src="Docs/media/readme-suggestions.png" width="820"
@@ -131,8 +131,8 @@ Homebrew quarantines what it downloads too, so the command is needed after eithe
 Try it first: [download Uttrflow](https://github.com/uttrflow/releases/releases/latest/download/Uttrflow.dmg).
 If it's useful, a star helps others find it.
 
-Every merged pull request puts you on the wall below. You need no account, API key or
-server of ours, so a clone builds and runs complete.
+Every merged pull request adds you to the contributors list below. You need no account, API key or
+server of ours, so a clone builds and runs as it is.
 
 - Pick up a [good first issue](https://github.com/uttrflow/uttrflow-swift/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22):
   small, self-contained, and checked to be real before it is filed.
@@ -213,14 +213,12 @@ Wi-Fi off — proven by a sandbox that fails any test touching the network.
 
 ## A clone runs without anything of ours
 
-Worth saying early, because it is the question every reader of a client repository has:
 **you do not need an API key or access to any server we run.**
 
 Dictation is on-device. The clipboard, history, dictionary and snippets live in Application
 Support and are never sent anywhere. The released app asks you to sign in before anything
 else opens; a development build signs in against an in-process stand-in, so its sign-in
-needs no network and no account of ours. An account carries the things that genuinely need
-one: a dictionary between Macs. Uttrflow is free and open source: there are no
+needs no network and no account of ours. An account syncs your dictionary between Macs. Uttrflow is free and open source: there are no
 subscriptions, paid plans or billing.
 
 So a clone builds, tests and runs, complete. See [`CONTRIBUTING.md`](CONTRIBUTING.md).
@@ -371,11 +369,15 @@ tools, the tests, the pre-push gate — and `make app` — never need the Metal 
 ## Privacy
 
 Dictation happens entirely on your Mac. **Audio is kept on this Mac for a day, and only so a
-dictation can be retried**: every recording is written beside the buffer the recogniser
+dictation can be retried**:
+
+Every recording is written beside the buffer the recogniser
 reads. If the words are lost — the recogniser fails, or the app dies mid-dictation — the
 recording is listed on the History page, at the time it was made, with a Retry. If they land, it stays so a word
 fixed from History can be retried. Either way it is deleted after a day, and a password
-field's audio at once. The recording is encrypted in authenticated
+field's audio at once.
+
+The recording is encrypted in authenticated
 chunks with a device-only Keychain key; nothing about it leaves the Mac. See
 [`Docs/recordings.md`](Docs/recordings.md). The text is kept locally so you can copy or
 re-insert it, and deleted after its retention window. Your dictionary, your history and
@@ -436,7 +438,7 @@ server has ended, closes every window and stops dictation until you sign in agai
 carry numbers, and one switch turns them off.** Once an hour, and when the app quits, Uttrflow sends a report of counts and
 timings: how many dictations started, were cancelled or failed, total recording and waiting
 time, how many characters were inserted, latency percentiles, language mix, which stage
-failed, and the app and macOS versions. It is not that we choose not to send your words: the
+failed, and the app and macOS versions. The usage report cannot carry your words: the
 type that gets encoded has no field capable of holding text at any depth, and a test walks
 it and fails on anything `String`-shaped. Audio, transcripts, dictionary contents, window
 titles and application names have nowhere to go. Settings → Privacy →
@@ -451,8 +453,7 @@ names and addresses. No user or host name, no file paths (each is cut to its fil
 breadcrumbs, and nothing you dictated or copied. Builds made from source carry no reporting
 key and never send anything. [Docs/crash-reporting.md](Docs/crash-reporting.md) has the details.
 
-The app is not hermetic and does not claim to be: it downloads a speech model on first run,
-roughly 646 MB, and signs you in once. After that it dictates with no network at all. No
+The app needs the network twice: to download the speech model on first run (about 646 MB) and to sign in. After that it dictates with no network at all. No
 clean-up engine is hosted, and the evaluation corpus is not a library product so it cannot
 be imported into the app.
 
@@ -466,8 +467,7 @@ be imported into the app.
 
 ## Licence
 
-MIT — see [`LICENSE`](LICENSE). The code is yours to fork, modify and ship, commercially
-included.
+MIT — see [`LICENSE`](LICENSE). You may fork, modify and ship it, commercially too.
 
 The name and the mark are not covered by it, and MIT has no trademark clause of its own,
 so [`TRADEMARK.md`](TRADEMARK.md) says the one thing this asks of a fork: give it your own
