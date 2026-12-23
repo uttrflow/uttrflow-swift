@@ -38,7 +38,7 @@
 
 - Recognition runs on your Mac.
 - Clean-up removes fillers, adds punctuation and applies your dictionary, matched by sound.
-- Works offline once you have signed in.
+- Dictation runs with Wi-Fi off once you have signed in and the speech model is on disk.
 
 **In the code:** `UttrflowAudio` → `UttrflowSpeech` → `UttrflowAI` → `UttrflowPipeline` →
 `UttrflowInput`, with the dock in `Sources/Uttrflow/Dock`. Read
@@ -198,8 +198,10 @@ three completions typed past in one field are each reason enough to draw nothing
 editors ship switched off, because their own completion already reads the whole file.
 [`Docs/predict.md`](Docs/predict.md) is the full account.
 
-**Works offline.** Signing in needs a network exactly once. After that every launch, every dictation and every paste works with
-Wi-Fi off — proven by a sandbox that fails any test touching the network.
+**Dictation runs with Wi-Fi off.** Signing in and installing the speech model need a network. After that,
+`make offline-audit` checks that no network code sits on the dictation path, and `uttrflow-dev transcribe` is run under a
+sandbox that kills the process on the first network call ([`Docs/offline.md`](Docs/offline.md)). Other features, such
+as update checks (which you can turn off), use the network when you use them.
 
 </details>
 
