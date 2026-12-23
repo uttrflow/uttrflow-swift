@@ -119,7 +119,7 @@ Homebrew quarantines what it downloads too, so the command is needed after eithe
 ## Questions people ask
 
 **Does Uttrflow work offline?**
-Yes. Uttrflow transcribes on the Mac itself, so dictation works without a connection after you sign in once.
+Yes. Uttrflow transcribes on the Mac itself, so dictation works without a connection after you sign in once and the speech model (about 646 MB) is installed. Update checks (which you can turn off in Settings → General), opt-in crash reports and opt-in usage counts are the only other things that use the network, and none of them carry what you dictate or copy. See [`Docs/offline.md`](Docs/offline.md).
 
 **Does Uttrflow upload my voice?**
 No. Recognition runs on the Mac and no recording is uploaded. Audio stays on the Mac and is deleted after a day; if transcription fails it is kept so you can retry. Audio from a password field is deleted at once. See [`Docs/recordings.md`](Docs/recordings.md).
@@ -135,6 +135,18 @@ Hold Control and Option in any app, talk, and let go. The words land at the curs
 
 **What else does it do?**
 A searchable clipboard history (Beta, shortcut Shift-Command-V) and AI typing suggestions (Beta).
+
+**How much does it cost?**
+Nothing. Uttrflow is free and open source under the MIT licence, with no subscriptions, paid plans or billing. You sign in once, and the code is yours to fork.
+
+**Which languages does it understand?**
+English and Hindi. Hindi comes out in Latin letters and nothing is translated. No other language is planned. See [`Docs/adding-a-language.md`](Docs/adding-a-language.md).
+
+**What permissions does it ask for?**
+The microphone, the first time you dictate, and Accessibility, so it can type into other apps. Tab-to-complete is off until you turn it on, and it needs Accessibility to read the field, watch the keyboard and write the completion. The clipboard needs neither to open.
+
+**How do I uninstall it?**
+With Homebrew, run `brew uninstall --cask uttrflow/tap/uttrflow`. With the DMG, drag Uttrflow from Applications to the Bin. Delete the folder `~/Library/Application Support/Uttrflow` as well if you want your saved clips gone.
 
 ## Find your way around
 
