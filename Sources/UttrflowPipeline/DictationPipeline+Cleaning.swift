@@ -202,7 +202,8 @@ extension DictationPipeline {
                 {
                     // A model reads the pieces as one, without the stops their pauses wrote; the rules finish its answer.
                     let model = joined.cleaned.producedBy == .rules ? nil : stopFree
-                    guard let model, let whole = await cleaner.finishWhole(model, for: request) else {
+                    let reader = cleaner as? any WholeMessageReading
+                    guard let model, let whole = await reader?.finishWhole(model, for: request) else {
                         return await cleaner.finishMessage(text, for: request)
                     }
                     return await cleaner.finishMessage(whole, for: request)

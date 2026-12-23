@@ -289,7 +289,7 @@ public struct DegradedPathMatrix: Sendable, Equatable {
 }
 
 /// A tidier that answers a repeated request from its first answer, exact for a tidier that is a pure function.
-actor RememberedCleaning: TranscriptCleaning {
+actor RememberedCleaning: TranscriptCleaning, WholeMessageReading {
     private let cleaner: any TranscriptCleaning
     private var cleaned: [(TransformationRequest, Result<TransformationResult, TransformationError>)] = []
     private var finished: [(String, TransformationRequest, String)] = []
@@ -313,6 +313,10 @@ actor RememberedCleaning: TranscriptCleaning {
         let message = await cleaner.finishMessage(text, for: request)
         finished.append((text, request, message))
         return message
+    }
+
+    func finishWhole(_ text: String, for request: TransformationRequest) async -> String? {
+        await (cleaner as? any WholeMessageReading)?.finishWhole(text, for: request)
     }
 
     func warm(for situation: Situation?) async {

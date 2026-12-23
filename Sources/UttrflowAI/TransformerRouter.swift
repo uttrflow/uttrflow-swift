@@ -6,7 +6,7 @@ private enum RouterAttemptFailure: Error, Sendable {
 }
 
 /// Tries engines in preference order, stepping around any that decline; so Hindi skips Apple's model.
-public struct TransformerRouter: TranscriptCleaning {
+public struct TransformerRouter: TranscriptCleaning, WholeMessageReading {
     /// Every transformer this build contains.
     private let engines: [any TextTransformationEngine]
     /// The kinds to try, in order.
@@ -72,7 +72,7 @@ public struct TransformerRouter: TranscriptCleaning {
     }
 
     /// The models on the route reading the whole message once, so a pause is a sentence end only where the words end one.
-    public func finishWhole(_ text: String, for request: TransformationRequest) async -> String? {
+    package func finishWhole(_ text: String, for request: TransformationRequest) async -> String? {
         let models = preference.filter { $0 != .rules }
         guard !models.isEmpty else { return nil }
         let whole = TransformationRequest(

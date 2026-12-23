@@ -59,7 +59,10 @@ struct CleanedDictationTests {
             context: FakeContextEngine(), inserter: FakeTextInserter())
 
         let cleaned = await pipeline.clean(
-            [Transcription(text: "The whole thing we created."), Transcription(text: "Uttrflow is not good enough.")],
+            [
+                Transcription(text: "The whole thing we created."),
+                Transcription(text: "Uttrflow is not good enough."),
+            ],
             seeing: AppContext())
 
         let read = await model.wholeReads.events.map(\.transcription.text)

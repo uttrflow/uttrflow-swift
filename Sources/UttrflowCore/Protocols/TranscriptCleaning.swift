@@ -16,9 +16,6 @@ public protocol TranscriptCleaning: Sendable {
     /// Finishes a message joined from pieces cleaned at `.piece` scope: its casing and its final stop, asked once.
     func finishMessage(_ text: String, for request: TransformationRequest) async -> String
 
-    /// A model's reading of the whole joined message, which places the sentence ends its pauses could not; nil when no model answers.
-    func finishWhole(_ text: String, for request: TransformationRequest) async -> String?
-
     /// Reserves the next prepared model session for the final piece of this dictation.
     func reserveFinalPiece(_ situation: Situation?) async
 }
@@ -35,11 +32,14 @@ extension TranscriptCleaning {
         text
     }
 
-    /// No model reads the whole message, so the joined pieces keep their own stops.
-    public func finishWhole(_ text: String, for request: TransformationRequest) async -> String? { nil }
-
     /// Does nothing for cleaners without a prepared model session.
     public func reserveFinalPiece(_ situation: Situation?) async {}
+}
+
+/// A cleaner whose model can read a whole joined message once, placing the sentence ends its pauses could not.
+package protocol WholeMessageReading: TranscriptCleaning {
+    /// The model's reading of the whole message; nil when no model answers.
+    func finishWhole(_ text: String, for request: TransformationRequest) async -> String?
 }
 
 /// Puts finished text wherever the user is typing and says how; the pipeline never sees the strategies.

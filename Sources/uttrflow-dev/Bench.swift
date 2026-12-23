@@ -370,7 +370,7 @@ private struct TimedCorrector: WordCorrecting {
 }
 
 /// A cleaner, with each tidy's span, words in and out, and engine written to the log.
-private struct TimedCleaner: TranscriptCleaning {
+private struct TimedCleaner: TranscriptCleaning, WholeMessageReading {
     let inner: TransformerRouter
     let log: BenchLog
 
@@ -402,6 +402,10 @@ private struct TimedCleaner: TranscriptCleaning {
 
     func finishMessage(_ text: String, for request: TransformationRequest) async -> String {
         await inner.finishMessage(text, for: request)
+    }
+
+    func finishWhole(_ text: String, for request: TransformationRequest) async -> String? {
+        await inner.finishWhole(text, for: request)
     }
 
     func reserveFinalPiece(_ situation: Situation?) async {
