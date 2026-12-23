@@ -219,7 +219,7 @@ the code and these pages call it.
 | [mutation-guard.md](mutation-guard.md) | Which meaning-guard checks a test would miss, by mutation |
 | [bakeoff-method.md](bakeoff-method.md) | How the bake-off measures, and why each row is there |
 | [bakeoff-results.md](bakeoff-results.md) | The last bake-off run per prompt version and macOS build (generated) |
-| [destination-matrix.md](destination-matrix.md) | Destination coverage matrix: evaluation cases per destination and field kind (generated) |
+| [code-mixing-matrix.md](code-mixing-matrix.md) | Code-mixing coverage from the codeMix tags in the evaluation corpus (generated) |
 
 ## Building, testing and shipping
 
