@@ -9,6 +9,14 @@
 
 <p align="center">Open source. Your voice never leaves your Mac.</p>
 
+<p align="center"><code>brew install --cask uttrflow/tap/uttrflow</code></p>
+
+<p align="center">
+  Or <a href="https://github.com/uttrflow/releases/releases/latest/download/Uttrflow.dmg">download the DMG</a>
+  (Apple Silicon, macOS 26 or later; <a href="#install">first-launch note</a>).
+  If it's useful, a ⭐ star helps others find it.
+</p>
+
 <p align="center">
   <a href="https://uttrflow.com">uttrflow.com</a> ·
   <a href="#install">Install</a> ·
@@ -488,3 +496,4 @@ informed decision about what is reading their microphone.
 
 Sign-in provider marks belong to their owners and are not in this repository at all; see
 `Scripts/fetch-provider-marks.sh`.
+

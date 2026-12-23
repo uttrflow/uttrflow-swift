@@ -103,6 +103,7 @@ the code and these pages call it.
 | [ai-context-line.md](ai-context-line.md) | The context line, measured |
 | [ai-correction-thresholds.md](ai-correction-thresholds.md) | Word correction: the numbers and why they are what they are |
 | [app-dictionary.md](app-dictionary.md) | Personal dictionary: phonetics and learning |
+| [learning-simulator.md](learning-simulator.md) | Measuring whether learning helps, in simulation, before it ships |
 | [ordinary-words.md](ordinary-words.md) | What counts as an ordinary word: three definitions scored |
 | [app-dictionary-store.md](app-dictionary-store.md) | The personal dictionary store |
 | [ai-snippet-store.md](ai-snippet-store.md) | The snippet store |
@@ -218,6 +219,7 @@ the code and these pages call it.
 | [mutation-guard.md](mutation-guard.md) | Which meaning-guard checks a test would miss, by mutation |
 | [bakeoff-method.md](bakeoff-method.md) | How the bake-off measures, and why each row is there |
 | [bakeoff-results.md](bakeoff-results.md) | The last bake-off run per prompt version and macOS build (generated) |
+| [code-mixing-matrix.md](code-mixing-matrix.md) | Code-mixing coverage from the codeMix tags in the evaluation corpus (generated) |
 
 ## Building, testing and shipping
 
@@ -241,6 +243,7 @@ the code and these pages call it.
 | [agents/public-boundary.md](agents/public-boundary.md) | What must never reach a tracked file |
 | [disclosure-gate.md](disclosure-gate.md) | The disclosure gate |
 | [tooling-traps.md](tooling-traps.md) | Tooling traps |
+| [good-first-issue.md](good-first-issue.md) | Writing a task a newcomer can finish in about 30 minutes |
 | [python-scripts.md](python-scripts.md) | Python scripts and their imports |
 | [graphflow.md](graphflow.md) | Graphflow in this repository |
 
