@@ -93,6 +93,15 @@ Or download [`Uttrflow.dmg`](https://github.com/uttrflow/releases/releases/lates
 and drag it to Applications. Either way the app updates itself from then on.
 [uttrflow.com/download](https://uttrflow.com/download) names the current version and its size.
 
+**First launch**
+
+1. Sign in. This is the one step that needs a network.
+2. Let the one-time speech model download finish, roughly 646 MB.
+3. Allow the microphone when the first dictation asks for it.
+4. Allow Accessibility, which lets Uttrflow type into other apps.
+
+After that, dictation works with no network.
+
 <details>
 <summary><b>macOS says Uttrflow "is damaged and can't be opened"</b></summary>
 
