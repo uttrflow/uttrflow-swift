@@ -7,7 +7,7 @@ no maintainer branch touches its lines (see "Claiming an issue" in
 
 ## File it from the form
 
-Open a new issue and choose **Task for a contributor**. The form asks for the five things
+Open a new issue and choose **Task for a contributor**. The form asks for the eight things
 below, and the issue is not ready until each is filled in. Add the `good first issue` label
 only after the checklist passes.
 
@@ -16,6 +16,9 @@ only after the checklist passes.
 | What changes, and why it helps | Two or three plain sentences, no jargon from inside the codebase |
 | Files to touch | One path per line, with what changes there, including the test file |
 | Steps | Numbered, concrete, naming existing code to copy the shape from |
+| Expected result, exactly | The exact string, or file and line, quoted character for character. Never reworded in a later comment |
+| Steps to check by hand | What to run or click, and what you should see |
+| Test to add | Test file, test name and what it asserts |
 | Done when | A command and its expected result |
 | Time | The honest estimate for someone who knows Swift but not this repository |
 

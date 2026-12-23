@@ -37,6 +37,34 @@ body:
       required: true
 
   - type: textarea
+    id: expected
+    attributes:
+      label: Expected result, exactly
+      description: The exact string, or the file and line, that must exist afterwards. Quote it character for character and do not paraphrase it anywhere else on the thread.
+      placeholder: |
+        The toast reads exactly: Already undone.
+        Docs/example.md line 12 says "Run make bootstrap", not "Run make setup".
+    validations:
+      required: true
+
+  - type: textarea
+    id: check
+    attributes:
+      label: Steps to check by hand
+      description: What to run or click to see the change working, and what you should see. Write "none, no visible change" if there is nothing to see.
+    validations:
+      required: true
+
+  - type: textarea
+    id: test
+    attributes:
+      label: Test to add
+      description: The test file, the test name to add, and what it asserts. It fails before the change and passes after.
+      placeholder: "Tests/UttrflowCoreTests/ExampleTests.swift: testAlreadyUndoneMessage asserts the string above"
+    validations:
+      required: true
+
+  - type: textarea
     id: done
     attributes:
       label: Done when
