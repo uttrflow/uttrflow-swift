@@ -90,6 +90,7 @@ word-split-audit: ## Prove no file gained text split into words by a hand-writte
 python-imports-audit: ## Refuse a Scripts/ Python import that is not standard library, a repository module, or pinned with a hash. Needs no build.
 	@python3 Scripts/python_imports_audit.py
 	@python3 Scripts/python_imports_audit_test.py
+	@python3 Scripts/generate_contributors_test.py
 
 .PHONY: match-report
 match-report: ## List the word matches still decided by shape, with the line.

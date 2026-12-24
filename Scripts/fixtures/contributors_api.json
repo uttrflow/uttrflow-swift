@@ -1,0 +1,107 @@
+{
+  "/repos/uttrflow/uttrflow-swift/pulls/101": {
+    "user": {
+      "login": "alice-example",
+      "type": "User",
+      "html_url": "https://github.com/alice-example",
+      "avatar_url": "https://avatars.example.com/alice-example"
+    },
+    "title": "Fix one",
+    "html_url": "https://github.com/uttrflow/uttrflow-swift/pull/101",
+    "merged_at": "2026-11-01T10:00:00Z",
+    "state": "closed"
+  },
+  "/repos/uttrflow/uttrflow-swift/pulls/102": {
+    "user": {
+      "login": "dave-example",
+      "type": "User",
+      "html_url": "https://github.com/dave-example",
+      "avatar_url": "https://avatars.example.com/dave-example"
+    },
+    "title": "Closed unmerged",
+    "html_url": "https://github.com/uttrflow/uttrflow-swift/pull/102",
+    "merged_at": null,
+    "state": "closed"
+  },
+  "/repos/uttrflow/uttrflow-swift/pulls/103": {
+    "user": {
+      "login": "dependabot[bot]",
+      "type": "Bot",
+      "html_url": "https://github.com/dependabot[bot]",
+      "avatar_url": "https://avatars.example.com/dependabot[bot]"
+    },
+    "title": "Bump",
+    "html_url": "https://github.com/uttrflow/uttrflow-swift/pull/103",
+    "merged_at": "2026-11-02T10:00:00Z",
+    "state": "closed"
+  },
+  "/repos/uttrflow/uttrflow-swift/pulls/104": {
+    "user": {
+      "login": "maintainer-example",
+      "type": "User",
+      "html_url": "https://github.com/maintainer-example",
+      "avatar_url": "https://avatars.example.com/maintainer-example"
+    },
+    "title": "Maintainer fix",
+    "html_url": "https://github.com/uttrflow/uttrflow-swift/pull/104",
+    "merged_at": "2026-11-03T10:00:00Z",
+    "state": "closed"
+  },
+  "/repos/uttrflow/uttrflow-swift/pulls/105": {
+    "user": {
+      "login": "optedout",
+      "type": "User",
+      "html_url": "https://github.com/optedout",
+      "avatar_url": "https://avatars.example.com/optedout"
+    },
+    "title": "Opted out",
+    "html_url": "https://github.com/uttrflow/uttrflow-swift/pull/105",
+    "merged_at": "2026-11-04T10:00:00Z",
+    "state": "closed"
+  },
+  "/repos/uttrflow/uttrflow-swift/pulls/106": {
+    "user": {
+      "login": "erin-example",
+      "type": "User",
+      "html_url": "https://github.com/erin-example",
+      "avatar_url": "https://avatars.example.com/erin-example"
+    },
+    "title": "Never merged",
+    "html_url": "https://github.com/uttrflow/uttrflow-swift/pull/106",
+    "merged_at": null,
+    "state": "closed"
+  },
+  "/repos/uttrflow/uttrflow-swift/pulls/107": {
+    "user": {
+      "login": "alice-example",
+      "type": "User",
+      "html_url": "https://github.com/alice-example",
+      "avatar_url": "https://avatars.example.com/alice-example"
+    },
+    "title": "Second fix",
+    "html_url": "https://github.com/uttrflow/uttrflow-swift/pull/107",
+    "merged_at": "2026-12-01T10:00:00Z",
+    "state": "closed"
+  },
+  "/repos/uttrflow/uttrflow-swift/pulls/108": {
+    "user": {
+      "login": "carol-example",
+      "type": "User",
+      "html_url": "https://github.com/carol-example",
+      "avatar_url": "https://avatars.example.com/carol-example"
+    },
+    "title": "Late fix",
+    "html_url": "https://github.com/uttrflow/uttrflow-swift/pull/108",
+    "merged_at": "2026-12-02T10:00:00Z",
+    "state": "closed"
+  },
+  "/users/alice-example": {
+    "name": "Alice Example"
+  },
+  "/users/maintainer-example": {
+    "name": "Maint Example"
+  },
+  "/users/carol-example": {
+    "name": null
+  }
+}

@@ -248,6 +248,7 @@ the code and these pages call it.
 | [disclosure-gate.md](disclosure-gate.md) | The disclosure gate |
 | [tooling-traps.md](tooling-traps.md) | Tooling traps |
 | [good-first-issue.md](good-first-issue.md) | Writing a task a newcomer can finish in about 30 minutes |
+| [contributors.md](contributors.md) | How `Docs/contributors.json`, the data behind the contributors page, is generated |
 | [python-scripts.md](python-scripts.md) | Python scripts and their imports |
 | [graphflow.md](graphflow.md) | Graphflow in this repository |
 
