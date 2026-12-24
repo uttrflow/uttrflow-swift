@@ -9,6 +9,8 @@ Nothing here is a tutorial. If you want to run the app, the [README](../README.m
 place to start; if you want to change it, [CONTRIBUTING](../CONTRIBUTING.md) and
 [AGENTS.md](../AGENTS.md) are the working rules.
 
+Want to change something small first? [where-to-start.md](where-to-start.md) lists five places to begin.
+
 ## New here? Read these three
 
 1. [The dictation pipeline](pipeline.md) — the path a held key takes to words on screen.
