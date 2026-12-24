@@ -1,173 +1,133 @@
 # Contributing to Uttrflow
 
-Thank you for looking. This is a small project, so the process is deliberately
-short.
+Thank you for looking. This is a small project, so the process is short.
 
-Try it first: [download Uttrflow](https://github.com/uttrflow/releases/releases/latest/download/Uttrflow.dmg).
-If it's useful, a star helps others find it.
+Try the app first: [download Uttrflow](https://github.com/uttrflow/releases/releases/latest/download/Uttrflow.dmg).
+If it is useful, a star helps others find it.
 
-## You do not need anything of ours to work on this
+## Your first pull request
 
-**No account, no API key, no access to any server of ours.** The app runs entirely on your
-Mac: dictation is on-device, and the clipboard, history, dictionary and snippets are in
-Application Support and are never sent anywhere.
+You need no account, no API key and no access to any server of ours. The app runs on your
+Mac, and so do all its tests.
 
-The one screen that would need a network — sign-in — offers **"continue on this Mac"**
-beside the providers, which uses the name macOS already knows you by and needs nothing.
-That is not a degraded mode built for contributors; it is a real product path for people
-on a captive portal or a locked-down Mac, and it is on the same page as the providers
-rather than appearing only after something fails.
+You need an Apple Silicon Mac, macOS 26 or later, and Xcode 26.6 or later.
 
-So: clone, build, run. Everything works.
+1. **Pick a task.** Open the [`good first issue` list](https://github.com/uttrflow/uttrflow-swift/labels/good%20first%20issue).
+   Each one names the files, the steps and the test to add, and takes about 30 minutes.
+2. **Claim it.** Comment "I'll take this" on the issue. That is enough. Nobody else works on
+   it while it is yours (see below).
+3. **Fork and clone.**
 
-```bash
-git clone https://github.com/uttrflow/uttrflow-swift.git
-cd uttrflow-swift
-make verify        # lint, PII audit, build, tests, coverage floor, offline audit
-make app           # builds and ad-hoc signs dist/Uttrflow.app
-open dist/Uttrflow.app
-```
+   ```bash
+   git clone https://github.com/<your-name>/uttrflow-swift.git
+   cd uttrflow-swift
+   export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
+   git switch -c my-change
+   ```
 
-Requirements: an Apple Silicon Mac, macOS 26 or later, and Xcode 26.6 or later.
-`export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer` before any Swift command.
+4. **Make the change and add the test the issue asks for.** Run just that test while you work:
 
-The test suites that check this app against fixtures emitted by the backend service, which
-is not open source, are skipped for you and say so when they are. They are the only part of
-the suite you cannot run, they are not required for any change, and their
-absence is reported rather than silently passing.
+   ```bash
+   swift test --filter <TestCase>
+   ```
 
-## Where is the code
+5. **Run the full check before you push.** It lints, builds, runs every test and runs the
+   privacy checks. It is the same check CI runs.
 
-![Map of the Uttrflow Swift modules under Sources/, in three lanes. Dictation: Audio, Speech, AI, Pipeline, Dictionary, Context, Input. Clipboard: Clipboard, History. AI suggestions: Predict, PredictStore, PredictCapture, LocalModel. Shared by every lane: Core, Settings, Permissions, Account, Diagnostics, UX. Sources/Uttrflow is the app target that wires them together.](Docs/media/where-is-the-code.svg)
+   ```bash
+   make verify
+   ```
 
-Pick the lane for what you are changing, then read that module's page in
-[`Docs/README.md`](Docs/README.md). Tests mirror `Sources/`: `UttrflowPipeline` is tested in
-`Tests/UttrflowPipelineTests`.
+6. **Push and open a pull request against `main`.** The template asks what changed, how you
+   tested it, and the result of `make verify`. CI must be green.
+7. **A maintainer reviews it.** Small pull requests get a reply the same day. We help you get
+   it mergeable, then merge it and thank you by name.
+
+To try the app with your change: `make app`, then `open dist/Uttrflow.app`.
+
+If you want to build something big, open an issue first. A short chat can save you a week.
 
 ## If the build or tests misbehave
 
-An incremental test build can report an impossible mismatch after a type changes — for
-example, `nil` not equalling `nil` after an enum case is added. Clear SwiftPM's build
-products and run the full verification again:
+After a type changes, an old build can report an impossible failure, such as `nil` not equal
+to `nil`. Clean the build and run the check again:
 
 ```bash
-export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
 swift package clean
 make verify
 ```
 
-If the failure remains after a clean run, investigate it as a real failure.
+If it still fails, it is a real failure. Ask on the issue and we will help.
 
-## Randomised and property tests
+Some tests need output from a backend service that is not open source. They skip themselves
+and say so. No change needs them.
 
-Every randomised test draws from `Seeded` in `UttrflowTestSupport`; a test module never
-declares its own generator. `make verify` runs fixed seeds, so it is the same on every
-run. A property test takes its seeds from `Seeded.seeds(...)` and names the generator
-(`seed=<n>`) in its failure message, so the failure can be replayed alone:
+## Claiming an issue
 
-```bash
-UTTRFLOW_SEED=<n> swift test --filter <TestCase>
-```
+Say on the issue that you are taking it. It is then yours:
 
-A test that finds a bug adds the minimal failing case as a fixed example in the same pull
-request.
+- It gets the `claimed` label.
+- No maintainer works on it, not even a small part of it.
+- If we must touch the same lines for another reason, we tell you on the issue first.
+- A claim ends after two weeks of silence. We ask you on the issue before we free it.
 
-## How a change gets in
+If we take a claimed issue anyway, that is our mistake. Please tell us on the issue.
 
-1. **Fork, and branch from `main`.** Short-lived branches, please — a branch that lives for
-   weeks is a merge conflict being written slowly.
-2. **Run `make verify` yourself before pushing a branch.** The pre-push hook runs the
-   disclosure check on every push, but runs `make verify` only when pushing to `main`;
-   `make hooks` installs that hook. CI then builds and verifies the signed app bundle
-   separately; those packaging, resource, entitlement, and signing checks are not part of
-   `make verify`. When a change can affect them, run the same sequence CI uses:
-   `make verify` followed by `make app-preflight`. A change to dictation, clean-up, latency or
-   memory also needs a before-and-after measurement; [`Docs/measure-a-change.md`](Docs/measure-a-change.md)
-   says which command, how long it takes and what it needs. A new cleaning or a new kind of
-   place follows [`Docs/adding-a-pass.md`](Docs/adding-a-pass.md) or
-   [`Docs/adding-a-destination.md`](Docs/adding-a-destination.md).
-3. **Open a pull request against `main`.** The [pull request template](.github/PULL_REQUEST_TEMPLATE.md)
-   asks for what changed, how you tested it and your `make verify` result. CI runs on it. It must be green.
-4. **A maintainer reviews and merges.** Nobody can push to `main` directly, including the
-   maintainer.
+## What reviewers look for
 
-Small PRs get reviewed. Large ones get reviewed eventually. If you are planning something
-substantial, open an issue first so you do not build something that then gets declined for
-a reason that could have been said in a paragraph.
+The full rules are in [`AGENTS.md`](AGENTS.md). These are the ones first pull requests miss most:
 
-## Claiming an issue, and what claiming it guarantees you
+- Comments are one line and say what the code does now. History and measurements go on a
+  page in `Docs/`.
+- Tests check behaviour somebody cares about, and their names are sentences.
+- Name test files after the behaviour, not the issue. Put the issue number in a `.bug(id:)`
+  trait. `make test-name-audit` rejects a file named `Issue<number>`.
+- `make verify` is green.
 
-**Say on the issue that you are taking it, and it is yours.** One comment is enough — no
-form, and you do not need to wait for an answer before you start.
+Some changes need more, and the pull request template tells you when:
 
-What the claim buys you is specific, because a vaguer promise would be worth nothing:
-
-- The issue gets the `claimed` label, and an assignee if GitHub will let us set one.
-- **No maintainer works on it while it is claimed.** Not a smaller version of it, not "just
-  the doc part", not as a side effect of a larger branch that happens to cross it.
-- If a maintainer branch has to touch the same lines for an unrelated reason, we say so on
-  the issue before pushing, not after.
-- A claim lapses after two weeks of silence, and we ask on the issue before releasing it.
-
-If we take a claimed issue anyway, that is a bug in how this project is run — please say so
-on the issue, and it will be treated as one.
-
-## What the code review is looking for
-
-The rules are in [`AGENTS.md`](AGENTS.md) and the files it links, for people and agents alike.
-The ones a first pull request most often misses:
-
-- **Comments are one line, in the present tense**, and say what the code does now; history and
-  measurements go on a `Docs/` page.
-- **Tests assert behaviour somebody cares about**, and their names are sentences.
-- **Test files and suites are named for the behaviour they pin, never for an issue.** A regression
-  case lands beside the others for that behaviour, with the issue number as a `.bug(id:)` trait;
-  `make test-name-audit` refuses a file named `Issue<number>`.
-- **`make verify` is green**: it runs the coverage floor, the PII audit, the disclosure audit and
-  the offline audit, among others.
-
-## Releases, and how quality is kept without a staging branch
-
-There is one long-lived branch: `main`. A release is a **tag**, not a branch.
-
-The gate is on the pull request, not after it: CI builds and runs the full suite against the
-merge result before the merge is allowed, so there is no staging branch. A release candidate is
-a prerelease tag such as `v26.0926.0-rc.1`; `v26.0926.0` ships it.
-
-Full detail in [`RELEASING.md`](RELEASING.md).
+- Changes to dictation, clean-up, speed or memory need a before-and-after measurement. See
+  [`Docs/measure-a-change.md`](Docs/measure-a-change.md).
+- A new clean-up step or a new kind of destination follows
+  [`Docs/adding-a-pass.md`](Docs/adding-a-pass.md) or
+  [`Docs/adding-a-destination.md`](Docs/adding-a-destination.md).
+- Changes to the app bundle or its signing also need `make app-preflight`.
+- A random test takes its seeds from `Seeded.seeds(...)`. To replay a failure, run
+  `UTTRFLOW_SEED=<n> swift test --filter <TestCase>`.
 
 ## Reporting a bug
 
-Use the issue templates. The one thing that helps most is what you expected versus what
-happened — a transcript of the steps beats a description of the conclusion.
+Use the issue templates. Say what you expected and what happened, with the steps in order.
 
-**Do not open an issue for a security problem.** See [`SECURITY.md`](SECURITY.md).
+**Do not open an issue for a security problem.** Follow [`SECURITY.md`](SECURITY.md).
 
 ### Labels for a wrong dictation
 
-A dictation that came out wrong carries one class label and one layer label, so every issue of
-one kind is a single label query.
+Each wrong dictation gets one `quality:` label and one `layer:` label.
 
 | Label | Meaning |
 |---|---|
-| `quality:meaning` | the output says something the speaker did not say, or nothing was inserted |
-| `quality:format` | the words are right; punctuation, casing, numbers or layout are wrong |
-| `quality:cosmetic` | the meaning and format are right; a spacing or style detail is off |
+| `quality:meaning` | the text says something the speaker did not say, or nothing was inserted |
+| `quality:format` | the words are right; punctuation, capitals, numbers or layout are wrong |
+| `quality:cosmetic` | the words and format are right; a spacing or style detail is off |
 | `layer:recogniser` | the speech model heard the wrong words |
-| `layer:candidates` | the right word was among the alternatives and a different one was chosen |
-| `layer:rules` | a deterministic clean-up rule changed the text |
+| `layer:candidates` | the right word was an option and a different one was chosen |
+| `layer:rules` | a clean-up rule changed the text |
 | `layer:model` | the clean-up model changed the text |
 | `layer:seam` | text was lost, doubled or joined wrongly between chunks or sessions |
-| `layer:insertion` | the text was right but reached the target app wrong or not at all |
+| `layer:insertion` | the text was right but reached the app wrong, or not at all |
 
-Priority follows the class: `quality:meaning` is P1, and P0 when nothing was inserted.
+`quality:meaning` is P1, and P0 when nothing was inserted.
 
-An accuracy fix names the corpus case it adds, failing before the fix and passing after, or says
-why no case can exist. Adding a case is one JSON object; [`Docs/adding-a-corpus-case.md`](Docs/adding-a-corpus-case.md)
-gives the schema, the checks and the command that scores the case alone.
+A fix for a wrong dictation adds a test case that fails before the fix and passes after. Adding
+a case is one JSON object: see [`Docs/adding-a-corpus-case.md`](Docs/adding-a-corpus-case.md).
+
+## How releases work
+
+There is one branch, `main`. A release is a tag on it. CI checks every pull request before it
+merges. Details are in [`RELEASING.md`](RELEASING.md).
 
 ## Licence
 
-By contributing you agree that your contributions are licensed under the MIT Licence, as
-in [`LICENSE`](LICENSE). See [`TRADEMARK.md`](TRADEMARK.md) for the one thing the licence
-does not cover: the name and the mark.
+Your contributions are licensed under the MIT Licence in [`LICENSE`](LICENSE). The one thing
+it does not cover is the name and the mark: see [`TRADEMARK.md`](TRADEMARK.md).
