@@ -69,6 +69,36 @@ class GenerateContributorsTest(unittest.TestCase):
         # Only the opted-out PR is asked again: remembering it would write the login into the file.
         self.assertEqual(recorder.calls, ["/repos/uttrflow/uttrflow-swift/pulls/105"])
 
+    def people(self, count):
+        return {"contributors": [
+            {"login": f"user-{i}", "profileUrl": f"https://github.com/user-{i}",
+             "avatarUrl": f"https://avatars.githubusercontent.com/u/{i}?v=4"} for i in range(count)]}
+
+    def test_readme_block_lists_every_login_newest_first(self):
+        block = gen.readme_block(self.people(3))
+        self.assertIn("3 people have shipped changes", block)
+        self.assertLess(block.index('alt="user-2"'), block.index('alt="user-0"'))
+        self.assertIn("All 3 names", block)
+        self.assertIn("[user-1](https://github.com/user-1)", block)
+        self.assertNotIn("@", block)
+
+    def test_readme_block_states(self):
+        self.assertNotIn("<img", gen.readme_block(self.people(0)))
+        self.assertIn("CONTRIBUTING.md", gen.readme_block(self.people(0)))
+        self.assertIn("1 person has", gen.readme_block(self.people(1)))
+        big = gen.readme_block(self.people(301))
+        self.assertEqual(big.count("<img"), gen.AVATAR_LIMIT)
+        self.assertIn("[user-0](", big)
+
+    def test_readme_update_replaces_only_the_block_and_is_idempotent(self):
+        text = "top\n<!-- contributors:start -->\nold\n<!-- contributors:end -->\nbottom\n"
+        once = gen.update_readme(text, self.people(2))
+        self.assertTrue(once.startswith("top\n<!-- contributors:start -->\n## Contributors"))
+        self.assertTrue(once.endswith("<!-- contributors:end -->\nbottom\n"))
+        self.assertEqual(once, gen.update_readme(once, self.people(2)))
+        with self.assertRaises(SystemExit):
+            gen.update_readme("no markers", self.people(2))
+
 
 if __name__ == "__main__":
     unittest.main()

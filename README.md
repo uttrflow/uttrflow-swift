@@ -145,13 +145,21 @@ make verify     # lint, audits, build, tests, coverage floor
 make app        # builds and signs dist/Uttrflow.app for this Mac
 ```
 
-<p align="center">
-  <a href="https://github.com/uttrflow/uttrflow-swift/graphs/contributors">
-    <img src="https://contrib.rocks/image?repo=uttrflow/uttrflow-swift" alt="Avatars of everyone who has contributed to Uttrflow">
-  </a>
-</p>
+<!-- contributors:start -->
+## Contributors
 
-Thank you to everyone who has sent a fix, filed an issue or asked a good question.
+11 people have shipped changes to Uttrflow. Thank you.
+
+<p><a href="https://github.com/GITTANNAGARI"><img src="https://avatars.githubusercontent.com/u/283735374?s=64" width="32" height="32" alt="GITTANNAGARI"></a> <a href="https://github.com/SyedFrazAli"><img src="https://avatars.githubusercontent.com/u/120725788?s=64" width="32" height="32" alt="SyedFrazAli"></a> <a href="https://github.com/sapeya-dev"><img src="https://avatars.githubusercontent.com/u/371130022?s=64" width="32" height="32" alt="sapeya-dev"></a> <a href="https://github.com/Aaqibhafeezkhan"><img src="https://avatars.githubusercontent.com/u/292322256?s=64" width="32" height="32" alt="Aaqibhafeezkhan"></a> <a href="https://github.com/MuhammadArsalanSiddique"><img src="https://avatars.githubusercontent.com/u/354846928?s=64" width="32" height="32" alt="MuhammadArsalanSiddique"></a> <a href="https://github.com/tnalbant"><img src="https://avatars.githubusercontent.com/u/182372382?s=64" width="32" height="32" alt="tnalbant"></a> <a href="https://github.com/sapeyasapeya-create"><img src="https://avatars.githubusercontent.com/u/369740036?s=64" width="32" height="32" alt="sapeyasapeya-create"></a> <a href="https://github.com/5UM-4N"><img src="https://avatars.githubusercontent.com/u/296487808?s=64" width="32" height="32" alt="5UM-4N"></a> <a href="https://github.com/NginxL"><img src="https://avatars.githubusercontent.com/u/8777777?s=64" width="32" height="32" alt="NginxL"></a> <a href="https://github.com/flaviomartil"><img src="https://avatars.githubusercontent.com/u/60192455?s=64" width="32" height="32" alt="flaviomartil"></a> <a href="https://github.com/naveen-bhatt"><img src="https://avatars.githubusercontent.com/u/7762544?s=64" width="32" height="32" alt="naveen-bhatt"></a></p>
+
+<details><summary>All 11 names</summary>
+
+[GITTANNAGARI](https://github.com/GITTANNAGARI), [SyedFrazAli](https://github.com/SyedFrazAli), [sapeya-dev](https://github.com/sapeya-dev), [Aaqibhafeezkhan](https://github.com/Aaqibhafeezkhan), [MuhammadArsalanSiddique](https://github.com/MuhammadArsalanSiddique), [tnalbant](https://github.com/tnalbant), [sapeyasapeya-create](https://github.com/sapeyasapeya-create), [5UM-4N](https://github.com/5UM-4N), [NginxL](https://github.com/NginxL), [flaviomartil](https://github.com/flaviomartil), [naveen-bhatt](https://github.com/naveen-bhatt)
+
+</details>
+
+Want to be here? See [CONTRIBUTING.md](CONTRIBUTING.md); good first issues are labelled.
+<!-- contributors:end -->
 
 ## Using it, in detail
 

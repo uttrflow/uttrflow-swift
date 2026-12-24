@@ -8,8 +8,11 @@ Scripts/contributors_exclude.txt are left out; logins in Scripts/contributors_ma
 are marked `maintainer` so the page can group them. Only public profile fields are kept:
 login, display name, profile URL and avatar URL.
 
-    ./Scripts/generate-contributors.py            update Docs/contributors.json
-    ./Scripts/generate-contributors.py --check    exit 1 if the file would change, write nothing
+    ./Scripts/generate-contributors.py            update Docs/contributors.json and the README block
+    ./Scripts/generate-contributors.py --check    exit 1 if either would change, write nothing
+
+The README block sits between `<!-- contributors:start -->` and `<!-- contributors:end -->` and is
+rebuilt from the JSON: GitHub logins and public avatars only, newest first, never hand-edited.
 
 Set GITHUB_TOKEN to raise the API rate limit; it is optional and never written anywhere.
 The output has no timestamps, so a second run on the same inputs gives an identical file.
@@ -29,6 +32,10 @@ OUTPUT = ROOT / "Docs" / "contributors.json"
 EXCLUDE = ROOT / "Scripts" / "contributors_exclude.txt"
 MAINTAINERS = ROOT / "Scripts" / "contributors_maintainers.txt"
 CHANGELOG = ROOT / "CHANGELOG.md"
+README = ROOT / "README.md"
+BLOCK = re.compile(r"(<!-- contributors:start -->\n).*?(<!-- contributors:end -->)", re.DOTALL)
+AVATAR_LIMIT = 150
+AVATAR_CAP = 300
 API = "https://api.github.com"
 VERSION_HEADING = re.compile(r"^## \[([^\]]+)\]", re.MULTILINE)
 NUMBER = re.compile(r"#(\d{2,6})\b")
@@ -129,6 +136,35 @@ def render(document: dict) -> str:
     return json.dumps(document, indent=2, ensure_ascii=False) + "\n"
 
 
+def readme_block(document: dict) -> str:
+    """The README's contributors section body: count, avatar row, linked names, call to action."""
+    people = list(reversed(document["contributors"]))
+    count = len(people)
+    lines = ["## Contributors", ""]
+    if count:
+        noun = "person has" if count == 1 else "people have"
+        lines += [f"{count} {noun} shipped changes to Uttrflow. Thank you.", ""]
+        shown = people[:AVATAR_LIMIT] if count > AVATAR_CAP else people
+        avatars = " ".join(
+            f'<a href="{p["profileUrl"]}"><img src="{p["avatarUrl"].split("?")[0]}?s=64" '
+            f'width="32" height="32" alt="{p["login"]}"></a>'
+            for p in shown
+        )
+        lines += [f"<p>{avatars}</p>", ""]
+        names = ", ".join(f"[{p['login']}]({p['profileUrl']})" for p in people)
+        lines += [f"<details><summary>All {count} names</summary>", "", names, "", "</details>", ""]
+    lines.append("Want to be here? See [CONTRIBUTING.md](CONTRIBUTING.md); good first issues are labelled.")
+    return "\n".join(lines) + "\n"
+
+
+def update_readme(text: str, document: dict) -> str:
+    """Returns the README with its marked block replaced; text without the markers is an error."""
+    if not BLOCK.search(text):
+        raise SystemExit("README.md has no <!-- contributors:start --> ... <!-- contributors:end --> block")
+    body = readme_block(document)
+    return BLOCK.sub(lambda m: m.group(1) + body + m.group(2), text, count=1)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Generate Docs/contributors.json from CHANGELOG.md.")
     parser.add_argument("--check", action="store_true", help="fail if the file is out of date, write nothing")
@@ -136,13 +172,18 @@ def main() -> int:
 
     previous = json.loads(OUTPUT.read_text(encoding="utf-8")) if OUTPUT.exists() else {}
     numbers = changelog_numbers(CHANGELOG.read_text(encoding="utf-8"))
-    text = render(build(numbers, previous, read_logins(EXCLUDE), read_logins(MAINTAINERS)))
+    document = build(numbers, previous, read_logins(EXCLUDE), read_logins(MAINTAINERS))
+    text = render(document)
+    readme = README.read_text(encoding="utf-8")
+    readme_new = update_readme(readme, document)
     if args.check:
-        if not OUTPUT.exists() or OUTPUT.read_text(encoding="utf-8") != text:
-            print("Docs/contributors.json is out of date: run ./Scripts/generate-contributors.py", file=sys.stderr)
+        if not OUTPUT.exists() or OUTPUT.read_text(encoding="utf-8") != text or readme != readme_new:
+            print("Docs/contributors.json or the README contributors block is out of date: "
+                  "run ./Scripts/generate-contributors.py", file=sys.stderr)
             return 1
         return 0
     OUTPUT.write_text(text, encoding="utf-8")
+    README.write_text(readme_new, encoding="utf-8")
     return 0
 
 

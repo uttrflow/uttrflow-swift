@@ -22,6 +22,17 @@ their first merge.
 - Only public profile fields are used. There are no emails, and no timestamps in the output, so
   running the script twice on the same changelog gives an identical file.
 
+## The README block
+
+The same run rewrites the `## Contributors` section of `README.md` between
+`<!-- contributors:start -->` and `<!-- contributors:end -->`: a count, a row of 32 px avatars
+(newest first, each linking to the profile, `alt` set to the login), and the same people as a
+linked list of logins under "All N names" for screen readers and text-only readers. Past 300
+people the avatar row shows the latest 150 and the list still names everyone. Only logins and
+public avatar URLs are written. Do not edit the block by hand; `--check` fails when it is stale.
+Optional credit for non-code help goes in the `CHANGELOG.md` entry, with the PR number, so the
+script finds it.
+
 ## Running it
 
 ```bash
