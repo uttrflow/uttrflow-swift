@@ -1,0 +1,59 @@
+name: Translation
+description: Offer a language, or report words in the app that cannot be translated
+labels: ["localisation", "needs-info"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The words the app shows are being made ready for translation; dictation output is
+        never translated. Read
+        [Docs/localisation.md](https://github.com/uttrflow/uttrflow-swift/blob/main/Docs/localisation.md)
+        first: it says what is and is not localised.
+
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What is this
+      options:
+        - "I can translate the app into a language"
+        - "A screen shows a fixed English string that cannot be translated"
+        - "A translation is wrong or unclear"
+    validations:
+      required: true
+
+  - type: input
+    id: language
+    attributes:
+      label: Language
+      description: Leave empty for a fixed English string.
+      placeholder: "Spanish (Spain)"
+    validations:
+      required: false
+
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: For a fixed string, the screen, the exact text, and the steps to reach it. For an offer, how much you can take on.
+      placeholder: |
+        1. Open Settings, then Shortcuts
+        2. The label "Hold to talk" is not translatable
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Uttrflow version
+      description: The foot of the sidebar, or Uttrflow → About.
+      placeholder: "26.1214.0"
+    validations:
+      required: true
+
+  - type: input
+    id: macos
+    attributes:
+      label: macOS version and system language
+      placeholder: "26.7.1, English"
+    validations:
+      required: true
