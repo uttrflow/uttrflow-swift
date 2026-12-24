@@ -9,7 +9,8 @@
 
 <p align="center">Open source. Your voice never leaves your Mac.</p>
 
-<p align="center"><code>brew install --cask uttrflow/tap/uttrflow</code></p>
+<p align="center"><code>brew install --cask uttrflow/tap/uttrflow</code><br>
+then <code>xattr -dr com.apple.quarantine /Applications/Uttrflow.app</code> once (<a href="#install">why</a>)</p>
 
 <p align="center">
   Or <a href="https://github.com/uttrflow/releases/releases/latest/download/Uttrflow.dmg">download the DMG</a>
@@ -103,20 +104,15 @@ and drag it to Applications. Either way the app updates itself from then on.
 [uttrflow.com/download](https://uttrflow.com/download) names the current version and its size.
 On first launch macOS asks for Microphone and Accessibility access; dictation needs both.
 
-<details>
-<summary><b>macOS says Uttrflow "is damaged and can't be opened"</b></summary>
-
-The build is not yet notarised by Apple, so the first launch is refused with *"Uttrflow is
-damaged and can't be opened"*. It is not damaged; macOS says that about any download it has
-not seen a signature for. Clear the quarantine flag once and it opens:
+**Then run this once.** Uttrflow is not yet notarised by Apple, so macOS quarantines it (Homebrew
+too) and the first launch is refused with *"Uttrflow is damaged and can't be opened"*. It is not
+damaged. Clear the flag, then open the app:
 
 ```bash
 xattr -dr com.apple.quarantine /Applications/Uttrflow.app
 ```
 
-Homebrew quarantines what it downloads too, so the command is needed after either install.
-
-</details>
+The first launch then asks for Microphone and Accessibility, and onboarding downloads the speech model. Once onboarding is finished, hold ⌃ ⌥ in any app and talk.
 
 ## Privacy
 
