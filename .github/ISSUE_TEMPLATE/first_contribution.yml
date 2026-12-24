@@ -1,0 +1,48 @@
+name: I want to take a starter task
+description: New here? Say which small task you would like and what you have set up
+labels: ["help wanted"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Welcome. Open issues labelled `good first issue` each take about 30 minutes and list
+        the files to touch. Say which one you want and you will hear back the same day.
+        Start with the quickstart in
+        [CONTRIBUTING](https://github.com/uttrflow/uttrflow-swift/blob/main/CONTRIBUTING.md).
+
+  - type: input
+    id: issue
+    attributes:
+      label: Issue you want
+      description: "A link or number. If none fits, say what kind of work you like (docs, tests, translations, accessibility or Swift)."
+    validations:
+      required: true
+
+  - type: input
+    id: macos
+    attributes:
+      label: macOS and Xcode version
+      placeholder: "macOS 26.7.1, Xcode 27"
+    validations:
+      required: true
+
+  - type: textarea
+    id: setup
+    attributes:
+      label: Did a fresh clone build and pass tests?
+      description: The commands you ran and what happened. If something failed, paste the first error; that is a useful report too.
+      placeholder: |
+        git clone ...
+        make verify
+        swift test --filter ExampleTests: passed
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Commit you started from
+      description: The short commit of main from `git rev-parse --short HEAD`.
+      placeholder: "abc1234"
+    validations:
+      required: true
