@@ -157,8 +157,9 @@ of ours, so a clone builds and runs complete.
 ```bash
 git clone https://github.com/uttrflow/uttrflow-swift.git
 cd uttrflow-swift
-make verify   # lint, audits, build, tests
-make app      # build and sign dist/Uttrflow.app
+make bootstrap   # checks Xcode 26.6+ and macOS 26+, resolves packages, installs hooks
+make verify      # lint, audits, build, tests
+make app         # build and sign dist/Uttrflow.app
 ```
 
 - Pick up a [good first issue](https://github.com/uttrflow/uttrflow-swift/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22):

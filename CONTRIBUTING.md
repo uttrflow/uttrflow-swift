@@ -23,13 +23,18 @@ So: clone, build, run. Everything works.
 ```bash
 git clone https://github.com/uttrflow/uttrflow-swift.git
 cd uttrflow-swift
-make verify        # lint, PII audit, build, tests, coverage floor, offline audit
+make bootstrap     # checks Xcode and macOS, resolves packages, installs git hooks
 make app           # builds and ad-hoc signs dist/Uttrflow.app
 open dist/Uttrflow.app
 ```
 
 Requirements: an Apple Silicon Mac, macOS 26 or later, and Xcode 26.6 or later.
-`export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer` before any Swift command.
+`make bootstrap` checks all three and says what to fix. `make` sets `DEVELOPER_DIR` for you; run
+`export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer` before a bare `swift` command.
+
+The quick loop is `swift test --filter UttrflowCoreTests` (one test target). `make verify` is the
+whole pull request gate (lint, PII audit, build, tests, coverage floor, offline audit): run it
+before you push, not as your first command.
 
 The test suites that check this app against fixtures emitted by the backend service, which
 is not open source, are skipped for you and say so when they are. They are the only part of
