@@ -20,21 +20,51 @@ rather than appearing only after something fails.
 
 So: clone, build, run. Everything works.
 
+## Quickstart: a first pull request in about 10 minutes
+
+You need an Apple Silicon Mac, macOS 26 or later, and Xcode 26.6 or later installed.
+Installing Xcode is the one step this page cannot shorten.
+
 ```bash
-git clone https://github.com/uttrflow/uttrflow-swift.git
+git clone https://github.com/<you>/uttrflow-swift.git   # your fork
 cd uttrflow-swift
-make verify        # lint, PII audit, build, tests, coverage floor, offline audit
+make bootstrap                                          # checks your Mac, installs hooks, builds once
+export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
+swift test --filter ClipboardPauseTests                 # one test case, to see the loop work
+```
+
+Then change something small, add or adjust a test next to it, and run that test case again.
+On a clean clone, `make bootstrap` took 2 min 26 s and the first `swift test --filter`
+3 min 11 s on an Apple Silicon Mac (measured 2026-12-23).
+
+Before you push, run the full gate once:
+
+```bash
+make verify        # audits, lint, build, tests, coverage floor, offline audit
+```
+
+`make verify` is the pull request gate, not the first step: it runs far more than a first
+change needs and takes longer. Open the pull request when it is green.
+
+To try the app itself:
+
+```bash
 make app           # builds and ad-hoc signs dist/Uttrflow.app
 open dist/Uttrflow.app
 ```
-
-Requirements: an Apple Silicon Mac, macOS 26 or later, and Xcode 26.6 or later.
-`export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer` before any Swift command.
 
 The test suites that check this app against fixtures emitted by the backend service, which
 is not open source, are skipped for you and say so when they are. They are the only part of
 the suite you cannot run, they are not required for any change, and their
 absence is reported rather than silently passing.
+
+## Where is the code
+
+![Map of the Uttrflow Swift modules under Sources/, in three lanes. Dictation: Audio, Speech, AI, Pipeline, Dictionary, Context, Input. Clipboard: Clipboard, History. AI suggestions: Predict, PredictStore, PredictCapture, LocalModel. Shared by every lane: Core, Settings, Permissions, Account, Diagnostics, UX. Sources/Uttrflow is the app target that wires them together.](Docs/media/where-is-the-code.svg)
+
+Pick the lane for what you are changing, then read that module's page in
+[`Docs/README.md`](Docs/README.md). Tests mirror `Sources/`: `UttrflowPipeline` is tested in
+`Tests/UttrflowPipelineTests`.
 
 ## If the build or tests misbehave
 
@@ -78,7 +108,8 @@ request.
    says which command, how long it takes and what it needs. A new cleaning or a new kind of
    place follows [`Docs/adding-a-pass.md`](Docs/adding-a-pass.md) or
    [`Docs/adding-a-destination.md`](Docs/adding-a-destination.md).
-3. **Open a pull request against `main`.** CI runs on it. It must be green.
+3. **Open a pull request against `main`.** The [pull request template](.github/PULL_REQUEST_TEMPLATE.md)
+   asks for what changed, how you tested it and your `make verify` result. CI runs on it. It must be green.
 4. **A maintainer reviews and merges.** Nobody can push to `main` directly, including the
    maintainer.
 
