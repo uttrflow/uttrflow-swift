@@ -86,7 +86,8 @@ request.
    says which command, how long it takes and what it needs. A new cleaning or a new kind of
    place follows [`Docs/adding-a-pass.md`](Docs/adding-a-pass.md) or
    [`Docs/adding-a-destination.md`](Docs/adding-a-destination.md).
-3. **Open a pull request against `main`.** CI runs on it. It must be green.
+3. **Open a pull request against `main`.** The [pull request template](.github/PULL_REQUEST_TEMPLATE.md)
+   asks for what changed, how you tested it and your `make verify` result. CI runs on it. It must be green.
 4. **A maintainer reviews and merges.** Nobody can push to `main` directly, including the
    maintainer.
 
