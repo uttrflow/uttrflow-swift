@@ -14,8 +14,15 @@ Each released version is a git tag and a build at
 ### Thanks
 - Documentation fixes from outside contributors: @flaviomartil (#8453, #8462), @5UM-4N (#8476) and Sophonie Sapeya Kanedja (@sapeyasapeya-create, #8492).
 - Code cleanup from an outside contributor: @flaviomartil removed an unused panel field (#8573, #8534).
-- More documentation and design fixes: @Aaqibhafeezkhan (#8385, #8386) and @MuhammadArsalanSiddique (#8557).
-- Wording fix from an outside contributor: @tnalbant wrote counts of one in the singular across the app (#8055, #7913).
+- Accessibility: @SyedFrazAli hid the decorative callout and rejection icons in Settings from VoiceOver (#8639).
+- Wording: @tnalbant made counts of one read "1 character" rather than "1 characters" in clipboard rows, the typing-interrupted message, Diagnostics and Insights (#8055).
+- README: @GITTANNAGARI changed the Download badge to a darker colour so its text is easier to read (#8656).
+- More documentation fixes:
+  - @SyedFrazAli listed `code-mixing-matrix.md` in the Docs index (#8616).
+  - @sapeya-dev listed `destination-matrix.md` in the Docs index (#8611).
+  - @MuhammadArsalanSiddique listed `learning-simulator.md` in the Docs index (#8557).
+  - @Aaqibhafeezkhan wrote down how `clipboard-store.md` names an unreadable file that is set aside when the name is taken (#8385).
+  - @flaviomartil added to `startup.md` that the menu bar icon's accessibility label says whether clipboard capture is on, and fixed a code comment to match (#8473).
 - Spreadsheet formulas, in 26.1214.0: @NginxL fixed the word spacing beside formula values (#8434).
 
 ## [26.1214.0] — 2026-12-14

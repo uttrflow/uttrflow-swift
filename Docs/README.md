@@ -15,6 +15,10 @@ place to start; if you want to change it, [CONTRIBUTING](../CONTRIBUTING.md) and
 2. [Putting the words on screen, and the traps in doing it](insertion.md) — where macOS fights back.
 3. [Dictating with no network](offline.md) — the promise the architecture exists to keep.
 
+How the modules fit, from the targets in `Package.swift`:
+
+![Layered map of the Uttrflow modules. The app at the top wires every module. Features (Input, PredictCapture, UX, Speech, Pipeline, LocalModel) sit above the data and domain modules (Context, Predict, PredictStore, Settings, Clipboard, History, Account, Dictionary, AI). All depend on Core. Pipeline depends only on AI and Core, not on Speech or Audio.](media/module-map.svg)
+
 ## Names
 
 Two features go by more than one name. This is the map from what people read in the app to what
@@ -219,6 +223,7 @@ the code and these pages call it.
 | [mutation-guard.md](mutation-guard.md) | Which meaning-guard checks a test would miss, by mutation |
 | [bakeoff-method.md](bakeoff-method.md) | How the bake-off measures, and why each row is there |
 | [bakeoff-results.md](bakeoff-results.md) | The last bake-off run per prompt version and macOS build (generated) |
+| [code-mixing-matrix.md](code-mixing-matrix.md) | Code-mixing coverage from the codeMix tags in the evaluation corpus (generated) |
 
 ## Building, testing and shipping
 

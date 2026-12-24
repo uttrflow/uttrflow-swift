@@ -132,6 +132,7 @@ EXCLUDED_FILES = {
     "Uttrflow/Settings/SettingsDiagnosticsView.swift": "SwiftUI, drawn from a tested presentation",
     "Uttrflow/Settings/MachineDescription+System.swift": "reads the macOS version, chip and memory from the system",
     "Uttrflow/Settings/SettingsPaneView.swift": "SwiftUI, drawn from a tested presentation",
+    "Uttrflow/Settings/SettingsRejectionView.swift": "SwiftUI, drawn from a tested presentation",
     "Uttrflow/Settings/SettingsControlView.swift": "SwiftUI, drawn from a tested presentation",
     "Uttrflow/Settings/SettingsControlStyles.swift": "SwiftUI; appearance only, and every control it restyles keeps the behaviour the platform gives it",
     "Uttrflow/Settings/SettingsCapabilities+System.swift": "reads what this Mac can do from the system",
@@ -297,10 +298,6 @@ OVERSIZED_EXCLUSIONS = {
     "Uttrflow/Panel/QuickPanelController.swift": (
         "its chords are tested in QuickPanelChordTests, its notices in QuickPanelAnnouncementTests, "
         "its sharing in WindowSharingTests and its edges in PanelResizeTests; placement has no test"
-    ),
-    "Uttrflow/Settings/SettingsPaneView.swift": (
-        "views only; the version row's accessibility is tested in SettingsVersionAccessibilityTests "
-        "and the rest is checked by looking at the pane"
     ),
     "Uttrflow/Suggestion/SuggestionPanelController.swift": (
         "the ghost's drawing is tested in SuggestionSurfaceTests, its claim in "

@@ -1,0 +1,58 @@
+name: Docs fix
+description: A page, README line or comment that is wrong, unclear or out of date
+labels: ["documentation", "good first issue"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Small docs fixes are welcome, and are a good first pull request. Say where the
+        words are and what they should say; the one-line fix is the whole report.
+        [CONTRIBUTING](https://github.com/uttrflow/uttrflow-swift/blob/main/CONTRIBUTING.md)
+        explains how a change gets in.
+
+  - type: input
+    id: location
+    attributes:
+      label: Where
+      description: The file and line, or the page link.
+      placeholder: "Docs/example.md:12"
+    validations:
+      required: true
+
+  - type: textarea
+    id: wrong
+    attributes:
+      label: What is wrong, and how you found out
+      description: The steps you followed or the command you ran, and what happened instead of what the page said.
+      placeholder: |
+        1. Followed "Run make setup" on a fresh clone
+        2. Got: No rule to make target 'setup'
+    validations:
+      required: true
+
+  - type: textarea
+    id: fix
+    attributes:
+      label: What it should say
+      description: The replacement text, quoted exactly, if you know it.
+    validations:
+      required: false
+
+  - type: input
+    id: version
+    attributes:
+      label: Commit or app version you checked
+      description: The short commit of main, or the Uttrflow version from Uttrflow → About.
+      placeholder: "26.1214.0 or abc1234"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: pr
+    attributes:
+      label: Will you open the pull request?
+      options:
+        - "Yes, I will send the fix"
+        - "No, someone else can take it"
+    validations:
+      required: true
