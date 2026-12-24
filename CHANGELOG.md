@@ -28,6 +28,7 @@ Fixes and documentation from outside contributors since the last release: @tnalb
   - @MuhammadArsalanSiddique listed `learning-simulator.md` in the Docs index (#8557).
   - @Aaqibhafeezkhan wrote down how `clipboard-store.md` names an unreadable file that is set aside when the name is taken (#8385).
   - @flaviomartil added to `startup.md` that the menu bar icon's accessibility label says whether clipboard capture is on, and fixed a code comment to match (#8473).
+- Spreadsheet formulas, in 26.1214.0: @NginxL fixed the word spacing beside formula values (#8434).
 
 ### Contributors
 Thank you to everyone outside the core team whose pull request has been merged:
