@@ -131,8 +131,9 @@ Homebrew quarantines what it downloads too, so the command is needed after eithe
 Try it first: [download Uttrflow](https://github.com/uttrflow/releases/releases/latest/download/Uttrflow.dmg).
 If it's useful, a star helps others find it.
 
-Every merged pull request puts you on the wall below. You need no account, API key or
-server of ours, so a clone builds and runs complete.
+Every merged pull request puts you on the wall below. Building from source needs no
+account, API key or server of ours, so a clone builds and runs complete. (The released app, by contrast, asks
+you to sign in once; see [Privacy](#privacy).)
 
 - Pick up a [good first issue](https://github.com/uttrflow/uttrflow-swift/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22):
   small, self-contained, and checked to be real before it is filed.
@@ -227,7 +228,7 @@ Usage statistics are off by default. When you turn them on they are linked to yo
 ## A clone runs without anything of ours
 
 Worth saying early, because it is the question every reader of a client repository has:
-**you do not need an API key or access to any server we run.**
+**to build from source you do not need an account, an API key or access to any server we run.**
 
 Dictation is on-device. The clipboard, history, dictionary and snippets live in Application
 Support and are never sent anywhere. The released app asks you to sign in before anything
