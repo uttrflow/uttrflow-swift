@@ -112,7 +112,7 @@ damaged. Clear the flag, then open the app:
 xattr -dr com.apple.quarantine /Applications/Uttrflow.app
 ```
 
-The first launch then asks for Microphone and Accessibility. After that, hold ⌃ ⌥ in any app and talk.
+The first launch then asks for Microphone and Accessibility, and onboarding downloads the speech model. Once onboarding is finished, hold ⌃ ⌥ in any app and talk.
 
 ## Privacy
 
