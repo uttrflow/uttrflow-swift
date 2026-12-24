@@ -189,11 +189,10 @@ result is compared token for token with what went in and discarded if it differs
 be pinned, filed into folders (⌘2 upwards), renamed and deleted. Anything that looks like a
 secret is masked at a fixed width that does not reveal its length, and gets no tooltip.
 
-**Dictation** is push-to-talk and on-device. Recognition runs through WhisperKit or Apple's
-speech recogniser, then a clean-up stage turns what was said into what was meant: fillers
-go, punctuation arrives, and the words in your dictionary are spelled your way. Each engine
-declines what it cannot handle, so a language Apple's model does not cover is routed to one
-that does.
+**Dictation** is push-to-talk and on-device. Recognition runs on the Mac, then a
+clean-up stage turns what was said into what was meant: fillers go, punctuation arrives,
+and the words in your dictionary are spelled your way. Each stage declines what it cannot
+handle, so a language one of them does not cover is routed to one that does.
 
 **Tab-to-complete** is off until you turn it on, and then it finishes the line you are
 typing in another application. A completion comes from what this Mac has entered in that
@@ -323,20 +322,13 @@ be checked once the app bundle exists.
 <details>
 <summary><b>Choosing engines</b></summary>
 
-Which implementations run is decided entirely by `EngineConfiguration`:
-
-```swift
-EngineConfiguration(
-    speech: .whisperKit,
-    transformerPreference: [.foundationModels, .localModel, .rules]
-)
-```
-
+Which implementations run is decided entirely by `EngineConfiguration`.
 Clean-up engines are tried in order, and the first one that reports itself able to
 handle the request wins. An engine that cannot cope with the spoken language steps
-aside rather than producing bad output — which is how Hindi is routed away from
-Apple's model, whose 23 supported locales do not include it. The preference list must
-always end in `.rules`, which can handle anything, so the pipeline can never dead-end.
+aside rather than producing bad output, which is how Hindi is routed away from an engine
+that does not support it. The list always ends in the rules engine, which can handle
+anything, so the pipeline can never dead-end. [`Docs/speech-engines.md`](Docs/speech-engines.md)
+and [`Docs/cleanup.md`](Docs/cleanup.md) name the engines and how the choice is made.
 
 </details>
 
@@ -348,14 +340,14 @@ everyday path, and the pre-push hook needs nothing else.
 
 Two things go through `xcodebuild` instead. The app, because of the resource-bundle
 problem described in `Docs/packaging.md`. And `UttrflowLocalModel` with `uttrflow-bakeoff`,
-because they link MLX, whose Metal shaders SwiftPM's command line cannot compile:
+because they link a GPU library whose Metal shaders SwiftPM's command line cannot compile:
 
 ```bash
 xcodebuild -downloadComponent MetalToolchain   # once, ~690 MB, only for the bake-off
 make bakeoff                                   # scores every clean-up engine
 ```
 
-MLX is quarantined in that one module and that one executable on purpose, so the everyday
+That library is quarantined in that one module and that one executable on purpose, so the everyday
 tools, the tests, the pre-push gate — and `make app` — never need the Metal toolchain.
 
 </details>
@@ -445,7 +437,7 @@ titles and application names have nowhere to go. Settings → Privacy →
 
 **Crash reports are off unless you turn them on.** Settings → Privacy → *Send crash
 reports* is the one exception to the paragraph above, and it starts off. When it is on, a
-crash or a freeze is reported to Sentry, the error tracker the project uses: the app and
+crash or a freeze is reported to an error-tracking service: the app and
 macOS versions, the Mac model and architecture, the exception, and the stack as binary
 names and addresses. No user or host name, no file paths (each is cut to its file name), no
 breadcrumbs, and nothing you dictated or copied. Builds made from source carry no reporting
