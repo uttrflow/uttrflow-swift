@@ -118,13 +118,11 @@ Homebrew quarantines what it downloads too, so the command is needed after eithe
 
 ## Find your way around
 
-| I want to work on… | Start in | Read first |
-|---|---|---|
-| Dictation accuracy or speed | `Sources/UttrflowSpeech`, `Sources/UttrflowAI` | [`Docs/cleanup.md`](Docs/cleanup.md), [`Docs/measuring-accuracy.md`](Docs/measuring-accuracy.md) |
-| The dock button | `Sources/Uttrflow/Dock` | [`Docs/app-dock.md`](Docs/app-dock.md) |
-| The clipboard panel | `Sources/UttrflowClipboard`, `Sources/Uttrflow/Panel` | [`Docs/panel.md`](Docs/panel.md) |
-| AI suggestions | `Sources/UttrflowPredict`, `Sources/Uttrflow/Suggestion` | [`Docs/predict.md`](Docs/predict.md), [`Docs/predict-accept.md`](Docs/predict-accept.md) |
-| Typing into other apps | `Sources/UttrflowInput` | [`Docs/insertion.md`](Docs/insertion.md) |
+- **Dictation accuracy or speed**: `Sources/UttrflowSpeech`, `Sources/UttrflowAI`; read [`Docs/cleanup.md`](Docs/cleanup.md), [`Docs/measuring-accuracy.md`](Docs/measuring-accuracy.md).
+- **The dock button**: `Sources/Uttrflow/Dock`; read [`Docs/app-dock.md`](Docs/app-dock.md).
+- **The clipboard panel**: `Sources/UttrflowClipboard`, `Sources/Uttrflow/Panel`; read [`Docs/panel.md`](Docs/panel.md).
+- **AI suggestions**: `Sources/UttrflowPredict`, `Sources/Uttrflow/Suggestion`; read [`Docs/predict.md`](Docs/predict.md), [`Docs/predict-accept.md`](Docs/predict-accept.md).
+- **Typing into other apps**: `Sources/UttrflowInput`; read [`Docs/insertion.md`](Docs/insertion.md).
 
 ## Build it with us
 
