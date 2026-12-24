@@ -37,6 +37,19 @@ Then change something small, add or adjust a test next to it, and run that test 
 On a clean clone, `make bootstrap` took 2 min 26 s and the first `swift test --filter`
 3 min 11 s on an Apple Silicon Mac (measured 2026-12-23).
 
+**Python tasks** (a `Scripts/*_test.py` or audit script) need only `python3`: no Xcode, no build.
+Run your test directly, then the Makefile target for the script's audit, and add your test to
+that target in the `Makefile` as the issue says:
+
+```bash
+python3 Scripts/<name>_test.py     # about 0.2 s
+make <name>-audit                  # for example make type-name-audit, about 0.3 s
+```
+
+Measured 2026-12-24 on an Apple Silicon Mac with Python 3.14: `type_name_audit_test.py` took
+0.2 s, `make type-name-audit` 0.3 s and `make python-imports-audit` 1.4 s. Run the full gate
+below once before you push.
+
 Before you push, run the full gate once:
 
 ```bash
