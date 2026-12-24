@@ -159,6 +159,20 @@ make app
 
 Thank you to everyone who has sent a fix, filed an issue or asked a good question.
 
+Merged contributions so far, by GitHub handle:
+[@tnalbant](https://github.com/tnalbant),
+[@flaviomartil](https://github.com/flaviomartil),
+[@minutechreview](https://github.com/minutechreview),
+[@SyedFrazAli](https://github.com/SyedFrazAli),
+[@Aaqibhafeezkhan](https://github.com/Aaqibhafeezkhan),
+[@sapeyasapeya-create](https://github.com/sapeyasapeya-create),
+[@sapeya-dev](https://github.com/sapeya-dev),
+[@pawanshrivas7](https://github.com/pawanshrivas7),
+[@NginxL](https://github.com/NginxL),
+[@MuhammadArsalanSiddique](https://github.com/MuhammadArsalanSiddique),
+[@GITTANNAGARI](https://github.com/GITTANNAGARI) and
+[@5UM-4N](https://github.com/5UM-4N).
+
 ## Using it, in detail
 
 <details>
