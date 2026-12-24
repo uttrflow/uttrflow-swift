@@ -173,6 +173,7 @@ the code and these pages call it.
 | [crash-reporting.md](crash-reporting.md) | Crash and hang reporting |
 | [account-server-data.md](account-server-data.md) | Account data on the server: what is kept, for how long, and how it is deleted |
 | [account-telemetry.md](account-telemetry.md) | Telemetry: what leaves the Mac, and why a dictation never waits for it |
+| [what-stays-on-your-mac.md](what-stays-on-your-mac.md) | What stays on this Mac and what leaves it, each line tied to its evidence |
 | [core-history-decoding.md](core-history-decoding.md) | Decoding a stored history: one unreadable change costs one change |
 | [core-history-undo.md](core-history-undo.md) | Undoing a correction: how the words are found and when they are left alone |
 | [core-history-accuracy.md](core-history-accuracy.md) | The "Left as dictated" figure: where its denominator comes from |
