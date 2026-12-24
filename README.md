@@ -140,9 +140,15 @@ server of ours, so a clone builds and runs complete.
 - Read [`CONTRIBUTING.md`](CONTRIBUTING.md) for how a change gets in.
 
 ```bash
-git clone https://github.com/uttrflow/uttrflow-swift.git && cd uttrflow-swift
-make verify     # lint, audits, build, tests, coverage floor
-make app        # builds and signs dist/Uttrflow.app for this Mac
+git clone \
+  https://github.com/uttrflow/uttrflow-swift.git
+cd uttrflow-swift
+
+# lint, audits, build, tests
+make verify
+
+# build and sign dist/Uttrflow.app
+make app
 ```
 
 <p align="center">
