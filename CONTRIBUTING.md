@@ -157,6 +157,19 @@ An accuracy fix names the corpus case it adds, failing before the fix and passin
 why no case can exist. Adding a case is one JSON object; [`Docs/adding-a-corpus-case.md`](Docs/adding-a-corpus-case.md)
 gives the schema, the checks and the command that scores the case alone.
 
+## Security for contributors
+
+1. Never put a secret in a pull request, issue, commit or screenshot: no API keys, tokens, passwords, private keys, signing keys or `.env` files. Public keys are fine if a comment says they are public.
+2. If you commit one by mistake, don't just delete it in a later commit. Tell us in the PR, and rotate the credential at once, because it is already copied.
+3. Never include real personal data: names, email addresses, postal addresses, phone numbers or ID numbers, yours or anyone else's.
+4. In fixtures and tests, invent the data. Use `someone@example.com`, or a `.test`, `.invalid`, `.local` or `.internal` domain, and made-up street names.
+5. Don't copy a value you can see on your own screen into a fixture. The nearest realistic value is usually a real person's.
+6. Secret-shaped test strings (for example in the clipboard tests) must be the vendor's published examples, such as `AKIAIOSFODNN7EXAMPLE`, never a live key.
+7. Don't add code that sends dictation, clipboard, history, dictionary or snippets off the Mac. Dictation must work with no network once the model is on disk.
+8. Don't paste logs or crash reports without reading them first. They can hold clipboard text, file paths and account details.
+9. Found a vulnerability? Don't open a public issue or PR. Use the private report link in [`SECURITY.md`](SECURITY.md).
+10. `make verify` runs `Scripts/pii_audit.sh` first. A failure means the data needs changing. Don't weaken the audit to get past it.
+
 ## Licence
 
 By contributing you agree that your contributions are licensed under the MIT Licence, as
