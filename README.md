@@ -7,7 +7,15 @@
 
 <h1 align="center">Uttrflow: dictation, a smart clipboard and AI suggestions, in one native macOS app</h1>
 
-<p align="center">Open source. Your voice never leaves your Mac.</p>
+<p align="center">
+  Open source (MIT) dictation for macOS, with a smart clipboard and AI suggestions built in.
+  Your voice never leaves your Mac, and dictation works offline after a one-time sign-in and
+  speech model download (about 646 MB).
+</p>
+
+<p align="center">
+  For Mac users who write in many apps and want dictation that does not send audio to a server.
+</p>
 
 <p align="center"><code>brew install --cask uttrflow/tap/uttrflow</code></p>
 
@@ -47,7 +55,7 @@
 
 - Recognition runs on your Mac.
 - Clean-up removes fillers, adds punctuation and applies your dictionary, matched by sound.
-- Works offline once you have signed in.
+- Works offline once you have signed in and the speech model has downloaded.
 
 **In the code:** `UttrflowAudio` → `UttrflowSpeech` → `UttrflowAI` → `UttrflowPipeline` →
 `UttrflowInput`, with the dock in `Sources/Uttrflow/Dock`. Read
