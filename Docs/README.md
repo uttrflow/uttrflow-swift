@@ -107,6 +107,7 @@ the code and these pages call it.
 | [ai-context-line.md](ai-context-line.md) | The context line, measured |
 | [ai-correction-thresholds.md](ai-correction-thresholds.md) | Word correction: the numbers and why they are what they are |
 | [app-dictionary.md](app-dictionary.md) | Personal dictionary: phonetics and learning |
+| [number-grammar.md](number-grammar.md) | Number reading scored by semiotic class, generated from the corpus |
 | [learning-simulator.md](learning-simulator.md) | Measuring whether learning helps, in simulation, before it ships |
 | [ordinary-words.md](ordinary-words.md) | What counts as an ordinary word: three definitions scored |
 | [app-dictionary-store.md](app-dictionary-store.md) | The personal dictionary store |
