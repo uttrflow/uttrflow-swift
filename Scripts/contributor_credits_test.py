@@ -37,4 +37,13 @@ assert credits.render(kept) == (
     "- @outsider-b: Add a test (#1, https://example.com/pull/1)"
 ), credits.render(kept)
 assert credits.render([]) == ""
+
+assert credits.logins_in_order(pulls) == ["outsider-d", "outsider-a", "outsider-b"]
+assert credits.readme_sentence([]) == ""
+assert credits.readme_sentence(["a"]) == "Merged contributors so far: @a."
+assert credits.readme_sentence(["a", "b", "c"]) == "Merged contributors so far: @a, @b and @c."
+doc = "x\n<!-- contributors:start -->\nold\n<!-- contributors:end -->\ny"
+once = credits.replace_block(doc, "new")
+assert once == "x\n<!-- contributors:start -->\nnew\n<!-- contributors:end -->\ny", once
+assert credits.replace_block(once, "new") == once
 print("contributor_credits: ok")
