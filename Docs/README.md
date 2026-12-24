@@ -155,6 +155,7 @@ the code and these pages call it.
 | [redesign-tokens.md](redesign-tokens.md) | Redesign tokens |
 | [app-onboarding.md](app-onboarding.md) | Onboarding window: sizes and the provider marks |
 | [ux-onboarding.md](ux-onboarding.md) | Onboarding: the rules the flow is built on |
+| [troubleshooting-first-dictation.md](troubleshooting-first-dictation.md) | Microphone, Accessibility and insertion problems on the first dictation |
 | [ux-figures.md](ux-figures.md) | The figures on Dictation, Insights and Diagnostics |
 | [ux-measurement.md](ux-measurement.md) | The local counters about how dictation goes |
 | [ux-settings-model.md](ux-settings-model.md) | The settings screen's model |

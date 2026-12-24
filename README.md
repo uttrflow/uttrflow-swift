@@ -177,6 +177,8 @@ The first dictation asks for the microphone, and typing into another app needs
 Accessibility — which tab-to-complete needs three times over: to read the field, to watch
 the keyboard, and to write the completion. The clipboard needs neither to open.
 
+If the first dictation does not work, see [troubleshooting the first dictation](Docs/troubleshooting-first-dictation.md).
+
 </details>
 
 <details>
