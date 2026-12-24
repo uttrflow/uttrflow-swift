@@ -58,6 +58,14 @@ is not open source, are skipped for you and say so when they are. They are the o
 the suite you cannot run, they are not required for any change, and their
 absence is reported rather than silently passing.
 
+## Where is the code
+
+![Map of the Uttrflow Swift modules under Sources/, in three lanes. Dictation: Audio, Speech, AI, Pipeline, Dictionary, Context, Input. Clipboard: Clipboard, History. AI suggestions: Predict, PredictStore, PredictCapture, LocalModel. Shared by every lane: Core, Settings, Permissions, Account, Diagnostics, UX. Sources/Uttrflow is the app target that wires them together.](Docs/media/where-is-the-code.svg)
+
+Pick the lane for what you are changing, then read that module's page in
+[`Docs/README.md`](Docs/README.md). Tests mirror `Sources/`: `UttrflowPipeline` is tested in
+`Tests/UttrflowPipelineTests`.
+
 ## If the build or tests misbehave
 
 An incremental test build can report an impossible mismatch after a type changes — for
