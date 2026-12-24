@@ -1,3 +1,25 @@
+<h1 align="center">Uttrflow: dictation, clipboard and AI suggestions in one macOS app</h1>
+
+<p align="center">Hold Control + Option in any app and talk. Your words land at your cursor.<br>
+Open source. Your voice never leaves your Mac.</p>
+
+<div align="center">
+
+```bash
+brew install --cask uttrflow/tap/uttrflow
+```
+
+</div>
+
+<p align="center">
+  <a href="https://github.com/uttrflow/releases/releases/latest/download/Uttrflow.dmg">Download the DMG</a> ·
+  <a href="#install">First-launch steps</a> ·
+  <a href="https://uttrflow.com">uttrflow.com</a> ·
+  <a href="#find-your-way-around">Find your way around</a> ·
+  <a href="#build-it-with-us">Contribute</a><br>
+  Apple Silicon, macOS 26 or later.
+</p>
+
 <p align="center">
   <a href="https://uttrflow.com">
     <img src="Docs/media/readme-banner.png" width="880"
@@ -5,36 +27,15 @@
   </a>
 </p>
 
-<h1 align="center">Uttrflow: dictation, a smart clipboard and AI suggestions, in one native macOS app</h1>
-
-<p align="center">Open source. Your voice never leaves your Mac.</p>
-
-<p align="center"><code>brew install --cask uttrflow/tap/uttrflow</code></p>
-
-<p align="center">
-  Or <a href="https://github.com/uttrflow/releases/releases/latest/download/Uttrflow.dmg">download the DMG</a>
-  (Apple Silicon, macOS 26 or later; <a href="#install">first-launch steps</a>).
-  If it's useful, a ⭐ star helps others find it.
-</p>
-
-<p align="center">
-  <a href="https://uttrflow.com">uttrflow.com</a> ·
-  <a href="#install">Install</a> ·
-  <a href="#find-your-way-around">Find your way around</a> ·
-  <a href="#build-it-with-us">Contribute</a>
-</p>
-
 <p align="center">
 
 [![CI status](https://github.com/uttrflow/uttrflow-swift/actions/workflows/ci.yml/badge.svg)](https://github.com/uttrflow/uttrflow-swift/actions/workflows/ci.yml)
-[![CodeQL scan status](https://github.com/uttrflow/uttrflow-swift/actions/workflows/codeql.yml/badge.svg)](https://github.com/uttrflow/uttrflow-swift/actions/workflows/codeql.yml)
-[![OpenSSF Scorecard score](https://api.scorecard.dev/projects/github.com/uttrflow/uttrflow-swift/badge)](https://scorecard.dev/viewer/?uri=github.com/uttrflow/uttrflow-swift)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
 [![Download the latest Uttrflow DMG](https://img.shields.io/badge/download-latest-0b7f76.svg)](https://github.com/uttrflow/releases/releases/latest/download/Uttrflow.dmg)
-[![Uttrflow website](https://img.shields.io/badge/website-uttrflow.com-0b7f76.svg)](https://uttrflow.com)
 
 </p>
 
+<p align="center"><b>If it saves you time, a ⭐ star helps others find it.</b></p>
 
 ## Dictation: talk like you'd explain it, and it lands like you wrote it
 
