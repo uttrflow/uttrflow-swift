@@ -175,10 +175,12 @@ make app         # build and sign dist/Uttrflow.app
   </a>
 </p>
 
-Thank you to everyone who has sent a fix, filed an issue or asked a good question. Merged
-contributors so far: @NginxL, @5UM-4N, @tnalbant, @flaviomartil, @sapeyasapeya-create,
-@sapeya-dev, @SyedFrazAli, @GITTANNAGARI, @Aaqibhafeezkhan and @MuhammadArsalanSiddique. Every merged pull request is
-named in the [changelog](CHANGELOG.md) under the release that carries it.
+### Contributors
+
+Thank you to everyone who has sent a fix, filed an issue or asked a good question. People
+with a merged change, by GitHub handle: @NginxL, @5UM-4N, @tnalbant, @flaviomartil, @sapeyasapeya-create, @sapeya-dev, @SyedFrazAli, @GITTANNAGARI, @Aaqibhafeezkhan, @MuhammadArsalanSiddique, @pawanshrivas7, @vijit-vishnoi, @sonalisrisivani, @minutechreview, @Rayan-and-beyond, @Tiyatrotist, @kmadiar, @addu2612, @tayfuryldz, @sukriti-g, @nooraja, @Cid-oe, @be-student, @mikemikimike, @iibaranov-IG, @timerloggedout-spec, @efegokdemir and @isaim0011. Every merged pull request is named in the
+[changelog](CHANGELOG.md) under the release that carries it, and
+[`CONTRIBUTING.md`](CONTRIBUTING.md#how-a-change-gets-in) says how to be on this list.
 
 ## Licence
 

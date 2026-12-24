@@ -113,6 +113,9 @@ request.
 4. **A maintainer reviews and merges.** Nobody can push to `main` directly, including the
    maintainer.
 
+Once your pull request is merged, your GitHub handle is added to the Contributors list in the
+[README](README.md#contributors). Only the handle is listed, never a real name or email.
+
 Small PRs get reviewed. Large ones get reviewed eventually. If you are planning something
 substantial, open an issue first so you do not build something that then gets declined for
 a reason that could have been said in a paragraph.
