@@ -1,11 +1,11 @@
 <p align="center">
   <a href="https://uttrflow.com">
     <img src="Docs/media/readme-banner.png" width="880"
-         alt="Uttrflow. A glowing U-shaped line carries the words: hold ⌃⌥ (Control and Option) and talk, let go, and the words land at your cursor, in any app.">
+         alt="Uttrflow: hold Control and Option, talk, let go, and the words land at your cursor in any app.">
   </a>
 </p>
 
-<p align="center"><b>Dictation, a smart clipboard and AI suggestions, in one native macOS app.</b></p>
+<h1 align="center">Uttrflow: dictation, a smart clipboard and AI suggestions, in one native macOS app</h1>
 
 <p align="center">Open source. Your voice never leaves your Mac.</p>
 
@@ -13,7 +13,7 @@
 
 <p align="center">
   Or <a href="https://github.com/uttrflow/releases/releases/latest/download/Uttrflow.dmg">download the DMG</a>
-  (Apple Silicon, macOS 26 or later; <a href="#install">first-launch note</a>).
+  (Apple Silicon, macOS 26 or later; <a href="#install">first-launch steps</a>).
   If it's useful, a ⭐ star helps others find it.
 </p>
 
@@ -21,21 +21,21 @@
   <a href="https://uttrflow.com">uttrflow.com</a> ·
   <a href="#install">Install</a> ·
   <a href="#find-your-way-around">Find your way around</a> ·
-  <a href="#-build-it-with-us">Contribute</a>
+  <a href="#build-it-with-us">Contribute</a>
 </p>
 
 <p align="center">
 
-[![CI](https://github.com/uttrflow/uttrflow-swift/actions/workflows/ci.yml/badge.svg)](https://github.com/uttrflow/uttrflow-swift/actions/workflows/ci.yml)
-[![CodeQL](https://github.com/uttrflow/uttrflow-swift/actions/workflows/codeql.yml/badge.svg)](https://github.com/uttrflow/uttrflow-swift/actions/workflows/codeql.yml)
-[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/uttrflow/uttrflow-swift/badge)](https://scorecard.dev/viewer/?uri=github.com/uttrflow/uttrflow-swift)
+[![CI status](https://github.com/uttrflow/uttrflow-swift/actions/workflows/ci.yml/badge.svg)](https://github.com/uttrflow/uttrflow-swift/actions/workflows/ci.yml)
+[![CodeQL scan status](https://github.com/uttrflow/uttrflow-swift/actions/workflows/codeql.yml/badge.svg)](https://github.com/uttrflow/uttrflow-swift/actions/workflows/codeql.yml)
+[![OpenSSF Scorecard score](https://api.scorecard.dev/projects/github.com/uttrflow/uttrflow-swift/badge)](https://scorecard.dev/viewer/?uri=github.com/uttrflow/uttrflow-swift)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
-[![Download](https://img.shields.io/badge/download-latest-brightgreen.svg)](https://github.com/uttrflow/releases/releases/latest/download/Uttrflow.dmg)
-[![Website](https://img.shields.io/badge/website-uttrflow.com-0b7f76.svg)](https://uttrflow.com)
+[![Download the latest Uttrflow DMG](https://img.shields.io/badge/download-latest-0b7f76.svg)](https://github.com/uttrflow/releases/releases/latest/download/Uttrflow.dmg)
+[![Uttrflow website](https://img.shields.io/badge/website-uttrflow.com-0b7f76.svg)](https://uttrflow.com)
 
 </p>
 
-## 🎙️ Dictation: talk like you'd explain it, and it lands like you wrote it
+## Dictation: talk like you'd explain it, and it lands like you wrote it
 
 <p align="center">
   <img src="Docs/media/readme-dictation.png" width="820"
@@ -52,7 +52,7 @@
 `UttrflowInput`, with the dock in `Sources/Uttrflow/Dock`. Read
 [`Docs/pipeline.md`](Docs/pipeline.md) and [`Docs/cleanup.md`](Docs/cleanup.md).
 
-## 📋 Smart clipboard (Beta): everything you copied, one shortcut away
+## Smart clipboard (Beta): everything you copied, one shortcut away
 
 <p align="center">
   <img src="Docs/media/readme-clipboard.png" width="720"
@@ -68,7 +68,7 @@
 **In the code:** `UttrflowClipboard` and `Sources/Uttrflow/Panel`. Read
 [`Docs/panel.md`](Docs/panel.md) and [`Docs/clipboard-secrets.md`](Docs/clipboard-secrets.md).
 
-## ⇥ AI suggestions (Beta): Any tool, get suggestions as you type
+## AI suggestions (Beta): Any tool, get suggestions as you type
 
 <p align="center">
   <img src="Docs/media/readme-suggestions.png" width="820"
@@ -126,7 +126,7 @@ Homebrew quarantines what it downloads too, so the command is needed after eithe
 | AI suggestions | `Sources/UttrflowPredict`, `Sources/Uttrflow/Suggestion` | [`Docs/predict.md`](Docs/predict.md), [`Docs/predict-accept.md`](Docs/predict-accept.md) |
 | Typing into other apps | `Sources/UttrflowInput` | [`Docs/insertion.md`](Docs/insertion.md) |
 
-## 🤝 Build it with us
+## Build it with us
 
 Try it first: [download Uttrflow](https://github.com/uttrflow/releases/releases/latest/download/Uttrflow.dmg).
 If it's useful, a star helps others find it.
@@ -147,7 +147,7 @@ make app        # builds and signs dist/Uttrflow.app for this Mac
 
 <p align="center">
   <a href="https://github.com/uttrflow/uttrflow-swift/graphs/contributors">
-    <img src="https://contrib.rocks/image?repo=uttrflow/uttrflow-swift" alt="Contributors">
+    <img src="https://contrib.rocks/image?repo=uttrflow/uttrflow-swift" alt="Avatars of everyone who has contributed to Uttrflow">
   </a>
 </p>
 
@@ -449,7 +449,7 @@ crash or a freeze is reported to Sentry, the error tracker the project uses: the
 macOS versions, the Mac model and architecture, the exception, and the stack as binary
 names and addresses. No user or host name, no file paths (each is cut to its file name), no
 breadcrumbs, and nothing you dictated or copied. Builds made from source carry no reporting
-key and never send anything. [Docs/crash-reporting.md](Docs/crash-reporting.md) has the details.
+key and never send anything. [`Docs/crash-reporting.md`](Docs/crash-reporting.md) has the details.
 
 The app is not hermetic and does not claim to be: it downloads a speech model on first run,
 roughly 646 MB, and signs you in once. After that it dictates with no network at all. No
@@ -476,3 +476,4 @@ informed decision about what is reading their microphone.
 
 Sign-in provider marks belong to their owners and are not in this repository at all; see
 `Scripts/fetch-provider-marks.sh`.
+
