@@ -197,7 +197,7 @@ fi
 # A sample path copied from a terminal carries the account name of whoever copied it. The
 # placeholders below are the only names allowed after `/Users/`; anything else is read as
 # a real account. `Shared` and `Library` are macOS's own folders, not accounts.
-PLACEHOLDER_HOMES='you|me|name|username|user|someone|sample|whoever|avery|priya|dev|a|example|Shared|Library'
+PLACEHOLDER_HOMES='you|me|name|username|user|someone|sample|whoever|avery|priya|example|Shared|Library'
 # PII_AUDIT_PATH_DIR lets the test scan a scratch directory outside the tree; unset, the
 # check scans the tree.
 find_home_paths() {
