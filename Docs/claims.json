@@ -166,9 +166,9 @@
       "expires": "2027-06-24"
     },
     {
-      "id": "readme-recordings-never-saved",
+      "id": "readme-audio-kept-a-day",
       "file": "README.md",
-      "text": "recordings are never saved",
+      "text": "stays on this Mac for at most a day",
       "kind": "privacy",
       "evidence": {
         "test": "audioStaysOnThisMacAndGoes"
