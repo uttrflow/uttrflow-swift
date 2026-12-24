@@ -1,6 +1,6 @@
 name: Docs fix
 description: A page, README line or comment that is wrong, unclear or out of date
-labels: ["documentation", "good first issue candidate"]
+labels: ["documentation", "good first issue"]
 body:
   - type: markdown
     attributes:

@@ -1,6 +1,6 @@
 name: I want to take a starter task
 description: New here? Say which small task you would like and what you have set up
-labels: ["good first issue candidate"]
+labels: ["help wanted"]
 body:
   - type: markdown
     attributes:
@@ -33,7 +33,7 @@ body:
       description: The commands you ran and what happened. If something failed, paste the first error; that is a useful report too.
       placeholder: |
         git clone ...
-        make bootstrap
+        make verify
         swift test --filter ExampleTests: passed
     validations:
       required: true
