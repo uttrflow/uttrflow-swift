@@ -55,6 +55,19 @@ class EvalScopeTests(unittest.TestCase):
             with self.subTest(path=path):
                 self.assertIsNone(self.scope.search(path))
 
+    def test_scope_is_decided_on_linux_and_gates_the_macos_job(self):
+        source = WORKFLOW.read_text()
+        scope = re.search(r"\n  scope:\n(.*?)\n  corpus:", source, re.S)
+        self.assertIsNotNone(scope)
+        self.assertIn("runs-on: ubuntu", scope.group(1))
+        corpus = re.search(r"\n  corpus:\n(.*?)\n  # The required check", source, re.S)
+        self.assertIsNotNone(corpus)
+        self.assertIn("needs: scope", corpus.group(1))
+        self.assertIn("runs-on: macos-26", corpus.group(1))
+        gate = re.search(r"\n  eval:\n    name: make eval\n(.*)", source, re.S)
+        self.assertIsNotNone(gate)
+        self.assertIn("always()", gate.group(1))
+
 
 if __name__ == "__main__":
     unittest.main()
