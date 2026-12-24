@@ -4,6 +4,7 @@
 import argparse
 import json
 import math
+import os
 import time
 from pathlib import Path
 
@@ -13,15 +14,20 @@ def read_json(path):
         return json.load(file)
 
 
+def same_path(recorded, expected):
+    """Xcode records a symlinked spelling such as /tmp/x; the script holds the resolved /private/tmp/x."""
+    return isinstance(recorded, str) and os.path.realpath(recorded) == os.path.realpath(expected)
+
+
 def matches_request(request, repository, products, scheme):
     parameters = request.get("parameters", {})
     arena = parameters.get("arenaInfo", {})
     return (
         request.get("configuredTargets") == [{"guid": f"PACKAGE-PRODUCT:{scheme}"}]
         and request.get("buildCommand", {}).get("command") == "build"
-        and request.get("containerPath") == str(repository)
+        and same_path(request.get("containerPath"), repository)
         and parameters.get("configurationName") == products.name
-        and arena.get("buildProductsPath") == str(products.parent)
+        and same_path(arena.get("buildProductsPath"), products.parent)
     )
 
 
@@ -103,8 +109,9 @@ def select_description(derived, repository, products, scheme, since=0):
 
 def bundle_products(description, products, scheme):
     manifest = read_json(description / "manifest.json")
-    outputs = [path for command in manifest["commands"].values()
+    outputs = [os.path.realpath(path) for command in manifest["commands"].values()
                for path in command.get("outputs", [])]
+    products = Path(os.path.realpath(products))
     if str(products / scheme) not in outputs:
         raise ValueError("the Xcode build description does not produce the app executable")
     bundles = set()

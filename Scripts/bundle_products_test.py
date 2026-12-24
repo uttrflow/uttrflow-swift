@@ -126,6 +126,20 @@ class BundleProductsTests(unittest.TestCase):
         self.write_description()
         self.assertIn(resource, bundle_products.bundle_products(self.description, self.products, "Uttrflow"))
 
+    def test_symlinked_spelling_of_the_paths_still_matches(self):
+        link = self.derived / "alias"
+        link.symlink_to(self.derived)
+        spelled = link / "Build/Products/Release"
+        self.request["parameters"]["arenaInfo"]["buildProductsPath"] = str(spelled.parent)
+        (self.description / "build-request.json").write_text(json.dumps(self.request))
+        manifest = json.loads((self.description / "manifest.json").read_text())
+        outputs = manifest["commands"]["build"]["outputs"]
+        manifest["commands"]["build"]["outputs"] = [o.replace(str(self.products), str(spelled)) for o in outputs]
+        (self.description / "manifest.json").write_text(json.dumps(manifest))
+        found = bundle_products.select_description(self.derived, ROOT, self.products, "Uttrflow")
+        names = [b.name for b in bundle_products.bundle_products(found, self.products, "Uttrflow")]
+        self.assertEqual(names, sorted(self.needed))
+
     def test_other_repository_cannot_supply_the_app_description(self):
         self.request["containerPath"] = "/different/repository"
         self.write_description()
