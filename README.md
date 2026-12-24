@@ -174,7 +174,10 @@ make app      # build and sign dist/Uttrflow.app
   </a>
 </p>
 
-Thank you to everyone who has sent a fix, filed an issue or asked a good question.
+Thank you to everyone who has sent a fix, filed an issue or asked a good question. Merged
+contributors so far: @NginxL, @5UM-4N, @tnalbant, @flaviomartil, @sapeyasapeya-create,
+@sapeya-dev, @SyedFrazAli, @GITTANNAGARI, @Aaqibhafeezkhan and @MuhammadArsalanSiddique. Every merged pull request is
+named in the [changelog](CHANGELOG.md) under the release that carries it.
 
 ## Licence
 
