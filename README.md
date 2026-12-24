@@ -39,7 +39,7 @@
 
 <p align="center">
   <img src="Docs/media/readme-dictation.png" width="820"
-       alt="A chat composer holding a dictated message, beside a card showing what was said, with um and uh struck out, and the cleaned sentence that landed.">
+       alt="A chat composer in a backend channel holding a dictated message. Beside it, a card shows the raw speech with um and uh struck out, and the cleaned sentence that landed.">
 </p>
 
 **Hold ⌃ ⌥** (Control and Option) in any app and talk. Let go, and the words land at your cursor.
@@ -56,7 +56,7 @@
 
 <p align="center">
   <img src="Docs/media/readme-clipboard.png" width="720"
-       alt="The clipboard panel open over a terminal: a search for pg, kind filters, and clips for SQL, a link, a masked secret with an alias, a shell command, a colour and a file path.">
+       alt="The clipboard panel open over a terminal, searching for pg. Kind filters sit above clips for SQL, a link, a masked secret with the alias pg-prod, a shell command, a colour and a file path.">
 </p>
 
 **⇧⌘V** opens it · **↑↓** choose · **⌘1** All · **⌘2–⌘9** choose a collection · **⏎** paste · **⌘⏎** paste as plain text · **⌘Z** undo a delete · **esc** close
@@ -72,7 +72,7 @@
 
 <p align="center">
   <img src="Docs/media/readme-suggestions.png" width="820"
-       alt="An SSH session in a terminal with grey ghost text finishing a journalctl command, and a right-arrow key to accept it.">
+       alt="An SSH session in a terminal after a failed service check. Grey ghost text finishes a journalctl command, with a right-arrow key hint to accept it.">
 </p>
 
 Built for the places with no autocomplete, like a shell on a server or a SQL editor. Grey
@@ -140,9 +140,15 @@ server of ours, so a clone builds and runs complete.
 - Read [`CONTRIBUTING.md`](CONTRIBUTING.md) for how a change gets in.
 
 ```bash
-git clone https://github.com/uttrflow/uttrflow-swift.git && cd uttrflow-swift
-make verify     # lint, audits, build, tests, coverage floor
-make app        # builds and signs dist/Uttrflow.app for this Mac
+git clone \
+  https://github.com/uttrflow/uttrflow-swift.git
+cd uttrflow-swift
+
+# lint, audits, build, tests
+make verify
+
+# build and sign dist/Uttrflow.app
+make app
 ```
 
 ### Can I contribute to Uttrflow?
