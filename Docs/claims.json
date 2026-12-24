@@ -155,6 +155,28 @@
       "expires": "2027-04-04"
     },
     {
+      "id": "readme-voice-never-sent",
+      "file": "README.md",
+      "text": "your voice is never sent anywhere",
+      "kind": "privacy",
+      "evidence": {
+        "command": "make offline-audit"
+      },
+      "checked": "2026-12-24",
+      "expires": "2027-06-24"
+    },
+    {
+      "id": "readme-recordings-never-saved",
+      "file": "README.md",
+      "text": "recordings are never saved",
+      "kind": "privacy",
+      "evidence": {
+        "test": "audioStaysOnThisMacAndGoes"
+      },
+      "checked": "2026-12-24",
+      "expires": "2027-06-24"
+    },
+    {
       "id": "coverage-floor",
       "file": "README.md",
       "text": "95% line coverage per module",

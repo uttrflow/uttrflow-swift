@@ -217,6 +217,13 @@ Wi-Fi off — proven by a sandbox that fails any test touching the network.
 
 </details>
 
+## Is Uttrflow open source and private?
+
+Yes. Uttrflow is open source under the MIT licence, free, with no subscriptions or paid plans. Dictation runs on your Mac: your voice is never sent anywhere,
+and recordings are never saved. The one-time speech model download (about 646 MB) and signing in need a network once; after that dictating, the clipboard and history work with Wi-Fi off.
+
+Usage statistics are off by default. When you turn them on they are linked to your account and carry only counts and timings, never anything you dictated or copied. Details: [`Docs/account-telemetry.md`](Docs/account-telemetry.md).
+
 ## A clone runs without anything of ours
 
 Worth saying early, because it is the question every reader of a client repository has:
