@@ -1,2 +1,0 @@
-# Logins shown under Maintainers on the contributors page.
-naveen-bhatt

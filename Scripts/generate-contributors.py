@@ -4,9 +4,10 @@
 The changelog holds PR and issue numbers but no names, so each `#NNNN` is looked up in the
 public GitHub REST API. A number that is an issue, or a pull request that was closed unmerged,
 is skipped and remembered so a rerun does not ask again. Bots and logins listed in
-Scripts/contributors_exclude.txt are left out; logins in Scripts/contributors_maintainers.txt
-are marked `maintainer` so the page can group them. Only public profile fields are kept:
-login, display name, profile URL and avatar URL.
+Scripts/contributors_exclude.txt are left out. Only outside contributors are credited: the
+filter is the one in Scripts/contributor_credits.py, so the repository's owner, members and
+collaborators are left out. Only public profile fields are kept: login, profile URL and avatar
+URL; no display names.
 
     ./Scripts/generate-contributors.py            update Docs/contributors.json and the README block
     ./Scripts/generate-contributors.py --check    exit 1 if either would change, write nothing
@@ -18,6 +19,7 @@ Set GITHUB_TOKEN to raise the API rate limit; it is optional and never written a
 The output has no timestamps, so a second run on the same inputs gives an identical file.
 """
 import argparse
+import importlib.util
 import json
 import os
 import pathlib
@@ -30,13 +32,17 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 REPO = "uttrflow/uttrflow-swift"
 OUTPUT = ROOT / "Docs" / "contributors.json"
 EXCLUDE = ROOT / "Scripts" / "contributors_exclude.txt"
-MAINTAINERS = ROOT / "Scripts" / "contributors_maintainers.txt"
 CHANGELOG = ROOT / "CHANGELOG.md"
 README = ROOT / "README.md"
 BLOCK = re.compile(r"(<!-- contributors:start -->\n).*?(<!-- contributors:end -->)", re.DOTALL)
 AVATAR_LIMIT = 150
 AVATAR_CAP = 300
 API = "https://api.github.com"
+# One home for who counts as an outside contributor: the changelog credit script's filter.
+_credits = importlib.util.spec_from_file_location(
+    "contributor_credits", ROOT / "Scripts" / "contributor_credits.py")
+credits = importlib.util.module_from_spec(_credits)
+_credits.loader.exec_module(credits)
 VERSION_HEADING = re.compile(r"^## \[([^\]]+)\]", re.MULTILINE)
 NUMBER = re.compile(r"#(\d{2,6})\b")
 LINK_DEFINITION = re.compile(r"^\[[^\]]+\]: ", re.MULTILINE)
@@ -76,13 +82,13 @@ def github_get(path: str):
         raise
 
 
-def build(numbers: dict[int, str], previous: dict, exclude: set[str], maintainers: set[str], get=github_get) -> dict:
+def build(numbers: dict[int, str], previous: dict, exclude: set[str], get=github_get) -> dict:
     """Builds the document; `get` is the API call, replaced by a recorded fixture in tests."""
     known: dict[int, dict] = {}
     for person in previous.get("contributors", []):
         for pr in person["prs"]:
             known[pr["number"]] = {"user": person, "pr": pr}
-    skipped = set(previous.get("notMergedPullRequests", []))
+    skipped = set(previous.get("skippedPullRequests", []))
 
     people: dict[str, dict] = {}
     for number in sorted(numbers):
@@ -91,7 +97,7 @@ def build(numbers: dict[int, str], previous: dict, exclude: set[str], maintainer
         if number in known:
             entry = known[number]
             user, pr = entry["user"], entry["pr"]
-            login, name, profile, avatar = user["login"], user["name"].strip(), user["profileUrl"], user["avatarUrl"]
+            login, profile, avatar = user["login"], user["profileUrl"], user["avatarUrl"]
         else:
             data = get(f"/repos/{REPO}/pulls/{number}")
             if data is None or not data.get("merged_at"):
@@ -99,14 +105,13 @@ def build(numbers: dict[int, str], previous: dict, exclude: set[str], maintainer
                     skipped.add(number)
                 continue
             author = data["user"]
-            if author.get("type") == "Bot" or author["login"].lower().endswith("[bot]"):
+            if (author.get("type") == "Bot" or author["login"].lower().endswith("[bot]")
+                    or data.get("author_association") in credits.INSIDERS):
                 skipped.add(number)
                 continue
             login = author["login"]
             if login.lower() in exclude:
                 continue
-            profile_data = get(f"/users/{login}") or {}
-            name = (profile_data.get("name") or "").strip()
             profile, avatar = author["html_url"], author["avatar_url"]
             pr = {
                 "number": number,
@@ -119,8 +124,7 @@ def build(numbers: dict[int, str], previous: dict, exclude: set[str], maintainer
             continue
         person = people.setdefault(
             login,
-            {"login": login, "name": name, "profileUrl": profile, "avatarUrl": avatar,
-             "maintainer": login.lower() in maintainers, "prs": []},
+            {"login": login, "profileUrl": profile, "avatarUrl": avatar, "prs": []},
         )
         person["prs"].append(pr)
 
@@ -129,7 +133,7 @@ def build(numbers: dict[int, str], previous: dict, exclude: set[str], maintainer
     )
     for person in contributors:
         person["prs"].sort(key=lambda pr: (pr["mergedAt"], pr["number"]), reverse=True)
-    return {"contributors": contributors, "notMergedPullRequests": sorted(skipped)}
+    return {"contributors": contributors, "skippedPullRequests": sorted(skipped)}
 
 
 def render(document: dict) -> str:
@@ -172,7 +176,7 @@ def main() -> int:
 
     previous = json.loads(OUTPUT.read_text(encoding="utf-8")) if OUTPUT.exists() else {}
     numbers = changelog_numbers(CHANGELOG.read_text(encoding="utf-8"))
-    document = build(numbers, previous, read_logins(EXCLUDE), read_logins(MAINTAINERS))
+    document = build(numbers, previous, read_logins(EXCLUDE))
     text = render(document)
     readme = README.read_text(encoding="utf-8")
     readme_new = update_readme(readme, document)

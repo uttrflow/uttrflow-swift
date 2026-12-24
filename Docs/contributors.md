@@ -8,18 +8,19 @@ opens the page.
 
 `Scripts/generate-contributors.py` takes every `#NNNN` in `CHANGELOG.md` and asks the public
 GitHub API (`GET /repos/uttrflow/uttrflow-swift/pulls/NNNN`) about it. It keeps merged pull
-requests and records, per person: `login`, `name`, `profileUrl`, `avatarUrl`, `maintainer`, and
+requests and records, per person: `login`, `profileUrl`, `avatarUrl` and
 their `prs` (`number`, `title`, `url`, `version`, `mergedAt`), newest first. People are ordered by
 their first merge.
 
 - **Issue numbers and unmerged pull requests** are skipped. Their numbers go in
-  `notMergedPullRequests` so a rerun does not ask again.
+  `skippedPullRequests` so a rerun does not ask again.
 - **Bots** (account type `Bot`, or a login ending in `[bot]`) are left out.
+- **Outside contributors only.** Pull requests from the repository's owner, members and
+  collaborators, as GitHub reports their association, are skipped. The rule is the one
+  `Scripts/contributor_credits.py` applies for the changelog credits.
 - **Opting out:** put a login on its own line in `Scripts/contributors_exclude.txt`. That person
   is never written to the file.
-- **Maintainers:** logins in `Scripts/contributors_maintainers.txt` get `"maintainer": true`; the
-  page lists them in their own group.
-- Only public profile fields are used. There are no emails, and no timestamps in the output, so
+- Only the login, profile URL and avatar URL are kept. There are no display names or emails, and no timestamps in the output, so
   running the script twice on the same changelog gives an identical file.
 
 ## The README block

@@ -37,7 +37,7 @@ class Recorder:
 class GenerateContributorsTest(unittest.TestCase):
     def build(self, previous=None, recorder=None):
         numbers = gen.changelog_numbers(CHANGELOG)
-        return gen.build(numbers, previous or {}, {"optedout"}, {"maintainer-example"}, recorder or Recorder())
+        return gen.build(numbers, previous or {}, {"optedout"}, recorder or Recorder())
 
     def test_numbers_carry_their_version(self):
         numbers = gen.changelog_numbers(CHANGELOG)
@@ -48,18 +48,20 @@ class GenerateContributorsTest(unittest.TestCase):
     def test_merged_authors_only(self):
         document = self.build()
         logins = [person["login"] for person in document["contributors"]]
-        self.assertEqual(logins, ["alice-example", "maintainer-example", "carol-example"])
-        self.assertEqual(document["notMergedPullRequests"], [102, 103, 106, 999])
+        self.assertEqual(logins, ["alice-example", "carol-example"])
+        self.assertEqual(document["skippedPullRequests"], [102, 103, 104, 106, 999])
 
-    def test_prs_newest_first_with_name_and_links(self):
+    def test_prs_newest_first_with_links(self):
         alice = self.build()["contributors"][0]
         self.assertEqual([pr["number"] for pr in alice["prs"]], [107, 101])
-        self.assertEqual(alice["name"], "Alice Example")
+        self.assertNotIn("name", alice)
         self.assertTrue(alice["profileUrl"].startswith("https://github.com/"))
 
-    def test_maintainers_are_marked(self):
-        flags = {p["login"]: p["maintainer"] for p in self.build()["contributors"]}
-        self.assertEqual(flags, {"alice-example": False, "maintainer-example": True, "carol-example": False})
+    def test_owner_and_members_are_not_credited(self):
+        document = self.build()
+        self.assertNotIn("maintainer-example", [p["login"] for p in document["contributors"]])
+        self.assertEqual(gen.credits.INSIDERS, {"OWNER", "MEMBER", "COLLABORATOR"})
+        self.assertNotIn("maintainer", json.dumps(document))
 
     def test_idempotent_and_cached(self):
         first = self.build()

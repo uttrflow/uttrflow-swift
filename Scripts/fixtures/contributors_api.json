@@ -9,7 +9,8 @@
     "title": "Fix one",
     "html_url": "https://github.com/uttrflow/uttrflow-swift/pull/101",
     "merged_at": "2026-11-01T10:00:00Z",
-    "state": "closed"
+    "state": "closed",
+    "author_association": "CONTRIBUTOR"
   },
   "/repos/uttrflow/uttrflow-swift/pulls/102": {
     "user": {
@@ -21,7 +22,8 @@
     "title": "Closed unmerged",
     "html_url": "https://github.com/uttrflow/uttrflow-swift/pull/102",
     "merged_at": null,
-    "state": "closed"
+    "state": "closed",
+    "author_association": "CONTRIBUTOR"
   },
   "/repos/uttrflow/uttrflow-swift/pulls/103": {
     "user": {
@@ -33,7 +35,8 @@
     "title": "Bump",
     "html_url": "https://github.com/uttrflow/uttrflow-swift/pull/103",
     "merged_at": "2026-11-02T10:00:00Z",
-    "state": "closed"
+    "state": "closed",
+    "author_association": "CONTRIBUTOR"
   },
   "/repos/uttrflow/uttrflow-swift/pulls/104": {
     "user": {
@@ -45,7 +48,8 @@
     "title": "Maintainer fix",
     "html_url": "https://github.com/uttrflow/uttrflow-swift/pull/104",
     "merged_at": "2026-11-03T10:00:00Z",
-    "state": "closed"
+    "state": "closed",
+    "author_association": "OWNER"
   },
   "/repos/uttrflow/uttrflow-swift/pulls/105": {
     "user": {
@@ -57,7 +61,8 @@
     "title": "Opted out",
     "html_url": "https://github.com/uttrflow/uttrflow-swift/pull/105",
     "merged_at": "2026-11-04T10:00:00Z",
-    "state": "closed"
+    "state": "closed",
+    "author_association": "CONTRIBUTOR"
   },
   "/repos/uttrflow/uttrflow-swift/pulls/106": {
     "user": {
@@ -69,7 +74,8 @@
     "title": "Never merged",
     "html_url": "https://github.com/uttrflow/uttrflow-swift/pull/106",
     "merged_at": null,
-    "state": "closed"
+    "state": "closed",
+    "author_association": "CONTRIBUTOR"
   },
   "/repos/uttrflow/uttrflow-swift/pulls/107": {
     "user": {
@@ -81,7 +87,8 @@
     "title": "Second fix",
     "html_url": "https://github.com/uttrflow/uttrflow-swift/pull/107",
     "merged_at": "2026-12-01T10:00:00Z",
-    "state": "closed"
+    "state": "closed",
+    "author_association": "CONTRIBUTOR"
   },
   "/repos/uttrflow/uttrflow-swift/pulls/108": {
     "user": {
@@ -93,15 +100,7 @@
     "title": "Late fix",
     "html_url": "https://github.com/uttrflow/uttrflow-swift/pull/108",
     "merged_at": "2026-12-02T10:00:00Z",
-    "state": "closed"
-  },
-  "/users/alice-example": {
-    "name": "Alice Example"
-  },
-  "/users/maintainer-example": {
-    "name": "Maint Example"
-  },
-  "/users/carol-example": {
-    "name": null
+    "state": "closed",
+    "author_association": "CONTRIBUTOR"
   }
 }
