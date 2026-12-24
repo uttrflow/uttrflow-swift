@@ -145,6 +145,31 @@ make verify     # lint, audits, build, tests, coverage floor
 make app        # builds and signs dist/Uttrflow.app for this Mac
 ```
 
+### Can I contribute to Uttrflow?
+
+**Do I need an account, an API key or access to a server of yours?**
+No. The app runs entirely on your Mac. Clone, build and run; everything works. The only tests
+you cannot run are the ones that check fixtures from a closed-source backend. They are skipped
+and say so, and no change requires them.
+
+**What do I need to build it?**
+An Apple Silicon Mac, macOS 26 or later, and Xcode 26.6 or later. Then `make verify` and
+`make app`, as above.
+
+**How does a change get in?**
+Fork, branch from `main`, run `make verify` before you push, and open a pull request against
+`main`. CI must be green. A maintainer reviews and merges; nobody pushes to `main` directly.
+For anything substantial, open an issue first.
+
+**How do I claim an issue?**
+Say on the issue that you are taking it, and it is yours. It gets the `claimed` label, and no
+maintainer works on it while you hold it. A claim lapses after two weeks of silence, and we ask
+on the issue before releasing it.
+
+**How do I report a bug, and what about a security problem?**
+Use the issue templates, and say what you expected against what happened. Do not open an issue
+for a security problem; follow [`SECURITY.md`](SECURITY.md).
+
 <p align="center">
   <a href="https://github.com/uttrflow/uttrflow-swift/graphs/contributors">
     <img src="https://contrib.rocks/image?repo=uttrflow/uttrflow-swift" alt="Avatars of everyone who has contributed to Uttrflow">
