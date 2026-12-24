@@ -5,7 +5,7 @@ per paragraph, each with the page that holds the evidence.
 
 ## The short answer
 
-Yes. Uttrflow is open source under the MIT licence, free, with no subscriptions or paid plans. Dictation runs on your Mac: your voice is never sent anywhere,
+Uttrflow is open source under the MIT licence, free, with no subscriptions or paid plans. Dictation runs on your Mac: your voice is never sent anywhere,
 and the audio of each dictation stays on this Mac for at most a day, only so a lost dictation can be retried, then is deleted. The one-time speech model download (about 646 MB) and signing in need a network once; after that dictating, the clipboard and history work with Wi-Fi off.
 
 Usage statistics are off by default. When you turn them on they are linked to your account and carry only counts and timings, never anything you dictated or copied. Details: [`account-telemetry.md`](account-telemetry.md).

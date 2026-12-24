@@ -101,6 +101,7 @@ brew install --cask uttrflow/tap/uttrflow
 Or download [`Uttrflow.dmg`](https://github.com/uttrflow/releases/releases/latest/download/Uttrflow.dmg)
 and drag it to Applications. Either way the app updates itself from then on.
 [uttrflow.com/download](https://uttrflow.com/download) names the current version and its size.
+On first launch macOS asks for Microphone and Accessibility access; dictation needs both.
 
 <details>
 <summary><b>macOS says Uttrflow "is damaged and can't be opened"</b></summary>
@@ -131,8 +132,9 @@ that dictating, the clipboard and history work with Wi-Fi off.
   [`Docs/clipboard-secrets.md`](Docs/clipboard-secrets.md).
 - **AI suggestions** read the text around the field you type in and hand it to a model on this
   Mac. What it learns from your typing is sealed, kept per app, and you can forget it.
-- **Usage statistics and crash reports are off by default**, and carry counts and timings,
-  never anything you dictated or copied.
+- **Usage statistics and crash reports are off by default.** Statistics are counts and timings,
+  linked to your account. Crash reports are the exception, stack and versions. Neither carries
+  anything you dictated or copied.
 
 Every claim, with the code and test behind it: [`Docs/privacy.md`](Docs/privacy.md).
 Open source under the MIT licence, free, with no subscriptions or paid plans.
