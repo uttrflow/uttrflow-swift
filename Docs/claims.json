@@ -28,7 +28,7 @@
       "text": "Your voice never leaves your Mac",
       "kind": "privacy",
       "evidence": {
-        "command": "make offline-audit"
+        "command": "make offline-proof"
       },
       "checked": "2026-10-04",
       "expires": "2027-04-04"

@@ -37,6 +37,10 @@ lint: ## Fail on any style or documentation violation.
 offline-audit: ## Prove the dictation path still cannot reach the network.
 	./Scripts/offline_audit.sh
 
+.PHONY: offline-proof
+offline-proof: ## Run a dictation under a sandbox that kills on any network call. Needs the speech model.
+	./Scripts/offline_proof.sh
+
 .PHONY: offline-audit-tokenizer-test
 offline-audit-tokenizer-test: ## Prove the offline audit fails, not notes, a missing tokenizerFolder pin. Needs no build.
 	./Scripts/offline_audit_tokenizer_test.sh

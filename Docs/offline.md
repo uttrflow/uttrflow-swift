@@ -18,6 +18,10 @@ onboarding window, the model downloads at install time, the updater
 ./Scripts/offline_audit.sh --require-binary  # fail rather than skip it (the default when CI is set)
 ```
 
+To see the dynamic half yourself, run `make offline-proof` (needs the speech model on disk): it
+kills a control `curl` under the profile below, then dictates a locally synthesised clip under
+the same profile and passes only when the pipeline exits 0.
+
 The sandboxed runs deny the network per process with `sandbox-exec`, which needs no system
 setting and affects nothing outside the process it launches.
 
