@@ -2,8 +2,9 @@
 """Writes Docs/contributors.json: everyone with a merged pull request named in CHANGELOG.md.
 
 The changelog holds PR and issue numbers but no names, so each `#NNNN` is looked up in the
-public GitHub REST API. A number that is an issue, or a pull request that was closed unmerged,
-is skipped and remembered so a rerun does not ask again. Bots and logins listed in
+public GitHub REST API. A number that is an issue is skipped and remembered so a rerun does not
+ask again. A pull request that is not merged is left out for now and asked about again next run,
+so one that is reopened and merged is picked up. Bots and logins listed in
 Scripts/contributors_exclude.txt are left out. Only outside contributors are credited: the
 filter is the one in Scripts/contributor_credits.py, so the repository's owner, members and
 collaborators are left out. Only public profile fields are kept: login, profile URL and avatar
@@ -53,6 +54,9 @@ def changelog_numbers(text: str) -> dict[int, str]:
     text = text[: LINK_DEFINITION.search(text).start()] if LINK_DEFINITION.search(text) else text
     found: dict[int, str] = {}
     headings = list(VERSION_HEADING.finditer(text))
+    first = headings[0].start() if headings else len(text)
+    for match in NUMBER.finditer(text[:first]):
+        found.setdefault(int(match.group(1)), "Unreleased")
     for index, heading in enumerate(headings):
         end = headings[index + 1].start() if index + 1 < len(headings) else len(text)
         for match in NUMBER.finditer(text[heading.end():end]):
@@ -96,13 +100,14 @@ def build(numbers: dict[int, str], previous: dict, exclude: set[str], get=github
             continue
         if number in known:
             entry = known[number]
-            user, pr = entry["user"], entry["pr"]
+            user, pr = entry["user"], dict(entry["pr"], version=numbers[number])
             login, profile, avatar = user["login"], user["profileUrl"], user["avatarUrl"]
         else:
             data = get(f"/repos/{REPO}/pulls/{number}")
-            if data is None or not data.get("merged_at"):
-                if data is None or data.get("state") == "closed":
-                    skipped.add(number)
+            if data is None:
+                skipped.add(number)
+                continue
+            if not data.get("merged_at"):
                 continue
             author = data["user"]
             if (author.get("type") == "Bot" or author["login"].lower().endswith("[bot]")

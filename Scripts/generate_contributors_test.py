@@ -45,11 +45,34 @@ class GenerateContributorsTest(unittest.TestCase):
         self.assertEqual(numbers[107], "26.1201.0")
         self.assertNotIn("example", str(numbers))
 
+    def test_references_before_first_heading_are_unreleased(self):
+        self.assertEqual(gen.changelog_numbers("Intro (#321).\n\n## [1.0] - x\n- Fix (#322).\n"),
+                         {321: "Unreleased", 322: "1.0"})
+        self.assertEqual(gen.changelog_numbers("No headings (#323)."), {323: "Unreleased"})
+
+    def test_cached_pr_takes_the_current_version(self):
+        first = self.build()
+        alice = next(p for p in first["contributors"] if p["login"] == "alice-example")
+        self.assertEqual(next(pr for pr in alice["prs"] if pr["number"] == 101)["version"], "Unreleased")
+        numbers = gen.changelog_numbers(CHANGELOG)
+        numbers[101] = "26.1202.0"
+        second = gen.build(numbers, first, {"optedout"}, Recorder())
+        alice = next(p for p in second["contributors"] if p["login"] == "alice-example")
+        self.assertEqual(next(pr for pr in alice["prs"] if pr["number"] == 101)["version"], "26.1202.0")
+
+    def test_unmerged_pull_request_is_asked_about_again(self):
+        recorder = Recorder()
+        first = self.build(recorder=recorder)
+        self.assertNotIn(106, first["skippedPullRequests"])
+        again = Recorder()
+        self.build(previous=first, recorder=again)
+        self.assertIn("/repos/uttrflow/uttrflow-swift/pulls/106", again.calls)
+
     def test_merged_authors_only(self):
         document = self.build()
         logins = [person["login"] for person in document["contributors"]]
         self.assertEqual(logins, ["alice-example", "carol-example"])
-        self.assertEqual(document["skippedPullRequests"], [102, 103, 104, 106, 999])
+        self.assertEqual(document["skippedPullRequests"], [103, 104, 999])
 
     def test_prs_newest_first_with_links(self):
         alice = self.build()["contributors"][0]
@@ -68,8 +91,10 @@ class GenerateContributorsTest(unittest.TestCase):
         recorder = Recorder()
         second = self.build(previous=json.loads(gen.render(first)), recorder=recorder)
         self.assertEqual(gen.render(first), gen.render(second))
-        # Only the opted-out PR is asked again: remembering it would write the login into the file.
-        self.assertEqual(recorder.calls, ["/repos/uttrflow/uttrflow-swift/pulls/105"])
+        # Asked again: the opted-out PR (remembering it would write the login into the file) and
+        # the two unmerged ones (they may be reopened and merged).
+        base = "/repos/uttrflow/uttrflow-swift/pulls/"
+        self.assertEqual(recorder.calls, [base + "102", base + "105", base + "106"])
 
     def people(self, count):
         return {"contributors": [
