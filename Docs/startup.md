@@ -188,7 +188,8 @@ and under Reduce Motion they step instead.
 The menu-bar item shows the Uttrflow mark, as a template image, while nothing is happening, and an
 SF Symbol for the state as soon as something is (`MenuBarIcon.mark` / `.symbol`). A state that
 needs attention is drawn tinted rather than as a template, because there the colour is the message
-(`MenuBarController.icon(for:)`).
+(`MenuBarController.icon(for:)`). The button's accessibility label says whether clipboard capture is on
+or off.
 
 ## From process start to the shortcut being heard
 
