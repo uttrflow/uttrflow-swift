@@ -22,6 +22,7 @@
   <a href="#install">Install</a> ·
   <a href="#find-your-way-around">Find your way around</a> ·
   <a href="#build-it-with-us">Contribute</a> ·
+  <a href="https://github.com/uttrflow/uttrflow-swift/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22">Good first issues</a> ·
   <a href="CONTRIBUTING.md">Fork to first pull request</a>
 </p>
 
