@@ -119,6 +119,8 @@ a reason that could have been said in a paragraph.
 
 ## Claiming an issue, and what claiming it guarantees you
 
+![Issue labels: good first issue, help wanted, claimed](Docs/media/issue-labels.svg)
+
 **Say on the issue that you are taking it, and it is yours.** One comment is enough — no
 form, and you do not need to wait for an answer before you start.
 
