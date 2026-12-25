@@ -154,6 +154,75 @@ the model download, dictating, the clipboard and history work with Wi-Fi off.
 Every claim, with the code and test behind it: [`Docs/privacy.md`](Docs/privacy.md).
 Open source under the MIT licence, free, with no subscriptions or paid plans.
 
+## FAQ
+
+<details>
+<summary><b>Why does macOS say "Uttrflow is damaged and can't be opened"?</b></summary>
+
+The build is not yet notarised by Apple, so macOS quarantines it and refuses the first launch.
+The app is not damaged. Run `xattr -dr com.apple.quarantine /Applications/Uttrflow.app`, then
+open it. See [Install](#install).
+
+</details>
+
+<details>
+<summary><b>Does my voice leave my Mac?</b></summary>
+
+No. Dictation runs on your Mac and your voice is never sent anywhere. See
+[`Docs/privacy.md`](Docs/privacy.md).
+
+</details>
+
+<details>
+<summary><b>Which Macs and macOS versions does it run on?</b></summary>
+
+Apple Silicon Macs on macOS 26 or later. See [Install](#install).
+
+</details>
+
+<details>
+<summary><b>Does it work offline?</b></summary>
+
+Yes, after setup. The one-time speech model download (about 646 MB) and signing in need a
+network once. After that, dictating, the clipboard and history work with Wi-Fi off. See
+[`Docs/offline.md`](Docs/offline.md).
+
+</details>
+
+<details>
+<summary><b>Does it keep recordings of what I said?</b></summary>
+
+The audio of each dictation stays on this Mac for at most a day, only so a lost dictation can
+be retried, then is deleted. See [`Docs/privacy.md`](Docs/privacy.md).
+
+</details>
+
+<details>
+<summary><b>What does it do with passwords I copy?</b></summary>
+
+It honours a password manager's concealed mark. Concealed text is not written to clipboard
+history or saved clips. You can also exclude an app from clipboard capture, or pause capture
+for an hour. See [`Docs/clipboard-secrets.md`](Docs/clipboard-secrets.md).
+
+</details>
+
+<details>
+<summary><b>What does it cost, and what permissions does it need?</b></summary>
+
+It is free and MIT licensed, with no subscriptions or paid plans. On first launch macOS asks
+for Microphone and Accessibility access; dictation needs both.
+
+</details>
+
+<details>
+<summary><b>Why do dictated lists show up as plain text, not a formatted list?</b></summary>
+
+Dictation inserts plain text, so list markers arrive as literal characters. Detecting rich-text
+destinations first is tracked in [issue #2397](https://github.com/uttrflow/uttrflow-swift/issues/2397),
+which is open.
+
+</details>
+
 ## Find your way around
 
 | I want to work on… | Start in | Read first |
