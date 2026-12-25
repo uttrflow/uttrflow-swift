@@ -14,14 +14,15 @@
 <p align="center">
   Or <a href="https://github.com/uttrflow/releases/releases/latest/download/Uttrflow.dmg">download the DMG</a>
   (Apple Silicon, macOS 26 or later; <a href="#install">first-launch steps</a>).
-  If it's useful, a ⭐ star helps others find it.
+  If it's useful, a <a href="https://github.com/uttrflow/uttrflow-swift">⭐ star</a> helps others find it.
 </p>
 
 <p align="center">
   <a href="https://uttrflow.com">uttrflow.com</a> ·
   <a href="#install">Install</a> ·
   <a href="#find-your-way-around">Find your way around</a> ·
-  <a href="#build-it-with-us">Contribute</a>
+  <a href="#build-it-with-us">Contribute</a> ·
+  <a href="CONTRIBUTING.md">Fork to first pull request</a>
 </p>
 
 <p align="center">
@@ -74,7 +75,7 @@ It needs an Apple silicon Mac (M1 or later) running macOS 26 or later. Install w
 
 **⇧⌘V** opens it · **↑↓** choose · **⌘1** All · **⌘2–⌘9** choose a collection · **⏎** paste · **⌘⏎** paste as plain text · **⌘Z** undo a delete · **esc** close
 
-- It knows code (with a language chip), links, colours, images and paths.
+- It tells code (with a language chip), links, colours, images and paths apart.
 - It re-indents or formats code, and shows you the diff first.
 - Secrets are masked. Clips can be pinned, aliased and filed into folders.
 
@@ -196,8 +197,7 @@ named in the [changelog](CHANGELOG.md) under the release that carries it.
 
 ## Licence
 
-MIT — see [`LICENSE`](LICENSE). The code is yours to fork, modify and ship, commercially
-included.
+MIT — see [`LICENSE`](LICENSE). You may fork, modify and ship it, commercially too.
 
 The name and the mark are not covered by it; [`TRADEMARK.md`](TRADEMARK.md) asks a fork to use its own name and icon.
 
