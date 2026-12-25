@@ -31,7 +31,7 @@ in Settings → Privacy, which shows "Dictation: 0 requests" (check 8 keeps the 
 | Suggestion model download | The first time you turn on AI suggestions | A request for the model files. A model already whole on disk is never fetched again. | `make offline-audit` check 5 |
 | Sign-in and your account | When you sign in or refresh your session | Your account details, to the account service | `make offline-audit` check 1: only `UttrflowAccount` and onboarding may name the network |
 | Update check | Every six hours if "Check for updates automatically" is on, or when you press Check Now | A request for the update feed. It reveals your IP address to the server. | `make offline-audit` check 6; [app-updates.md](app-updates.md) |
-| Usage statistics | Only if you turn on "Share usage statistics"; off by default | Counts and timings, never text: a report has no text field | `TelemetryPrivacyTests` in `Tests/UttrflowAccountTests/`; [account-telemetry.md](account-telemetry.md) |
+| Usage statistics | Only if you turn on "Share usage statistics"; off by default | Counts and timings, never text: a report has no text field. When you are signed in, the report is linked to your account, as Settings says | `TelemetryPrivacyTests` in `Tests/UttrflowAccountTests/`; [account-telemetry.md](account-telemetry.md) |
 | Crash reports | Only if you turn on "Send crash reports"; off by default | A scrubbed crash or hang report, never a transcript | `startsOnlyWhenOn` in `Tests/UttrflowDiagnosticsTests/CrashReporterTests.swift`; `make offline-audit` check 6b; [crash-reporting.md](crash-reporting.md) |
 
 ## What a passing check does not show
