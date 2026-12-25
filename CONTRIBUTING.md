@@ -141,6 +141,8 @@ The ones a first pull request most often misses:
 - **`make verify` is green**: it runs the coverage floor, the PII audit, the disclosure audit and
   the offline audit, among others.
 
+Reviewers: [Docs/agents/reviewing-first-prs.md](Docs/agents/reviewing-first-prs.md) is the checklist a first pull request is read against.
+
 ## Releases, and how quality is kept without a staging branch
 
 There is one long-lived branch: `main`. A release is a **tag**, not a branch.
