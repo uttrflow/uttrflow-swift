@@ -117,6 +117,31 @@ Small PRs get reviewed. Large ones get reviewed eventually. If you are planning 
 substantial, open an issue first so you do not build something that then gets declined for
 a reason that could have been said in a paragraph.
 
+## Contributor ladder
+
+Three steps. Each describes what you have done, not a rank you apply for.
+
+**First pull request.** One merged change of any kind: code, a test, a doc fix, a
+translation, an accessibility fix or a bug reproduction. Start with an issue labelled
+`good first issue`; each names the files and the steps. You get a review from a maintainer,
+and your name in the [changelog](CHANGELOG.md) under the release that carries your change and
+in the README's list of merged contributors.
+
+**Repeat contributor.** Three or more merged pull requests, or two plus a substantial one
+(a new pass, a new destination, a root-cause fix with a regression test). A claim on an
+issue holds for the length of the work (see "Claiming an issue" below), and a maintainer
+talks a design through with you on the issue before you write it.
+
+**Reviewer.** A contributor who also reads other people's pull requests. Leave review
+comments on open pull requests against the list in "What the code review is looking for".
+The review is a plain GitHub review; a maintainer still merges. Useful reviews are named in
+the changelog like any other contribution.
+
+**How you move up.** Nobody counts for you and there is no form: merged work moves you from
+the first step to the second, and reviewing moves you to the third. If you have reached a
+step and the changelog or README does not show it, say so on an issue; that is a bug in how
+this project is run.
+
 ## Claiming an issue, and what claiming it guarantees you
 
 **Say on the issue that you are taking it, and it is yours.** One comment is enough — no
