@@ -43,6 +43,8 @@
        alt="A chat composer in a backend channel holding a dictated message. Beside it, a card shows the raw speech with um and uh struck out, and the cleaned sentence that landed.">
 </p>
 
+<p align="center"><sub>Raw speech beside the cleaned sentence that lands in the chat box, with the um and uh removed.</sub></p>
+
 **Hold ⌃ ⌥** (Control and Option) in any app and talk. Let go, and the words land at your cursor.
 
 - Recognition runs on your Mac.
@@ -60,6 +62,8 @@
        alt="The clipboard panel open over a terminal, searching for pg. Kind filters sit above clips for SQL, a link, a masked secret with the alias pg-prod, a shell command, a colour and a file path.">
 </p>
 
+<p align="center"><sub>Search the clipboard from any app; secrets stay masked.</sub></p>
+
 **⇧⌘V** opens it · **↑↓** choose · **⌘1** All · **⌘2–⌘9** choose a collection · **⏎** paste · **⌘⏎** paste as plain text · **⌘Z** undo a delete · **esc** close
 
 - It knows code (with a language chip), links, colours, images and paths.
@@ -75,6 +79,8 @@
   <img src="Docs/media/readme-suggestions.png" width="820"
        alt="An SSH session in a terminal after a failed service check. Grey ghost text finishes a journalctl command, with a right-arrow key hint to accept it.">
 </p>
+
+<p align="center"><sub>Grey ghost text finishes the command; press the right arrow to accept it.</sub></p>
 
 Built for the places with no autocomplete, like a shell on a server or a SQL editor. Grey
 ghost text finishes the line you're on.
