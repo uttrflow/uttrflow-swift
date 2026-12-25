@@ -14,6 +14,9 @@
 <p align="center">
   Or <a href="https://github.com/uttrflow/releases/releases/latest/download/Uttrflow.dmg">download the DMG</a>
   (Apple Silicon, macOS 26 or later; <a href="#install">first-launch steps</a>).
+</p>
+
+<p align="center">
   If it's useful, a <a href="https://github.com/uttrflow/uttrflow-swift">⭐ star</a> helps others find it.
 </p>
 
@@ -27,12 +30,7 @@
 
 <p align="center">
 
-[![CI status](https://github.com/uttrflow/uttrflow-swift/actions/workflows/ci.yml/badge.svg)](https://github.com/uttrflow/uttrflow-swift/actions/workflows/ci.yml)
-[![CodeQL scan status](https://github.com/uttrflow/uttrflow-swift/actions/workflows/codeql.yml/badge.svg)](https://github.com/uttrflow/uttrflow-swift/actions/workflows/codeql.yml)
-[![OpenSSF Scorecard score](https://api.scorecard.dev/projects/github.com/uttrflow/uttrflow-swift/badge)](https://scorecard.dev/viewer/?uri=github.com/uttrflow/uttrflow-swift)
-[![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
-[![Download the latest Uttrflow DMG](https://img.shields.io/badge/download-latest-0b7f76.svg)](https://github.com/uttrflow/releases/releases/latest/download/Uttrflow.dmg)
-[![Uttrflow website](https://img.shields.io/badge/website-uttrflow.com-0b7f76.svg)](https://uttrflow.com)
+[![CI status](https://github.com/uttrflow/uttrflow-swift/actions/workflows/ci.yml/badge.svg)](https://github.com/uttrflow/uttrflow-swift/actions/workflows/ci.yml) [![CodeQL scan status](https://github.com/uttrflow/uttrflow-swift/actions/workflows/codeql.yml/badge.svg)](https://github.com/uttrflow/uttrflow-swift/actions/workflows/codeql.yml) [![OpenSSF Scorecard score](https://api.scorecard.dev/projects/github.com/uttrflow/uttrflow-swift/badge)](https://scorecard.dev/viewer/?uri=github.com/uttrflow/uttrflow-swift) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE) [![Download the latest Uttrflow DMG](https://img.shields.io/badge/download-latest-0b7f76.svg)](https://github.com/uttrflow/releases/releases/latest/download/Uttrflow.dmg) [![Uttrflow website](https://img.shields.io/badge/website-uttrflow.com-0b7f76.svg)](https://uttrflow.com)
 
 </p>
 
