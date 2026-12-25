@@ -90,14 +90,15 @@ The checked-in workflows declare these schedules in UTC:
 | `eval.yml` | `make eval` | 03:30 | every change; the scope check skips Swift work when no lane input changed |
 | `bench.yml` | `make bench` | 02:00 | none |
 | `oracle-sweep.yml` | the full clipboard oracle seed sweep | 04:00 | its declared reader, oracle-test and workflow paths |
+| `unanswered-prs.yml` | `Scripts/unanswered_prs.py`: the outside pull requests no maintainer has answered for 48 hours, in the job summary | 05:00 | none |
 
 `ci.yml`'s pull request, merge queue and main-push events run `make verify-static`, the checks of
 `verify` that need no Swift build, on a hosted Linux runner under the required name `make verify`.
 Its manual dispatch runs the whole of `make verify` and `make app-preflight` on the
 standard hosted `macos-26` runner, and the release workflow runs `make verify` again on the tag. A
 release is cut only from a `main` whose latest full run is green. The evaluation, benchmark and
-oracle workflows supply their own manual dispatches; the weekly and release checks above are manual
-commands.
+oracle workflows supply their own manual dispatches; so does `unanswered-prs.yml`, whose `hours`
+input sets the shortest wait to list. The weekly and release checks above are manual commands.
 
 ## Structured quality grid reports
 
