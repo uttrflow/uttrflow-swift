@@ -1097,3 +1097,47 @@ struct PieceJoinerDegenerateTests {
         #expect(joined(pieces, .plain) == expected)
     }
 }
+
+@Suite("PieceJoiner seam stops by pause")
+struct PieceJoinerSeamPauseTests {
+    /// A piece whose audio ends in `trailing` of quiet, so the seam after it is that long a pause.
+    private func timed(_ text: String, trailing: Duration = .zero) -> Piece {
+        Piece(
+            heard: Transcription(text: text, trailingSilence: trailing),
+            corrected: CorrectedTranscript(text: text, corrections: []),
+            cleaned: TransformationResult(text: text, producedBy: .rules))
+    }
+
+    private func joinedText(pause: Duration, pauses: PauseLength = .usual) -> String {
+        PieceJoiner.join(
+            [timed("the whole thing we created", trailing: pause), timed("utter flow")],
+            under: .standard(for: .document), pauseLength: pauses
+        ).cleaned.text
+    }
+
+    @Test("a seam whose pause is longer than the sentence pause ends the sentence")
+    func longPauseKeepsStop() {
+        #expect(joinedText(pause: .milliseconds(1_200)) == "the whole thing we created. utter flow")
+    }
+
+    @Test("a seam at exactly the sentence pause ends the sentence")
+    func boundaryKeepsStop() {
+        #expect(joinedText(pause: .milliseconds(800)) == "the whole thing we created. utter flow")
+    }
+
+    @Test("a seam cut at a pause shorter than the sentence pause runs on")
+    func shortPauseRunsOn() {
+        #expect(joinedText(pause: .milliseconds(400)) == "the whole thing we created utter flow")
+    }
+
+    @Test("the sentence pause is the speaker's setting")
+    func settingMovesTheLine() {
+        let text = joinedText(pause: .milliseconds(1_200), pauses: .long)
+        #expect(text == "the whole thing we created utter flow")
+    }
+
+    @Test("a seam with no timing keeps its stop")
+    func untimedKeepsStop() {
+        #expect(joinedText(pause: .zero) == "the whole thing we created. utter flow")
+    }
+}
