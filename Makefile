@@ -274,6 +274,15 @@ design-audit: ## Prove colours, typefaces and contrast follow Docs/agents/design
 	if [ -n "$$failed" ]; then printf '\ndesign-audit: FAILED:%s (see Docs/agents/design.md)\n' "$$failed" >&2; exit 1; fi; \
 	printf '\ndesign-audit: every design check passed\n'
 
+.PHONY: contributor-credit-audit
+contributor-credit-audit: ## Prove README.md and CHANGELOG.md thank the same contributors. Needs no build.
+	@python3 Scripts/contributor_credit_audit.py --self-test
+	@python3 Scripts/contributor_credit_audit.py
+
+.PHONY: credit-audit
+credit-audit: ## Before a release: prove every GitHub contributor is thanked in README.md. Needs gh.
+	@python3 Scripts/contributor_credit_audit.py --github
+
 .PHONY: docs-audit
 docs-audit: ## Prove the documentation still describes this tree, including that CLAUDE.md delegates to AGENTS.md. Needs no build.
 	@python3 Scripts/rule_file_duplicate_audit.py --self-test
