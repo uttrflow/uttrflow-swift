@@ -156,6 +156,13 @@ request.
 4. **A maintainer reviews and merges.** Nobody can push to `main` directly, including the
    maintainer.
 
+**What CI can see on a pull request from a fork.** Checks run on your branch's code with a
+read-only token and no repository secrets, so nothing signed, notarised or published can run
+from a fork. They are the same Linux and macOS checks as `make verify`; the signing, release and
+Sparkle-key steps run only on a tag, on the maintainers' side. The scorecard comment on a fork
+pull request may be missing because a fork's token cannot comment; the check itself still reports.
+Workflows never use `pull_request_target`, so a fork's code is never run with more access than yours.
+
 Small PRs get reviewed. Large ones get reviewed eventually. If you are planning something
 substantial, open an issue first so you do not build something that then gets declined for
 a reason that could have been said in a paragraph.
