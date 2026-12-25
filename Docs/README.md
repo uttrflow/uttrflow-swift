@@ -15,6 +15,10 @@ place to start; if you want to change it, [CONTRIBUTING](../CONTRIBUTING.md) and
 2. [Putting the words on screen, and the traps in doing it](insertion.md) — where macOS fights back.
 3. [Dictating with no network](offline.md) — the promise the architecture exists to keep.
 
+How the modules fit, from the targets in `Package.swift`:
+
+![Layered map of the Uttrflow modules. The app at the top wires every module. Features (Input, PredictCapture, UX, Speech, Pipeline, LocalModel) sit above the data and domain modules (Context, Predict, PredictStore, Settings, Clipboard, History, Account, Dictionary, AI). All depend on Core. Pipeline depends only on AI and Core, not on Speech or Audio.](media/module-map.svg)
+
 ## Names
 
 Two features go by more than one name. This is the map from what people read in the app to what
@@ -103,6 +107,7 @@ the code and these pages call it.
 | [ai-context-line.md](ai-context-line.md) | The context line, measured |
 | [ai-correction-thresholds.md](ai-correction-thresholds.md) | Word correction: the numbers and why they are what they are |
 | [app-dictionary.md](app-dictionary.md) | Personal dictionary: phonetics and learning |
+| [number-grammar.md](number-grammar.md) | Number reading scored by semiotic class, generated from the corpus |
 | [learning-simulator.md](learning-simulator.md) | Measuring whether learning helps, in simulation, before it ships |
 | [ordinary-words.md](ordinary-words.md) | What counts as an ordinary word: three definitions scored |
 | [app-dictionary-store.md](app-dictionary-store.md) | The personal dictionary store |
@@ -164,6 +169,7 @@ the code and these pages call it.
 | Page | What it covers |
 |---|---|
 | [offline.md](offline.md) | Dictating with no network |
+| [privacy.md](privacy.md) | Privacy: what stays on the Mac, and the few things that do not |
 | [network-transport.md](network-transport.md) | Where requests are counted and how failed requests remain visible |
 | [logging.md](logging.md) | What the unified log may carry |
 | [diagnostics-export.md](diagnostics-export.md) | What "Copy diagnostics" may carry |
@@ -219,11 +225,13 @@ the code and these pages call it.
 | [mutation-guard.md](mutation-guard.md) | Which meaning-guard checks a test would miss, by mutation |
 | [bakeoff-method.md](bakeoff-method.md) | How the bake-off measures, and why each row is there |
 | [bakeoff-results.md](bakeoff-results.md) | The last bake-off run per prompt version and macOS build (generated) |
+| [code-mixing-matrix.md](code-mixing-matrix.md) | Code-mixing coverage from the codeMix tags in the evaluation corpus (generated) |
 
 ## Building, testing and shipping
 
 | Page | What it covers |
 |---|---|
+| [architecture.md](architecture.md) | The modules, the engines and the two build paths |
 | [development-build.md](development-build.md) | The development build |
 | [soak.md](soak.md) | Watching the heap over hours |
 | [ui-tests.md](ui-tests.md) | Driving the real app |
