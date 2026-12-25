@@ -355,6 +355,14 @@ pasteboard-audit: ## Prove only the clipboard adapters touch NSPasteboard. Needs
 release-tag-test: ## Prove release tags come from main. Needs no build.
 	./Scripts/release_tag_ancestry_test.sh
 
+.PHONY: contributor-credits-test
+contributor-credits-test: ## Prove the contributor credits list keeps outside merged pull requests and drops owners, members and bots. Needs no build.
+	@python3 Scripts/contributor_credits_test.py
+
+.PHONY: unanswered-prs-test
+unanswered-prs-test: ## Prove the unanswered list keeps outside pull requests no maintainer has replied to. Needs no build.
+	@python3 Scripts/unanswered_prs_test.py
+
 .PHONY: release-notes-test
 release-notes-test: ## Prove release notes render and the leading-dash printf regression fails. Needs no build.
 	./Scripts/release_notes_test.sh
@@ -432,7 +440,7 @@ disclosure-history: ## Scan every commit on every ref. Run before a repo goes pu
 # nightly and files an issue when it fails.
 # The checks of `verify` that need no Swift build, so they run on a Linux runner. Pull requests run
 # only these; the whole of `verify` runs nightly, on manual dispatch and on the release tag.
-VERIFY_STATIC := verify-assets accessibility-controls audio-audit closed-list-audit comment-audit context-reach-audit corpus-edit-audit data-manifest dependency-pin-test design-audit disclosure-audit docs-audit duplicate-table-audit e2e-predict-cleanup-test exclusion-audit flake-audit formatting-gap-ratchet-test hits-test hook-test issue-template-audit issue-template-test layering-audit log-audit match-audit mutation-probe-test pasteboard-audit pii-audit pre-push-lock-test provider-mark-test public-api-audit python-imports-audit range-test ratchet-test release-notes-test release-quality-test release-tag-test root-audit snapshot-fixture-audit store-permissions string-audit test-name-audit type-name-audit uitest-result-path word-split-audit eval-scope-test predict-scorecard-test quality-grid-scorecard-test dependabot-labels-test entitlement-gate-test update-feed-test
+VERIFY_STATIC := verify-assets contributor-credits-test unanswered-prs-test accessibility-controls audio-audit closed-list-audit comment-audit context-reach-audit corpus-edit-audit data-manifest dependency-pin-test design-audit disclosure-audit docs-audit duplicate-table-audit e2e-predict-cleanup-test exclusion-audit flake-audit formatting-gap-ratchet-test hits-test hook-test issue-template-audit issue-template-test layering-audit log-audit match-audit mutation-probe-test pasteboard-audit pii-audit pre-push-lock-test provider-mark-test public-api-audit python-imports-audit range-test ratchet-test release-notes-test release-quality-test release-tag-test root-audit snapshot-fixture-audit store-permissions string-audit test-name-audit type-name-audit uitest-result-path word-split-audit eval-scope-test predict-scorecard-test quality-grid-scorecard-test dependabot-labels-test entitlement-gate-test update-feed-test
 .PHONY: verify-static
 verify-static: ## The checks of verify that need no Swift build: what a pull request runs. Needs Python only.
 	@VERIFY_INNER=1 $(MAKE) --no-print-directory -j$(VERIFY_JOBS) $(VERIFY_STATIC)
@@ -447,7 +455,7 @@ bench: ## Run the scale and timing checks: the energy budget, the scaling suites
 	@VERIFY_INNER=1 $(MAKE) --no-print-directory -j$(VERIFY_JOBS) bench
 else
 unexport VERIFY_INNER
-verify: formatting-gap-ratchet-test eval-scope-test quality-grid-scorecard-test predict-scorecard-test pii-audit snapshot-fixture-audit data-manifest verify-assets audio-audit root-audit disclosure-audit issue-template-audit test-name-audit docs-audit design-audit comment-audit corpus-edit-audit match-audit closed-list-audit duplicate-table-audit word-split-audit accessibility-controls layering-audit public-api-audit string-audit type-name-audit python-imports-audit ratchet-test mutation-probe-test range-test hits-test hook-test pre-push-test pre-push-lock-test update-feed-test entitlement-gate-test issue-template-test dependabot-labels-test dependency-pin-test flake-audit uitest-arguments eval-arguments bench-test uitest-result-path developer-dir-test log-audit store-permissions pasteboard-audit context-reach-audit bundle-requirement-test bundle-test release-tag-test release-notes-test release-quality-test provider-mark-test release-order-test notarise-dmg-test e2e-predict-cleanup-test publish-resume-test publish-cleanup-test offline-audit-tokenizer-test exclusion-audit size-budget lint build coverage offline-audit
+verify: contributor-credits-test unanswered-prs-test formatting-gap-ratchet-test eval-scope-test quality-grid-scorecard-test predict-scorecard-test pii-audit snapshot-fixture-audit data-manifest verify-assets audio-audit root-audit disclosure-audit issue-template-audit test-name-audit docs-audit design-audit comment-audit corpus-edit-audit match-audit closed-list-audit duplicate-table-audit word-split-audit accessibility-controls layering-audit public-api-audit string-audit type-name-audit python-imports-audit ratchet-test mutation-probe-test range-test hits-test hook-test pre-push-test pre-push-lock-test update-feed-test entitlement-gate-test issue-template-test dependabot-labels-test dependency-pin-test flake-audit uitest-arguments eval-arguments bench-test uitest-result-path developer-dir-test log-audit store-permissions pasteboard-audit context-reach-audit bundle-requirement-test bundle-test release-tag-test release-notes-test release-quality-test provider-mark-test release-order-test notarise-dmg-test e2e-predict-cleanup-test publish-resume-test publish-cleanup-test offline-audit-tokenizer-test exclusion-audit size-budget lint build coverage offline-audit
 eval: seam-audit eval-tests rules-scorecard quality-grid-scorecard
 bench: perf-budget offline-test soak-test bench-tests
 
@@ -506,6 +514,10 @@ quality-grid-scorecard: eval-tests ## Compare all six quality grids with the rec
 .PHONY: rules-scorecard-update
 rules-scorecard-update: ## Record the rules scorecard as Scripts/rules_scorecard.json, after `make rules-scorecard`.
 	@python3 Scripts/rules_scorecard.py --update --measured $(SCORECARD)
+
+.PHONY: bootstrap
+bootstrap: ## First run on a fresh clone: check the machine, install hooks, build once.
+	@Scripts/bootstrap.sh
 
 # Hooks are not cloned — .git/hooks is local to a checkout — so this points git at a
 # directory that is. One command per clone, and the gate cannot be forgotten after that.
