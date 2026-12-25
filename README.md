@@ -109,6 +109,9 @@ and drag it to Applications. Either way the app updates itself from then on.
 [uttrflow.com/download](https://uttrflow.com/download) names the current version and its size.
 On first launch macOS asks for Microphone and Accessibility access; dictation needs both.
 
+To check the DMG, run `shasum -a 256 Uttrflow.dmg` and compare the result with the SHA-256 digest
+on the [release page](https://github.com/uttrflow/releases/releases/latest). Homebrew checks it for you.
+
 <details>
 <summary><b>macOS says Uttrflow "is damaged and can't be opened"</b></summary>
 
