@@ -45,7 +45,7 @@ extension PassID {
     /// Spaces around the marks the other passes put in.
     public static let spacing: PassID = "spacing"
     /// The comma a pause after a clause head such as "sorry" put there.
-    public static let pauseComma: PassID = "pauseComma"
+    package static let pauseComma: PassID = "pauseComma"
     public static let spelledInitialism: PassID = "spelledInitialism"
     /// An acronym said as one word, written in its known casing.
     public static let acronymCasing: PassID = "acronymCasing"

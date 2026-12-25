@@ -1,17 +1,17 @@
-public import UttrflowCore
+import UttrflowCore
 
 /// Sets off a clause head such as "sorry" with a comma where the speaker paused after it; a pause never writes a full stop. See `Docs/cleanup.md`.
-public struct PauseCommaPass: PieceCleaningPass {
-    public static let id: PassID = .pauseComma
-    public static let laws: Set<PassLaw> = Set(PassLaw.allCases)
-    public static let orderIndependentWith: Set<PassID> = [.spelledInitialism]
+struct PauseCommaPass: PieceCleaningPass {
+    static let id: PassID = .pauseComma
+    static let laws: Set<PassLaw> = Set(PassLaw.allCases)
+    static let orderIndependentWith: Set<PassID> = [.spelledInitialism]
 
     /// Where the text goes; only prose takes a comma from a pause.
-    public let destination: Destination
+    let destination: Destination
 
-    public init(destination: Destination = .plain) { self.destination = destination }
+    init(destination: Destination = .plain) { self.destination = destination }
 
-    public func apply(_ draft: Draft) -> Draft {
+    func apply(_ draft: Draft) -> Draft {
         guard Self.prose.contains(destination) else { return draft }
         var draft = draft
         let live = draft.presentIndices

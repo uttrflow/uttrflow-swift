@@ -99,7 +99,6 @@ extension PieceJoiner {
             || unitRunsAcross(head, into: tail, under: formatter, going: situation)
             || groupRunsAcross(head, into: tail)
         // A place that ends no sentence with a stop, such as a terminal, takes none from a cut either.
-        // A place that ends no sentence with a stop, such as a terminal, takes none from a cut either.
         let ended =
             runsOn || formatter.terminalStop == .never
             ? before.hearing(before.heard.replacingLastWord(withoutSentenceStop)) : before
