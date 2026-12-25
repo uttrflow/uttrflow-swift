@@ -169,6 +169,7 @@ the code and these pages call it.
 | Page | What it covers |
 |---|---|
 | [offline.md](offline.md) | Dictating with no network |
+| [third-party-notices.md](third-party-notices.md) | Licence of each dependency, and the bundled data notices |
 | [privacy.md](privacy.md) | Privacy: what stays on the Mac, and the few things that do not |
 | [network-transport.md](network-transport.md) | Where requests are counted and how failed requests remain visible |
 | [logging.md](logging.md) | What the unified log may carry |
