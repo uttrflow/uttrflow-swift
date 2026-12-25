@@ -1,0 +1,16 @@
+{
+  "dictations": [
+    {"text": "Let's move the design review to Thursday afternoon.", "minutesAgo": 4, "application": "Notes", "bundleIdentifier": "com.apple.Notes"},
+    {"text": "Thanks for sending the draft. I will read it tonight and reply by tomorrow.", "minutesAgo": 35, "application": "Mail", "bundleIdentifier": "com.apple.mail"},
+    {"text": "Remember to book the venue for the team lunch.", "minutesAgo": 190, "application": "Notes", "bundleIdentifier": "com.apple.Notes"}
+  ],
+  "clips": [
+    {"text": "https://example.com/docs/getting-started", "kind": "link", "minutesAgo": 8, "source": "Safari"},
+    {"text": "Meeting notes: agree on the launch checklist before Friday.", "kind": "text", "minutesAgo": 60, "source": "Notes", "isPinned": true},
+    {"text": "let greeting = \"Hello, world\"", "kind": "code", "minutesAgo": 240, "source": "Xcode"}
+  ],
+  "snippets": [
+    {"trigger": "my address", "expansion": "12 Example Street, Sampletown"},
+    {"trigger": "thanks signoff", "expansion": "Thanks, and talk soon."}
+  ]
+}

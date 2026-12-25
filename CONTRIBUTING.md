@@ -4,37 +4,102 @@ Thank you for looking. This is a small project, so the process is deliberately
 short.
 
 Try it first: [download Uttrflow](https://github.com/uttrflow/releases/releases/latest/download/Uttrflow.dmg).
-If it's useful, a star helps others find it.
 
 ## You do not need anything of ours to work on this
 
-**No account, no API key, no access to any server of ours.** The app runs entirely on your
-Mac: dictation is on-device, and the clipboard, history, dictionary and snippets are in
-Application Support and are never sent anywhere.
-
-The one screen that would need a network — sign-in — offers **"continue on this Mac"**
-beside the providers, which uses the name macOS already knows you by and needs nothing.
-That is not a degraded mode built for contributors; it is a real product path for people
-on a captive portal or a locked-down Mac, and it is on the same page as the providers
-rather than appearing only after something fails.
+**No account, no API key, no access to any server of ours.** The only screen that needs a network is sign-in, and it offers **"continue on this Mac"** beside the providers.
 
 So: clone, build, run. Everything works.
 
+## Quickstart: a first pull request in about 10 minutes
+
+You need an Apple Silicon Mac, macOS 26 or later, and Xcode 26.6 or later installed.
+Installing Xcode is the one step this page cannot shorten.
+
 ```bash
-git clone https://github.com/uttrflow/uttrflow-swift.git
+git clone https://github.com/<you>/uttrflow-swift.git   # your fork
 cd uttrflow-swift
-make verify        # lint, PII audit, build, tests, coverage floor, offline audit
+make bootstrap                                          # checks your Mac, installs hooks, builds once
+export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
+swift test --filter ClipboardPauseTests                 # one test case, to see the loop work
+```
+
+Then change something small, add or adjust a test next to it, and run that test case again.
+On a clean clone, `make bootstrap` took 2 min 26 s and the first `swift test --filter`
+3 min 11 s on an Apple Silicon Mac (measured 2026-12-23).
+
+Before you push, run the full gate once:
+
+```bash
+make verify        # audits, lint, build, tests, coverage floor, offline audit
+```
+
+`make verify` is the pull request gate, not the first step: it runs far more than a first
+change needs and takes longer. Open the pull request when it is green.
+
+To try the app itself:
+
+```bash
 make app           # builds and ad-hoc signs dist/Uttrflow.app
 open dist/Uttrflow.app
 ```
-
-Requirements: an Apple Silicon Mac, macOS 26 or later, and Xcode 26.6 or later.
-`export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer` before any Swift command.
 
 The test suites that check this app against fixtures emitted by the backend service, which
 is not open source, are skipped for you and say so when they are. They are the only part of
 the suite you cannot run, they are not required for any change, and their
 absence is reported rather than silently passing.
+
+### From your first change to an open pull request
+
+The quickstart gets you building. These steps take one small change the rest of the way.
+
+1. **Claim an issue.** Pick one from the
+   [good first issues](https://github.com/uttrflow/uttrflow-swift/labels/good%20first%20issue)
+   and comment that you are taking it. See [Claiming an issue](#claiming-an-issue-and-what-claiming-it-guarantees-you).
+2. **Fork first, then clone your fork.** `gh repo fork uttrflow/uttrflow-swift --clone` clones
+   your fork as `origin` and adds the project as `upstream`. Run `make bootstrap` in it, as above.
+3. **Branch from the latest `main`.**
+
+   ```bash
+   git fetch upstream
+   git switch -c fix-short-name upstream/main
+   ```
+
+4. **Change only what the issue names**, with a test next to it. Check the rule file for your
+   kind of change in [`AGENTS.md`](AGENTS.md).
+5. **Run the check for your change.** Docs only: `make docs-audit` and `make disclosure-audit`.
+   Anything else: `make verify`.
+6. **Commit.** The subject is imperative, 72 characters or fewer, with no `fix:` or `feat:`
+   prefix and no trailing period. The body is 2 to 4 lines on why. Do not add a `Co-Authored-By:`
+   line; the commit-msg hook refuses it.
+
+   ```bash
+   git add path/to/changed-file
+   git commit
+   ```
+
+7. **Push and open the pull request against `main`.**
+
+   ```bash
+   git push -u origin fix-short-name
+   gh pr create --base main --web
+   ```
+
+   In the template, fill "How you tested it" with the commands you ran and what they printed,
+   and paste your `make verify` result. Name any check you did not run.
+8. **Wait for CI, then review.** CI must be green. If a check fails, fix it in a new commit.
+   After review starts, do not rebase or force-push; run `git merge upstream/main` to bring in
+   new changes. A maintainer reviews and merges.
+
+Stuck? Comment on the issue or the PR with the command and what it printed.
+
+## Where is the code
+
+![Map of the Uttrflow Swift modules under Sources/, in three lanes. Dictation: Audio, Speech, AI, Pipeline, Dictionary, Context, Input. Clipboard: Clipboard, History. AI suggestions: Predict, PredictStore, PredictCapture, LocalModel. Shared by every lane: Core, Settings, Permissions, Account, Diagnostics, UX. Sources/Uttrflow is the app target that wires them together.](Docs/media/where-is-the-code.svg)
+
+Pick the lane for what you are changing, then read that module's page in
+[`Docs/README.md`](Docs/README.md). Tests mirror `Sources/`: `UttrflowPipeline` is tested in
+`Tests/UttrflowPipelineTests`.
 
 ## If the build or tests misbehave
 
@@ -78,7 +143,8 @@ request.
    says which command, how long it takes and what it needs. A new cleaning or a new kind of
    place follows [`Docs/adding-a-pass.md`](Docs/adding-a-pass.md) or
    [`Docs/adding-a-destination.md`](Docs/adding-a-destination.md).
-3. **Open a pull request against `main`.** CI runs on it. It must be green.
+3. **Open a pull request against `main`.** The [pull request template](.github/PULL_REQUEST_TEMPLATE.md)
+   asks for what changed, how you tested it and your `make verify` result. CI runs on it. It must be green.
 4. **A maintainer reviews and merges.** Nobody can push to `main` directly, including the
    maintainer.
 
@@ -87,6 +153,8 @@ substantial, open an issue first so you do not build something that then gets de
 a reason that could have been said in a paragraph.
 
 ## Claiming an issue, and what claiming it guarantees you
+
+![Issue labels: good first issue, help wanted, claimed](Docs/media/issue-labels.svg)
 
 **Say on the issue that you are taking it, and it is yours.** One comment is enough — no
 form, and you do not need to wait for an answer before you start.

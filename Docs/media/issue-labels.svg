@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="204" viewBox="0 0 640 204" role="img" aria-labelledby="t d">
+  <title id="t">Issue labels</title>
+  <desc id="d">good first issue: small, scoped, with the files and steps. help wanted: larger work for experienced Swift developers. claimed: someone has asked for it, so maintainers leave it alone.</desc>
+  <style>
+    .bg { fill: #FFFFFF; stroke: #D1D9E0; }
+    .h { fill: #1F2328; }
+    .m { fill: #59636E; }
+    .rule { stroke: #D1D9E0; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #0D1117; stroke: #3D444D; }
+      .h { fill: #F0F6FC; }
+      .m { fill: #9198A1; }
+      .rule { stroke: #3D444D; }
+    }
+    text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+  </style>
+  <rect class="bg" x=".5" y=".5" width="639" height="203" rx="8"/>
+  <text class="h" x="24" y="38" font-size="15" font-weight="600">Issue labels</text>
+  <line class="rule" x1="24" y1="52" x2="616" y2="52"/>
+
+  <rect x="24" y="68" width="136" height="24" rx="12" fill="#7057FF"/>
+  <text x="92" y="84.5" font-size="12" font-weight="600" fill="#FFFFFF" text-anchor="middle">good first issue</text>
+  <text class="h" x="184" y="80" font-size="13" font-weight="600">Start here</text>
+  <text class="m" x="184" y="97" font-size="12.5">Small and scoped, with the files and steps. About 30 minutes.</text>
+
+  <rect x="24" y="112" width="136" height="24" rx="12" fill="#008672"/>
+  <text x="92" y="128.5" font-size="12" font-weight="600" fill="#FFFFFF" text-anchor="middle">help wanted</text>
+  <text class="h" x="184" y="124" font-size="13" font-weight="600">Bigger work</text>
+  <text class="m" x="184" y="141" font-size="12.5">For experienced Swift developers. Open an issue first.</text>
+
+  <rect x="24" y="156" width="136" height="24" rx="12" fill="#0E8A16"/>
+  <text x="92" y="172.5" font-size="12" font-weight="600" fill="#FFFFFF" text-anchor="middle">claimed</text>
+  <text class="h" x="184" y="168" font-size="13" font-weight="600">Taken</text>
+  <text class="m" x="184" y="185" font-size="12.5">Someone has asked for it. Maintainers leave it alone.</text>
+</svg>
