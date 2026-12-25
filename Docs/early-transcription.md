@@ -162,7 +162,20 @@ identical across all three. Reproduce with
 
 The whole cost now follows the key, so the wait grows with the recording.
 
-<!-- WAIT -->
+Measured with `uttrflow-dev bench` from key-up to the words, rules only, one run each of synthesised
+speech with thinking pauses, in a virtual machine whose recogniser takes about 5 s for a window:
+
+| speech | windows | wait, working ahead while held | wait, whole recording after release |
+|---|---|---|---|
+| 8.5 s | 1 | 5.5 s | 4.6 s |
+| 57 s | 3 | 3.5 s | 16.9 s |
+| 277 s | 12 | 6.5 s | 74.7 s |
+| 801 s | 37 | 6.8 s | 247.5 s |
+
+The virtual machine is slower than any Mac the app runs on, so only the shape carries over: the wait is
+the recogniser's time for every window. The words are as accurate either way, 2.57% word errors working
+ahead and 2.43% after release over the same 2,680 words.
+
 For the shape of it on a real Mac, each stage timed alone on an M5 Pro with the shipping turbo model
 loaded, Apple's on-device model tidying, synthesised speech cut to exact lengths, median of two runs:
 
