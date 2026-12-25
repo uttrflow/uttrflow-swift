@@ -148,6 +148,27 @@ The ones a first pull request most often misses:
 - **`make verify` is green**: it runs the coverage floor, the PII audit, the disclosure audit and
   the offline audit, among others.
 
+### What makes a pull request mergeable
+
+Reviewers read the whole diff and check these eight things. Each is a yes or no.
+
+1. **It closes one issue, and the PR body names it.** The diff does what that issue asks and
+   nothing beside it; anything else you notice becomes its own issue.
+2. **The change is in the file the issue names.** A docs-index row goes in the table in
+   `Docs/README.md`, not at the end of the root `README.md`.
+3. **Every link resolves from the file it is in.** A link written as `formatting-matrix.md`
+   works from `Docs/` and breaks from the repository root.
+4. **Every sentence you add matches the page or code it describes.** Open the target and
+   compare; a description that says "in English and Hindi" fails if the page never mentions Hindi.
+5. **A removal is backed by a repository-wide search.** Say in the PR that you searched for the
+   name and found no other reference.
+6. **A change in behaviour comes with a test that fails before it and passes after.** A change
+   to docs or comments only needs none.
+7. **`make verify` is green on the PR's checks.** A fork PR waits for a maintainer to start CI.
+   A red check that never ran on a runner is not your change; say so and a maintainer reruns it.
+8. **The branch is up to date with `main` and has no conflicts.** Bring `main` in with a merge,
+   not a rebase, after review has started.
+
 ## Releases, and how quality is kept without a staging branch
 
 There is one long-lived branch: `main`. A release is a **tag**, not a branch.
