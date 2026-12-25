@@ -23,16 +23,17 @@ permissions:
   contents: read
 
 jobs:
-  eval:
-    name: make eval
-    # The standard hosted runner `ci.yml` uses; the package targets macOS 26 APIs.
-    runs-on: macos-26
-    timeout-minutes: 45
+  # Decides on a Linux runner whether the lane has anything to read, so a change to docs never
+  # waits for a macOS runner.
+  scope:
+    name: eval scope
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
     permissions:
       contents: read
-      # Only to post the scorecard on the pull request.
-      pull-requests: write
-
+    outputs:
+      run: ${{ steps.scope.outputs.run }}
+      base: ${{ steps.scope.outputs.base }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -62,12 +63,29 @@ jobs:
             echo "Nothing the corpus lane reads changed; it passes without running." >> "$GITHUB_STEP_SUMMARY"
           fi
 
+  corpus:
+    name: make eval (macOS)
+    needs: scope
+    if: needs.scope.outputs.run == 'true'
+    # The standard hosted runner `ci.yml` uses; the package targets macOS 26 APIs.
+    runs-on: macos-26
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      # Only to post the scorecard on the pull request.
+      pull-requests: write
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+          # The base commit's recorded scorecard is read with `git show`.
+          fetch-depth: 0
+
       - name: Select Xcode
-        if: steps.scope.outputs.run == 'true'
         run: sudo xcode-select -s /Applications/Xcode.app
 
       - name: Cache SwiftPM
-        if: steps.scope.outputs.run == 'true'
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
         with:
           path: .build
@@ -75,17 +93,16 @@ jobs:
           restore-keys: spm-${{ runner.os }}-
 
       - name: Eval
-        if: steps.scope.outputs.run == 'true'
-        run: make --keep-going eval EVAL_BASE=${{ steps.scope.outputs.base }}
+        run: make --keep-going eval EVAL_BASE=${{ needs.scope.outputs.base }}
 
       - name: Show the scorecard
-        if: ${{ !cancelled() && steps.scope.outputs.run == 'true' }}
+        if: ${{ !cancelled() }}
         run: |
           if [[ -f .build/rules-scorecard.md ]]; then cat .build/rules-scorecard.md >> "$GITHUB_STEP_SUMMARY"; fi
 
       # A fork's token cannot comment, so this never fails the check.
       - name: Post the scorecard on the pull request
-        if: ${{ !cancelled() && github.event_name == 'pull_request' && steps.scope.outputs.run == 'true' }}
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
@@ -94,3 +111,20 @@ jobs:
           [[ -f .build/rules-scorecard.md ]] || exit 0
           gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --edit-last --body-file .build/rules-scorecard.md \
             || gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body-file .build/rules-scorecard.md
+
+  # The required check. It reports on every run, in seconds when the macOS job is skipped.
+  eval:
+    name: make eval
+    needs: [scope, corpus]
+    if: ${{ always() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Require the corpus lane to pass or be skipped
+        env:
+          SCOPE: ${{ needs.scope.result }}
+          CORPUS: ${{ needs.corpus.result }}
+        run: |
+          echo "scope=$SCOPE corpus=$CORPUS"
+          [[ "$SCOPE" == "success" ]] && [[ "$CORPUS" == "success" || "$CORPUS" == "skipped" ]]

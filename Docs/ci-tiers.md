@@ -49,9 +49,9 @@ unless the branch adds the case to `Scripts/scorecard_accepted.txt`, or when a c
 falls by more than one point; an improvement or a new case never fails it. A branch that changes
 the scores records them with `make rules-scorecard rules-scorecard-update`. The lane also runs the
 corpus suites (`UttrflowEvalTests`, and the corpus-wide sweeps in `EVAL_SUITES`: word survival through the pipeline, the loanword probe table, the homophone policy table and the simulated learning weeks) and `seam-audit`, posts the scorecard on the pull request, and
-runs every night on `main`. It always starts, because a required check that never reports blocks
-the merge, and succeeds in seconds when the change touches nothing under the sources, tests and
-scripts it reads.
+runs every night on `main`. The scope is decided on a Linux runner, and the macOS job starts only when the change touches the
+sources, tests and scripts the lane reads. The required `make eval` check is a Linux gate that
+always reports, so a docs change never waits for a macOS runner.
 
 `quality-grid-scorecard` compares the onset, signal-condition, number round-trip, inflection,
 lexicon and clipboard-prefilter reports with `Scripts/quality_grid_baseline.json` at the base
