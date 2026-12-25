@@ -132,8 +132,6 @@ public struct PanelPresentation: Sendable, Equatable {
         return row
     }
 
-    var selectedRowID: UUID? { selectedRow?.id }
-
     public static func == (lhs: Self, rhs: Self) -> Bool {
         let sameSmallFields =
             lhs.selectedIndex == rhs.selectedIndex

@@ -122,48 +122,26 @@
       "expires": "2027-04-04"
     },
     {
-      "id": "stores-never-sent",
+      "id": "readme-voice-never-sent",
       "file": "README.md",
-      "text": "Support and are never sent anywhere",
+      "text": "your voice is never sent anywhere",
       "kind": "privacy",
       "evidence": {
-        "doc": "Docs/offline.md"
+        "command": "make offline-audit"
       },
-      "checked": "2026-10-04",
-      "expires": "2027-04-04"
+      "checked": "2026-12-24",
+      "expires": "2027-06-24"
     },
     {
-      "id": "predict-never-uploaded",
+      "id": "readme-audio-kept-a-day",
       "file": "README.md",
-      "text": "never uploaded. Nothing is written",
+      "text": "stays on this Mac for at most a day",
       "kind": "privacy",
       "evidence": {
-        "doc": "Docs/predict.md"
+        "test": "audioStaysOnThisMacAndGoes"
       },
-      "checked": "2026-10-04",
-      "expires": "2027-04-04"
-    },
-    {
-      "id": "crash-source-builds-silent",
-      "file": "README.md",
-      "text": "key and never send anything",
-      "kind": "privacy",
-      "evidence": {
-        "doc": "Docs/crash-reporting.md"
-      },
-      "checked": "2026-10-04",
-      "expires": "2027-04-04"
-    },
-    {
-      "id": "coverage-floor",
-      "file": "README.md",
-      "text": "95% line coverage per module",
-      "kind": "availability",
-      "evidence": {
-        "command": "make coverage"
-      },
-      "checked": "2026-10-04",
-      "expires": "2027-04-04"
+      "checked": "2026-12-24",
+      "expires": "2027-06-24"
     }
   ]
 }

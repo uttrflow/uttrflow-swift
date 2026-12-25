@@ -1,0 +1,34 @@
+name: Unanswered pull requests
+
+on:
+  schedule:
+    - cron: "0 5 * * *"
+  workflow_dispatch:
+    inputs:
+      hours:
+        description: Shortest wait to list, in hours; empty uses the script's default
+
+concurrency:
+  group: unanswered-prs
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  list:
+    name: List unanswered pull requests
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Write the job summary
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HOURS: ${{ inputs.hours }}
+        run: |
+          set -euo pipefail
+          python3 Scripts/unanswered_prs.py --repo "$GITHUB_REPOSITORY" ${HOURS:+--hours "$HOURS"} | tee -a "$GITHUB_STEP_SUMMARY"
