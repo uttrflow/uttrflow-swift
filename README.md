@@ -133,6 +133,43 @@ Homebrew quarantines what it downloads too, so the command is needed after eithe
 
 </details>
 
+## Is it safe?
+
+Six things you can check yourself from a clone. Run each command from the repository root.
+
+1. **Dictation makes no network connection.** Once the speech model is on disk, hold the
+   key, talk, and the words land with no network use. `make offline-audit` checks the source,
+   and the built app when there is one. Method and limits: [`Docs/offline.md`](Docs/offline.md).
+2. **Network code lives in five places, none on the dictation path.** Sign-in and usage
+   statistics, first-run sign-in, model downloads (two modules) and opt-in crash reports.
+   ```bash
+   grep -rlE "URLSession|NWConnection|CFNetwork" Sources | xargs -n1 dirname | sort -u
+   ```
+   The list also shows `uttrflow-dev` and `uttrflow-eval`, developer tools that ship in no
+   release. The listing is a map; the proof is the audit in 1.
+3. **Your clipboard, history, dictionary and snippets are never sent anywhere.** They are
+   files in `~/Library/Application Support/Uttrflow`. None of the modules that hold them
+   appears in the list from 2.
+4. **Audio stays on this Mac, encrypted, and is deleted.** It is kept up to a day so a failed
+   dictation can be retried, then deleted; audio from a password field is deleted at once.
+   `swift test --filter SettingsPrivacyCopyTests` checks that the app's own wording says so.
+   Detail: [`Docs/recordings.md`](Docs/recordings.md).
+5. **Crash reports and usage statistics are off until you switch them on.** Usage statistics
+   carry numbers, never what you dictate.
+   ```bash
+   grep -nE "sharesUsageStatistics: Bool = false|sendsCrashReports: Bool = false" Sources/UttrflowSettings/SettingsStore.swift
+   ```
+   Detail: [`Docs/crash-reporting.md`](Docs/crash-reporting.md),
+   [`Docs/account-telemetry.md`](Docs/account-telemetry.md).
+6. **Updates are signed, and the app asks for one entitlement: the microphone.**
+   ```bash
+   plutil -extract SUPublicEDKey raw Resources/Uttrflow-Info.plist   # the public update key
+   plutil -p Resources/Uttrflow.entitlements                        # the only entitlement
+   ```
+
+What this does not claim: that sign-in works offline (it needs a network once), or that a
+release build can never send a crash report (it can, if you opt in).
+
 ## Privacy
 
 Dictation runs on your Mac and your voice is never sent anywhere. The audio of each dictation

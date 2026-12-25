@@ -34,6 +34,13 @@ Before you push, run the full gate once:
 make verify        # audits, lint, build, tests, coverage floor, offline audit
 ```
 
+Changing only documentation (Markdown, `Docs/`, issue forms)? Run the checks a pull request runs
+for it, which need Python only and no Xcode build:
+
+```bash
+make verify-static   # the same checks CI runs on every pull request, including links and spelling of claims
+```
+
 `make verify` is the pull request gate, not the first step: it runs far more than a first
 change needs and takes longer. Open the pull request when it is green.
 
