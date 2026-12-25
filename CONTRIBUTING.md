@@ -28,14 +28,16 @@ Installing Xcode is the one step this page cannot shorten.
 ```bash
 git clone https://github.com/<you>/uttrflow-swift.git   # your fork
 cd uttrflow-swift
-make bootstrap                                          # checks your Mac, installs hooks, builds once
+make bootstrap                                          # checks your Mac, installs hooks, builds the app and tests once
 export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
 swift test --filter ClipboardPauseTests                 # one test case, to see the loop work
 ```
 
 Then change something small, add or adjust a test next to it, and run that test case again.
-On a clean clone, `make bootstrap` took 2 min 26 s and the first `swift test --filter`
-3 min 11 s on an Apple Silicon Mac (measured 2026-12-23).
+`make bootstrap` needs about 8 GB of free disk and builds the app and every test target, so the
+first `swift test --filter` starts running at once. On a cold clone, an earlier bootstrap that
+built only the app took 9 min 16 s, and the first test run then spent 9 min 29 s building the
+test targets before running (Apple Silicon, Xcode 26.6). Rebuilds after that take seconds.
 
 Before you push, run the full gate once:
 
