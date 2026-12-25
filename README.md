@@ -136,7 +136,7 @@ that dictating, the clipboard and history work with Wi-Fi off.
   linked to your account. Crash reports are the exception, stack and versions. Neither carries
   anything you dictated or copied.
 
-Every claim, with the code and test behind it: [`Docs/privacy.md`](Docs/privacy.md).
+Every claim, with the code and test behind it: [`Docs/offline.md`](Docs/offline.md), [`Docs/recordings.md`](Docs/recordings.md) and [`Docs/crash-reporting.md`](Docs/crash-reporting.md).
 Open source under the MIT licence, free, with no subscriptions or paid plans.
 
 ## Find your way around
