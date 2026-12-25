@@ -171,6 +171,7 @@ the code and these pages call it.
 | [offline.md](offline.md) | Dictating with no network |
 | [privacy.md](privacy.md) | Privacy: what stays on the Mac, and the few things that do not |
 | [network-transport.md](network-transport.md) | Where requests are counted and how failed requests remain visible |
+| [network-connections.md](network-connections.md) | Every connection the app can make, and why none is on the dictation path |
 | [logging.md](logging.md) | What the unified log may carry |
 | [diagnostics-export.md](diagnostics-export.md) | What "Copy diagnostics" may carry |
 | [entitlements.md](entitlements.md) | What somebody is allowed to do, and how that is known offline |
