@@ -18,8 +18,9 @@ WhisperKit, behind the `TranscriptionBackend` protocol, and no setting that choo
 [speech-engines.md](speech-engines.md).
 
 **Clean-up (tidying).** What turns the transcript into the text the speaker would have typed,
-with the noise of speaking removed and punctuation and layout added. It is a transcript, not a
-rewrite. See [cleanup.md](cleanup.md) for what it may do and
+with the noise of speaking removed, misheard words put right from context, and grammar, punctuation
+and layout added. It never adds or drops an idea.
+See [cleanup.md](cleanup.md) for what it may do and
 [cleanup-design.md](cleanup-design.md) for how it is built.
 
 **Pass.** One deterministic cleaning step, a `CleaningPass` in a list. A new cleaning is a new
