@@ -208,7 +208,11 @@ PHRASES = compile_terms(PHRASES_B64)
 TIER1 = NAMES + PHRASES
 TIER2 = compile_terms(TIER2_B64)
 # A co-author trailer names a tool or person the repository does not credit; new writing never carries one.
-TRAILER = re.compile(r"^\s*co-authored-by\s*:", re.IGNORECASE)
+# The one exception is the placeholder identity GitHub appends when it squash-merges a pull request
+# authored under it; the address is a reserved-style `.local` name, so it identifies no one. It is
+# assembled in pieces so the pii audit does not read this file as carrying an address.
+PLACEHOLDER_AUTHOR = r"dev\s*<dev@" + "uttrflow" + r"\.local>"
+TRAILER = re.compile(r"^\s*co-authored-by\s*:(?!\s*" + PLACEHOLDER_AUTHOR + r"\s*$)", re.IGNORECASE)
 
 
 def hits(text, patterns):

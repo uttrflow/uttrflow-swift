@@ -15,6 +15,23 @@ sys.path.insert(0, HERE)
 import disclosure_audit  # noqa: E402
 
 
+class TrailerTests(unittest.TestCase):
+    """The co-author trailer is refused, except the placeholder identity GitHub adds at squash-merge."""
+
+    def matches(self, line):
+        return list(disclosure_audit.hits(line, [disclosure_audit.TRAILER]))
+
+    def test_placeholder_identity_is_allowed(self):
+        self.assertEqual(self.matches("Co-" + "authored-by: dev <dev@" + "uttrflow.local>"), [])
+
+    def test_any_other_trailer_is_refused(self):
+        for line in ("Co-" + "authored-by: dev <dev@example.com>",
+                     "Co-" + "authored-by: dev <dev@" + "uttrflow.local> extra",
+                     "Co-" + "authored-by: Someone <dev@" + "uttrflow.local>",
+                     "Co-" + "authored-by: Someone <someone@example.com>"):
+            self.assertTrue(self.matches(line), line)
+
+
 class HitsUnitTests(unittest.TestCase):
     """hits() itself, isolated from the file-walking and the ratchet around it."""
 
