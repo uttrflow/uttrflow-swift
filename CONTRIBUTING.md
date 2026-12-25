@@ -49,6 +49,50 @@ is not open source, are skipped for you and say so when they are. They are the o
 the suite you cannot run, they are not required for any change, and their
 absence is reported rather than silently passing.
 
+### From your first change to an open pull request
+
+The quickstart gets you building. These steps take one small change the rest of the way.
+
+1. **Claim an issue.** Pick one from the
+   [good first issues](https://github.com/uttrflow/uttrflow-swift/labels/good%20first%20issue)
+   and comment that you are taking it. See [Claiming an issue](#claiming-an-issue-and-what-claiming-it-guarantees-you).
+2. **Fork first, then clone your fork.** `gh repo fork uttrflow/uttrflow-swift --clone` clones
+   your fork as `origin` and adds the project as `upstream`. Run `make bootstrap` in it, as above.
+3. **Branch from the latest `main`.**
+
+   ```bash
+   git fetch upstream
+   git switch -c fix-short-name upstream/main
+   ```
+
+4. **Change only what the issue names**, with a test next to it. Check the rule file for your
+   kind of change in [`AGENTS.md`](AGENTS.md).
+5. **Run the check for your change.** Docs only: `make docs-audit` and `make disclosure-audit`.
+   Anything else: `make verify`.
+6. **Commit.** The subject is imperative, 72 characters or fewer, with no `fix:` or `feat:`
+   prefix and no trailing period. The body is 2 to 4 lines on why. Do not add a `Co-Authored-By:`
+   line; the commit-msg hook refuses it.
+
+   ```bash
+   git add path/to/changed-file
+   git commit
+   ```
+
+7. **Push and open the pull request against `main`.**
+
+   ```bash
+   git push -u origin fix-short-name
+   gh pr create --base main --web
+   ```
+
+   In the template, fill "How you tested it" with the commands you ran and what they printed,
+   and paste your `make verify` result. Name any check you did not run.
+8. **Wait for CI, then review.** CI must be green. If a check fails, fix it in a new commit.
+   After review starts, do not rebase or force-push; run `git merge upstream/main` to bring in
+   new changes. A maintainer reviews and merges.
+
+Stuck? Comment on the issue or the PR with the command and what it printed.
+
 ## Where is the code
 
 ![Map of the Uttrflow Swift modules under Sources/, in three lanes. Dictation: Audio, Speech, AI, Pipeline, Dictionary, Context, Input. Clipboard: Clipboard, History. AI suggestions: Predict, PredictStore, PredictCapture, LocalModel. Shared by every lane: Core, Settings, Permissions, Account, Diagnostics, UX. Sources/Uttrflow is the app target that wires them together.](Docs/media/where-is-the-code.svg)
