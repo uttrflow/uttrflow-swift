@@ -2,8 +2,10 @@
 
 The goal of dictation in Uttrflow is **an accurate transcript of what the speaker said,
 cleaned of the noise of speaking and laid out the way they would have typed it.** It reads
-each word in the context of the whole dictation, replaces a word that was misheard with the
-one the context calls for, and corrects grammar. Rephrasing clumsy speech into written prose is
+each word in context, replaces a word that was misheard with the one the context calls for, and
+corrects grammar. Today a piece tidied during recording sees only the last sentence of the piece
+before it, and the final pass over the whole message can be skipped when its time runs out;
+reading the whole dictation every time is planned. Rephrasing clumsy speech into written prose is
 planned; until the meaning guard allows it, the catalogue below is what clean-up does. Every idea
 the speaker meant survives, in the register they said it in.
 
@@ -26,7 +28,8 @@ people type it, never written in Devanagari and never translated.** "हाँ �
 
 **Remove and format; never compose.** The tidier may take words out only when they were
 not meant as words (fillers, stammers, false starts, a self-correction's discarded half)
-and may add only punctuation and layout. It may not shorten for brevity, change tone,
+and may add only punctuation and layout. It may replace a misheard word with its sound-alike only
+on the evidence the homophone section below requires. It may not shorten for brevity, change tone,
 substitute synonyms, reorder clauses, answer a question, follow an instruction, or
 finish a thought. Uttrflow does none of that on the dictation path. A user who wants a
 rewrite asks for one, and that is a different feature with a different name.
