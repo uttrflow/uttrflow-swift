@@ -36,18 +36,20 @@
 </p>
 
 
-## Dictation: talk like you'd explain it, and it lands like you wrote it
+## Dictation: hold two keys, talk, and the text lands at your cursor
 
 <p align="center">
   <img src="Docs/media/readme-dictation.png" width="820"
        alt="A chat composer in a backend channel holding a dictated message. Beside it, a card shows the raw speech with um and uh struck out, and the cleaned sentence that landed.">
 </p>
 
+<p align="center"><sub>Raw speech beside the cleaned sentence that lands in the chat box, with the um and uh removed.</sub></p>
+
 **Hold ⌃ ⌥** (Control and Option) in any app and talk. Let go, and the words land at your cursor.
 
 - Recognition runs on your Mac.
 - Clean-up removes fillers, adds punctuation and applies your dictionary, matched by sound.
-- Works offline once you have signed in.
+- Works offline after the one-time model download.
 
 **In the code:** `UttrflowAudio` → `UttrflowSpeech` → `UttrflowAI` → `UttrflowPipeline` →
 `UttrflowInput`, with the dock in `Sources/Uttrflow/Dock`. Read
@@ -60,6 +62,8 @@
        alt="The clipboard panel open over a terminal, searching for pg. Kind filters sit above clips for SQL, a link, a masked secret with the alias pg-prod, a shell command, a colour and a file path.">
 </p>
 
+<p align="center"><sub>Search the clipboard from any app; secrets stay masked.</sub></p>
+
 **⇧⌘V** opens it · **↑↓** choose · **⌘1** All · **⌘2–⌘9** choose a collection · **⏎** paste · **⌘⏎** paste as plain text · **⌘Z** undo a delete · **esc** close
 
 - It knows code (with a language chip), links, colours, images and paths.
@@ -69,12 +73,14 @@
 **In the code:** `UttrflowClipboard` and `Sources/Uttrflow/Panel`. Read
 [`Docs/panel.md`](Docs/panel.md) and [`Docs/clipboard-secrets.md`](Docs/clipboard-secrets.md).
 
-## AI suggestions (Beta): Any tool, get suggestions as you type
+## AI suggestions (Beta): finish the line you are typing
 
 <p align="center">
   <img src="Docs/media/readme-suggestions.png" width="820"
        alt="An SSH session in a terminal after a failed service check. Grey ghost text finishes a journalctl command, with a right-arrow key hint to accept it.">
 </p>
+
+<p align="center"><sub>Grey ghost text finishes the command; press the right arrow to accept it.</sub></p>
 
 Built for the places with no autocomplete, like a shell on a server or a SQL editor. Grey
 ghost text finishes the line you're on.
@@ -123,7 +129,7 @@ Homebrew quarantines what it downloads too, so the command is needed after eithe
 Dictation runs on your Mac and your voice is never sent anywhere. The audio of each dictation
 stays on this Mac for at most a day, only so a lost dictation can be retried, then is deleted.
 The one-time speech model download (about 646 MB) and signing in need a network once; after
-that dictating, the clipboard and history work with Wi-Fi off.
+the model download, dictating, the clipboard and history work with Wi-Fi off.
 
 - **Password managers' concealed mark is honoured.** Concealed text is treated as a secret, and
   a secret nobody kept is not written to clipboard history or saved clips.
@@ -163,7 +169,7 @@ make app         # build and sign dist/Uttrflow.app
 ```
 
 - Pick up a [good first issue](https://github.com/uttrflow/uttrflow-swift/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22):
-  small, self-contained, and checked to be real before it is filed.
+  small and self-contained.
 - Ask a question or share an idea in [Discussions](https://github.com/uttrflow/uttrflow-swift/discussions).
 - Read [`CONTRIBUTING.md`](CONTRIBUTING.md) for how a change gets in, and
   [`Docs/architecture.md`](Docs/architecture.md) for how the code is arranged.
@@ -185,10 +191,7 @@ named in the [changelog](CHANGELOG.md) under the release that carries it.
 MIT — see [`LICENSE`](LICENSE). The code is yours to fork, modify and ship, commercially
 included.
 
-The name and the mark are not covered by it, and MIT has no trademark clause of its own,
-so [`TRADEMARK.md`](TRADEMARK.md) says the one thing this asks of a fork: give it your own
-name and your own icon. Somebody who cannot tell a fork from the original cannot make an
-informed decision about what is reading their microphone.
+The name and the mark are not covered by it; [`TRADEMARK.md`](TRADEMARK.md) asks a fork to use its own name and icon.
 
 Sign-in provider marks belong to their owners and are not in this repository at all; see
 `Scripts/fetch-provider-marks.sh`.

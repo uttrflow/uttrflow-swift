@@ -4,19 +4,10 @@ Thank you for looking. This is a small project, so the process is deliberately
 short.
 
 Try it first: [download Uttrflow](https://github.com/uttrflow/releases/releases/latest/download/Uttrflow.dmg).
-If it's useful, a star helps others find it.
 
 ## You do not need anything of ours to work on this
 
-**No account, no API key, no access to any server of ours.** The app runs entirely on your
-Mac: dictation is on-device, and the clipboard, history, dictionary and snippets are in
-Application Support and are never sent anywhere.
-
-The one screen that would need a network — sign-in — offers **"continue on this Mac"**
-beside the providers, which uses the name macOS already knows you by and needs nothing.
-That is not a degraded mode built for contributors; it is a real product path for people
-on a captive portal or a locked-down Mac, and it is on the same page as the providers
-rather than appearing only after something fails.
+**No account, no API key, no access to any server of ours.** The only screen that needs a network is sign-in, and it offers **"continue on this Mac"** beside the providers.
 
 So: clone, build, run. Everything works.
 
@@ -57,6 +48,50 @@ The test suites that check this app against fixtures emitted by the backend serv
 is not open source, are skipped for you and say so when they are. They are the only part of
 the suite you cannot run, they are not required for any change, and their
 absence is reported rather than silently passing.
+
+### From your first change to an open pull request
+
+The quickstart gets you building. These steps take one small change the rest of the way.
+
+1. **Claim an issue.** Pick one from the
+   [good first issues](https://github.com/uttrflow/uttrflow-swift/labels/good%20first%20issue)
+   and comment that you are taking it. See [Claiming an issue](#claiming-an-issue-and-what-claiming-it-guarantees-you).
+2. **Fork first, then clone your fork.** `gh repo fork uttrflow/uttrflow-swift --clone` clones
+   your fork as `origin` and adds the project as `upstream`. Run `make bootstrap` in it, as above.
+3. **Branch from the latest `main`.**
+
+   ```bash
+   git fetch upstream
+   git switch -c fix-short-name upstream/main
+   ```
+
+4. **Change only what the issue names**, with a test next to it. Check the rule file for your
+   kind of change in [`AGENTS.md`](AGENTS.md).
+5. **Run the check for your change.** Docs only: `make docs-audit` and `make disclosure-audit`.
+   Anything else: `make verify`.
+6. **Commit.** The subject is imperative, 72 characters or fewer, with no `fix:` or `feat:`
+   prefix and no trailing period. The body is 2 to 4 lines on why. Do not add a `Co-Authored-By:`
+   line; the commit-msg hook refuses it.
+
+   ```bash
+   git add path/to/changed-file
+   git commit
+   ```
+
+7. **Push and open the pull request against `main`.**
+
+   ```bash
+   git push -u origin fix-short-name
+   gh pr create --base main --web
+   ```
+
+   In the template, fill "How you tested it" with the commands you ran and what they printed,
+   and paste your `make verify` result. Name any check you did not run.
+8. **Wait for CI, then review.** CI must be green. If a check fails, fix it in a new commit.
+   After review starts, do not rebase or force-push; run `git merge upstream/main` to bring in
+   new changes. A maintainer reviews and merges.
+
+Stuck? Comment on the issue or the PR with the command and what it printed.
 
 ## Where is the code
 
@@ -118,6 +153,8 @@ substantial, open an issue first so you do not build something that then gets de
 a reason that could have been said in a paragraph.
 
 ## Claiming an issue, and what claiming it guarantees you
+
+![Issue labels: good first issue, help wanted, claimed](Docs/media/issue-labels.svg)
 
 **Say on the issue that you are taking it, and it is yours.** One comment is enough — no
 form, and you do not need to wait for an answer before you start.
