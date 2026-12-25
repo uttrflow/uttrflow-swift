@@ -30,4 +30,19 @@ struct IrregularVerbRepairTests {
         let v = sut.verdict(draft: Draft(text: kept), rewritten: rewritten, grammar: .repair)
         #expect(v.isAccepted)
     }
+
+    @Test(
+        "still refuses a repair that loses or changes the verb",
+        arguments: [
+            ("yesterday i buy a new phone", "Yesterday I sold a new phone."),
+            ("yesterday he tell me the plan", "Yesterday he sent me the plan."),
+            ("yesterday they leave early", "Yesterday they met early."),
+            ("yesterday i pay the bill", "Yesterday the bill."),
+            ("i have notes", "I had notes."),
+        ]
+    )
+    func refusesLostVerb(kept: String, rewritten: String) {
+        let v = sut.verdict(draft: Draft(text: kept), rewritten: rewritten, grammar: .repair)
+        #expect(!v.isAccepted)
+    }
 }
