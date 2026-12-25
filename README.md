@@ -74,7 +74,7 @@ It needs an Apple silicon Mac (M1 or later) running macOS 26 or later. Install w
 
 **⇧⌘V** opens it · **↑↓** choose · **⌘1** All · **⌘2–⌘9** choose a collection · **⏎** paste · **⌘⏎** paste as plain text · **⌘Z** undo a delete · **esc** close
 
-- It knows code (with a language chip), links, colours, images and paths.
+- It tells code (with a language chip), links, colours, images and paths apart.
 - It re-indents or formats code, and shows you the diff first.
 - Secrets are masked. Clips can be pinned, aliased and filed into folders.
 
@@ -196,8 +196,7 @@ named in the [changelog](CHANGELOG.md) under the release that carries it.
 
 ## Licence
 
-MIT — see [`LICENSE`](LICENSE). The code is yours to fork, modify and ship, commercially
-included.
+MIT — see [`LICENSE`](LICENSE). You may fork, modify and ship it, commercially too.
 
 The name and the mark are not covered by it; [`TRADEMARK.md`](TRADEMARK.md) asks a fork to use its own name and icon.
 
