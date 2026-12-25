@@ -1,7 +1,7 @@
 import UttrflowCore
 import UttrflowDictionary
 
-// The guard's evidence that a word was misheard: the dictation itself says the sound-alike that belongs there.
+// The guard's evidence that a word is misheard: the dictation itself says the sound-alike that belongs there.
 extension MeaningPreservationGuard {
     /// The kept words the rewrite replaced one for one with a sound-alike the speaker said elsewhere, here or in the text said `before`. See Docs/cleanup.md.
     static func contextBacked(

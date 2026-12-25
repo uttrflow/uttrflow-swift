@@ -12,7 +12,7 @@ final class GuardInput {
     let layout: LayoutPolicy
     let grammar: GrammarPolicy
     let grants: [PassID: RemovalGrant]
-    /// What the speaker said before this draft in the same dictation, which may back a word but is never judged.
+    /// What the speaker said earlier in the same dictation, which may back a word but is never judged.
     let before: String
     let excusingPreamble: Bool
 
