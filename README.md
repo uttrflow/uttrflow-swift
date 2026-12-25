@@ -191,8 +191,12 @@ make app         # build and sign dist/Uttrflow.app
 </p>
 
 Thank you to everyone who has sent a fix, filed an issue or asked a good question. Merged
-contributors so far: @NginxL, @5UM-4N, @tnalbant, @flaviomartil, @sapeyasapeya-create, @sapeya-dev, @SyedFrazAli, @GITTANNAGARI, @Aaqibhafeezkhan, @MuhammadArsalanSiddique, @arjunbattula17, @pawanshrivas7, @minutechreview, @efegokdemir, @timerloggedout-spec, @nishthasagta, @vijit-vishnoi, @sonalisrisivani, @tayfuryldz, @sukriti-g, @nooraja, @mikemikimike, @be-student, @Tiyatrotist, @Cid-oe, @Rayan-and-beyond, @kmadiar, @iibaranov-IG, @isaim0011 and @addu2612. Every one of them is
-named in the [changelog](CHANGELOG.md).
+contributors so far: @NginxL, @5UM-4N, @tnalbant, @flaviomartil, @sapeyasapeya-create, @sapeya-dev,
+@SyedFrazAli, @GITTANNAGARI, @Aaqibhafeezkhan, @MuhammadArsalanSiddique, @arjunbattula17,
+@pawanshrivas7, @minutechreview, @efegokdemir, @timerloggedout-spec, @nishthasagta, @vijit-vishnoi,
+@sonalisrisivani, @tayfuryldz, @sukriti-g, @nooraja, @mikemikimike, @be-student, @Tiyatrotist,
+@Cid-oe, @Rayan-and-beyond, @kmadiar, @iibaranov-IG, @isaim0011 and @addu2612. Every merged pull
+request is named in the [changelog](CHANGELOG.md).
 
 ## Licence
 

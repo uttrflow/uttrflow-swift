@@ -13,8 +13,6 @@ Each released version is a git tag and a build at
 
 ### Thanks
 - To everyone who has had work merged: @NginxL, @5UM-4N, @tnalbant, @flaviomartil, @sapeyasapeya-create, @sapeya-dev, @SyedFrazAli, @GITTANNAGARI, @Aaqibhafeezkhan, @MuhammadArsalanSiddique, @arjunbattula17, @pawanshrivas7, @minutechreview, @efegokdemir, @timerloggedout-spec, @nishthasagta, @vijit-vishnoi, @sonalisrisivani, @tayfuryldz, @sukriti-g, @nooraja, @mikemikimike, @be-student, @Tiyatrotist, @Cid-oe, @Rayan-and-beyond, @kmadiar, @iibaranov-IG, @isaim0011 and @addu2612.
-
-### Thanks
 - Documentation fixes from outside contributors: @flaviomartil (#8453, #8462), @5UM-4N (#8476) and Sophonie Sapeya Kanedja (@sapeyasapeya-create, #8492).
 - Code cleanup from an outside contributor: @flaviomartil removed an unused panel field (#8573, #8534).
 - Accessibility: @SyedFrazAli hid the decorative callout and rejection icons in Settings from VoiceOver (#8639).

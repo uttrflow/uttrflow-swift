@@ -37,4 +37,23 @@ assert credits.render(kept) == (
     "- @outsider-b: Add a test (#1, https://example.com/pull/1)"
 ), credits.render(kept)
 assert credits.render([]) == ""
+README = "Thanks.\nMerged contributors so far: @a, @B-b and @c. Every one\nis named."
+LOG = "thanks @A @b-b @c"
+assert credits.readme_logins(README) == ["a", "B-b", "c"]
+assert credits.agreement_problems(README, LOG) == []
+assert credits.agreement_problems(README, "@a @c") == [
+    "CHANGELOG.md does not name @B-b, whom README.md thanks"]
+assert credits.agreement_problems("no list", LOG) != []
+assert credits.agreement_problems("contributors so far: @a and @A. Every", "@a") == [
+    "README.md names @a more than once"]
+assert credits.missing_problems(pulls, "contributors so far: @outsider-a, @OUTSIDER-b and @outsider-d.", "@outsider-a @outsider-b @outsider-d") == []
+assert credits.missing_problems(pulls, "contributors so far: @outsider-a and @outsider-d.", "@outsider-a @outsider-b @outsider-d") == [
+    "README.md does not thank @outsider-b, who has a merged pull request"]
+assert credits.missing_problems(pulls, "contributors so far: @outsider-a, @outsider-b and @outsider-d.", "@outsider-a @outsider-d") == [
+    "CHANGELOG.md does not thank @outsider-b, who has a merged pull request"]
+
+# The real documents agree, offline.
+root = pathlib.Path(__file__).resolve().parent.parent
+real = credits.agreement_problems((root / "README.md").read_text(), (root / "CHANGELOG.md").read_text())
+assert real == [], real
 print("contributor_credits: ok")

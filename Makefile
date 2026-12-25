@@ -274,14 +274,10 @@ design-audit: ## Prove colours, typefaces and contrast follow Docs/agents/design
 	if [ -n "$$failed" ]; then printf '\ndesign-audit: FAILED:%s (see Docs/agents/design.md)\n' "$$failed" >&2; exit 1; fi; \
 	printf '\ndesign-audit: every design check passed\n'
 
-.PHONY: contributor-credit-audit
-contributor-credit-audit: ## Prove README.md and CHANGELOG.md thank the same contributors. Needs no build.
-	@python3 Scripts/contributor_credit_audit.py --self-test
-	@python3 Scripts/contributor_credit_audit.py
-
 .PHONY: credit-audit
-credit-audit: ## Before a release: prove every GitHub contributor is thanked in README.md. Needs gh.
-	@python3 Scripts/contributor_credit_audit.py --github
+credit-audit: ## Before a release: prove every outside merged-PR author is thanked in README.md and CHANGELOG.md. Needs gh.
+	@python3 Scripts/contributor_credits.py --check README.md CHANGELOG.md
+	@printf 'credit-audit: every outside merged-PR author is thanked\n'
 
 .PHONY: docs-audit
 docs-audit: ## Prove the documentation still describes this tree, including that CLAUDE.md delegates to AGENTS.md. Needs no build.
@@ -365,7 +361,7 @@ release-tag-test: ## Prove release tags come from main. Needs no build.
 	./Scripts/release_tag_ancestry_test.sh
 
 .PHONY: contributor-credits-test
-contributor-credits-test: ## Prove the contributor credits list keeps outside merged pull requests and drops owners, members and bots. Needs no build.
+contributor-credits-test: ## Prove the contributor credits list keeps outside merged pull requests and drops owners, members and bots, and that README.md and CHANGELOG.md thank the same people. Needs no build.
 	@python3 Scripts/contributor_credits_test.py
 
 .PHONY: unanswered-prs-test
