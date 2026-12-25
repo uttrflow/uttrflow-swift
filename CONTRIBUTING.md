@@ -4,19 +4,10 @@ Thank you for looking. This is a small project, so the process is deliberately
 short.
 
 Try it first: [download Uttrflow](https://github.com/uttrflow/releases/releases/latest/download/Uttrflow.dmg).
-If it's useful, a star helps others find it.
 
 ## You do not need anything of ours to work on this
 
-**No account, no API key, no access to any server of ours.** The app runs entirely on your
-Mac: dictation is on-device, and the clipboard, history, dictionary and snippets are in
-Application Support and are never sent anywhere.
-
-The one screen that would need a network — sign-in — offers **"continue on this Mac"**
-beside the providers, which uses the name macOS already knows you by and needs nothing.
-That is not a degraded mode built for contributors; it is a real product path for people
-on a captive portal or a locked-down Mac, and it is on the same page as the providers
-rather than appearing only after something fails.
+**No account, no API key, no access to any server of ours.** The only screen that needs a network is sign-in, and it offers **"continue on this Mac"** beside the providers.
 
 So: clone, build, run. Everything works.
 
