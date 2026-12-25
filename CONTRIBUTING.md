@@ -94,7 +94,8 @@ The quickstart gets you building. These steps take one small change the rest of 
 
    In the template, fill "How you tested it" with the commands you ran and what they printed,
    and paste your `make verify` result. Name any check you did not run.
-8. **Wait for CI, then review.** CI must be green. If a check fails, fix it in a new commit.
+8. **Wait for CI, then review.** CI must be green. If a check fails, fix it in a new commit. CI on a fork pull request has no
+   secrets and a read-only token; what that means is in [Docs/ci-tiers.md](Docs/ci-tiers.md#what-a-fork-pull-request-can-see).
    After review starts, do not rebase or force-push; run `git merge upstream/main` to bring in
    new changes. A maintainer reviews and merges.
 

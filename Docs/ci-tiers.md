@@ -80,6 +80,26 @@ stays in `make verify`.
 gate and the soak run on the Mac that supplies their models, corpus or permissions. Their
 evidence belongs to the release checks in [dictation-quality.md](dictation-quality.md).
 
+## What a fork pull request can see
+
+Every workflow that runs on a pull request uses the `pull_request` event, never
+`pull_request_target` or `workflow_run`, so a fork's code runs with no repository secrets and a
+read-only token.
+
+- **Runs, and passes without secrets:** `ci.yml`, `quality.yml`, `security.yml`, `eval.yml`,
+  `dependency-review.yml` and `oracle-sweep.yml`. Each asks for `contents: read` only.
+- **Cannot do:** post the scorecard comment from `eval.yml`. A fork's token cannot comment, so that
+  step is `continue-on-error` and never fails the check; read the scorecard in the run's summary.
+- **Never reachable from a pull request:** signing, notarisation, update-signing and release
+  secrets. They are used only by `release.yml`, which runs on a `v*` tag push, and the tag must be
+  on `main`.
+- **Pull request text is data:** the title and body reach `quality.yml` through `env:`, not through
+  `${{ }}` inside a script, so they cannot inject shell.
+- **Actions are pinned** to full commit hashes, so a moved tag upstream cannot change what runs.
+
+A new workflow keeps this shape: `pull_request`, `contents: read`, no secrets. Anything that needs
+more is raised with the maintainers first.
+
 ## Scheduled and manual runs
 
 The checked-in workflows declare these schedules in UTC:
