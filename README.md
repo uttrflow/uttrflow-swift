@@ -14,14 +14,15 @@
 <p align="center">
   Or <a href="https://github.com/uttrflow/releases/releases/latest/download/Uttrflow.dmg">download the DMG</a>
   (Apple Silicon, macOS 26 or later; <a href="#install">first-launch steps</a>).
-  If it's useful, a ⭐ star helps others find it.
+  If it's useful, a <a href="https://github.com/uttrflow/uttrflow-swift">⭐ star</a> helps others find it.
 </p>
 
 <p align="center">
   <a href="https://uttrflow.com">uttrflow.com</a> ·
   <a href="#install">Install</a> ·
   <a href="#find-your-way-around">Find your way around</a> ·
-  <a href="#build-it-with-us">Contribute</a>
+  <a href="#build-it-with-us">Contribute</a> ·
+  <a href="CONTRIBUTING.md">Fork to first pull request</a>
 </p>
 
 <p align="center">
