@@ -107,6 +107,7 @@ the code and these pages call it.
 | [ai-context-line.md](ai-context-line.md) | The context line, measured |
 | [ai-correction-thresholds.md](ai-correction-thresholds.md) | Word correction: the numbers and why they are what they are |
 | [app-dictionary.md](app-dictionary.md) | Personal dictionary: phonetics and learning |
+| [number-grammar.md](number-grammar.md) | Number reading scored by semiotic class, generated from the corpus |
 | [learning-simulator.md](learning-simulator.md) | Measuring whether learning helps, in simulation, before it ships |
 | [ordinary-words.md](ordinary-words.md) | What counts as an ordinary word: three definitions scored |
 | [app-dictionary-store.md](app-dictionary-store.md) | The personal dictionary store |
@@ -168,6 +169,7 @@ the code and these pages call it.
 | Page | What it covers |
 |---|---|
 | [offline.md](offline.md) | Dictating with no network |
+| [privacy.md](privacy.md) | Privacy: what stays on the Mac, and the few things that do not |
 | [network-transport.md](network-transport.md) | Where requests are counted and how failed requests remain visible |
 | [logging.md](logging.md) | What the unified log may carry |
 | [diagnostics-export.md](diagnostics-export.md) | What "Copy diagnostics" may carry |
@@ -229,6 +231,7 @@ the code and these pages call it.
 
 | Page | What it covers |
 |---|---|
+| [architecture.md](architecture.md) | The modules, the engines and the two build paths |
 | [development-build.md](development-build.md) | The development build |
 | [soak.md](soak.md) | Watching the heap over hours |
 | [ui-tests.md](ui-tests.md) | Driving the real app |

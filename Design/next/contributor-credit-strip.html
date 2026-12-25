@@ -1,0 +1,31 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>README contributor-credit badge strip</title>
+<style>
+:root{--lnk:#0969da;--pg:#fff;--ink:#1f2328;--mute:#59636e;--line:#d1d9e0;--chip:#f6f8fa;--sys:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root{--pg:#0d1117;--ink:#f0f6fc;--mute:#9198a1;--line:#3d444d;--chip:#151b23;--lnk:#4493f8}}
+body{background:var(--pg);color:var(--ink);font:14px/1.5 var(--sys);padding:28px 16px 48px}
+.shell{max-width:980px;margin:0 auto}h1{font:600 22px var(--sys);margin:0 0 4px}.lede{color:var(--mute);max-width:90ch}
+.readme{border:1px solid var(--line);border-radius:6px;padding:16px;margin:8px 0}
+.readme h2{font:600 20px var(--sys);margin:0 0 8px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.readme p{margin:0 0 10px}.m{max-width:375px}.m img{max-width:100%}
+.cur{color:var(--mute);border:1px dashed var(--line);border-radius:6px;padding:12px}
+figure{margin:16px 0}figcaption{color:var(--mute);font-size:12.5px;margin-top:6px}figcaption b{display:block;color:var(--ink);font-size:14px}
+a{color:var(--lnk)}code{background:var(--chip);padding:1px 5px;border-radius:4px;font-size:12.5px}
+</style>
+<div class="shell">
+<h1>Contributor-credit badge strip</h1>
+<p class="lede">One strip under the README <em>Contributors</em> heading: the total, then how people helped. It makes non-code work visible, which the avatar wall cannot. Counts are synthetic here; the script fills real ones. Light and dark in one SVG.</p>
+<figure><div class="readme"><h2>Contributors</h2><div class="cur">Current: no summary. A third-party avatar image and a hand-typed list of names; docs, tests and bug reports are not shown.</div></div><figcaption><b>Current</b>Total and kinds of help are invisible.</figcaption></figure>
+<figure><div class="readme"><h2>Contributors</h2><p><img src="media/contributor-credit-strip.svg" alt="27 contributors: code 19, docs 4, tests 3, translations 2, bug reports 6"></p><p>Want to be here? See <a href="#">CONTRIBUTING.md</a>.</p></div><figcaption><b>Proposed, desktop (980 px)</b>Two rows, 72 px tall, about 340 px wide: the same image fits desktop and 375 px phones, so one file, no width switching (GitHub ignores it).</figcaption></figure>
+<figure><div class="readme m"><h2>Contributors</h2><p><img src="media/contributor-credit-strip.svg" alt="27 contributors: code 19, docs 4, tests 3, translations 2, bug reports 6"></p></div><figcaption><b>Proposed, mobile (375 px)</b>Same image, unscaled: 13 px text, no shrinking.</figcaption></figure>
+<h3>Build notes for dev</h3>
+<ul>
+<li>Generate <code>Docs/media/contributor-credit-strip.svg</code> from <code>Scripts/generate-contributors.py</code>: same classes, chip width = 7.2 px per character + 28 px, 8 px gap, 3 chips per row (lead chip first), counts from merged PR authors (login only) and <code>Thanks @login</code> changelog credits.</li>
+<li>Kinds with 0 people are omitted. 0 contributors: no strip. Order: Code, Docs, Tests, Translations, Bug reports.</li>
+<li>Palette is the README GitHub neutrals plus <code>#128077</code>, as in the first-PR strip. White on <code>#128077</code> is 5.3:1; muted text on <code>#f6f8fa</code> and <code>#9198a1</code> on <code>#151b23</code> are above 4.5:1. Colour never carries meaning; each chip has a word.</li>
+<li>Embed with alt text equal to the <code>&lt;title&gt;</code>. 0 app change.</li>
+</ul>
+<h3>Acceptance</h3>
+<ul><li>Renders in light and dark on github.com at 375 and 980 px.</li><li>Counts equal the generated <code>CONTRIBUTORS.md</code>.</li><li><code>make docs-audit</code> passes.</li></ul>
+</div>
