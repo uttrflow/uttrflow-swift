@@ -1,6 +1,6 @@
 <p align="center">
   <a href="https://uttrflow.com">
-    <img src="Docs/media/readme-banner.png" width="880"
+    <img src="Docs/media/readme-hero.gif" width="880"
          alt="Uttrflow: hold Control and Option, talk, let go, and the words land at your cursor in any app.">
   </a>
 </p>
