@@ -171,6 +171,7 @@ the code and these pages call it.
 | Page | What it covers |
 |---|---|
 | [offline.md](offline.md) | Dictating with no network |
+| [never-sent.md](never-sent.md) | What never leaves your Mac, and the check behind each line |
 | [privacy.md](privacy.md) | Privacy: what stays on the Mac, and the few things that do not |
 | [network-transport.md](network-transport.md) | Where requests are counted and how failed requests remain visible |
 | [logging.md](logging.md) | What the unified log may carry |
