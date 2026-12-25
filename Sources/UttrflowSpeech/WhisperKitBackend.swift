@@ -372,7 +372,7 @@ private final class LoadedKit: @unchecked Sendable {
         let held = kit.textDecoder as? LanguageHeldDecoder
         _ = held?.drainSplit()
         let results = try await kit.transcribe(
-            audioArray: samples, decodeOptions: options, callback: Self.loopStop(windowOf: samples.count))
+            audioArray: samples, decodeOptions: options, callback: Self.loopStop(hearing: samples))
         return (
             results,
             tokenizer.map {
@@ -388,10 +388,9 @@ private final class LoadedKit: @unchecked Sendable {
     }
 
     /// Stops a window's decode once its text is a loop that `RecognitionLoop.undone` would cut anyway.
-    static func loopStop(windowOf sampleCount: Int) -> TranscriptionCallback {
-        let samples = min(sampleCount, Constants.defaultWindowSamples)
-        let audio = Duration.seconds(Double(samples) / Double(AudioSamples.canonicalSampleRate))
-        return { progress in RecognitionLoop.isLooping(progress.text, within: audio) ? false : nil }
+    static func loopStop(hearing samples: [Float]) -> TranscriptionCallback {
+        let speech = RecognitionLoop.speechLength(in: samples, window: Constants.defaultWindowSamples)
+        return { progress in RecognitionLoop.isLooping(progress.text, within: speech) ? false : nil }
     }
 
     /// The segment seeker for this call, lined up past the prompt that precedes the transcript in the alignment weights.

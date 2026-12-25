@@ -192,6 +192,32 @@ struct RecognitionLoopTests {
         #expect(RecognitionLoop.isLooping(partial, within: .seconds(1.8)))
     }
 
+    @Test("the quiet kept either side of the speech does not hide a looping partial decode")
+    func quietEdgesDoNotHideALoop() {
+        let partial = "send the file. send the file. send the file. send"
+        let quiet = [Float](repeating: 0, count: 32_000)
+        let samples = quiet + [Float].voiced(count: 22_400) + quiet
+
+        let speech = RecognitionLoop.speechLength(in: samples, window: 480_000)
+
+        #expect(speech < .seconds(2))
+        #expect(RecognitionLoop.isLooping(partial, within: speech))
+    }
+
+    @Test("the speech a partial decode is judged against is never longer than one window")
+    func speechLengthStopsAtTheWindow() {
+        let samples = [Float].voiced(count: 48_000)
+
+        #expect(RecognitionLoop.speechLength(in: samples, window: 16_000) == .seconds(1))
+    }
+
+    @Test("samples with no speech found are judged by their whole length")
+    func speechLengthWithoutSpeech() {
+        let samples = [Float](repeating: 0, count: 16_000)
+
+        #expect(RecognitionLoop.speechLength(in: samples, window: 480_000) == .seconds(1))
+    }
+
     @Test("a phrase said three times in a window long enough to hold it keeps decoding")
     func spokenRepeatKeepsDecoding() {
         let partial = "send the file. send the file. send the file."

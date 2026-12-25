@@ -39,6 +39,13 @@ public enum RecognitionLoop {
         return loopedCopies(tokens, speechDuration: audio) != nil
     }
 
+    /// The speech one decode window can hold, without the quiet either side that would hide a loop's pace.
+    static func speechLength(in samples: [Float], window: Int) -> Duration {
+        let rate = AudioSamples.canonicalSampleRate
+        let speech = VoiceActivity.speechRange(in: samples, sampleRate: rate)?.count ?? samples.count
+        return .seconds(Double(min(speech, window)) / Double(rate))
+    }
+
     /// How many words the first copy holds, when the piece is one run of words said twice too fast to be real.
     static func loopedHalf(_ tokens: [String], speechDuration: Duration) -> Int? {
         let seconds = speechDuration / .seconds(1)

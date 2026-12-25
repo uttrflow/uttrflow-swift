@@ -183,9 +183,10 @@ measured with `Scripts/decoder_compute_plan.swift` and the recorded corpus as ab
 - WhisperKit starts a decode window only while `seek < clipEnd - windowClipTime * 16000`
   (`Core/TranscribeTask.swift`), and hands the raw array to that loop when no
   `chunkingStrategy` is set. A clip of one second or less therefore never enters the loop and
-  decodes to an empty string: a spoken "yes" is about 0.35 s, 0.75 s once `VoiceActivity` has
-  kept 200 ms either side, and unpadded it comes back as "nothing heard". The padding below
-  is what lets it through.
+  decodes to an empty string: a spoken "yes" is about 0.35 s. `VoiceActivity` keeps up to 2 s
+  either side, about 4.35 s in all, but only as much as was recorded, so a recording stopped
+  right after the word can still be too short and come back as "nothing heard". The padding
+  below is what lets it through.
 - `windowClipTime` exists to keep a window from starting in the last second of audio, where
   Whisper invents words, so it stays at 1.0. `VocabularyPrompt.decodingOptions` names it and
   every other `DecodingOptions` field, so a WhisperKit upgrade that moves a default changes
