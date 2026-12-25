@@ -5,9 +5,8 @@ body:
   - type: markdown
     attributes:
       value: |
-        This issue is public as soon as it is filed. **Do not paste a real message.** Say the
-        sentence again in your own words with every name, number and address replaced by an
-        invented one, and report what Uttrflow wrote for that sentence.
+        This issue is public. **Do not paste a real message.** Say the sentence again with every
+        name, number and address replaced by an invented one, and tell us what Uttrflow wrote.
 
   - type: checkboxes
     id: redacted

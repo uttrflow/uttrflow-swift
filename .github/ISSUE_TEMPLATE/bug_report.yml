@@ -5,8 +5,8 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for taking the time. The single most useful thing is what you expected
-        versus what happened — the steps beat the conclusion.
+        Thanks for taking the time. Please tell us what you expected, what happened instead,
+        and the steps you took.
 
         **Do not report a security problem here.** Use
         [private reporting](https://github.com/uttrflow/uttrflow-swift/security/advisories/new).
@@ -34,7 +34,7 @@ body:
     id: version
     attributes:
       label: Uttrflow version
-      description: The foot of the sidebar, or Uttrflow → About.
+      description: Shown at the bottom of the sidebar, and under Uttrflow → About.
       placeholder: "26.1214.0"
     validations:
       required: true
@@ -63,7 +63,7 @@ body:
     attributes:
       label: Anything else
       description: |
-        Console output, a screen recording, whatever you have.
+        Console output, a screen recording, or anything else that helps.
 
-        **Please check it for anything private first** — a transcript or a clipboard clip
-        may contain more than you meant to share.
+        **Check it for private details first.** A transcript or a clipboard clip may hold
+        more than you meant to share.

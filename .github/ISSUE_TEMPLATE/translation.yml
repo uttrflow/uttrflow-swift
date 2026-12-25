@@ -8,7 +8,7 @@ body:
         The words the app shows are being made ready for translation; dictation output is
         never translated. Read
         [Docs/localisation.md](https://github.com/uttrflow/uttrflow-swift/blob/main/Docs/localisation.md)
-        first: it says what is and is not localised.
+        first: it says what can and cannot be translated.
 
   - type: dropdown
     id: kind
@@ -45,7 +45,7 @@ body:
     id: version
     attributes:
       label: Uttrflow version
-      description: The foot of the sidebar, or Uttrflow → About.
+      description: Shown at the bottom of the sidebar, and under Uttrflow → About.
       placeholder: "26.1214.0"
     validations:
       required: true

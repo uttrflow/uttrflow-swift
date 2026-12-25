@@ -1,20 +1,17 @@
 # Contributing to Uttrflow
 
-Thank you for looking. This is a small project, so the process is deliberately
-short.
+Thanks for looking. This is a small project, so the process is short.
 
 Try it first: [download Uttrflow](https://github.com/uttrflow/releases/releases/latest/download/Uttrflow.dmg).
 
-## You do not need anything of ours to work on this
+## You need no account or key
 
-**No account, no API key, no access to any server of ours.** The only screen that needs a network is sign-in, and it offers **"continue on this Mac"** beside the providers.
-
-So: clone, build, run. Everything works.
+You need no account, no API key and no access to our servers. Only the sign-in screen uses the network, and it has a **"continue on this Mac"** button. So clone, build and run.
 
 ## Quickstart: a first pull request in about 10 minutes
 
 You need an Apple Silicon Mac, macOS 26 or later, and Xcode 26.6 or later installed.
-Installing Xcode is the one step this page cannot shorten.
+Installing Xcode takes the longest.
 
 ```bash
 git clone https://github.com/<you>/uttrflow-swift.git   # your fork
@@ -24,9 +21,9 @@ export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
 swift test --filter ClipboardPauseTests                 # one test case, to see the loop work
 ```
 
-Then change something small, add or adjust a test next to it, and run that test case again.
+Then change something small, add or edit a test next to it, and run that test again.
 On a clean clone, `make bootstrap` took 2 min 26 s and the first `swift test --filter`
-3 min 11 s on an Apple Silicon Mac (measured 2026-12-23).
+took 3 min 11 s on an Apple Silicon Mac (measured 2026-12-23).
 
 Before you push, run the full gate once:
 
@@ -34,15 +31,15 @@ Before you push, run the full gate once:
 make verify        # audits, lint, build, tests, coverage floor, offline audit
 ```
 
-Changing only documentation (Markdown, `Docs/`, issue forms)? Run the checks a pull request runs
-for it, which need Python only and no Xcode build:
+Changing only documentation (Markdown, `Docs/`, issue forms)? Run this instead. It needs Python,
+not an Xcode build:
 
 ```bash
-make verify-static   # the same checks CI runs on every pull request, including links and spelling of claims
+make verify-static   # the same checks CI runs on a docs pull request, including links
 ```
 
-`make verify` is the pull request gate, not the first step: it runs far more than a first
-change needs and takes longer. Open the pull request when it is green.
+`make verify` is the last step before a pull request, not the first. It runs many checks and
+takes a while. Open the pull request when it passes.
 
 To try the app itself:
 
@@ -51,20 +48,18 @@ make app           # builds and ad-hoc signs dist/Uttrflow.app
 open dist/Uttrflow.app
 ```
 
-The test suites that check this app against fixtures emitted by the backend service, which
-is not open source, are skipped for you and say so when they are. They are the only part of
-the suite you cannot run, they are not required for any change, and their
-absence is reported rather than silently passing.
+A few tests need data from our backend service, which is not open source. They skip
+themselves and say so. You cannot run them, and no change needs them.
 
 ### From your first change to an open pull request
 
 The quickstart gets you building. These steps take one small change the rest of the way.
 
-1. **Claim an issue.** Pick one from the
-   [good first issues](https://github.com/uttrflow/uttrflow-swift/labels/good%20first%20issue)
+1. **Claim an issue.** Pick a
+   [good first issue](https://github.com/uttrflow/uttrflow-swift/labels/good%20first%20issue)
    and comment that you are taking it. See [Claiming an issue](#claiming-an-issue-and-what-claiming-it-guarantees-you).
-2. **Fork first, then clone your fork.** `gh repo fork uttrflow/uttrflow-swift --clone` clones
-   your fork as `origin` and adds the project as `upstream`. Run `make bootstrap` in it, as above.
+2. **Fork, then clone your fork.** `gh repo fork uttrflow/uttrflow-swift --clone` clones
+   your fork as `origin` and adds the project as `upstream`. Run `make bootstrap` in it.
 3. **Branch from the latest `main`.**
 
    ```bash
@@ -72,12 +67,12 @@ The quickstart gets you building. These steps take one small change the rest of 
    git switch -c fix-short-name upstream/main
    ```
 
-4. **Change only what the issue names**, with a test next to it. Check the rule file for your
-   kind of change in [`AGENTS.md`](AGENTS.md).
-5. **Run the check for your change.** Docs only: `make docs-audit` and `make disclosure-audit`.
+4. **Change only what the issue asks for**, and add a test next to it. [`AGENTS.md`](AGENTS.md)
+   says which rules apply to your kind of change.
+5. **Run the checks.** Docs only: `make docs-audit` and `make disclosure-audit`.
    Anything else: `make verify`.
 6. **Commit.** The subject is imperative, 72 characters or fewer, with no `fix:` or `feat:`
-   prefix and no trailing period. The body is 2 to 4 lines on why. Do not add a `Co-Authored-By:`
+   prefix and no trailing period. The body is 2 to 4 lines saying why. Do not add a `Co-Authored-By:`
    line; the commit-msg hook refuses it.
 
    ```bash
@@ -92,13 +87,13 @@ The quickstart gets you building. These steps take one small change the rest of 
    gh pr create --base main --web
    ```
 
-   In the template, fill "How you tested it" with the commands you ran and what they printed,
-   and paste your `make verify` result. Name any check you did not run.
-8. **Wait for CI, then review.** CI must be green. If a check fails, fix it in a new commit.
-   After review starts, do not rebase or force-push; run `git merge upstream/main` to bring in
+   In the template, list the commands you ran and what they printed under "How you tested it",
+   and paste your `make verify` result. Say which checks you did not run.
+8. **Wait for CI and review.** CI must pass. If a check fails, fix it in a new commit.
+   Once review starts, do not rebase or force-push. Run `git merge upstream/main` to bring in
    new changes. A maintainer reviews and merges.
 
-Stuck? Comment on the issue or the PR with the command and what it printed.
+Stuck? Comment on the issue or the pull request with the command you ran and what it printed.
 
 ## Where is the code
 
@@ -110,9 +105,8 @@ Pick the lane for what you are changing, then read that module's page in
 
 ## If the build or tests misbehave
 
-An incremental test build can report an impossible mismatch after a type changes — for
-example, `nil` not equalling `nil` after an enum case is added. Clear SwiftPM's build
-products and run the full verification again:
+After you change a type, a test build can report an impossible failure, such as `nil` not
+equalling `nil` after you add an enum case. Delete the build files and run the checks again:
 
 ```bash
 export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
@@ -120,7 +114,7 @@ swift package clean
 make verify
 ```
 
-If the failure remains after a clean run, investigate it as a real failure.
+If it still fails after a clean build, treat it as a real failure.
 
 ## Randomised and property tests
 
@@ -138,8 +132,8 @@ request.
 
 ## How a change gets in
 
-1. **Fork, and branch from `main`.** Short-lived branches, please — a branch that lives for
-   weeks is a merge conflict being written slowly.
+1. **Fork, and branch from `main`.** Keep branches short. A branch that lives for weeks
+   will conflict with `main`.
 2. **Run `make verify` yourself before pushing a branch.** The pre-push hook runs the
    disclosure check on every push, but runs `make verify` only when pushing to `main`;
    `make hooks` installs that hook. CI then builds and verifies the signed app bundle
@@ -156,28 +150,26 @@ request.
 4. **A maintainer reviews and merges.** Nobody can push to `main` directly, including the
    maintainer.
 
-Small PRs get reviewed. Large ones get reviewed eventually. If you are planning something
-substantial, open an issue first so you do not build something that then gets declined for
-a reason that could have been said in a paragraph.
+Small pull requests get reviewed first. If you plan something big, open an issue first, so
+you do not build something we would decline.
 
 ## Claiming an issue, and what claiming it guarantees you
 
 ![Issue labels: good first issue, help wanted, claimed](Docs/media/issue-labels.svg)
 
-**Say on the issue that you are taking it, and it is yours.** One comment is enough — no
-form, and you do not need to wait for an answer before you start.
+**Comment on the issue that you are taking it, and it is yours.** One comment is enough. You
+do not need to wait for a reply.
 
-What the claim buys you is specific, because a vaguer promise would be worth nothing:
+A claim gives you this:
 
 - The issue gets the `claimed` label, and an assignee if GitHub will let us set one.
 - **No maintainer works on it while it is claimed.** Not a smaller version of it, not "just
   the doc part", not as a side effect of a larger branch that happens to cross it.
-- If a maintainer branch has to touch the same lines for an unrelated reason, we say so on
-  the issue before pushing, not after.
-- A claim lapses after two weeks of silence, and we ask on the issue before releasing it.
+- If a maintainer must change the same lines for another reason, we say so on the issue
+  before we push.
+- A claim ends after two weeks of silence. We ask on the issue before we release it.
 
-If we take a claimed issue anyway, that is a bug in how this project is run — please say so
-on the issue, and it will be treated as one.
+If we work on a claimed issue anyway, that is our mistake. Say so on the issue.
 
 ## What the code review is looking for
 
@@ -205,8 +197,8 @@ Full detail in [`RELEASING.md`](RELEASING.md).
 
 ## Reporting a bug
 
-Use the issue templates. The one thing that helps most is what you expected versus what
-happened — a transcript of the steps beats a description of the conclusion.
+Use the issue templates. Tell us what you expected and what happened instead, and list the
+steps you took.
 
 **Do not open an issue for a security problem.** See [`SECURITY.md`](SECURITY.md).
 
