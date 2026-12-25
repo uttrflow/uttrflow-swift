@@ -49,10 +49,12 @@ Dictation is what the speaker meant, read in context and written well.
 | rephrase a clumsy spoken sentence so it reads as written prose, keeping its meaning and register — planned: the meaning guard still refuses a moved or replaced content word | |
 | correct broken grammar: a verb's form and tense, agreement, articles, prepositions, a subject said twice, a run-on sentence | translate, or write another script |
 
-1. Every idea the speaker meant survives, in their register; a word is replaced only when it
-   does not fit the context and there is evidence it was misheard (a sound-alike of the word the
-   context calls for, a dictionary term, or a low recogniser score); a clearly heard word that is
-   merely unexpected stays; the owners that check it
+1. Every idea the speaker meant survives, in their register. A word is replaced only when it does
+   not fit the context and there is evidence it was misheard: a sound-alike the dictation says
+   elsewhere, a term in the user's dictionary, on the screen or in the shipped terms, or a word that
+   cannot stand where it was heard. A low recogniser score raises doubt and is not evidence alone; a
+   clearly heard word that is merely unexpected stays. Topic alone never swaps a small word, a
+   number, a negation or a name. The owners that check it
    are in [code-quality.md](code-quality.md#single-source-of-truth-dry--non-negotiable).
    Grammar is corrected in every application. A command, code, a value field (a search, a
    recipient) and Hindi or Hinglish words stay as spoken (`GrammarPolicy.resolved`).
