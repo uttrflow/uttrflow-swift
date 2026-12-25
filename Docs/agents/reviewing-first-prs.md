@@ -10,7 +10,7 @@ For the reviewer. A first pull request is reviewed to the same bar as any other 
 4. **Every requested change names the file, the line, the rule and what a passing version looks like**, with a link to the rule.
 5. **Explain the why in one sentence.** Do not cite a gate by name alone.
 6. **Offer the fix when it is small.** "Want me to push this one-line change to your branch?" beats a second round trip. Never push without asking.
-7. **Reply within two hours; finish the first review the same day.** Silence loses contributors faster than a rejection does.
+7. **Reply and finish the first review the same day.** A contributor who hears nothing cannot tell whether the PR was seen.
 8. **Never say "just", "obviously" or "as per the docs".** If the docs were unclear, that is a docs issue: file it.
 9. **A change you will not take is declined with the reason and a pointer to what would be accepted.** Do not leave it open.
 
@@ -44,4 +44,4 @@ A first pull request often comes from a fork. Fork CI must run and pass; if it n
 1. All review threads resolved; one approving review from someone other than the last pusher.
 2. Branch is up to date with `main`.
 3. Merge, delete the branch, close the linked issue.
-4. Comment with a thank-you by name, and tell `community` so the contribution is credited.
+4. Comment with a thank-you by name, and credit the contributor in the changelog entry.
