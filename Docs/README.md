@@ -21,6 +21,8 @@ How the modules fit, from the targets in `Package.swift`:
 
 ## Names
 
+A short definition of each term is in the [glossary](glossary.md).
+
 Two features go by more than one name. This is the map from what people read in the app to what
 the code and these pages call it.
 
