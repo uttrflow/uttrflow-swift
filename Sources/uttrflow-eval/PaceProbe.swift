@@ -37,7 +37,6 @@ struct PaceProbe: AsyncParsableCommand {
     /// Pooled counts for one variant.
     private struct Tally {
         var pieces = 0
-        var early = 0
         var midWord = 0
         var timed = 0
         var loopCuts = 0
@@ -91,7 +90,6 @@ struct PaceProbe: AsyncParsableCommand {
                 var tally = tallies[variant.description, default: Tally()]
                 tally.recordings += 1
                 tally.pieces += structure.pieces
-                tally.early += structure.earlyCuts
                 // A sentence really said twice at this pace: the loop check must keep both copies.
                 if words >= RecognitionLoop.fewestCopyWords, structure.speechSeconds > 0 {
                     tally.eligible += 1
@@ -153,13 +151,12 @@ struct PaceProbe: AsyncParsableCommand {
 
         print("\nPiece cuts and the loop check, pooled over every recording")
         print(
-            "condition".padded(to: 12) + "pieces".padded(to: 8) + "early".padded(to: 8)
+            "condition".padded(to: 12) + "pieces".padded(to: 8)
                 + "mid-word".padded(to: 10) + "said-twice cut".padded(to: 16) + "over 5.0 w/s")
         for variant in SpeechVariant.sweep {
             guard let tally = tallies[variant.description] else { continue }
             print(
                 variant.description.padded(to: 12) + "\(tally.pieces)".padded(to: 8)
-                    + "\(tally.early)".padded(to: 8)
                     + (speechAvailable ? "\(tally.midWord)/\(tally.timed)" : "-").padded(to: 10)
                     + "\(tally.loopCuts)/\(tally.eligible)".padded(to: 16)
                     + "\(tally.aboveLimit)/\(tally.eligible)")

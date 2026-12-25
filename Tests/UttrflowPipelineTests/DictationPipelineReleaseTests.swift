@@ -1,4 +1,4 @@
-// Tests transcription that starts while the key is still held.
+// Tests the one path from a released key, or a kept recording, to inserted words.
 import Foundation
 import Synchronization
 import Testing
@@ -80,36 +80,7 @@ private actor KeepingSpeechEngine: SpeechEngine {
     }
 }
 
-/// A recogniser whose first recognition does not finish until the test lets it, so the key can come up mid-recognition.
-private actor HeldSpeechEngine: SpeechEngine {
-    let kind = SpeechEngineKind.whisperKit
-    private(set) var calls = 0
-    private var held: CheckedContinuation<Void, Never>?
-    private var released = false
-
-    func prepare() async throws(SpeechEngineError) {}
-
-    func transcribe(
-        _ audio: AudioSamples, options: TranscriptionOptions
-    ) async throws(SpeechEngineError) -> Transcription {
-        calls += 1
-        if calls == 1, !released { await withCheckedContinuation { held = $0 } }
-        return Transcription(
-            text: "w\(calls) x", detectedLanguage: DetectedLanguage(code: .english, confidence: 1),
-            audioDuration: audio.duration)
-    }
-
-    /// Lets the first recognition finish, whether or not it has begun waiting yet.
-    func release() {
-        released = true
-        held?.resume()
-        held = nil
-    }
-
-    var isHolding: Bool { held != nil }
-}
-
-/// A tidier whose first tidy does not finish until the test lets it, so the key can come up mid-tidy.
+/// A tidier whose first tidy does not finish until the test lets it, so the screen can change mid-tidy.
 private actor HeldCleaner: TranscriptCleaning {
     private var calls = 0
     private var held: CheckedContinuation<Void, Never>?
@@ -131,43 +102,6 @@ private actor HeldCleaner: TranscriptCleaning {
     }
 
     var isHolding: Bool { held != nil }
-}
-
-/// A tidier that holds its second tidy until that tidy is cancelled, and accounts for each piece by its first word.
-private final class CancelWatchingCleaner: TranscriptCleaning, Sendable {
-    private let state = Mutex((calls: 0, holding: false, cancelled: [String](), finished: [String]()))
-
-    func clean(_ request: TransformationRequest) async throws(TransformationError) -> TransformationResult {
-        let text = request.transcription.text
-        let call = state.withLock { state -> Int in
-            state.calls += 1
-            return state.calls
-        }
-        if call == 2 {
-            state.withLock { $0.holding = true }
-            while !Task.isCancelled { await Task.yield() }
-            state.withLock { $0.cancelled.append(text) }
-            throw .outputRejected(reason: "cancelled", kind: .lostWord)
-        }
-        state.withLock { $0.finished.append(text) }
-        let first = text.split(separator: " ").first.map(String.init) ?? ""
-        return TransformationResult(
-            text: text.uppercased(), producedBy: .foundationModels,
-            cleaning: CleaningRecord(changes: [CleaningRecord.Change(step: .fillers, removed: [first])]))
-    }
-
-    func warm(for situation: Situation?) async {}
-
-    var isHolding: Bool { state.withLock(\.holding) }
-    var cancelled: [String] { state.withLock(\.cancelled) }
-    var finished: [String] { state.withLock(\.finished) }
-}
-
-/// Keeps what the pipeline reported as each dictation's cleaning account.
-private actor KeptCleaningAccounts: CleaningRecording {
-    private(set) var records: [CleaningRecord] = []
-
-    func record(_ record: CleaningRecord) async { records.append(record) }
 }
 
 /// A tidier that shouts, so its work on each piece can be seen, and remembers where it was warmed for.
@@ -349,29 +283,21 @@ private enum Take {
         [Float](repeating: 0, count: Int(seconds * Double(rate)))
     }
 
-    /// One phrase with no pause in it, so nothing is ever worked ahead.
+    /// One phrase with no pause in it, so it is one window.
     static let onePiece = AudioSamples.canonical(tone(1.2))
 
-    /// A first piece with its trailing pause, and nothing captured beyond it: `threePieces`' opening.
-    static let firstPieceOnly = AudioSamples.canonical(tone(1.2) + silence(0.5))
+    /// One phrase and the pause after it.
+    static let phraseThenPause = AudioSamples.canonical(tone(1.2) + silence(0.5))
 
     /// Three phrases with a clear pause after the first two.
     static let threePieces = AudioSamples.canonical(
         tone(1.2) + silence(0.5) + tone(1.2) + silence(0.5) + tone(0.4))
 
-    static let fragmentTail = AudioSamples.canonical(
-        tone(1.2) + silence(0.5) + tone(1.2) + silence(0.5) + tone(0.1))
-
-    /// A first piece, its pause, and a fragment with no piece between them.
-    static let failedThenFragment = AudioSamples.canonical(tone(1.2) + silence(0.5) + tone(0.1))
-
-    static let speechThenSilence = AudioSamples.canonical(tone(1.2) + silence(1.0))
+    static let speechThenSilence = AudioSamples.canonical(tone(1.2) + silence(2.0))
 }
 
 /// Windows short enough for a test recording to have several.
-private let quick = SpeechWindowing(
-    minimumLength: 1, sentencePause: 0.3, comfortableLength: 2, anyPause: 0.2, maximumLength: 5,
-    minimumSpeech: 0.2)
+private let quick = SpeechWindowing(comfortableLength: 1, maximumLength: 2.2, minimumSpeech: 0.2)
 
 extension DictationState {
     fileprivate var outcome: DictationOutcome? {
@@ -385,8 +311,8 @@ extension DictationState {
 
 // MARK: - Tests
 
-@Suite("Dictation pipeline: working ahead while the key is held", .timeLimit(.minutes(1)))
-struct DictationPipelineEarlyWorkTests {
+@Suite("Dictation pipeline: from the released key to the words", .timeLimit(.minutes(1)))
+struct DictationPipelineReleaseTests {
     private func makePipeline(
         capture: FakeAudioCaptureEngine,
         speech: any SpeechEngine = NumberingSpeechEngine(),
@@ -396,89 +322,19 @@ struct DictationPipelineEarlyWorkTests {
         corrector: any WordCorrecting = NoTextChanges(),
         metrics: any MetricsRecording = NoOpMetricsRecorder(),
         recordings: any RecordingKeeper = RecordingsNotKept(),
-        earlyPoll: Duration = .milliseconds(2),
-        pollClock: any Clock<Duration> = ContinuousClock(),
-        clock: any Clock<Duration> = ContinuousClock(),
+        clock: any Clock<Duration> = ContinuousClock(), windowing: SpeechWindowing = quick,
         speechWords: @escaping @Sendable (AppContext) async -> [String] = { _ in [] }
     ) -> DictationPipeline {
         DictationPipeline(
             capture: capture, speech: speech, cleaner: cleaner, context: context,
             inserter: inserter, speechWords: speechWords, corrector: corrector, metrics: metrics,
-            recordings: recordings, clock: clock, windowing: quick, earlyPoll: earlyPoll,
-            pollClock: pollClock)
-    }
-
-    /// Waits for the recogniser to have been asked `count` times.
-    private func waitForCalls(_ count: Int, on speech: NumberingSpeechEngine) async throws {
-        try await eventually { await speech.calls >= count }
-    }
-
-    /// Lets the early loop look at the audio `polls` times, then waits until it is asleep again with nothing under way.
-    private func workAhead(_ polls: Int, on pollClock: ManualClock) async {
-        for _ in 0..<polls { await pollClock.advanceWhenSomethingIsWaiting(by: .milliseconds(2)) }
-        await pollClock.waitUntilSomethingIsWaiting()
-    }
-
-    @Test("pieces ended by a pause are recognised and tidied before the key is released")
-    func worksAheadWhileRecording() async throws {
-        let capture = FakeAudioCaptureEngine(stopOutcome: .success(Take.threePieces))
-        await capture.setCaptured(Take.threePieces)
-        let speech = NumberingSpeechEngine()
-        let cleaner = ShoutingCleaner()
-        let inserter = FakeTextInserter()
-        let pipeline = makePipeline(capture: capture, speech: speech, cleaner: cleaner, inserter: inserter)
-
-        await pipeline.startRecording()
-        try await waitForCalls(2, on: speech)
-        try await eventually { cleaner.seen.count >= 1 }
-        #expect(await pipeline.currentState == .recording)
-        #expect(cleaner.seen.count >= 1, "the first piece is tidied while recording")
-        await pipeline.finishRecording()
-
-        let state = await pipeline.currentState
-        // Each seam ends a sentence; the final stop is the message stage's, which this cleaner leaves alone.
-        #expect(state.outcome?.text == "W1 X. W2 X. W3 X")
-        #expect(state.outcome?.cleanedBy == .foundationModels)
-        #expect(await speech.calls == 3)
-        let counts = await speech.sampleCounts
-        #expect(
-            counts.reduce(0, +) == Take.threePieces.samples.count,
-            "every sample goes to the recogniser once")
-        #expect(
-            !cleaner.warmed.isEmpty && cleaner.warmed.allSatisfy { $0 == .messaging },
-            "warmed only for the Slack window the fixture shows")
-        #expect(cleaner.warmed.count <= 3, "at key-down, then at most once per piece tidied while recording")
-    }
-
-    @Test("a short final phrase after a long pause joins the previous real-time window")
-    func shortFinalPhraseJoinsPreviousWindow() async throws {
-        let take = AudioSamples.canonical(
-            Take.tone(1.2) + Take.silence(4) + Take.tone(0.35) + Take.silence(10))
-        let capture = FakeAudioCaptureEngine(stopOutcome: .success(take))
-        await capture.setCaptured(take)
-        // The trailing ten seconds are their own window, which a recogniser answers with nothing.
-        let speech = NumberingSpeechEngine(silentCalls: [3])
-        let pollClock = ManualClock()
-        let pipeline = makePipeline(capture: capture, speech: speech, pollClock: pollClock)
-
-        await pipeline.startRecording()
-        await workAhead(1, on: pollClock)
-        #expect(await speech.calls == 1, "only the first piece is worked ahead")
-        await pipeline.finishRecording()
-
-        #expect(await pipeline.currentState.outcome?.text == "W1 X. W2 X")
-        #expect(await speech.calls == 3)
-        let counts = await speech.sampleCounts
-        #expect(
-            counts[0] + counts[1] >= Int(5.55 * Double(Take.rate)),
-            "the final phrase is decoded with the window before it, never alone")
+            recordings: recordings, clock: clock, windowing: windowing)
     }
 
     @Test("a dictation of one piece warms the tidier once, at key-down, and not again after its answer")
     func onePieceWarmsOnce() async throws {
         let take = AudioSamples.canonical(Take.tone(0.8))
         let capture = FakeAudioCaptureEngine(stopOutcome: .success(take))
-        await capture.setCaptured(take)
         let cleaner = ShoutingCleaner()
         let inserter = FakeTextInserter()
         let pipeline = makePipeline(capture: capture, cleaner: cleaner, inserter: inserter)
@@ -491,30 +347,13 @@ struct DictationPipelineEarlyWorkTests {
         #expect(cleaner.warmed == [.messaging])
     }
 
-    @Test("each piece tidied while the key is held warms the tidier again for the piece after it")
-    func eachEarlyPieceWarmsForTheNext() async throws {
-        let capture = FakeAudioCaptureEngine(stopOutcome: .success(Take.threePieces))
-        await capture.setCaptured(Take.threePieces)
-        let cleaner = ShoutingCleaner()
-        let pipeline = makePipeline(capture: capture, cleaner: cleaner)
-
-        await pipeline.startRecording()
-        try await eventually { cleaner.warmed.count >= 3 }
-        await pipeline.finishRecording()
-
-        #expect(cleaner.warmed == [.messaging, .messaging, .messaging])
-        #expect(cleaner.seen.count == 3, "two pieces while held, and the last after release")
-    }
-
-    @Test("the pieces worked ahead are the recording itself, every sample once and in order")
+    @Test("the pieces recognised are the recording itself, every sample once and in order")
     func piecesLoseNoAudio() async throws {
         let capture = FakeAudioCaptureEngine(stopOutcome: .success(Take.threePieces))
-        await capture.setCaptured(Take.threePieces)
         let speech = KeepingSpeechEngine()
         let pipeline = makePipeline(capture: capture, speech: speech)
 
         await pipeline.startRecording()
-        try await eventually { await speech.pieces.count >= 2 }
         await pipeline.finishRecording()
 
         let pieces = await speech.pieces
@@ -535,14 +374,13 @@ struct DictationPipelineEarlyWorkTests {
             (AppContext(), .plain),
         ] {
             let capture = FakeAudioCaptureEngine(stopOutcome: .success(Take.threePieces))
-            await capture.setCaptured(Take.threePieces)
             let speech = NumberingSpeechEngine()
             let cleaner = ShoutingCleaner()
             let engine = FakeContextEngine(context: context)
             let pipeline = makePipeline(capture: capture, speech: speech, cleaner: cleaner, context: engine)
 
             await pipeline.startRecording()
-            try await waitForCalls(1, on: speech)
+            try await eventually { await pipeline.earlyReadsSettled == 1 }
             await pipeline.finishRecording()
 
             #expect(!cleaner.warmed.isEmpty && cleaner.warmed.allSatisfy { $0 == destination })
@@ -551,16 +389,15 @@ struct DictationPipelineEarlyWorkTests {
         }
     }
 
-    @Test("the screen read while recording names where the words went")
+    @Test("the screen read at key-down names where the words went")
     func earlyContextNamesTheApp() async throws {
         let capture = FakeAudioCaptureEngine(stopOutcome: .success(Take.threePieces))
-        await capture.setCaptured(Take.threePieces)
         let speech = NumberingSpeechEngine()
         let context = FakeContextEngine(context: .fixture(applicationName: "Notes"))
         let pipeline = makePipeline(capture: capture, speech: speech, context: context)
 
         await pipeline.startRecording()
-        try await waitForCalls(1, on: speech)
+        try await eventually { await pipeline.earlyReadsSettled == 1 }
         await pipeline.finishRecording()
 
         #expect(await pipeline.currentState.outcome?.insertedInto == "Notes")
@@ -571,7 +408,6 @@ struct DictationPipelineEarlyWorkTests {
     @Test("every piece is corrected against the one screen read the dictation took")
     func correctsEveryPieceAgainstOneRead() async throws {
         let capture = FakeAudioCaptureEngine(stopOutcome: .success(Take.threePieces))
-        await capture.setCaptured(Take.threePieces)
         let cleaner = HeldCleaner()
         let corrector = ScreenWordCorrector()
         let context = FakeContextEngine(context: AppContext(documentName: "Madison marketing plan"))
@@ -580,21 +416,21 @@ struct DictationPipelineEarlyWorkTests {
             context: context, corrector: corrector)
 
         await pipeline.startRecording()
-        try await eventually { await corrector.documents.count == 1 }
+        try await eventually { await pipeline.earlyReadsSettled == 1 }
+        let finishing = Task { await pipeline.finishRecording() }
         try await eventually { await cleaner.isHolding }
 
         await context.setContext(AppContext(documentName: "Quarterly budget"))
         await cleaner.release()
-        try await eventually { await corrector.documents.count >= 2 }
-        await pipeline.finishRecording()
+        await finishing.value
 
+        #expect(await corrector.documents.count == 3)
         #expect(await corrector.documents.allSatisfy { $0 == "Madison marketing plan" })
     }
 
     @Test("insertion padding and first-word case follow the caret at insertion time")
     func refreshesCaretBeforeInsertion() async throws {
-        let capture = FakeAudioCaptureEngine(stopOutcome: .success(Take.firstPieceOnly))
-        await capture.setCaptured(Take.firstPieceOnly)
+        let capture = FakeAudioCaptureEngine(stopOutcome: .success(Take.phraseThenPause))
         let context = FakeContextEngine(
             context: .fixture(
                 applicationName: "TextEdit", bundleIdentifier: "com.apple.TextEdit",
@@ -606,18 +442,19 @@ struct DictationPipelineEarlyWorkTests {
             inserter: inserter, context: context)
 
         await pipeline.startRecording()
+        try await eventually { await pipeline.earlyReadsSettled == 1 }
+        let finishing = Task { await pipeline.finishRecording() }
         try await eventually { await cleaner.isHolding }
         await context.setInsertionPoint(InsertionPoint(precedingText: "\n"))
         await cleaner.release()
-        await pipeline.finishRecording()
+        await finishing.value
 
-        #expect(inserter.received == ["W1 x. w2 x"], "a text editor ends the first piece as a sentence")
+        #expect(inserter.received == ["W1 x"], "a new line begins with a capital")
     }
 
     @Test("a different frontmost app makes the insertion caret unknown")
     func ignoresCaretFromDifferentApp() async throws {
-        let capture = FakeAudioCaptureEngine(stopOutcome: .success(Take.firstPieceOnly))
-        await capture.setCaptured(Take.firstPieceOnly)
+        let capture = FakeAudioCaptureEngine(stopOutcome: .success(Take.phraseThenPause))
         let context = FakeContextEngine(
             context: .fixture(
                 applicationName: "Terminal", bundleIdentifier: "com.apple.Terminal",
@@ -629,46 +466,82 @@ struct DictationPipelineEarlyWorkTests {
             inserter: inserter, context: context)
 
         await pipeline.startRecording()
+        try await eventually { await pipeline.earlyReadsSettled == 1 }
+        let finishing = Task { await pipeline.finishRecording() }
         try await eventually { await cleaner.isHolding }
         await context.setContext(
             .fixture(
                 applicationName: "Notes", bundleIdentifier: "com.apple.Notes", precedingText: "Hello"))
         await cleaner.release()
-        await pipeline.finishRecording()
+        await finishing.value
 
-        #expect(inserter.received == ["W1 x w2 x"], "joined for the terminal it began in, which adds no stop")
+        #expect(inserter.received == ["W1 x"], "no space is added for a caret that was never read")
     }
 
-    @Test("pieces cut from audio the stop did not return are thrown away, not joined")
-    func mismatchedAudioStartsOver() async throws {
-        let capture = FakeAudioCaptureEngine(stopOutcome: .success(.silence(seconds: 0.5)))
+    /// The one rule the release path rests on: a held key only records.
+    @Test("nothing is recognised or tidied before the key is released, however long it is held")
+    func nothingRunsBeforeRelease() async throws {
+        let capture = FakeAudioCaptureEngine(stopOutcome: .success(Take.threePieces))
+        // The microphone has already delivered every phrase and pause while the key is still down.
         await capture.setCaptured(Take.threePieces)
         let speech = NumberingSpeechEngine()
-        let pipeline = makePipeline(capture: capture, speech: speech)
+        let cleaner = ShoutingCleaner()
+        let clock = ManualClock()
+        let pipeline = makePipeline(capture: capture, speech: speech, cleaner: cleaner, clock: clock)
 
         await pipeline.startRecording()
-        try await waitForCalls(2, on: speech)
-        await pipeline.finishRecording()
+        try await eventually { await pipeline.earlyReadsSettled == 1 }
+        for _ in 0..<60 {
+            clock.advance(by: .seconds(1))
+            for _ in 0..<20 { await Task.yield() }
+        }
 
-        let state = await pipeline.currentState
-        let calls = await speech.calls
-        #expect(state.outcome?.text == "W\(calls) X", "the returned audio is recognised whole")
+        #expect(await pipeline.currentState == .recording)
+        #expect(await speech.calls == 0)
+        #expect(cleaner.seen.isEmpty)
+
+        await pipeline.finishRecording()
+        #expect(await pipeline.currentState.outcome?.text == "W1 X. W2 X. W3 X")
+        #expect(await speech.calls == 3)
+        #expect(cleaner.seen.count == 3)
     }
 
-    @Test("cancelling while a piece is under way inserts nothing")
-    func cancelDropsEarlyPieces() async throws {
-        let capture = FakeAudioCaptureEngine(stopOutcome: .success(Take.threePieces))
-        await capture.setCaptured(Take.threePieces)
-        let speech = NumberingSpeechEngine()
+    @Test("a fifteen-minute recording is recognised whole, in windows the recogniser can hold, and inserted")
+    func fifteenMinutesMissesNoSpan() async throws {
+        let phrase = Take.tone(4) + Take.silence(1)
+        let audio = AudioSamples.canonical(Array(repeatElement(phrase, count: 180).joined()))
+        let speech = KeepingSpeechEngine()
+        let pipeline = makePipeline(
+            capture: FakeAudioCaptureEngine(stopOutcome: .success(audio)), speech: speech,
+            windowing: .standard)
+
+        await pipeline.startRecording()
+        await pipeline.finishRecording()
+
+        let pieces = await speech.pieces
+        #expect(pieces.allSatisfy { $0.count <= 30 * Take.rate })
+        #expect(Array(pieces.joined()) == audio.samples, "every sample is recognised once and in order")
+        let outcome = try #require(await pipeline.currentState.outcome)
+        #expect(outcome.missedPieces == 0)
+        let words = Set(outcome.text.split { !$0.isLetter && !$0.isNumber }.map { $0.lowercased() })
+        #expect(words.isSuperset(of: (1...pieces.count).map { "w\($0)" }), "every piece's words are inserted")
+    }
+
+    @Test("cancelling after release inserts nothing")
+    func cancelDropsPieces() async throws {
+        let cleaner = HeldCleaner()
         let inserter = FakeTextInserter()
         // A clock that stands still, so however slow the run, the take stays short of the restore threshold.
         let pipeline = makePipeline(
-            capture: capture, speech: speech, inserter: inserter, clock: ManualClock())
+            capture: FakeAudioCaptureEngine(stopOutcome: .success(Take.threePieces)), cleaner: cleaner,
+            inserter: inserter, clock: ManualClock())
 
         await pipeline.startRecording()
-        try await waitForCalls(1, on: speech)
+        let finishing = Task { await pipeline.finishRecording() }
+        try await eventually { await cleaner.isHolding }
         await pipeline.cancel()
-        await pipeline.finishRecording()
+        await cleaner.release()
+        await finishing.value
 
         #expect(await pipeline.currentState == .idle)
         #expect(inserter.received.isEmpty)
@@ -699,117 +572,22 @@ struct DictationPipelineEarlyWorkTests {
     @Test("a new start after cancel reads its own screen")
     func startAfterCancelReadsFreshContext() async throws {
         let capture = FakeAudioCaptureEngine(stopOutcome: .success(Take.onePiece))
-        await capture.setCaptured(Take.onePiece)
         let context = FakeContextEngine(
             context: .fixture(applicationName: "Keychain Access", isSecure: true))
         let pipeline = makePipeline(
-            capture: capture, context: context, earlyPoll: .seconds(60), clock: ManualClock())
+            capture: capture, context: context, clock: ManualClock())
 
         await pipeline.startRecording()
         try await eventually { await pipeline.earlyReadsSettled == 1 }
         await pipeline.cancel()
 
         await context.setContext(.fixture(applicationName: "Notes"))
-        await capture.setCaptured(Take.onePiece)
         await pipeline.startRecording()
         try await eventually { await pipeline.earlyReadsSettled == 2 }
         await pipeline.finishRecording()
 
         #expect(await pipeline.currentState.outcome?.insertedInto == "Notes")
         #expect(await pipeline.currentState.outcome?.intoSecureField == false)
-    }
-
-    @Test("a piece that fails while recording is left for the end, where its failure is reported")
-    func earlyFailureIsReportedAtTheEnd() async throws {
-        let capture = FakeAudioCaptureEngine(stopOutcome: .success(Take.threePieces))
-        await capture.setCaptured(Take.threePieces)
-        let speech = NumberingSpeechEngine(failingCalls: Set(1...12))
-        let pipeline = makePipeline(capture: capture, speech: speech)
-
-        await pipeline.startRecording()
-        try await waitForCalls(1, on: speech)
-        await pipeline.finishRecording()
-
-        #expect(await pipeline.currentState.failure != nil)
-        #expect(await speech.calls >= 2, "the failed piece is tried once more at the end, not skipped")
-    }
-
-    @Test("a piece that fails while recording does not stop the later pieces being worked ahead")
-    func earlyFailureLeavesTheRestWorkingAhead() async throws {
-        let capture = FakeAudioCaptureEngine(stopOutcome: .success(Take.threePieces))
-        await capture.setCaptured(Take.threePieces)
-        let speech = NumberingSpeechEngine(failingCalls: [1])
-        let pipeline = makePipeline(capture: capture, speech: speech)
-
-        await pipeline.startRecording()
-        try await waitForCalls(2, on: speech)
-        #expect(
-            await pipeline.currentState == .recording,
-            "the piece after the failed one is worked ahead, not left to the release")
-        await pipeline.finishRecording()
-
-        let state = await pipeline.currentState
-        #expect(
-            state.outcome?.text == "W3 X. W2 X. W4 X", "the failed piece is redone in its own place")
-        #expect(await speech.calls == 4, "only the failed piece and the tail are left for the end")
-    }
-
-    @Test("a failed early window joins a fragment tail to its pending span")
-    func failedEarlyWindowJoinsFragmentTail() async throws {
-        let capture = FakeAudioCaptureEngine(stopOutcome: .success(Take.failedThenFragment))
-        await capture.setCaptured(Take.failedThenFragment)
-        let speech = NumberingSpeechEngine(failingCalls: [1])
-        let pollClock = ManualClock()
-        let pipeline = makePipeline(capture: capture, speech: speech, pollClock: pollClock)
-
-        await pipeline.startRecording()
-        await workAhead(1, on: pollClock)
-        #expect(await speech.calls == 1, "the first piece fails while the key is held")
-        await pipeline.finishRecording()
-
-        #expect(await pipeline.currentState.outcome?.text == "W2 X")
-        #expect(await speech.calls == 2)
-    }
-
-    @Test("a tidy the release join drops is cancelled and leaves nothing in the account")
-    func droppedTidyIsCancelledAndUnaccounted() async throws {
-        let capture = FakeAudioCaptureEngine(stopOutcome: .success(Take.fragmentTail))
-        await capture.setCaptured(Take.fragmentTail)
-        let speech = NumberingSpeechEngine()
-        let cleaner = CancelWatchingCleaner()
-        let accounts = KeptCleaningAccounts()
-        let pipeline = DictationPipeline(
-            capture: capture, speech: speech, cleaner: cleaner,
-            context: FakeContextEngine(context: .fixture()), inserter: FakeTextInserter(),
-            cleaningRecorder: accounts, windowing: quick, earlyPoll: .milliseconds(2))
-
-        await pipeline.startRecording()
-        try await eventually { cleaner.isHolding }
-        await pipeline.finishRecording()
-
-        #expect(await pipeline.currentState.outcome?.text == "W1 X. W3 X")
-        #expect(cleaner.cancelled == ["w2 x"], "the dropped span's tidy is cancelled")
-        #expect(!cleaner.finished.contains("w2 x"))
-        let removed = await accounts.records.flatMap(\.changes).flatMap(\.removed)
-        #expect(removed.sorted() == ["w1", "w3"], "only inserted pieces are in the account")
-    }
-
-    @Test("a silent early window does not remove the preceding finished span")
-    func silentEarlyWindowKeepsPriorSpanBeforeFragmentTail() async throws {
-        let capture = FakeAudioCaptureEngine(stopOutcome: .success(Take.fragmentTail))
-        await capture.setCaptured(Take.fragmentTail)
-        let speech = NumberingSpeechEngine(silentCalls: [2])
-        let pollClock = ManualClock()
-        let pipeline = makePipeline(capture: capture, speech: speech, pollClock: pollClock)
-
-        await pipeline.startRecording()
-        await workAhead(2, on: pollClock)
-        #expect(await speech.calls == 3, "both pieces are worked ahead, the second decoded twice")
-        await pipeline.finishRecording()
-
-        // The silent answer is a miss, since the window speaks, so it is decoded again; the tail then rejoins it.
-        #expect(await pipeline.currentState.outcome?.text == "W1 X. W4 X")
-        #expect(await speech.calls == 4)
     }
 
     @Test("a retried recording is recognised in windows, so a long one is never one request")
@@ -836,7 +614,7 @@ struct DictationPipelineEarlyWorkTests {
                 silentCalls: blank ? [] : [2], blankCalls: blank ? [2] : [])
             let pipeline = makePipeline(
                 capture: FakeAudioCaptureEngine(stopOutcome: .success(Take.threePieces)),
-                speech: speech, earlyPoll: .seconds(60), clock: ManualClock())
+                speech: speech, clock: ManualClock())
 
             await pipeline.startRecording()
             await pipeline.finishRecording()
@@ -858,7 +636,7 @@ struct DictationPipelineEarlyWorkTests {
         let inserter = FakeTextInserter()
         let pipeline = makePipeline(
             capture: FakeAudioCaptureEngine(stopOutcome: .success(Take.threePieces)),
-            speech: speech, inserter: inserter, earlyPoll: .seconds(60))
+            speech: speech, inserter: inserter)
 
         await pipeline.startRecording()
         await pipeline.finishRecording()
@@ -877,7 +655,7 @@ struct DictationPipelineEarlyWorkTests {
             let pipeline = makePipeline(
                 capture: FakeAudioCaptureEngine(stopOutcome: .success(Take.threePieces)),
                 speech: NumberingSpeechEngine(blankCalls: missed ? [2, 3] : []),
-                recordings: recordings, earlyPoll: .seconds(60))
+                recordings: recordings)
 
             await pipeline.startRecording()
             await pipeline.finishRecording()
@@ -894,7 +672,7 @@ struct DictationPipelineEarlyWorkTests {
     func untranscribedScriptPieceIsMissed(heard: String) async throws {
         let pipeline = makePipeline(
             capture: FakeAudioCaptureEngine(stopOutcome: .success(Take.threePieces)),
-            speech: NumberingSpeechEngine(foreignCalls: [2: heard, 3: heard]), earlyPoll: .seconds(60))
+            speech: NumberingSpeechEngine(foreignCalls: [2: heard, 3: heard]))
 
         await pipeline.startRecording()
         await pipeline.finishRecording()
@@ -915,7 +693,7 @@ struct DictationPipelineEarlyWorkTests {
             capture: FakeAudioCaptureEngine(stopOutcome: .success(Take.threePieces)),
             speech: NumberingSpeechEngine(blankCalls: [2, 3]),
             inserter: FakeTextInserter(.success(InsertionAttempt(.pasteboard, intoSecureField: true))),
-            recordings: recordings, earlyPoll: .seconds(60))
+            recordings: recordings)
 
         await pipeline.startRecording()
         await pipeline.finishRecording()
@@ -932,7 +710,7 @@ struct DictationPipelineEarlyWorkTests {
         let speech = NumberingSpeechEngine(blankCalls: [2, 3])
         let pipeline = makePipeline(
             capture: FakeAudioCaptureEngine(stopOutcome: .success(Take.threePieces)),
-            speech: speech, recordings: recordings, earlyPoll: .seconds(60))
+            speech: speech, recordings: recordings)
         await pipeline.startRecording()
         await pipeline.finishRecording()
         #expect(await recordings.discarded.isEmpty)
@@ -952,7 +730,7 @@ struct DictationPipelineEarlyWorkTests {
         let inserter = FakeTextInserter()
         let pipeline = makePipeline(
             capture: FakeAudioCaptureEngine(stopOutcome: .success(Take.threePieces)),
-            speech: speech, inserter: inserter, earlyPoll: .seconds(60))
+            speech: speech, inserter: inserter)
 
         await pipeline.startRecording()
         await pipeline.finishRecording()
@@ -971,7 +749,7 @@ struct DictationPipelineEarlyWorkTests {
         let speech = NumberingSpeechEngine(silentCalls: [2])
         let pipeline = makePipeline(
             capture: FakeAudioCaptureEngine(stopOutcome: .success(Take.speechThenSilence)),
-            speech: speech, earlyPoll: .seconds(60))
+            speech: speech)
 
         await pipeline.startRecording()
         await pipeline.finishRecording()
@@ -1095,45 +873,6 @@ struct DictationPipelineEarlyWorkTests {
         #expect(await metrics.reliability == [[judged], [judged], [judged]], "one per recognised piece")
     }
 
-    @Test("audio not yet decoded at key-up reaches the recorder, whole when nothing ran ahead")
-    func backlogIsWholeRecordingWhenNothingRanAhead() async {
-        let metrics = RecordingMetricsRecorder()
-        let take = Take.threePieces
-        let capture = FakeAudioCaptureEngine(stopOutcome: .success(take))
-        await capture.setCaptured(take)
-        let pollClock = ManualClock()
-        let pipeline = makePipeline(capture: capture, metrics: metrics, pollClock: pollClock)
-
-        await pipeline.startRecording()
-        await pipeline.finishRecording()
-
-        let backlogs = await metrics.backlogs
-        #expect(backlogs.count == 1)
-        let whole = Double(take.samples.count) / Double(take.sampleRate)
-        #expect(abs((backlogs.first?.seconds ?? 0) - whole) < 0.001)
-        #expect(backlogs.first?.pieces == 3)
-    }
-
-    @Test("a piece worked ahead before key-up leaves the backlog only the audio after it")
-    func backlogShrinksWithWorkAhead() async {
-        let metrics = RecordingMetricsRecorder()
-        let take = Take.threePieces
-        let capture = FakeAudioCaptureEngine(stopOutcome: .success(take))
-        await capture.setCaptured(take)
-        let pollClock = ManualClock()
-        let pipeline = makePipeline(capture: capture, metrics: metrics, pollClock: pollClock)
-
-        await pipeline.startRecording()
-        await workAhead(1, on: pollClock)
-        await pipeline.finishRecording()
-
-        let backlog = await metrics.backlogs.first
-        let whole = Double(take.samples.count) / Double(take.sampleRate)
-        #expect(backlog != nil)
-        #expect((backlog?.seconds ?? whole) < whole - 1, "the first piece's audio is no longer queued")
-        #expect((backlog?.pieces ?? 3) < 3)
-    }
-
     @Test("a dictation done in pieces still reports one figure per stage")
     func metricsAreOnePerStage() async {
         let metrics = RecordingMetricsRecorder()
@@ -1181,7 +920,6 @@ struct DictationPipelineEarlyWorkTests {
     @Test("ranks the dictation's words once, however many pieces it is cut into")
     func ranksTheWordsOncePerDictation() async throws {
         let capture = FakeAudioCaptureEngine(stopOutcome: .success(Take.threePieces))
-        await capture.setCaptured(Take.threePieces)
         let speech = NumberingSpeechEngine()
         let rankings = Mutex<[AppContext]>([])
         let pipeline = makePipeline(capture: capture, speech: speech) { seeing in
@@ -1190,7 +928,7 @@ struct DictationPipelineEarlyWorkTests {
         }
 
         await pipeline.startRecording()
-        try await waitForCalls(2, on: speech)
+        try await eventually { await pipeline.earlyReadsSettled == 1 }
         await pipeline.finishRecording()
 
         #expect(await speech.calls == 3)
@@ -1231,111 +969,5 @@ struct DictationPipelineEarlyWorkTests {
         #expect(
             rendezvous.tidiesBesideARecognition == 2,
             "every tidy but the last runs beside the next recognition")
-    }
-
-    /// Releases the key while `holding` is true of the first piece, then lets that piece finish once the release is waiting on it.
-    private func releaseMidPiece(
-        _ pipeline: DictationPipeline, holding: @Sendable () async -> Bool, letGo: @Sendable () async -> Void
-    ) async throws {
-        await pipeline.startRecording()
-        try await eventually { await holding() }
-        let finishing = Task { await pipeline.finishRecording() }
-        try await eventually { await pipeline.currentState == .transcribing }
-        await letGo()
-        await finishing.value
-    }
-
-    /// The drain begins when the key comes up, so the user waits through it and Diagnostics must say so.
-    @Test("charges the wait to the drain when the key comes up while the piece is being tidied")
-    func measuresTheDrain() async throws {
-        let capture = FakeAudioCaptureEngine(stopOutcome: .success(Take.threePieces))
-        await capture.setCaptured(Take.threePieces)
-        let cleaner = HeldCleaner()
-        let metrics = RecordingMetricsRecorder()
-        let pipeline = makePipeline(capture: capture, cleaner: cleaner, metrics: metrics)
-
-        try await releaseMidPiece(
-            pipeline, holding: { await cleaner.isHolding }, letGo: { await cleaner.release() })
-
-        #expect(await metrics.measurements.contains { $0.stage == .drain })
-    }
-
-    /// Issue 853: the hand-off used to wait for the whole tidy before recognising anything after it.
-    @Test("recognises the audio after an early piece while that piece is still being tidied")
-    func tailRecognitionDoesNotWaitForAHeldTidy() async throws {
-        let capture = FakeAudioCaptureEngine(stopOutcome: .success(Take.threePieces))
-        // While recording, only the first piece's audio has arrived; the rest comes back from `stop()`.
-        await capture.setCaptured(Take.firstPieceOnly)
-        let cleaner = HeldCleaner()
-        let speech = NumberingSpeechEngine()
-        let pipeline = makePipeline(capture: capture, speech: speech, cleaner: cleaner)
-
-        await pipeline.startRecording()
-        try await eventually { await cleaner.isHolding }
-        let finishing = Task { await pipeline.finishRecording() }
-        try await waitForCalls(2, on: speech)
-        #expect(await cleaner.isHolding, "the first piece's tidy is still held")
-
-        await cleaner.release()
-        await finishing.value
-
-        #expect(await pipeline.currentState.outcome?.text == "w1 x. w2 x. w3 x")
-    }
-
-    /// Issue 344: recognition is usually the longer half of the in-flight piece, and was the half the drain missed.
-    @Test("charges the wait to the drain when the key comes up while the piece is still being recognised")
-    func measuresTheDrainDuringRecognition() async throws {
-        let capture = FakeAudioCaptureEngine(stopOutcome: .success(Take.threePieces))
-        await capture.setCaptured(Take.threePieces)
-        let speech = HeldSpeechEngine()
-        let metrics = RecordingMetricsRecorder()
-        let pipeline = makePipeline(capture: capture, speech: speech, metrics: metrics)
-
-        try await releaseMidPiece(
-            pipeline, holding: { await speech.isHolding }, letGo: { await speech.release() })
-
-        #expect(await metrics.measurements.contains { $0.stage == .drain })
-    }
-
-    /// A recognition under way at key-up is finished and kept, so the user never waits for its window twice.
-    @Test("keeps the recognition under way at key-up instead of decoding its window again")
-    func finishesTheRecognitionUnderWay() async throws {
-        let capture = FakeAudioCaptureEngine(stopOutcome: .success(Take.threePieces))
-        await capture.setCaptured(Take.threePieces)
-        let speech = HeldSpeechEngine()
-        let pollClock = ManualClock()
-        let pipeline = DictationPipeline(
-            capture: capture, speech: speech, cleaner: ShoutingCleaner(),
-            context: FakeContextEngine(context: .fixture()), inserter: FakeTextInserter(),
-            windowing: quick, earlyPoll: .milliseconds(2), pollClock: pollClock)
-
-        await pipeline.startRecording()
-        await pollClock.advanceWhenSomethingIsWaiting(by: .milliseconds(2))
-        try await eventually { await speech.isHolding }
-        let finishing = Task { await pipeline.finishRecording() }
-        try await eventually { await pipeline.currentState == .transcribing }
-        await speech.release()
-        await finishing.value
-
-        #expect(await pipeline.currentState.outcome?.text == "W1 X. W2 X. W3 X")
-        #expect(await speech.calls == 3, "each window is decoded once")
-    }
-
-    /// A dictation with no piece in flight waits for nothing, and a row of zero would only mislead.
-    @Test("charges nothing when there was no piece in flight")
-    func measuresNoDrainWithoutEarlyWork() async {
-        let capture = FakeAudioCaptureEngine(stopOutcome: .success(Take.onePiece))
-        await capture.setCaptured(Take.onePiece)
-        let metrics = RecordingMetricsRecorder()
-        // No early poll ever fires, so nothing is ever in flight to wait for.
-        let pipeline = DictationPipeline(
-            capture: capture, speech: NumberingSpeechEngine(), cleaner: ShoutingCleaner(),
-            context: FakeContextEngine(context: .fixture()), inserter: FakeTextInserter(),
-            metrics: metrics, windowing: quick, earlyPoll: .seconds(60))
-
-        await pipeline.startRecording()
-        await pipeline.finishRecording()
-
-        #expect(await metrics.measurements.contains { $0.stage == .drain } == false)
     }
 }

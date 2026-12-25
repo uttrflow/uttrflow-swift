@@ -18,14 +18,13 @@ struct DictationPipelineLanguageTests {
     /// A pipeline over a three-piece recording and a recogniser that reports `detected`, call by call.
     private func pipeline(
         detecting detected: [LanguageCode], profile: UserProfile = .default,
-        earlyPoll: Duration = .milliseconds(2),
         recordings: any RecordingKeeper = RecordingsNotKept()
     ) async -> (DictationPipeline, ScriptedPieceRecogniser) {
         let session = await ScenarioDriver.session(
             Scenario(
                 pieces: pieces(detecting: detected), context: .fixture(),
                 cleaner: FakeTranscriptCleaner(producedBy: .foundationModels), profile: profile,
-                take: threePieces, recordings: recordings, earlyPoll: earlyPoll))
+                take: threePieces, recordings: recordings))
         return (session.pipeline, session.speech)
     }
 
@@ -122,10 +121,8 @@ struct DictationPipelineLanguageTests {
     /// Issue 786: a change made while speaking re-hinted the pieces still to come under the new languages.
     @Test("keeps a recording on the languages it began with, and adopts a change from the next")
     func profileChangedMidRecordingWaits() async {
-        // No early pieces, so every piece is recognised after the change and none could escape it.
         let (pipeline, speech) = await pipeline(
-            detecting: [.english, .english, .english, .english, .english, .english],
-            earlyPoll: .seconds(60))
+            detecting: [.english, .english, .english, .english, .english, .english])
 
         await pipeline.startRecording()
         await pipeline.adopt(profile: UserProfile(preferredLanguages: [.hindi]))

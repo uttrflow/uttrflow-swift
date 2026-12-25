@@ -5,7 +5,7 @@ private import UttrflowCore
 private import UttrflowEval
 private import UttrflowSpeech
 
-/// Decodes synthetic dictations as the live path cuts them and as a retry reads them back, and compares the words.
+/// Decodes synthetic dictations in the product's windows, live and as a retry reads them back, and compares the words.
 struct RetryParityProbe: AsyncParsableCommand {
     static let configuration = CommandConfiguration(
         commandName: "retry-parity",
@@ -28,14 +28,10 @@ struct RetryParityProbe: AsyncParsableCommand {
     @Option(name: .long, parsing: .upToNextOption, help: "Levels the passages are played at, in dB.")
     var gains: [Double] = [0, -30]
 
-    @Option(name: .long, help: "Seconds between the live path's looks for a cut.")
-    var poll = 1.0
-
     func validate() throws {
         if gaps.isEmpty || gaps.contains(where: { $0 < 0 }) {
             throw ValidationError("--gaps must hold non-negative values.")
         }
-        if poll <= 0 { throw ValidationError("--poll must be positive.") }
     }
 
     func run() async throws {
@@ -58,9 +54,8 @@ struct RetryParityProbe: AsyncParsableCommand {
         let clips = try SpokenClips.generate(in: clipsPath, inputRate: 48_000)
         let rate = AudioSamples.canonicalSampleRate
         let perVoice = SpokenClips.sentences.count
-        print(
-            "whisperKit \(model.variant); passages of \(perVoice) sentences, gaps \(gaps) ms, poll \(poll) s")
-        let columns = ["live", "retry-f32", "retry-16", "whole-f32", "whole-16"].map { $0.padded(to: 12) }
+        print("whisperKit \(model.variant); passages of \(perVoice) sentences, gaps \(gaps) ms")
+        let columns = ["live", "retry-16", "whole-f32", "whole-16"].map { $0.padded(to: 12) }
         print("case".padded(to: 18) + "secs".padded(to: 6) + columns.joined() + "16-bit changes")
         for (voiceIndex, voice) in SpokenClips.voices.enumerated() {
             let mine = clips[(voiceIndex * perVoice)..<((voiceIndex + 1) * perVoice)]
@@ -86,12 +81,9 @@ struct RetryParityProbe: AsyncParsableCommand {
                     }
                     return (each.flatMap(\.self), each)
                 }
-                let livePieces = RetryParity.livePieces(
-                    float, sampleRate: rate, pollSamples: Int(poll * Double(rate)))
-                let retryPieces = RetryParity.retryPieces(float, sampleRate: rate)
-                let storedPieces = RetryParity.retryPieces(stored, sampleRate: rate)
+                let livePieces = RetryParity.pieces(float, sampleRate: rate)
+                let storedPieces = RetryParity.pieces(stored, sampleRate: rate)
                 let live = try await decode(float, livePieces)
-                let retryFloat = try await decode(float, retryPieces)
                 let retryStored = try await decode(stored, storedPieces)
                 let wholeFloat = try await decode(float, [float.indices])
                 let wholeStored = try await decode(stored, [stored.indices])
@@ -102,11 +94,11 @@ struct RetryParityProbe: AsyncParsableCommand {
                 let label = "\(voice) \(Int(gain)) dB"
                 let seconds = String(format: "%.1f", Double(float.count) / Double(rate))
                 let cells: [String] = [
-                    cell(live.0, livePieces.count), cell(retryFloat.0, retryPieces.count),
-                    cell(retryStored.0, storedPieces.count), cell(wholeFloat.0, 1), cell(wholeStored.0, 1),
+                    cell(live.0, livePieces.count), cell(retryStored.0, storedPieces.count),
+                    cell(wholeFloat.0, 1), cell(wholeStored.0, 1),
                 ]
-                let rounding = wholeFloat.0 != wholeStored.0 || retryFloat.0 != retryStored.0
-                let moved = storedPieces == retryPieces ? "" : " (cuts moved)"
+                let rounding = wholeFloat.0 != wholeStored.0 || live.0 != retryStored.0
+                let moved = storedPieces == livePieces ? "" : " (cuts moved)"
                 let row: String = label.padded(to: 18) + seconds.padded(to: 6) + cells.joined()
                 print(row + (rounding ? "yes" : "no") + moved)
                 if live.0 != retryStored.0 {

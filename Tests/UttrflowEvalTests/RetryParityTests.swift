@@ -1,4 +1,4 @@
-// Tests how the live path and a retry window the same recording.
+// Tests the audio a retry reads back and the windows a finished recording is decoded in.
 import Foundation
 import Testing
 import UttrflowCore
@@ -28,29 +28,22 @@ struct RetryParityTests {
     }
 
     @Test func piecesCoverTheWholeRecordingInOrder() {
-        let samples = passage([
-            (3, true), (1.2, false), (4, true), (1.2, false), (6, true), (0.9, false), (2, true),
-        ])
-        for pieces in [
-            RetryParity.livePieces(samples, sampleRate: rate, pollSamples: rate),
-            RetryParity.retryPieces(samples, sampleRate: rate),
-        ] {
-            #expect(pieces.first?.lowerBound == 0)
-            #expect(pieces.last?.upperBound == samples.count)
-            #expect(zip(pieces, pieces.dropFirst()).allSatisfy { $0.upperBound == $1.lowerBound })
-            #expect(pieces.count > 1)
-        }
+        let samples = passage([(14, true), (1.2, false), (12, true), (1.2, false), (16, true)])
+        let pieces = RetryParity.pieces(samples, sampleRate: rate)
+        #expect(pieces.first?.lowerBound == 0)
+        #expect(pieces.last?.upperBound == samples.count)
+        #expect(zip(pieces, pieces.dropFirst()).allSatisfy { $0.upperBound == $1.lowerBound })
+        #expect(pieces.count > 1)
+        #expect(RetryParity.pieces(RetryParity.roundTripped(samples), sampleRate: rate) == pieces)
     }
 
     @Test func aRecordingTooShortToCutIsOnePiece() {
         let samples = passage([(2, true)])
-        #expect(RetryParity.livePieces(samples, sampleRate: rate, pollSamples: rate) == [0..<samples.count])
-        #expect(RetryParity.retryPieces(samples, sampleRate: rate) == [0..<samples.count])
-        #expect(RetryParity.livePieces(samples, sampleRate: rate, pollSamples: 0) == [0..<samples.count])
+        #expect(RetryParity.pieces(samples, sampleRate: rate) == [0..<samples.count])
     }
 
     @Test func silenceIsStillOnePiece() {
         let samples = [Float](repeating: 0, count: rate)
-        #expect(RetryParity.retryPieces(samples, sampleRate: rate) == [0..<samples.count])
+        #expect(RetryParity.pieces(samples, sampleRate: rate) == [0..<samples.count])
     }
 }

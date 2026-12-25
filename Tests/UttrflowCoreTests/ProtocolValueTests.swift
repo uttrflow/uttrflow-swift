@@ -45,7 +45,7 @@ struct ProtocolValueTypeTests {
         // In the order the journey runs, which is the order every report draws them in.
         #expect(
             PipelineStage.allCases == [
-                .microphoneOpen, .keyDownToAudio, .capture, .drain, .transcription, .correction,
+                .microphoneOpen, .keyDownToAudio, .capture, .transcription, .correction,
                 .transformation,
                 .expansion, .insertion,
             ])

@@ -6,7 +6,7 @@ private import UttrflowCore
 private import UttrflowEval
 private import UttrflowSpeech
 
-/// Speaks the long-form corpus, decodes each clip whole and as the live path cuts it, and scores every seam.
+/// Speaks the long-form corpus, decodes each clip whole and in the product's windows, and scores every seam.
 struct SeamScoreProbe: AsyncParsableCommand {
     static let configuration = CommandConfiguration(
         commandName: "seam-score",
@@ -25,9 +25,6 @@ struct SeamScoreProbe: AsyncParsableCommand {
     @Option(name: .long, help: "Load the model from this folder instead of the model store.")
     var modelFolder: String?
 
-    @Option(name: .long, help: "Seconds between the live path's looks for a cut.")
-    var poll = 1.0
-
     @Option(name: .long, help: "The stored seam score: compared with, or written by --save-baseline.")
     var baseline = "Scripts/seam_score_baseline.json"
 
@@ -39,10 +36,6 @@ struct SeamScoreProbe: AsyncParsableCommand {
 
     @Flag(name: .long, help: "Print each clip's pieces beside its one-pass text.")
     var list = false
-
-    func validate() throws {
-        if poll <= 0 { throw ValidationError("--poll must be positive.") }
-    }
 
     func run() async throws {
         let model =
@@ -65,7 +58,7 @@ struct SeamScoreProbe: AsyncParsableCommand {
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         let rate = AudioSamples.canonicalSampleRate
         var run = SeamRun()
-        print("whisperKit \(model.variant); long-form corpus, live cuts polled every \(poll) s")
+        print("whisperKit \(model.variant); long-form corpus")
         print("| Clip | Seconds | Seams | Stray stops | Wrong capitals | Duplicated | Dropped |")
         print("|---|---|---|---|---|---|---|")
         for testCase in EvaluationCorpus.longForm {
@@ -82,9 +75,7 @@ struct SeamScoreProbe: AsyncParsableCommand {
             }
             let whole = try await decode(samples.indices)
             var pieces: [String] = []
-            for range in RetryParity.livePieces(
-                samples, sampleRate: rate, pollSamples: Int(poll * Double(rate)))
-            {
+            for range in RetryParity.pieces(samples, sampleRate: rate) {
                 pieces.append(try await decode(range))
             }
             let score = SeamScore(whole: whole, pieces: pieces)
