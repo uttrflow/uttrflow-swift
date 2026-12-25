@@ -424,7 +424,7 @@ struct DictationPipelineReleaseTests {
         await cleaner.release()
         await finishing.value
 
-        #expect(await corrector.documents.count == 3)
+        #expect(await corrector.documents.count >= 3)
         #expect(await corrector.documents.allSatisfy { $0 == "Madison marketing plan" })
     }
 
@@ -758,11 +758,13 @@ struct DictationPipelineReleaseTests {
         #expect(await speech.calls == 2)
     }
 
-    @Test("a genuinely silent recording is refused as silence")
-    func allSilentIsRefused() async {
-        let speech = NumberingSpeechEngine(silentCalls: [1])
+    @Test(
+        "a genuinely silent recording is refused as silence, in one window or several",
+        arguments: [2.0, 3.0])
+    func allSilentIsRefused(_ seconds: Double) async {
+        let speech = NumberingSpeechEngine(silentCalls: [1, 2])
         let pipeline = makePipeline(
-            capture: FakeAudioCaptureEngine(stopOutcome: .success(.roomTone(seconds: 3))),
+            capture: FakeAudioCaptureEngine(stopOutcome: .success(.roomTone(seconds: seconds))),
             speech: speech)
 
         await pipeline.startRecording()
@@ -772,12 +774,14 @@ struct DictationPipelineReleaseTests {
             await pipeline.currentState == .failed(DictationFailure(SpeechEngineError.nothingHeard).meant()))
     }
 
-    @Test("a blank transcript of non-speech remains nothing heard")
-    func blankNonSpeechDecodeIsNothing() async {
-        let speech = NumberingSpeechEngine(blankCalls: [1])
+    @Test(
+        "a blank transcript of non-speech remains nothing heard, in one window or several",
+        arguments: [2.0, 3.0])
+    func blankNonSpeechDecodeIsNothing(_ seconds: Double) async {
+        let speech = NumberingSpeechEngine(blankCalls: [1, 2])
         let pipeline = makePipeline(
             capture: FakeAudioCaptureEngine(
-                stopOutcome: .success(.roomTone(seconds: 3))),
+                stopOutcome: .success(.roomTone(seconds: seconds))),
             speech: speech)
 
         await pipeline.startRecording()

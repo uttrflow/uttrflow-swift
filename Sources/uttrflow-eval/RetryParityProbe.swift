@@ -81,8 +81,8 @@ struct RetryParityProbe: AsyncParsableCommand {
                     }
                     return (each.flatMap(\.self), each)
                 }
-                let livePieces = RetryParity.pieces(float, sampleRate: rate)
-                let storedPieces = RetryParity.pieces(stored, sampleRate: rate)
+                let livePieces = RetryParity.retryPieces(float, sampleRate: rate)
+                let storedPieces = RetryParity.retryPieces(stored, sampleRate: rate)
                 let live = try await decode(float, livePieces)
                 let retryStored = try await decode(stored, storedPieces)
                 let wholeFloat = try await decode(float, [float.indices])

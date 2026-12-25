@@ -13,7 +13,7 @@ private func pieces(detecting detected: [LanguageCode]) -> [ScriptedPiece] {
     detected.enumerated().map { ScriptedPiece("piece \($0.offset + 1)", language: $0.element) }
 }
 
-@Suite("Dictation pipeline: one language per dictation")
+@Suite("Dictation pipeline: one language per dictation", .timeLimit(.minutes(1)))
 struct DictationPipelineLanguageTests {
     /// A pipeline over a three-piece recording and a recogniser that reports `detected`, call by call.
     private func pipeline(
@@ -154,15 +154,15 @@ struct DictationPipelineLanguageTests {
         let (pipeline, speech) = (session.pipeline, session.speech)
 
         await pipeline.startRecording()
+        let finishing = Task { await pipeline.finishRecording() }
         try await eventually { await speech.hints.count == 1 }
         await pipeline.cancel()
         // A start is refused while the abandoned decode is still in the recogniser, so the next one waits for it.
         await speech.release()
-        try await eventually { await !speech.answered.isEmpty }
-        for _ in 0..<50 { await Task.yield() }
+        await finishing.value
         await pipeline.startRecording()
         await pipeline.finishRecording()
-        let later = await speech.hints.dropFirst(2)
+        let later = await speech.hints.dropFirst()
 
         #expect(!later.isEmpty)
         #expect(later.allSatisfy { $0 != .hindi }, "the abandoned piece's language is not hinted")

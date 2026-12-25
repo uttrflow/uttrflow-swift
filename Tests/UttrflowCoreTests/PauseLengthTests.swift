@@ -12,7 +12,7 @@ struct PauseLengthTests {
         let waits = PauseLength.allCases.map(\.sentencePause)
         #expect(waits == waits.sorted())
         #expect(Set(waits).count == waits.count)
-        #expect(waits.allSatisfy(\.isFinite))
+        #expect(waits.allSatisfy { $0.isFinite })
     }
 
     @Test("reads a profile saved before the setting existed as usual pauses")

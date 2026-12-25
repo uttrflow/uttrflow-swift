@@ -9,7 +9,7 @@ public enum RetryParity {
     }
 
     /// The windows a finished recording is decoded in, live or on a retry.
-    public static func pieces(
+    public static func retryPieces(
         _ samples: [Float], sampleRate: Int, windowing: SpeechWindowing = .standard
     ) -> [Range<Int>] {
         let windows = windowing.windows(in: samples, sampleRate: sampleRate)

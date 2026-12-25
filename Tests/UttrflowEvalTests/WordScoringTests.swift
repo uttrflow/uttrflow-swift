@@ -1,6 +1,6 @@
 // The word scoring and the percentile the probes share.
 import Testing
-import UttrflowEval
+@testable import UttrflowEval
 
 @Suite("Word scoring")
 struct WordScoringTests {

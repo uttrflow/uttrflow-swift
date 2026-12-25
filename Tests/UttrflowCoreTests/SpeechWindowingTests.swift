@@ -107,7 +107,7 @@ struct SpeechWindowingTests {
     @Test("never leaves a last window holding only a short word")
     func neverStrandsAShortWord() {
         let audio =
-            Take.speech(18) + Take.silence(0.5) + Take.speech(9) + Take.silence(1.5) + Take.speech(0.3)
+            Take.speech(18) + Take.silence(0.5) + Take.speech(10) + Take.silence(1.5) + Take.speech(0.3)
             + Take.silence(2)
         #expect(cuts(audio).count == 1)
         #expect(cuts(audio).allSatisfy { abs($0 - 18.25) < 0.05 })

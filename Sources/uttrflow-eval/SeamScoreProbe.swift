@@ -75,7 +75,7 @@ struct SeamScoreProbe: AsyncParsableCommand {
             }
             let whole = try await decode(samples.indices)
             var pieces: [String] = []
-            for range in RetryParity.pieces(samples, sampleRate: rate) {
+            for range in RetryParity.retryPieces(samples, sampleRate: rate) {
                 pieces.append(try await decode(range))
             }
             let score = SeamScore(whole: whole, pieces: pieces)
