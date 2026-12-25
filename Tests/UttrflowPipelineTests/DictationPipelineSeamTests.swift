@@ -111,10 +111,10 @@ struct DictationPipelineSeamTests {
         #expect(outcome.text == "On my way. Be there soon")
     }
 
-    @Test("a seam the recogniser left unmarked is still a sentence end in a chat")
+    @Test("a pause the recogniser left unmarked is no sentence end in a chat")
     func unmarkedSeamInAChat() async {
         let text = await dictate(["on my way", "be there soon"], seeing: Self.chat)
-        #expect(text == "On my way. Be there soon")
+        #expect(text == "On my way be there soon")
     }
 
     @Test("a question at a seam keeps its mark and the message still reads as sentences")
@@ -124,11 +124,10 @@ struct DictationPipelineSeamTests {
         #expect(text == "Can you bring the charger? I left mine at home. See you soon.")
     }
 
-    @Test("the model's answers keep their seams in a chat, not only the rules'")
-    func modelAnswersKeepTheirSeams() async {
+    @Test("the model reads the whole message, so its stops are the ones written")
+    func modelReadsTheWholeMessage() async {
         let cleaner = ScenarioCleaners.model([
-            "left the office": "I left the office.", "traffic": "The traffic is bad.",
-            "late": "I will be late.",
+            "left the office": "I left the office. The traffic is bad. I will be late."
         ])
         let text = await dictate(
             ["i left the office", "the traffic is bad", "i will be late"], seeing: Self.chat,
@@ -136,11 +135,11 @@ struct DictationPipelineSeamTests {
         #expect(text == "I left the office. The traffic is bad. I will be late.")
     }
 
-    @Test("a document stops every seam and the end, as it always has")
-    func documentIsUnchanged() async {
+    @Test("a document takes a stop at its end and none at an unmarked pause")
+    func documentStopsOnlyItsEnd() async {
         let text = await dictate(
             ["i left the office", "the traffic is bad", "i will be late"], seeing: Self.document)
-        #expect(text == "I left the office. The traffic is bad. I will be late.")
+        #expect(text == "I left the office the traffic is bad I will be late.")
     }
 
     @Test("joins a dependent clause spoken as one piece to its main clause in the next")
@@ -233,13 +232,13 @@ struct DictationPipelineSeamTests {
         #expect(outcome?.changes.corrections.map(\.wordRange) == [2..<5])
     }
 
-    @Test("a dictionary term already together within a piece keeps the same stop and correction")
+    @Test("a dictionary term already together within a piece keeps its correction")
     func paymentSheetWithinPieceIsUnchanged() async {
         let corrector = SeamCorrector(hearing: "payment sheet", writing: "PaymentSheet")
         let outcome = await dictateOutcome(
             ["I opened payment sheet", "today"], seeing: Self.document, corrector: corrector)
 
-        #expect(outcome?.text == "I opened PaymentSheet. Today.")
+        #expect(outcome?.text == "I opened PaymentSheet today.")
         #expect(outcome?.changes.corrections.map(\.wordRange) == [2..<4])
     }
 
@@ -250,7 +249,7 @@ struct DictationPipelineSeamTests {
             (["the report is late full stop", "dad"], "The report is late. Dad."),
             (
                 ["the plan is ready", "ship it full stop", "yeh baat dad ko mat batana"],
-                "The plan is ready. Ship it. Yeh baat Dad ko mat batana."
+                "The plan is ready ship it. Yeh baat Dad ko mat batana."
             ),
             (["ship it period", "that is all"], "Ship it. That is all."),
         ])
@@ -258,10 +257,10 @@ struct DictationPipelineSeamTests {
         #expect(await dictate(lines, seeing: Self.document) == expected)
     }
 
-    @Test("a mark name only mentioned at the end of a piece stays a word, and a number after it stands alone")
+    @Test("a mark name only mentioned at the end of a piece stays a word before a number")
     func mentionedMarkNameBeforeANumber() async {
         let result = await dictate(["the trial period", "ten days"], seeing: Self.document)
-        #expect(result == "The trial period. 10 days.", "\(result)")
+        #expect(result == "The trial period 10 days.", "\(result)")
     }
 }
 

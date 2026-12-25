@@ -105,14 +105,13 @@ struct ScenarioRun: Sendable {
     func stages() async -> [(stage: String, text: String)] {
         let trace = await pipeline.trace(heard, seeing: context)
         var stages: [(stage: String, text: String)] = [
-            ("per-piece dictionary", trace.pieces.map(\.corrected.text).joined(separator: " ")),
-            ("per-piece clean", trace.pieces.map(\.cleaned.text).joined(separator: " ")),
+            ("per-piece dictionary", trace.pieces.map(\.corrected.text).joined(separator: " "))
         ]
         if let joined = trace.joined {
             stages += [
-                ("unit rejoin", joined.rejoined.map(\.cleaned.text).joined(separator: " ")),
-                ("join", joined.laid.cleaned.text),
-                ("seam correction", joined.acrossSeams.cleaned.text),
+                ("whole dictionary", joined.laid.corrected.text),
+                ("clean", joined.parts.map(\.cleaned.text).joined(separator: " ")),
+                ("layout", joined.laid.cleaned.text),
                 ("message finish", joined.whole.cleaned.text),
                 ("script and snippets", trace.text ?? ""),
             ]

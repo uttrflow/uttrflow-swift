@@ -1,9 +1,9 @@
 # Piece seams
 
-A dictation is recognised in pieces, cut at pauses. Each piece is cleaned on its own, then
-`PieceJoiner.join` joins the pieces and `finishMessage` runs the message passes once over the whole.
-The property: for any cut, cleaning the pieces and joining them writes what cleaning the
-unbroken transcript writes.
+A dictation is recognised in pieces, cut at pauses, and tidied as the one text `PieceJoiner.whole`
+makes of them ([`cleanup-design.md`](cleanup-design.md) §7).
+The property: for any cut, a dictation recognised in pieces writes what the unbroken transcript
+writes.
 
 ## The probe
 
@@ -27,12 +27,12 @@ fall between any two words, so every boundary is a real cut.
 `--without <step>` switches one cleaning step off for the whole run (repeat it for several).
 Run with `--check Scripts/seam_baseline.json`: the recorded cuts that now match are the ones that
 step makes differ, which is the list the move of seam-sensitive passes to the message stage
-works from. Only the steps a user can switch off are accepted (`CleaningSteps.offered`); the
-pause stop and spoken casing always run.
+works from. Only the steps a user can switch off are accepted (`CleaningSteps.offered`);
+spoken casing always runs.
 
 `--attribute` answers it for every differing cut in one run: for each cut it switches the running
 steps off one at a time, in run order, and names the first whose removal makes pieces and whole
-agree. A cut no single step accounts for is counted as `join`: the joiner's seam mark, or a pass
+agree. A cut no single step accounts for is counted as `join`: what the joiner did at the cut, or a pass
 that always runs.
 
 ```bash
@@ -92,7 +92,10 @@ prints the whole and joined text of each such cut with the system version. A cut
 `osDependent` only from a CI run of `make eval` that names it, never from a guess: the
 list is the cuts that run reported on its runner that a development Mac does not.
 
-## Measured
+## Measured while each piece was tidied apart
+
+These rows are the record of the design the whole-text tidy replaced; the gate's baseline is the current
+count.
 
 Rules engine, Apple M5 Pro. The cases run side by side, one pipeline each; the count is the same
 as a one-at-a-time run.
@@ -147,8 +150,6 @@ speaker paused at a sentence end, so the raw pieces match the one-pass text at e
 ## Seam score of the written text
 
 `SeamScore(whole:written:pieces:)` scores the one text the pieces were joined into, with each seam
-found where the cleaned pieces met in it. `LongFormSeamTests` cuts each paused long-form case at
-its pauses, cleans and joins the pieces with the rules engine, and scores the written text against
-the case cleaned as one piece. Two cases fail today, recorded as known issues: the join ends a
-piece in a stop, and capitalises the next, where the one-piece text runs on. A fix that clears a
-case removes it from the test's `failingToday`.
+found where the pieces met in it. `LongFormSeamTests` cuts each paused long-form case at
+its pauses, writes them as one dictation with the rules engine, and scores the written text against
+the case cleaned as one piece. Every case scores nothing.

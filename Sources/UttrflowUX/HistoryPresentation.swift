@@ -540,7 +540,7 @@ public enum HistoryPresenter {
         .numberForms: "Wrote numbers as numerals",
         .contractions: "Fixed contractions",
         .spacing: "Fixed spacing",
-        .pauseStop: "Added a full stop at a pause",
+        .pauseComma: "Added a comma at a pause",
         .spelledInitialism: "Joined spelled letters",
         .acronymCasing: "Fixed acronym capitals",
         .atMention: "Wrote a mention",
