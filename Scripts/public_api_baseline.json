@@ -2524,7 +2524,6 @@
     "UttrflowDictionary func rows": 1,
     "UttrflowDictionary func seedShippedWords": 1,
     "UttrflowDictionary func soundAlikes": 1,
-    "UttrflowDictionary func soundsAlike": 1,
     "UttrflowDictionary func soundsNear": 1,
     "UttrflowDictionary func spellingKey": 1,
     "UttrflowDictionary func supports": 1,
@@ -6469,5 +6468,5 @@
     "UttrflowUX var withdrawsTrust": 1,
     "UttrflowUX var words": 2
   },
-  "total": 9215
+  "total": 9214
 }

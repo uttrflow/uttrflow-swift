@@ -12,12 +12,14 @@ final class GuardInput {
     let layout: LayoutPolicy
     let grammar: GrammarPolicy
     let grants: [PassID: RemovalGrant]
+    /// What the speaker said before this draft in the same dictation, which may back a word but is never judged.
+    let before: String
     let excusingPreamble: Bool
 
     init(
         draft: Draft, rewritten: String, doubtful: [DoubtfulSpan] = [], echoed: String = "",
         layout: LayoutPolicy = [.paragraphs, .lists], grammar: GrammarPolicy = .repair,
-        grants: [PassID: RemovalGrant] = CleaningPipeline.standard.grants
+        grants: [PassID: RemovalGrant] = CleaningPipeline.standard.grants, before: String = ""
     ) {
         self.draft = draft
         original = draft.text
@@ -27,6 +29,7 @@ final class GuardInput {
         self.layout = layout
         self.grammar = grammar
         self.grants = grants
+        self.before = before
         excusingPreamble = MeaningPreservationGuard.rewriteStartsWithOfferedReading(
             draft: draft, rewritten: self.rewritten, offering: doubtful)
     }
@@ -41,6 +44,7 @@ final class GuardInput {
         layout = [.paragraphs, .lists]
         grammar = .repair
         grants = [:]
+        before = ""
         self.excusingPreamble = excusingPreamble
     }
 
@@ -54,7 +58,7 @@ final class GuardInput {
     lazy var readings = MeaningPreservationGuard.readingVerdict(doubtful, in: alignment)
     /// The words an offered reading or the dictation's own topic accounts for, which the word checks leave to that evidence.
     lazy var excused = readings.excused.union(
-        MeaningPreservationGuard.contextBacked(draft, aligned: alignment))
+        MeaningPreservationGuard.contextBacked(draft, aligned: alignment, before: before))
     /// Whether the rewrite writes the kept words in their order, so only marks, case and layout changed.
     lazy var sameWords = MeaningPreservationGuard.sameWords(original, rewritten)
 }

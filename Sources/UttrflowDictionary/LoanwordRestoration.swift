@@ -98,7 +98,7 @@ public struct LoanwordRestoration: Sendable {
     }
 
     /// Whether two spellings could be one word said aloud: no digit, a shared sound key of at least two sounds, and within one phoneme.
-    public static func soundsAlike(_ spoken: String, _ spelt: String) -> Bool {
+    static func soundsAlike(_ spoken: String, _ spelt: String) -> Bool {
         guard !spoken.contains(where: \.isNumber), !spelt.contains(where: \.isNumber) else { return false }
         let heard = WordSound(of: spoken)
         let spelling = WordSound(of: spelt)

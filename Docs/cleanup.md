@@ -620,8 +620,9 @@ spelling the user's dictionary holds, so "John" is never offered "Jon". `Phoneti
 `HomophoneCandidates` are the `SoundAlikeSource`s, so "need", "scene" and "write" keep their spelling.
 
 `MeaningPreservationGuard.confidentHomophoneVerdict` refuses a rewrite that swaps a scored word for a
-sound-alike unless that swap was the reading offered for it, whatever the word's score, so a tidier
-that swaps a doubtful word nobody offered a reading for is refused too. One rule decides both halves:
+sound-alike unless that swap was the reading offered for it or the dictation itself names it
+([below](#a-sound-alike-the-dictation-names)), whatever the word's score, so a tidier
+that swaps a doubtful word on its own say is refused too. One rule decides both halves:
 **the guard is the only judge of a swap, and a reading it would refuse is never offered.** `DoubtfulWords.guardAccepts` runs the guard on the rewrite that writes the
 reading over its run and changes nothing else, and drops the reading when the guard refuses it, so a
 reading that adds or drops a negation ("no"/"know"), invents a number ("for"/"four", "won"/"one") or
@@ -644,6 +645,24 @@ step is assumed, not run.
 The three offered are "send it too me", "put it over their" and "wait an our please", each ruled out
 by a `HeardWordFit` rule. Every sense sentence is grammatical as heard ("we ship next weak"), so
 nothing in the sentence is evidence for its partner, and it stays as heard.
+
+### A sound-alike the dictation names
+
+`MeaningPreservationGuard.contextBacked` accepts one swap nobody offered: "the job queue is full so
+drain the cue" → "drain the queue". All of these must hold, each with a test in `ContextBackedSwapTests`:
+
+1. one word replaces one word, and the two sound alike (`GeneralVocabulary.soundAlikes`, or a reading
+   `ReadingRestraint.isWorthOffering` allows);
+2. the new word was said in this draft or in the piece before it (`GuardInput.before`), at least as
+   often as the word it replaces;
+3. neither word is a function word, a number, an ordinal, a negation or a name;
+4. no override settled the heard word.
+
+This reaches few errors, because a dictation rarely says the right word as well as the wrong one. In
+18 recorded takes of six passages, the right word was heard elsewhere in the same take for 2 of 51
+one-for-one mishearings. In the evaluation corpora a technical term is said again in the same text for
+9 of 53 developer mentions and 8 of 18 long-dictation mentions. A term the dictation never gets right
+needs evidence from outside it: the user's dictionary, the screen or the shipped terms.
 
 ## Who owns each homophone class
 
