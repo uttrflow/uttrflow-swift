@@ -17,6 +17,8 @@ public struct GenerativeTextTransformer: TextTransformationEngine {
     private let doubtful: DoubtfulWords
     /// How fast this model has recently answered, which sizes the next request's allowance.
     private let throughput: ModelThroughput
+    /// The policy the last request was answered under where the place repairs grammar.
+    private let lastGrammar = LastGrammar()
     /// What an answer's time is measured against; injected so a test need not wait out a slow model.
     private let clock: any Clock<Duration>
 
@@ -48,11 +50,11 @@ public struct GenerativeTextTransformer: TextTransformationEngine {
 
     /// Hands the model the instructions for where the words are going, plain text's when that is not known.
     public func warm(for situation: Situation?) async {
-        // The words are not heard yet, so the place's own policy is the one warmed.
+        // The words are not heard yet: where the place repairs, the last request's policy is the best guess.
         let formatter = situation.map(DestinationFormatter.standard(for:)) ?? .standard(for: .plain)
+        let grammar = formatter.grammar == .repair ? lastGrammar.policy ?? .repair : .asSpoken
         await model.warm(
-            instructions: prompts.instructions(
-                for: situation?.destination ?? .plain, grammar: formatter.grammar))
+            instructions: prompts.instructions(for: situation?.destination ?? .plain, grammar: grammar))
     }
 
     /// Reserves the warm slot for the last piece after earlier model requests have consumed theirs.
@@ -172,7 +174,8 @@ public struct GenerativeTextTransformer: TextTransformationEngine {
     private func answer(
         _ request: TransformationRequest, _ prepared: ModelDraft
     ) async throws(TransformationError) -> String {
-        try await model.rewrite(
+        if prepared.formatter.grammar == .repair { lastGrammar.policy = prepared.grammar }
+        return try await model.rewrite(
             prompts.userPrompt(
                 for: request, spoken: prepared.draft.text, doubtful: prepared.readings,
                 preserving: steps.switchedOff),

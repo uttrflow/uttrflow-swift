@@ -11,6 +11,38 @@ Each released version is a git tag and a build at
 
 ## [Unreleased]
 
+### Thanks
+- Documentation fixes from outside contributors: @flaviomartil (#8453, #8462), @5UM-4N (#8476) and Sophonie Sapeya Kanedja (@sapeyasapeya-create, #8492).
+- Code cleanup from an outside contributor: @flaviomartil removed an unused panel field (#8573, #8534).
+- Accessibility: @SyedFrazAli hid the decorative callout and rejection icons in Settings from VoiceOver (#8639).
+- Wording: @tnalbant made counts of one read "1 character" rather than "1 characters" in clipboard rows, the typing-interrupted message, Diagnostics and Insights (#8055).
+- README: @GITTANNAGARI changed the Download badge to a darker colour so its text is easier to read (#8656).
+- More documentation fixes:
+  - @SyedFrazAli listed `code-mixing-matrix.md` in the Docs index (#8616).
+  - @sapeya-dev listed `destination-matrix.md` in the Docs index (#8611).
+  - @MuhammadArsalanSiddique listed `learning-simulator.md` in the Docs index (#8557).
+  - @Aaqibhafeezkhan wrote down how `clipboard-store.md` names an unreadable file that is set aside when the name is taken (#8385).
+  - @flaviomartil added to `startup.md` that the menu bar icon's accessibility label says whether clipboard capture is on, and fixed a code comment to match (#8473).
+- Spreadsheet formulas, in 26.1214.0: @NginxL fixed the word spacing beside formula values (#8434).
+
+### Contributors
+Thank you to everyone outside the core team whose pull request has been merged:
+
+- @tnalbant: singular counts in app copy (#8055), and clipboard tests, docs and a masking fix (#6054, #6282, #6289, #6326, #6333, #6671)
+- @flaviomartil: Undo-last-dictation fix, spreadsheet formula dictation, docs and cleanup (#8453, #8457, #8460, #8462, #8473, #8573)
+- @Aaqibhafeezkhan: brand typography alignment, clipboard docs (#8385, #8386)
+- @SyedFrazAli: VoiceOver fix for decorative icons, docs index (#8616, #8639)
+- @NginxL: word spacing beside formula values (#8434)
+- @5UM-4N: startup docs fix (#8476)
+- @sapeyasapeya-create: History retry docs (#8492)
+- @sapeya-dev: destination matrix docs index (#8611)
+- @pawanshrivas7: formatting coverage docs index (#8609)
+- @MuhammadArsalanSiddique: learning simulator docs index (#8557)
+- @GITTANNAGARI: README Download badge contrast (#8656)
+- @minutechreview: README and settings docs fixes (#5476, #5477)
+- @efegokdemir: duplicate cleanup rule removed (#3467)
+- @timerloggedout-spec: help-wanted proposal (#3719)
+
 ## [26.1214.0] — 2026-12-14
 
 ### Added

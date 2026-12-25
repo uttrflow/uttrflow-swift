@@ -116,9 +116,7 @@ struct Clean: AsyncParsableCommand {
             ).run(Draft(transcription: request.transcription)).text
             let answer = try await AppleFoundationCleanupModel().rewrite(
                 builder.userPrompt(for: request, spoken: spoken, doubtful: doubtfulSpans),
-                instructions: builder.instructions(
-                    for: request.situation.destination,
-                    grammar: DestinationFormatter.standard(for: request.situation).grammar),
+                instructions: builder.conversation(for: request, spoken: spoken).instructions,
                 kind: .foundationModels)
             print("  model  \(answer.replacingOccurrences(of: "\n", with: "⏎"))")
         }
