@@ -25,7 +25,7 @@ struct UttrflowEvalCommand: AsyncParsableCommand {
             DigitStringProbe.self, NameClassProbe.self, NoiseProbe.self, SeamScoreProbe.self,
             DisfluentSpeechProbe.self, RulesScorecard.self, PaceProbe.self, SweepThreshold.self,
             PauseTimingProbe.self, GapDistributionProbe.self,
-            RawMarksProbe.self,
+            RawMarksProbe.self, LongDictationProbe.self,
         ]
     )
 }

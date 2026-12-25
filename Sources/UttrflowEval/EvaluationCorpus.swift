@@ -134,6 +134,9 @@ public enum EvaluationCorpus {
     /// Each holds one recogniser-style wrong sound-alike, or a sound-alike already right that must stay.
     static let homophone: [EvaluationCase] = CorpusFile.cases(in: .homophone)
 
+    /// A sound-alike only the sentences around it rule out; no part of `all`, since it is scored on that word's meaning.
+    package static let contextMishearing: [EvaluationCase] = CorpusFile.cases(in: .homophone, set: "context")
+
     // MARK: Short Hindi and Hinglish replies
 
     /// Short replies, English loanwords in Hindi and romanised Hindi, each named after the issue it guards.

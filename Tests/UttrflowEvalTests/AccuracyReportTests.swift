@@ -60,6 +60,22 @@ struct AccuracyReportTests {
         #expect(Self.report.markdown == generated, "the same inputs render the same report")
     }
 
+    @Test(
+        "a baseline of synthetic voices says real speech is not measured, and one with a person's says how much is"
+    )
+    func realSpeech() {
+        #expect(
+            Self.report.markdown.contains(
+                "- Real speech: not measured. Every voice in this baseline is synthetic."))
+        let mixed = Self.baseline(
+            Self.current.entries + [
+                Self.entry("e", errors: 1, words: 60, stress: "x", cohort: "reader-quiet")
+            ],
+            day: 20_010)
+        let report = AccuracyReport(version: "x", baseline: mixed, history: AccuracyHistory()).markdown
+        #expect(report.contains("- Real speech: 1 of the 5 cases; any others are a synthetic voice."))
+    }
+
     @Test("a slice under the minimum reference words is printed as too small to judge, with its counts")
     func smallSlice() throws {
         let line = try #require(

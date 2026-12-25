@@ -1,0 +1,54 @@
+{
+  "cleaner" : "rules",
+  "contextCases" : 24,
+  "contextPassed" : [
+    "context-kept-brunch",
+    "context-kept-cash",
+    "context-kept-comet",
+    "context-kept-cue",
+    "context-kept-doctor",
+    "context-kept-rest"
+  ],
+  "dictations" : {
+    "long-architecture-talk" : {
+      "cleanSentences" : 36,
+      "falseStops" : 2,
+      "referenceWords" : 1121,
+      "sentences" : 79,
+      "strangeWords" : 33,
+      "terms" : 47,
+      "wordErrors" : 59,
+      "wrongTerms" : 13
+    },
+    "long-design-pauses" : {
+      "cleanSentences" : 12,
+      "falseStops" : 17,
+      "referenceWords" : 611,
+      "sentences" : 38,
+      "strangeWords" : 8,
+      "terms" : 26,
+      "wordErrors" : 18,
+      "wrongTerms" : 5
+    },
+    "long-incident-writeup" : {
+      "cleanSentences" : 21,
+      "falseStops" : 0,
+      "referenceWords" : 672,
+      "sentences" : 45,
+      "strangeWords" : 16,
+      "terms" : 35,
+      "wordErrors" : 35,
+      "wrongTerms" : 7
+    },
+    "long-review-second-language" : {
+      "cleanSentences" : 18,
+      "falseStops" : 0,
+      "referenceWords" : 620,
+      "sentences" : 45,
+      "strangeWords" : 12,
+      "terms" : 26,
+      "wordErrors" : 37,
+      "wrongTerms" : 6
+    }
+  }
+}

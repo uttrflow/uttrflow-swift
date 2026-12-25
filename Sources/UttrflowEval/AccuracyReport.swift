@@ -89,11 +89,20 @@ public struct AccuracyReport: Sendable, Equatable {
             "- \(baseline.entries.count) cases, \(unscorable) of them with nothing to score. "
                 + "0 cases are held out: every case in the baseline is scored here.",
             "- Each cohort is one voice: \(cohorts.joined(separator: ", ")).",
+            realSpeech,
             "- Rates are never pooled across slices. A slice under \(Self.minimumReferenceWords) reference words, "
                 + "or of a single case, is too small to judge.",
             "- These figures are not comparable with figures published for other tools, "
                 + "which use other passages, voices and normalisation.",
         ]
+    }
+
+    /// How much of the baseline a person read, said outright so a synthetic rate is never taken for a real one.
+    private var realSpeech: String {
+        let real = baseline.entries.count { !RecordingCohort.isSynthetic($0.cohortLabel) }
+        return real == 0
+            ? "- Real speech: not measured. Every voice in this baseline is synthetic."
+            : "- Real speech: \(real) of the \(baseline.entries.count) cases; any others are a synthetic voice."
     }
 
     private var againstPrevious: [String] {

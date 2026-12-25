@@ -146,7 +146,7 @@ struct Seams: AsyncParsableCommand {
     static func pipeline(cleaning cleaner: any TranscriptCleaning) -> DictationPipeline {
         DictationPipeline(
             capture: PlaybackCaptureEngine(audio: .empty, sharesEarly: false), speech: NoRecogniser(),
-            cleaner: cleaner, context: FixedScreen(context: AppContext()), inserter: PrintingInserter(),
+            cleaner: cleaner, context: FixedScreen(context: AppContext()), inserter: UnseenInserter(),
             corrector: DictionaryCorrections { _ in PhoneticIndex(entries: []) }, clock: UnboundedClock())
     }
 

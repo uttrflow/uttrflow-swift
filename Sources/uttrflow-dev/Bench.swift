@@ -98,7 +98,7 @@ struct Bench: AsyncParsableCommand {
         let backlog = BacklogRecorder()
         let pipeline = DictationPipeline(
             capture: playback, speech: speech, cleaner: cleaner, context: FixedScreen(context: job.context),
-            inserter: PrintingInserter(), speechWords: { _ in vocabulary },
+            inserter: UnseenInserter(), speechWords: { _ in vocabulary },
             corrector: TimedCorrector(inner: job.dictionary, log: log), metrics: backlog,
             profile: UserProfile(preferredLanguages: job.languages),
             earlyPoll: .milliseconds(Int(earlyPoll * 1000)))

@@ -3,7 +3,7 @@ import ArgumentParser
 private import Foundation
 private import UttrflowAudio
 private import UttrflowCore
-private import UttrflowEval
+internal import UttrflowEval
 
 /// Walks the operator through reading the corpus aloud; each take hits disk before any upload.
 struct RecordCorpus: AsyncParsableCommand {
@@ -44,6 +44,11 @@ struct RecordCorpus: AsyncParsableCommand {
     @Option(name: .long, help: "Re-record one passage by id, e.g. hi-numbers.")
     var redo: String?
 
+    @Option(
+        name: .long,
+        help: "Which passages to read: standard, or long for the software-engineering dictations.")
+    var passages = PassageSet.standard
+
     @Option(name: .long, help: "Only one language: english, hindi or hinglish.")
     var language: String?
 
@@ -53,7 +58,7 @@ struct RecordCorpus: AsyncParsableCommand {
                 "Unknown language '\(language)'. Known: "
                     + TranscriptionCase.Language.allCases.map(\.rawValue).joined(separator: ", "))
         }
-        if let redo, TranscriptionCorpus.passage(redo) == nil {
+        if let redo, passage(redo) == nil {
             throw ValidationError("No passage called '\(redo)'.")
         }
         // Checked before a word is spoken, so a refused name is not discovered after forty passages.
@@ -62,7 +67,7 @@ struct RecordCorpus: AsyncParsableCommand {
                 "'\(cohort)' is not a name the corpus catalogue accepts. Two to sixty-four "
                     + "lowercase letters, digits and hyphens — try '\(CorpusSlug.sanitised(cohort))'.")
         }
-        for passage in TranscriptionCorpus.all {
+        for passage in passages.passages {
             let slug = CorpusSlug.make(passage: passage.id, cohort: cohort)
             if !CorpusSlug.isValid(slug) {
                 throw ValidationError(
@@ -104,13 +109,16 @@ struct RecordCorpus: AsyncParsableCommand {
             elocution. Read it as written, false starts included: they are in there because \
             they are what breaks recognisers.
             """)
+        if queue.contains(where: { $0.prompt.contains("…") }) {
+            print("Where you see … stop for two seconds, as if thinking, then carry on with the sentence.")
+        }
 
         let sender = upload ? try outbox(store) : nil
         for (offset, passage) in queue.enumerated() {
             try await record(
                 passage, position: offset + 1, of: queue.count, into: store, sending: sender)
         }
-        try printProgress(store, corpus: TranscriptionCorpus.all)
+        try printProgress(store, corpus: passages.passages)
     }
 
     // MARK: One passage
@@ -198,17 +206,19 @@ struct RecordCorpus: AsyncParsableCommand {
 
     private func selectedCorpus() -> [TranscriptionCase] {
         guard let language, let chosen = TranscriptionCase.Language(rawValue: language) else {
-            return TranscriptionCorpus.all
+            return passages.passages
         }
-        return TranscriptionCorpus.cases(in: chosen)
+        return passages.passages.filter { $0.language == chosen }
     }
+
+    private func passage(_ id: String) -> TranscriptionCase? { passages.passages.first { $0.id == id } }
 
     private func queued(
         from store: TranscriptionCorpusStore, corpus: [TranscriptionCase]
     ) throws
         -> [TranscriptionCase]
     {
-        if let redo, let passage = TranscriptionCorpus.passage(redo) { return [passage] }
+        if let redo, let passage = passage(redo) { return [passage] }
         let drifted = try store.drifted(from: corpus).map(\.id)
         if !drifted.isEmpty {
             print(
@@ -333,7 +343,11 @@ struct RecordCorpus: AsyncParsableCommand {
     }
 
     /// Wrapped to something a person can read off a terminal without losing their place.
-    private func wrapped(_ text: String, width: Int = 76) -> String {
+    private func wrapped(_ text: String) -> String {
+        text.components(separatedBy: "\n\n").map { wrapped(paragraph: $0) }.joined(separator: "\n\n")
+    }
+
+    private func wrapped(paragraph text: String, width: Int = 76) -> String {
         var lines: [String] = []
         var line = ""
         for word in text.split(whereSeparator: \.isWhitespace) {

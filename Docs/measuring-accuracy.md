@@ -19,6 +19,7 @@ held to are in [accuracy-targets.md](accuracy-targets.md).
 | Recording, offline | `uttrflow-eval record` |
 | Scoring, offline | `uttrflow-eval transcribe` |
 | A regression gate | `transcribe --baseline … --fail-on-regression` |
+| Long technical dictations, scored on the inserted text | `uttrflow-eval long-dictation` ([below](#long-technical-dictation)) |
 
 No recordings are committed. Each contributor records their own (below).
 
@@ -105,6 +106,86 @@ Measured on an Apple M5 Pro, 48 GB, macOS 26.5.1, with
 22.3% over the 12 Hinglish passages, two runs identical. A baseline is replaced only through
 `--save-baseline` in the change that moves it.
 
+## Long technical dictation
+
+The rates above score the recogniser's words over short passages. `uttrflow-eval long-dictation`
+scores what a person ends up with: the final text the app would insert after 500 to 2,000 words of
+software-engineering speech, with tool names, identifiers, fillers, self-corrections, second-language
+grammar and pauses in the middle of sentences. Every dictation is invented and lives in
+`Sources/UttrflowEval/Resources/Corpus/Long/long.json`.
+
+Five measures, counted by `FinalTextScore` against the text the speaker meant:
+
+| Measure | What counts |
+|---|---|
+| Word error rate | substitutions, deletions and insertions over the reference words, normalised as every other rate here |
+| Wrong technical terms | each time a listed term stands in the reference and the final text lacks it, splits it or changes its capitals; a term listed in lower case may be capitalised |
+| Words that do not belong, per 100 words | an output word that is not in the reference sentence it lands in, nor another form of a word there, nor two of them joined or one of them split |
+| False sentence stops, per 100 words | an output word that ends a sentence where the reference runs on |
+| Sentences needing no edit | reference sentences written with the same words, capitals and final mark; commas, colons, quotes and dashes at a word's edge are not judged |
+
+A mishearing is usually a word error, a wrong term and a word that does not belong at once, so the
+measures are read side by side and never added together.
+
+**One source, three texts.** A run written `{meant|read|heard}` gives the text the app should insert,
+the text the reader sees and the transcript a recogniser would hand over; `{meant|read}` is heard as it
+is read, and `{/}` is a pause. In the heard text a pause ends the piece with a stop and starts the next
+with a capital, which is what decoding each piece alone tends to produce.
+
+### From the written transcripts
+
+`make long-dictation-scorecard`, part of `make eval`, cleans the heard text of all four dictations with
+the rules alone and fails when any measure's total is worse than `Scripts/long_dictation_baseline.json`.
+It needs no audio and no model, so it says nothing about recognition. The mishearings, fillers and cuts in
+it are written by hand and denser than real speech, so its rates compare one build with another and are not
+an accuracy figure for the app.
+
+It also runs the context-dependent mishearings, `Sources/UttrflowEval/Resources/Corpus/homophone.context.json`: each is a few
+sentences holding one plausible sound-alike that only the sentences around it rule out, or the same
+sound-alike where it is right and must stay. A case passes when the meant word stands, the other does not, and
+the rest of the text is still what was said; exact wording is not compared.
+
+The recorded run, rules alone, over 3,024 reference words:
+
+| Measure | Recorded |
+|---|---:|
+| Word error rate | 4.9% |
+| Wrong technical terms | 31 of 134 (23.1%) |
+| Words that do not belong, per 100 words | 2.3 |
+| False sentence stops, per 100 words | 0.6 overall; 2.8 in the dictation that pauses in mid-sentence |
+| Sentences needing no edit | 87 of 207 (42.0%) |
+| Context-dependent mishearings | 6 of 24, the six where the word as heard is right |
+
+A change that moves a measure on purpose records the run again with `--save-baseline` and says in the pull
+request which measure moved and why.
+
+### From recordings
+
+Three of the dictations are for reading aloud, about sixteen minutes in all; one of them pauses in the
+middle of its sentences. Recordings stay outside the repository.
+
+```bash
+# read them through first
+uttrflow-eval record --passages long --list-passages
+
+# once: return starts and stops each passage, r reads it again, and a stopped session resumes
+uttrflow-eval record --passages long --corpus-path <folder> --cohort <reader>-long \
+                     --speaker <label> --setting "quiet room, built-in mic"
+
+# the five measures for the folder
+uttrflow-eval long-dictation --corpus-path <folder>
+```
+
+Each recording is played into the whole pipeline at the pace it was spoken, so its pieces are cut where a
+live dictation cuts them; `--fast` hands the file over at once and may cut elsewhere. The dictionary is
+empty and nothing is on screen. `--cleaner rules` scores the rules alone, `--list` prints each fault with the final
+text, and `--baseline <file>` with `--save-baseline` or `--fail-on-regression` compares two builds over
+the same folder.
+
+Real voices and synthetic ones are reported under separate headings and never added together. A folder
+without a person's voice prints "Real voices: not measured". The command reads any folder `record` made, leaving out by name the Hindi and
+Hinglish passages and any read with false starts whose meant text is not written down.
+
 ## The release report
 
 `make accuracy-report VERSION=<version>` renders `Scripts/accuracy_baseline.json` as
@@ -113,7 +194,8 @@ Measured on an Apple M5 Pro, 48 GB, macOS 26.5.1, with
 rate per language, stressor and cohort, never pooled, each with its case count, reference words and
 95% interval; a slice under 100 reference words, or of one case, prints as "too small to judge".
 It names the recogniser, the normalisation rules, a digest of the exact recordings, the cases
-scored on the romanised output rather than the recogniser's words, and its own limits. It ends with the user's-words accuracy on each fallback rung, copied from the generated
+scored on the romanised output rather than the recogniser's words, how many cases a person read, printed as
+"not measured" when none did, and its own limits. It ends with the user's-words accuracy on each fallback rung, copied from the generated
 [degraded-path matrix](degraded-path-matrix.md); the command fails if that page has no such table.
 `Scripts/release_notes.sh` links the report for the version it renders. The renderer is
 `AccuracyReport` in `Sources/UttrflowEval/AccuracyReport.swift`, which compares releases with the
