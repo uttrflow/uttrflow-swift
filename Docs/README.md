@@ -87,6 +87,7 @@ the code and these pages call it.
 | [digit-strings.md](digit-strings.md) | Digit strings and codes, exact on the recogniser text and after the rules |
 | [lexical-class.md](lexical-class.md) | Reading a word's class, and how far the tagger holds on bare recogniser text |
 | [cleanup-design.md](cleanup-design.md) | Clean-up: the low-level design |
+| [formatting-parity.md](formatting-parity.md) | Formatting parity: rules path against model path, generated |
 | [dictation-trace.md](dictation-trace.md) | Explaining one dictation, stage by stage |
 | [golden-scenarios.md](golden-scenarios.md) | The owner's requirements as end-to-end scenarios, one test per row |
 | [piece-seams.md](piece-seams.md) | Cleaning pieces then joining them, measured against cleaning the whole |
@@ -171,6 +172,7 @@ the code and these pages call it.
 | Page | What it covers |
 |---|---|
 | [offline.md](offline.md) | Dictating with no network |
+| [never-sent.md](never-sent.md) | What never leaves your Mac, and the check behind each line |
 | [privacy.md](privacy.md) | Privacy: what stays on the Mac, and the few things that do not |
 | [network-transport.md](network-transport.md) | Where requests are counted and how failed requests remain visible |
 | [logging.md](logging.md) | What the unified log may carry |

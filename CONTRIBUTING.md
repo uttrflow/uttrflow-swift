@@ -34,6 +34,13 @@ Before you push, run the full gate once:
 make verify        # audits, lint, build, tests, coverage floor, offline audit
 ```
 
+Changing only documentation (Markdown, `Docs/`, issue forms)? Run the checks a pull request runs
+for it, which need Python only and no Xcode build:
+
+```bash
+make verify-static   # the same checks CI runs on every pull request, including links and spelling of claims
+```
+
 `make verify` is the pull request gate, not the first step: it runs far more than a first
 change needs and takes longer. Open the pull request when it is green.
 
@@ -131,9 +138,13 @@ request.
 
 ## How a change gets in
 
-1. **Fork, and branch from `main`.** Short-lived branches, please — a branch that lives for
+1. **Pick and claim an issue.** Start with an issue labelled
+   [`good first issue`](https://github.com/uttrflow/uttrflow-swift/labels/good%20first%20issue)
+   and read [`Docs/good-first-issue.md`](Docs/good-first-issue.md) before you start. Comment on
+      the issue that you are taking it.
+2. **Fork, and branch from `main`.** Short-lived branches, please — a branch that lives for
    weeks is a merge conflict being written slowly.
-2. **Run `make verify` yourself before pushing a branch.** The pre-push hook runs the
+3. **Run `make verify` yourself before pushing a branch.** The pre-push hook runs the
    disclosure check on every push, but runs `make verify` only when pushing to `main`;
    `make hooks` installs that hook. CI then builds and verifies the signed app bundle
    separately; those packaging, resource, entitlement, and signing checks are not part of
@@ -144,9 +155,9 @@ request.
    place follows [`Docs/adding-a-pass.md`](Docs/adding-a-pass.md) or
    [`Docs/adding-a-destination.md`](Docs/adding-a-destination.md). Unsure what a word in the
    code means? [`Docs/glossary.md`](Docs/glossary.md) defines the common ones.
-3. **Open a pull request against `main`.** The [pull request template](.github/PULL_REQUEST_TEMPLATE.md)
+4. **Open a pull request against `main`.** The [pull request template](.github/PULL_REQUEST_TEMPLATE.md)
    asks for what changed, how you tested it and your `make verify` result. CI runs on it. It must be green.
-4. **A maintainer reviews and merges.** Nobody can push to `main` directly, including the
+5. **A maintainer reviews and merges.** Nobody can push to `main` directly, including the
    maintainer.
 
 Small PRs get reviewed. Large ones get reviewed eventually. If you are planning something
