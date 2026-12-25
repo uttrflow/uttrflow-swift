@@ -157,7 +157,7 @@ public actor BackedSpeechEngine: SpeechEngine {
             raw.transcription(audioDuration: audio.duration, startingAt: speech.start),
             to: speech.audio, startingAt: speech.start)
         // Judged against the speech alone, since a loop is words the speech was too short to hold.
-        let undone = RecognitionLoop.undone(heard, speechDuration: speech.audio.duration)
+        let undone = RecognitionLoop.undone(heard, speechDuration: speech.spoken)
         guard loadWait > .zero else { return undone }
         return undone.spending(DecodeEffort(loadSeconds: loadWait.inSeconds))
     }

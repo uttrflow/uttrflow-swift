@@ -1969,7 +1969,7 @@
     "UttrflowCore let spelledInitialism": 1,
     "UttrflowCore let spellings": 1,
     "UttrflowCore let spent": 1,
-    "UttrflowCore let spoken": 1,
+    "UttrflowCore let spoken": 2,
     "UttrflowCore let spokenCasing": 1,
     "UttrflowCore let spokenEmoji": 1,
     "UttrflowCore let spokenPunctuation": 1,
@@ -6468,5 +6468,5 @@
     "UttrflowUX var withdrawsTrust": 1,
     "UttrflowUX var words": 2
   },
-  "total": 9214
+  "total": 9215
 }
