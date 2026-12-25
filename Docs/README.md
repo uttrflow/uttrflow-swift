@@ -38,6 +38,7 @@ the code and these pages call it.
 | [pipeline-gestures.md](pipeline-gestures.md) | How a gesture becomes a dictation |
 | [commands.md](commands.md) | Telling a spoken command from content |
 | [shortcuts.md](shortcuts.md) | Watching for the shortcut |
+| [keyboard-shortcuts.md](keyboard-shortcuts.md) | Every shortcut in Settings and the menu bar |
 | [microphone.md](microphone.md) | The microphone, and the hardware moving under it |
 | [audio-capture.md](audio-capture.md) | Capturing the microphone |
 | [silence.md](silence.md) | Silence, and why it has to be caught before the recogniser |
