@@ -26,7 +26,8 @@ struct ContextBackedSwapTests {
         #expect(sut.verdict(draft: heard(said, score: 0.3), rewritten: rewritten).isAccepted)
     }
 
-    @Test("accepts a swap whose word was said in the text before this draft, and refuses it without that text")
+    @Test(
+        "accepts a swap whose word was said in the text before this draft, and refuses it without that text")
     func acceptsSwapBackedByEarlierText() {
         let draft = heard("then drain the cue")
         let rewritten = "Then drain the queue."
@@ -69,6 +70,14 @@ struct ContextBackedSwapTests {
         ])
     func refusesProtectedWords(said: String, rewritten: String) {
         #expect(!sut.verdict(draft: heard(said), rewritten: rewritten).isAccepted)
+    }
+
+    @Test("never takes one romanised Hindi word for its near-sound neighbour")
+    func refusesHindiNeighbours() {
+        let said = "main thak gaya hoon par sab theek hai"
+        let aligned = RewriteAlignment(kept: said, rewritten: "main theek gaya hoon par sab theek hai")
+        #expect(!aligned.changes.isEmpty)
+        #expect(MeaningPreservationGuard.contextBacked(heard(said), aligned: aligned).isEmpty)
     }
 
     @Test("a piece of a dictation is judged with the text said before it, and without it the swap is refused")

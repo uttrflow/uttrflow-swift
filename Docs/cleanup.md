@@ -652,17 +652,30 @@ nothing in the sentence is evidence for its partner, and it stays as heard.
 drain the cue" → "drain the queue". All of these must hold, each with a test in `ContextBackedSwapTests`:
 
 1. one word replaces one word, and the two sound alike (`GeneralVocabulary.soundAlikes`, or a reading
-   `ReadingRestraint.isWorthOffering` allows);
+   `ReadingRestraint.isWorthOffering` allows outside romanised Hindi);
 2. the new word was said in this draft or in the piece before it (`GuardInput.before`), at least as
    often as the word it replaces;
 3. neither word is a function word, a number, an ordinal, a negation or a name;
 4. no override settled the heard word.
 
-This reaches few errors, because a dictation rarely says the right word as well as the wrong one. In
+Over the 1,641 expected texts of the evaluation corpus, which hold no mishearing, asking only that a
+sound-alike was said lets 312 word pairs be swapped, 242 of them small words; these rules let 4.
+
+The rule reaches few errors, because a dictation rarely says the right word as well as the wrong one. In
 18 recorded takes of six passages, the right word was heard elsewhere in the same take for 2 of 51
 one-for-one mishearings. In the evaluation corpora a technical term is said again in the same text for
 9 of 53 developer mentions and 8 of 18 long-dictation mentions. A term the dictation never gets right
-needs evidence from outside it: the user's dictionary, the screen or the shipped terms.
+needs evidence from outside it. For the 14 pairs of `HomophoneConfidence.programmerPairs`, with the
+wrong word present and the model step assumed:
+
+| Evidence that offers the right word | Wrong word scored 0.3 | Scored 0.95 |
+|---|---|---|
+| the shipped sources alone | 2/14 | 0/14 |
+| the term in the user's dictionary | 13/14 | 9/14 |
+
+Word-vector distance does not decide these pairs. The right word sits nearer its sentence than the
+wrong one in 4 of 11 programmer pairs (`NLEmbedding`, closest content word), against 103 of 126 sense
+carriers, so sentence fit by word vectors is no evidence for technical speech.
 
 ## Who owns each homophone class
 

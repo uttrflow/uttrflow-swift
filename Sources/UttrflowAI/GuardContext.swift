@@ -11,6 +11,8 @@ extension MeaningPreservationGuard {
         let settled = Set(draft.words.filter(\.settled).map { WordShape($0.text).key })
         var said: [String: Int] = [:]
         for token in grammarTokens(before) + aligned.kept { said[token.matching, default: 0] += 1 }
+        // Two Hindi words a phoneme apart are two words ("thak", "theek"), which no list here can tell from a mishearing.
+        let hindi = WordCorrectionEngine.speaksHindi(aligned.kept.map(\.matching))
         var backed: Set<Int> = []
         for change in aligned.changes where change.kept.count == change.rewritten.count {
             for (index, place) in zip(change.kept, change.rewritten) {
@@ -21,7 +23,7 @@ extension MeaningPreservationGuard {
                     said[meant.matching, default: 0] >= said[heard.matching, default: 0],
                     mayBeMisheard(heard), mayBeMisheard(meant),
                     GeneralVocabulary.soundAlikes(of: heard.matching).contains(meant.matching)
-                        || ReadingRestraint.isWorthOffering(meant.matching, for: heard.matching)
+                        || !hindi && ReadingRestraint.isWorthOffering(meant.matching, for: heard.matching)
                 else { continue }
                 backed.insert(index)
             }
