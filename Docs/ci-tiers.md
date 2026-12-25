@@ -87,7 +87,7 @@ The checked-in workflows declare these schedules in UTC:
 | Workflow | Command or suite | Nightly schedule | Pull requests |
 |---|---|---|---|
 | `ci.yml` | `make verify-static` on every change; `make verify`, then `make app-preflight`, on manual dispatch | none | `make verify-static` only, every change, including documentation |
-| `eval.yml` | `make eval` | 03:30 | every change; the scope check skips Swift work when no lane input changed |
+| `eval.yml` | `make eval` | 03:30 | every change; a Linux scope job decides first; when no lane input changed, the check passes on Linux without a macOS runner |
 | `bench.yml` | `make bench` | 02:00 | none |
 | `oracle-sweep.yml` | the full clipboard oracle seed sweep | 04:00 | its declared reader, oracle-test and workflow paths |
 | `unanswered-prs.yml` | `Scripts/unanswered_prs.py`: the outside pull requests no maintainer has answered for 48 hours, in the job summary | 05:00 | none |
