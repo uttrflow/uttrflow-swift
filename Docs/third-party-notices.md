@@ -1,6 +1,6 @@
 # Third-party notices
 
-Uttrflow is MIT licensed ([LICENSE](LICENSE)). It links the open-source packages below and
+Uttrflow is MIT licensed ([LICENSE](../LICENSE)). It links the open-source packages below and
 downloads the model weights below. Each package keeps its own licence and copyright; the
 full text is in the package's repository at the pinned version.
 
@@ -36,11 +36,11 @@ Versions are those pinned in `Package.resolved`.
 
 | Data | Licence | Notice |
 |---|---|---|
-| CMU Pronouncing Dictionary (derived pronunciation lexicon) | BSD-2-Clause | [Resources/Notices/cmudict-LICENSE.txt](Resources/Notices/cmudict-LICENSE.txt) |
-| English BIP-0039 word list | MIT | [Sources/UttrflowCore/Resources/LICENSE-bip39.txt](Sources/UttrflowCore/Resources/LICENSE-bip39.txt) |
+| CMU Pronouncing Dictionary (derived pronunciation lexicon) | BSD-2-Clause | [Resources/Notices/cmudict-LICENSE.txt](../Resources/Notices/cmudict-LICENSE.txt) |
+| English BIP-0039 word list | MIT | [Sources/UttrflowCore/Resources/LICENSE-bip39.txt](../Sources/UttrflowCore/Resources/LICENSE-bip39.txt) |
 
 Text sources of the technical n-gram table (Swift book, CPython docs, Django docs) are
-listed with their licences in [Docs/ngram-sources.md](Docs/ngram-sources.md).
+listed with their licences in [ngram-sources.md](ngram-sources.md).
 
 ## Model weights (downloaded on first use, not redistributed in this repository)
 
