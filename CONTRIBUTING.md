@@ -19,14 +19,16 @@ Installing Xcode is the one step this page cannot shorten.
 ```bash
 git clone https://github.com/<you>/uttrflow-swift.git   # your fork
 cd uttrflow-swift
-make bootstrap                                          # checks your Mac, installs hooks, builds once
+make bootstrap                                          # checks your Mac, installs hooks, builds the app and tests once
 export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
 swift test --filter ClipboardPauseTests                 # one test case, to see the loop work
 ```
 
 Then change something small, add or adjust a test next to it, and run that test case again.
-On a clean clone, `make bootstrap` took 2 min 26 s and the first `swift test --filter`
-3 min 11 s on an Apple Silicon Mac (measured 2026-12-23).
+`make bootstrap` needs about 8 GB of free disk and builds the app and every test target, so the
+first `swift test --filter` starts running at once. On a cold clone, an earlier bootstrap that
+built only the app took 9 min 16 s, and the first test run then spent 9 min 29 s building the
+test targets before running (Apple Silicon, Xcode 26.6). Rebuilds after that take seconds.
 
 Before you push, run the full gate once:
 
@@ -43,6 +45,18 @@ make verify-static   # the same checks CI runs on every pull request, including 
 
 `make verify` is the pull request gate, not the first step: it runs far more than a first
 change needs and takes longer. Open the pull request when it is green.
+
+`make verify` is the full gate. Measured on an Apple M5 Pro (18 cores), a fresh clone takes about
+15 minutes the first time, because it compiles everything, and about 2.5 minutes on a later run.
+`make check` takes about 20 minutes the first time for the same reason and about 25 seconds after.
+While you work, use the quick loop instead:
+
+```bash
+make check         # lint, build, and the tests of only the modules your branch changes
+```
+
+`make check` compares your branch with `origin/main` and does not replace `make verify`, which you
+still run before you push.
 
 To try the app itself:
 
@@ -92,11 +106,13 @@ The quickstart gets you building. These steps take one small change the rest of 
    gh pr create --base main --web
    ```
 
-   In the template, fill "How you tested it" with the commands you ran and what they printed,
-   and paste your `make verify` result. Name any check you did not run.
+   Make the title say what changed and where, for example `Add the retry page to Docs/README.md`.
+   Put `Fixes #N` in the body. In the template, fill "How you tested it" with the commands you ran and what they
+   printed, and paste your `make verify` result. Name any check you did not run.
 8. **Wait for CI, then review.** CI must be green. If a check fails, fix it in a new commit.
    After review starts, do not rebase or force-push; run `git merge upstream/main` to bring in
-   new changes. A maintainer reviews and merges.
+   new changes. Answer review comments within a day so the pull request does not go stale. A
+   maintainer reviews and merges.
 
 Stuck? Comment on the issue or the PR with the command and what it printed.
 
@@ -196,6 +212,24 @@ The ones a first pull request most often misses:
   `make test-name-audit` refuses a file named `Issue<number>`.
 - **`make verify` is green**: it runs the coverage floor, the PII audit, the disclosure audit and
   the offline audit, among others.
+
+### Reply to a first pull request
+
+For reviewers. The first reply goes out within two hours and says three things: thanks by name,
+what happens next, and when to expect the review. Edit it to fit the pull request; never paste it
+unchanged.
+
+```text
+Thanks for your first pull request, @<name>. <One specific, true sentence about what it does well.>
+
+Next: I read the diff and the checks, then reply with a review within <one working day>. If
+something needs changing I will name the file, the line and the rule, and ask for at most three
+changes. Fork checks that wait for approval start once I approve them.
+
+Questions in the meantime are welcome here.
+```
+
+After the merge, thank them by name again and add them to the changelog credits.
 
 ## Releases, and how quality is kept without a staging branch
 

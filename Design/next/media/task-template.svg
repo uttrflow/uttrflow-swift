@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 396" width="720" height="396" role="img" aria-labelledby="t d" font-family="-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+<title id="t">Starter task issue form</title>
+<desc id="d">The form a maintainer fills in for a starter task: a one-line title, time and size, the file to change, the test to add, three steps, and how to claim it.</desc>
+<style>
+.bg{fill:#fff;stroke:#d1d9e0}.h{font-size:15px;font-weight:600;fill:#1f2328}.l{font-size:12.5px;font-weight:600;fill:#1f2328}.s{font-size:12px;fill:#59636e}.f{fill:#f6f8fa;stroke:#d1d9e0}.p{font-size:12.5px;fill:#59636e}.ln{stroke:#d1d9e0}.req{fill:#b3261e;font-size:12.5px;font-weight:600}.btn{fill:#128077}.bt{font-size:12.5px;font-weight:600;fill:#fff}
+@media (prefers-color-scheme:dark){.bg{fill:#0d1117;stroke:#3d444d}.h,.l{fill:#f0f6fc}.s,.p{fill:#9198a1}.f{fill:#151b23;stroke:#3d444d}.ln{stroke:#3d444d}.req{fill:#ff8a80}}
+</style>
+<rect class="bg" x="0.5" y="0.5" width="719" height="395" rx="10"/>
+<text class="h" x="24" y="34">Starter task</text><text class="s" x="112" y="34">Maintainers only. Every field is required so a newcomer needs nothing else.</text>
+<line class="ln" x1="24" y1="48" x2="696" y2="48"/>
+<text class="l" x="24" y="72">Title</text><text class="req" x="58" y="72">*</text>
+<rect class="f" x="24.5" y="80.5" width="671" height="28" rx="6"/><text class="p" x="36" y="99">Start with a verb. Name the screen. Under 70 characters.</text>
+<text class="l" x="24" y="134">File to change</text><text class="req" x="110" y="134">*</text>
+<rect class="f" x="24.5" y="142.5" width="327" height="28" rx="6"/><text class="p" x="36" y="161">Sources/Uttrflow…/File.swift</text>
+<text class="l" x="368" y="134">Test to add</text><text class="req" x="436" y="134">*</text>
+<rect class="f" x="368.5" y="142.5" width="327" height="28" rx="6"/><text class="p" x="380" y="161">swift test --filter TestCase</text>
+<text class="l" x="24" y="196">Steps</text><text class="req" x="62" y="196">*</text><text class="s" x="76" y="196">Three, each one action. The last is always make verify.</text>
+<rect class="f" x="24.5" y="204.5" width="671" height="86" rx="6"/>
+<text class="p" x="36" y="226">1. make bootstrap, then open the file above</text>
+<text class="p" x="36" y="248">2. Make the change the issue describes; add one test case</text>
+<text class="p" x="36" y="270">3. make verify, then open the pull request</text>
+<text class="l" x="24" y="316">Size</text><text class="req" x="52" y="316">*</text>
+<rect class="f" x="24.5" y="324.5" width="200" height="28" rx="6"/><text class="p" x="36" y="343">About 30 minutes ▾</text>
+<text class="s" x="244" y="343">Applies the good first issue label. Adds the claim line below.</text>
+<line class="ln" x1="24" y1="366" x2="696" y2="366"/>
+<text class="s" x="24" y="386">Claim line, added automatically: Comment “I’ll take this” and it is yours. Stuck? Ask in the issue.</text>
+</svg>

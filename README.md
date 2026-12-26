@@ -66,7 +66,7 @@ It needs an Apple silicon Mac (M1 or later) running macOS 26 or later. Install w
 
 <p align="center">
   <img src="Docs/media/readme-clipboard.png" width="720"
-       alt="The clipboard panel open over a terminal, searching for pg. Kind filters sit above clips for SQL, a link, a masked secret with the alias pg-prod, a shell command, a colour and a file path.">
+       alt="The clipboard panel open over a terminal, searching for pg. Filter chips read All, Text, Links, Code and Images. Below them are six clips: a SQL query, a postgres link, a masked secret with the alias pg-prod, a shell command, a colour and a file path. A strip of keycaps under the panel shows ⇧, ⌘, V, ↓, ⏎ and esc, followed by the word open.">
 </p>
 
 <p align="center"><sub>Search the clipboard from any app; secrets stay masked.</sub></p>
@@ -115,6 +115,9 @@ Or download [`Uttrflow.dmg`](https://github.com/uttrflow/releases/releases/lates
 and drag it to Applications. Either way the app updates itself from then on.
 [uttrflow.com/download](https://uttrflow.com/download) names the current version and its size.
 On first launch macOS asks for Microphone and Accessibility access; dictation needs both.
+
+To check the DMG, run `shasum -a 256 Uttrflow.dmg` and compare the result with the SHA-256 digest
+on the [release page](https://github.com/uttrflow/releases/releases/latest). Homebrew checks it for you.
 
 <details>
 <summary><b>macOS says Uttrflow "is damaged and can't be opened"</b></summary>
@@ -270,15 +273,23 @@ which is open.
 
 ## Build it with us
 
-Every merged pull request puts you on the wall below. You need no account, API key or server
-of ours, so a clone builds and runs complete.
+Every merged pull request puts you on the wall below. Building from source needs no
+account, API key or server of ours, so a clone builds and runs complete. (The released app
+asks you to sign in once; see [Privacy](#privacy).)
 
 ```bash
-git clone https://github.com/uttrflow/uttrflow-swift.git
+git clone \
+  https://github.com/uttrflow/uttrflow-swift.git
 cd uttrflow-swift
-make bootstrap   # checks your Mac, installs git hooks, builds once
-make verify      # lint, audits, build, tests
-make app         # build and sign dist/Uttrflow.app
+
+# check your Mac, install hooks, build once
+make bootstrap
+
+# lint, audits, build, tests
+make verify
+
+# build and sign dist/Uttrflow.app
+make app
 ```
 
 - Pick up a [good first issue](https://github.com/uttrflow/uttrflow-swift/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22):
@@ -296,7 +307,11 @@ make app         # build and sign dist/Uttrflow.app
 
 Thank you to everyone who has sent a fix, filed an issue or asked a good question. Merged
 contributors so far: @NginxL, @5UM-4N, @tnalbant, @flaviomartil, @sapeyasapeya-create,
-@sapeya-dev, @SyedFrazAli, @GITTANNAGARI, @Aaqibhafeezkhan and @MuhammadArsalanSiddique. Every merged pull request is
+@sapeya-dev, @SyedFrazAli, @GITTANNAGARI, @Aaqibhafeezkhan, @MuhammadArsalanSiddique,
+@pawanshrivas7, @nishthasagta, @vijit-vishnoi, @sonalisrisivani, @sukriti-g, @mikemikimike,
+@be-student, @Rayan-and-beyond, @addu2612, @Arman16-1998, @tayfuryldz, @iibaranov-IG,
+@kmadiar, @isaim0011, @Cid-oe, @nooraja, @Tiyatrotist, @efegokdemir, @minutechreview and
+@timerloggedout-spec. Every merged pull request is
 named in the [changelog](CHANGELOG.md) under the release that carries it.
 
 ## Licence
