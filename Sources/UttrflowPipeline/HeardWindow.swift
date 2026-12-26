@@ -24,7 +24,7 @@ struct HeardWhole: Sendable {
         guard !crossings.isEmpty else { return self }
         let words = heard.text.spokenWords
         let applied = DictationCorrection.applying(
-            corrected.corrections.map { $0.bare(in: words) } + crossings, to: heard.text)
+            (corrected.corrections + crossings).map { $0.bare(in: words) }, to: heard.text)
         return HeardWhole(heard: heard, corrected: applied.holding(corrected.held), joints: joints)
     }
 

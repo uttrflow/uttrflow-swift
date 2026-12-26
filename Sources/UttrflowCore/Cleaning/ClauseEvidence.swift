@@ -2,6 +2,9 @@ import NaturalLanguage
 
 /// Whether the words on both sides of a place are clauses of their own, read from the words alone. See `Docs/cleanup.md`.
 package enum ClauseEvidence {
+    /// The fewest words that can be read as opening a sentence of their own.
+    package static let shortestOpening = 3
+
     /// "the shop is open | the cups are clean": the words before are a whole clause that takes no other, and the words after open a new one.
     package static func sentenceEnds(after previous: [String], before following: [String]) -> Bool {
         let before = previous.map(WordShape.init)
@@ -49,7 +52,8 @@ package enum ClauseEvidence {
     /// Words that begin a sentence and cannot be a relative clause: "the shop is open", but not "the team wrote" after "the report".
     private static func opensSentence(_ words: [WordShape]) -> Bool {
         let tags = LexicalClass.tags(ofWords: words.map(\.core))
-        guard words.count > 2, let last = words.last, !FunctionWords.seamPrepositions.contains(last.key)
+        guard words.count >= shortestOpening, let last = words.last,
+            !FunctionWords.seamPrepositions.contains(last.key)
         else {
             return false
         }

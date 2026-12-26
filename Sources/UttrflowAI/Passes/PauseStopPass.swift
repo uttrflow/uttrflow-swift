@@ -68,13 +68,15 @@ struct PauseStopPass: PieceCleaningPass {
         return Array(sentence.suffix(position - (paused ?? first) + 1))
     }
 
-    /// The words from `position` to the next sentence-length pause, sentence end or layout mark.
+    /// The words from `position` to the next sentence-length pause, sentence end or layout mark; a pause before three words is a thought within them.
     private func phrase(startingAt position: Int, in live: [Int], of draft: Draft) -> [String] {
         var words: [String] = []
         for place in live[position...].indices {
             let word = draft.words[live[place]]
             if word.isLayoutMark { break }
-            if place > position, let pause = draft.pause(before: live[place]), pause >= sentencePause {
+            if words.count >= ClauseEvidence.shortestOpening, let pause = draft.pause(before: live[place]),
+                pause >= sentencePause
+            {
                 break
             }
             words.append(word.text)

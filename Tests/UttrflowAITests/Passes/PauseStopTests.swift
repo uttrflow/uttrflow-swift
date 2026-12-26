@@ -92,6 +92,16 @@ struct PauseStopTests {
         #expect(punctuated(text, pauses: [:]) == text)
     }
 
+    @Test("a thinking pause early in the next clause does not hide the sentence end before it")
+    func pauseInsideTheNextClause() {
+        #expect(
+            punctuated("the kettle boiled the tea is ready", pauses: [2: ms(1_000), 4: ms(1_000)])
+                == "the kettle boiled. the tea is ready")
+        #expect(
+            punctuated("we changed the retry limit in the worker", pauses: [4: ms(1_000), 5: ms(1_000)])
+                == "we changed the retry limit in the worker")
+    }
+
     @Test(
         "writes no stop where a clause belongs to the words before the pause",
         arguments: [
