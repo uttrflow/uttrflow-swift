@@ -92,11 +92,13 @@ The quickstart gets you building. These steps take one small change the rest of 
    gh pr create --base main --web
    ```
 
-   In the template, fill "How you tested it" with the commands you ran and what they printed,
-   and paste your `make verify` result. Name any check you did not run.
+   Make the title say what changed and where, for example `Add the retry page to Docs/README.md`.
+   Put `Fixes #N` in the body. In the template, fill "How you tested it" with the commands you ran and what they
+   printed, and paste your `make verify` result. Name any check you did not run.
 8. **Wait for CI, then review.** CI must be green. If a check fails, fix it in a new commit.
    After review starts, do not rebase or force-push; run `git merge upstream/main` to bring in
-   new changes. A maintainer reviews and merges.
+   new changes. Answer review comments within a day so the pull request does not go stale. A
+   maintainer reviews and merges.
 
 Stuck? Comment on the issue or the PR with the command and what it printed.
 
