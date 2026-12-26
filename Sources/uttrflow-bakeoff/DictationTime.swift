@@ -78,20 +78,33 @@ struct DictationTimeReport {
     static let longPieceWords = 50
 
     var lines: [String] {
-        let isLong = { (row: DictationTimeRow) in row.words >= Self.longPieceWords }
+        let short = rows.filter { $0.words < Self.longPieceWords }
+        let long = rows.filter { $0.words >= Self.longPieceWords }
         return [
-            "piece".padded(to: 17) + "n".padded(to: 6) + "used".padded(to: 6) + "p50".padded(to: 8)
-                + "p95".padded(to: 8) + "slowest".padded(to: 9) + "within 2s"
-        ] + [("short", rows.filter { !isLong($0) }), ("20 to 30 s", rows.filter(isLong))].map(Self.line)
+            Self.columns("piece", ["n", "used", "p50", "p95", "slowest", "within 2s"]),
+            Self.line("short", short), Self.line("20 to 30 s", long),
+        ]
     }
 
     private static func line(_ name: String, _ slice: [DictationTimeRow]) -> String {
         let times = slice.map(\.seconds)
-        let share = { (part: Int) in TidyGateReport.percent(TidyGateReport.share(part, slice.count)) }
-        return name.padded(to: 17) + "\(slice.count)".padded(to: 6)
-            + share(slice.count(where: \.isAnswered)).padded(to: 6)
-            + TidyGateReport.seconds(times, 0.5).padded(to: 8)
-            + TidyGateReport.seconds(times, 0.95).padded(to: 8)
-            + TidyGateReport.seconds(times, 1).padded(to: 9) + share(times.count { $0 <= 2 })
+        let used = slice.count { $0.isAnswered }
+        let quick = times.count { $0 <= 2 }
+        return columns(
+            name,
+            [
+                "\(slice.count)",
+                TidyGateReport.percent(TidyGateReport.share(used, slice.count)),
+                TidyGateReport.seconds(times, 0.5),
+                TidyGateReport.seconds(times, 0.95),
+                TidyGateReport.seconds(times, 1),
+                TidyGateReport.percent(TidyGateReport.share(quick, slice.count)),
+            ])
+    }
+
+    /// A name and its figures, each padded to its column but the last.
+    private static func columns(_ name: String, _ cells: [String]) -> String {
+        let padded = zip(cells, [6, 6, 8, 8, 9]).map { $0.padded(to: $1) }
+        return name.padded(to: 17) + padded.joined() + (cells.last ?? "")
     }
 }
