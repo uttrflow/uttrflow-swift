@@ -4,6 +4,9 @@ import UttrflowPredict
 
 /// The parts of the scorer that never touch MLX, so tests reach them without a model.
 extension MLXCandidateScorer {
+    /// Asks a model that can reason first to answer at once; a template without the option ignores it.
+    static let templateOptions: [String: any Sendable] = ["enable_thinking": false]
+
     /// The last pass's prompt tokens and the model's state after them, so the next pass reads only what changed. See `Docs/performance-suggestions.md`.
     struct KeptPrefix<Cache>: @unchecked Sendable {
         // Held by one pass at a time, which is what makes writing to it safe.

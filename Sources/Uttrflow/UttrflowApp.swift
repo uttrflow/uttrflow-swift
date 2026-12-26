@@ -91,9 +91,10 @@ enum UttrflowApp {
                 removeFiles: { try configuredModel.removeCachedFiles() }),
             allowModelReload: { await scoring.allowReloadAfterRelease() },
             encryptedStore: encryptedStore,
-            localTidier: tidier, localTidierStatus: tidier.status,
+            localTidier: tidier,
             localTidierMemory: LocalTidierMemory(
-                setAside: { await tidier.setAside() }, allowLoading: { tidier.allowLoading() }))
+                status: tidier.status, setAside: { await tidier.setAside() },
+                allowLoading: { tidier.allowLoading() }))
         application.delegate = delegate
         // A reload after an idle release is shown where the user is looking, not only in Settings.
         Task { @MainActor in

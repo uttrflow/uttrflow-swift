@@ -245,14 +245,10 @@ public actor MLXCandidateScorer: CandidateScoring, PassShowing, AlternativePassS
         return WarmInstructions(tokens: prefix, cache: layers)
     }
 
-    /// Asks a model that can reason first to answer at once; a template without the option ignores it.
-    private static let templateOptions: [String: any Sendable] = ["enable_thinking": false]
-
     /// The whole prompt as the model reads it, instructions and chat template included.
     private static func promptTokens(for message: String, context: ModelContext) async throws -> [Int] {
-        let input = try await context.processor.prepare(
-            input: UserInput(
-                chat: [.system(instructions), .user(message)], additionalContext: templateOptions))
+        let ask = UserInput(chat: [.system(instructions), .user(message)], additionalContext: templateOptions)
+        let input = try await context.processor.prepare(input: ask)
         precondition(input.text.tokens.ndim == 1, "the processor hands over one flat run of tokens")
         return input.text.tokens.asArray(Int32.self).map(Int.init)
     }
@@ -678,9 +674,8 @@ extension MLXCandidateScorer {
         _ text: String, system: String, examples: [WorkedExample], in container: ModelContainer
     ) async throws -> String {
         let turns = examples.flatMap { [Chat.Message.user($0.question), .assistant($0.cleaned)] }
-        let history = [Chat.Message.system(system)] + turns
         let session = ChatSession(
-            container, history: history,
+            container, history: [.system(system)] + turns,
             generateParameters: GenerateParameters(maxTokens: tidyBudget(for: text), temperature: 0),
             additionalContext: templateOptions)
         return try await session.respond(to: text)

@@ -82,7 +82,8 @@ struct LocalTidierDictationTests {
         let app = AppDelegate(
             container: sandbox.root, clipboardSource: InMemoryClipboardSource(),
             localTidierMemory: LocalTidierMemory(
-                setAside: { asks.record("set aside") }, allowLoading: { asks.record("allow") }),
+                status: InstalledModel(), setAside: { asks.record("set aside") },
+                allowLoading: { asks.record("allow") }),
             waitForCalm: { _ in })
         app.memoryPressureChanged(to: .normal)
         app.memoryPressureChanged(to: .warning)

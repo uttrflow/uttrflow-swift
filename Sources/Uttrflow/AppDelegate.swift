@@ -33,9 +33,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
     private let encryptedStore: EncryptedStore?
     /// The suggestion model's loaded weights, which also tidy dictation when Apple's model cannot.
     private let localTidier: (any CleanupModel)?
-    /// Answers for `localTidier` in Settings and Diagnostics without loading it.
-    private let localTidierStatus: (any CleanupModel)?
-    /// Takes the tidier's memory back under pressure, or nil where no local model is wired.
+    /// The tidier's memory and status, or nil where the app has no model to load for a dictation.
     private let localTidierMemory: LocalTidierMemory?
     private var settings = Settings()
 
@@ -187,9 +185,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
     private(set) var modelPreparation: Task<Void, Never>?
     /// When the suggestion model gives memory back and takes it again; internal so a test can shorten the waits.
     var memoryPressure = ModelMemoryPressure()
-    /// When dictation may load the local model again after pressure, whether or not suggestions is on.
-    private var tidierPressure = ModelMemoryPressure()
-    private var tidierCalm: Task<Void, Never>?
     /// When the speech model gives memory back and may give it back again; internal so a test can drive it.
     var speechPressure = ModelMemoryPressure()
     /// The reload waiting for memory to stay calm, cancelled by the next reading; internal so a test can wait for it.
@@ -236,8 +231,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         releaseModel: SuggestionModelCacheOperations? = nil,
         allowModelReload: (@Sendable () async -> Void)? = nil,
         encryptedStore: EncryptedStore? = nil,
-        localTidier: (any CleanupModel)? = nil, localTidierStatus: (any CleanupModel)? = nil,
-        localTidierMemory: LocalTidierMemory? = nil,
+        localTidier: (any CleanupModel)? = nil, localTidierMemory: LocalTidierMemory? = nil,
         waitForCalm: @escaping @Sendable (Duration) async throws -> Void = { try await Task.sleep(for: $0) },
         transformerReadiness: (@Sendable (UserProfile) async -> Set<TransformerKind>)? = nil,
         pasteboard: (any UttrflowInput.Pasteboard)? = nil,
@@ -250,9 +244,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         self.onboardingRecordStore = onboardingRecordStore
         self.encryptedStore = encryptedStore
         self.localTidier = localTidier
-        let localTidierStatus = localTidierStatus ?? localTidier
-        self.localTidierStatus = localTidierStatus
         self.localTidierMemory = localTidierMemory
+        let localTidierStatus = localTidierMemory?.status ?? localTidier
         clipboardPreferencesFile = ClipboardPreferencesFile(
             path: ClipboardPreferencesFile.defaultFile(in: container).path)
         speechModelLoadLog = SpeechModelLoadLog(file: SpeechModelLoadLog.defaultFile(in: container))
@@ -439,7 +432,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         onReset: { [weak self] reset in self?.forget(after: reset) },
         onShortcutRecording: { [weak self] isRecording in
             self?.shortcutRecordingChanged(to: isRecording)
-        }, probe: SettingsCapabilities.probe(localModel: localTidierStatus))
+        }, probe: SettingsCapabilities.probe(localModel: localTidierMemory?.status ?? localTidier))
     private var onboarding: OnboardingWindowController?
     /// The speech model's one download, which every onboarding window joins and closing one does not stop.
     private lazy var speechInstall: SharedModelInstall = {
@@ -1270,29 +1263,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         }
     }
 
-    /// Frees the local model dictation loaded for itself, which no suggestions switch would release.
-    private func setTidierAside() {
-        guard let localTidierMemory else { return }
-        tidierCalm?.cancel()
-        tidierCalm = nil
-        tidierPressure.released(at: .now)
-        Task { await localTidierMemory.setAside() }
-    }
-
-    /// Lets a dictation load the local model again once memory stays calm for as long as suggestions would wait.
-    private func allowTidierAfterCalm() {
-        guard let localTidierMemory, tidierPressure.isReleased, tidierCalm == nil else { return }
-        let wait = max(tidierPressure.wait, memoryPressure.wait)
-        let waitForCalm = waitForCalm
-        tidierCalm = Task { [weak self] in
-            try? await waitForCalm(wait)
-            guard !Task.isCancelled, let self, tidierPressure.isReleased else { return }
-            tidierPressure.reloaded(at: .now)
-            tidierCalm = nil
-            localTidierMemory.allowLoading()
-        }
-    }
-
     /// Releases the suggestion model under pressure, then recovers it after calm. See `Docs/performance-suggestions.md`.
     func memoryPressureChanged(to level: MemoryPressureLevel) {
         switch level {
@@ -1303,7 +1273,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
             speechCalmReload?.cancel()
             speechCalmReload = nil
             releaseSpeechModelIfIdle(at: level)
-            setTidierAside()
+            localTidierMemory?.pressed()
             // A model shown as failed may still be retrying its reload, so pressure lets that go too.
             guard settings.suggestions.isEnabled, isModelPreparing || suggestionModel == .loadFailed
             else { return }
@@ -1316,7 +1286,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
             suggestionModel = .releasedForMemory
         case .normal:
             reloadSpeechModelAfterCalm()
-            allowTidierAfterCalm()
+            localTidierMemory?.calmed(suggestionsWait: memoryPressure.wait, waitForCalm: waitForCalm)
             // A repeated calm keeps the countdown already running.
             guard memoryPressure.isReleased, pressureReload == nil,
                 let allowModelReload
