@@ -1,15 +1,15 @@
-<p align="center">
-  <a href="https://uttrflow.com">
-    <img src="Docs/media/readme-hero.gif" width="880"
-         alt="Uttrflow: hold Control and Option, talk, let go, and the words land at your cursor in any app.">
-  </a>
-</p>
+<h1 align="center">Uttrflow: dictation, clipboard and AI suggestions in one macOS app</h1>
 
-<h1 align="center">Uttrflow: dictation, a smart clipboard and AI suggestions, in one native macOS app</h1>
+<p align="center">Hold Control + Option in any app and talk. Your words land at your cursor.<br>
+Open source. Your voice never leaves your Mac.</p>
 
-<p align="center">Open source. Your voice never leaves your Mac.</p>
+<div align="center">
 
-<p align="center"><code>brew install --cask uttrflow/tap/uttrflow</code></p>
+```bash
+brew install --cask uttrflow/tap/uttrflow
+```
+
+</div>
 
 <p align="center">
   Or <a href="https://github.com/uttrflow/releases/releases/latest/download/Uttrflow.dmg">download the DMG</a>
@@ -26,6 +26,13 @@
   <a href="#find-your-way-around">Find your way around</a> ·
   <a href="#build-it-with-us">Contribute</a> ·
   <a href="CONTRIBUTING.md">Fork to first pull request</a>
+</p>
+
+<p align="center">
+  <a href="https://uttrflow.com">
+    <img src="Docs/media/readme-hero.gif" width="880"
+         alt="Uttrflow: hold Control and Option, talk, let go, and the words land at your cursor in any app.">
+  </a>
 </p>
 
 <p align="center">
