@@ -1,0 +1,43 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Star prompt after the first dictation</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap">
+<style>
+:root{--pg:#F2F1EC;--ink:#101316;--mute:#5C6866;--line:#DEDCD4;--f:"Outfit",-apple-system,system-ui,sans-serif;--sys:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--pg:#08090C;--ink:#F4F4F6;--mute:#8B90A0;--line:#1E212A}}
+:root[data-theme="dark"]{color-scheme:dark;--pg:#08090C;--ink:#F4F4F6;--mute:#8B90A0;--line:#1E212A}
+*{box-sizing:border-box}
+body{background:var(--pg);color:var(--ink);font-family:var(--sys);padding-block:28px 48px;padding-inline:16px;margin:0}
+.shell{max-width:900px;margin:0 auto}
+h1{font:600 24px var(--f);letter-spacing:-.02em;margin:0 0 4px}
+.lede{color:var(--mute);font-size:13px;margin:0 0 18px;max-width:88ch;line-height:1.5}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+@media (max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+figure{margin:0;display:grid;gap:10px}
+figcaption{font-size:13px;color:var(--mute);line-height:1.45}figcaption b{color:var(--ink);font:600 14px var(--f);display:block}
+.tag{display:inline-block;font:600 10.5px var(--sys);letter-spacing:.06em;padding:2px 8px;border-radius:999px;margin-right:6px;vertical-align:1px}
+.cur{background:#DEDCD4;color:#101316}.new{background:#128077;color:#fff}
+.main{border-radius:14px;background:#0C0D14;color:#EDEEF2;padding:18px;min-height:250px;font:13px var(--sys);box-shadow:0 0 0 1px rgba(255,255,255,.08);display:flex;flex-direction:column;gap:12px}
+.main h2{font:600 18px var(--f);margin:0}
+.row{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.035);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
+.row .sp{flex:1;min-width:0}.row b{display:block;font-weight:600}.row i{display:block;font-style:normal;color:rgba(255,255,255,.62);font-size:12px;margin-top:2px}
+.btn{padding:6px 12px;border-radius:8px;font:600 12px var(--sys);background:rgba(255,255,255,.1);color:#fff;white-space:nowrap}
+.btn.p{background:#5FE0D3;color:#08090C}
+.vo{margin-top:8px;padding:8px 10px;border-radius:8px;background:rgba(127,127,127,.12);font:12px/1.45 var(--sys);color:var(--ink)}
+.vo b{font-weight:600}
+</style>
+<div class="shell">
+<h1>Star prompt after the first dictation</h1>
+<p class="lede">Proposed, not built. Today the app never mentions that it is open source. After the first dictation that inserts text successfully, the Home page shows one quiet row under the greeting. It appears once, on Home only, never over a dictation or in the menu bar, and is never a dialog. Pressing “Star on GitHub” opens the repository page in the browser; the app sends nothing and cannot tell whether the person starred. “Not now” puts the row away for good, and so does the Star button. The row is also gone if the person closes the app without choosing; it is never shown a second time. Figures are labelled <span class="tag cur">CURRENT</span> (as shipped) or <span class="tag new">PROPOSED</span>.</p>
+<div class="grid">
+<figure><div class="main"><h2>Good morning</h2><div class="row"><div class="sp"><b>Your last dictation</b><i>“Thanks for the notes. I will send the plan on Friday.”</i></div></div></div>
+<figcaption><b><span class="tag cur">CURRENT</span>Home after the first dictation</b>Nothing about the project appears.</figcaption></figure>
+
+<figure><div class="main"><h2>Good morning</h2>
+<div class="row"><div class="sp"><b>Uttrflow is open source</b><i>If it is useful to you, a star on GitHub helps other people find it.</i></div><span class="btn p">Star on GitHub</span><span class="btn">Not now</span></div>
+<div class="row"><div class="sp"><b>Your last dictation</b><i>“Thanks for the notes. I will send the plan on Friday.”</i></div></div></div>
+<div class="vo"><b>VoiceOver:</b> “Uttrflow is open source. If it is useful to you, a star on GitHub helps other people find it. Star on GitHub, button. Not now, button.”</div>
+<figcaption><b><span class="tag new">PROPOSED</span>The row, once</b>Same row styling as the rest of Home, in light and dark. No icon, no badge, no counter, no animation. It does not take focus. Reduce Motion changes nothing because nothing moves.</figcaption></figure>
+</div>
+</div>
+<script src="../released/light.js?v=7"></script>

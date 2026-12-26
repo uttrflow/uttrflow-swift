@@ -241,7 +241,7 @@ extension DictationPipeline {
             rolling = carried.after(rolling)
         }
         let joined = await join(
-            RunningMessage(pieces), going: situation, seeing: appContext, vocabulary: vocabulary,
+            pieces, going: situation, seeing: appContext, vocabulary: vocabulary,
             recording: NoOpMetricsRecorder(), correcting: corrector, for: generation + 1)
         return PieceTrace(
             pieces: pieces, joined: joined,
@@ -250,19 +250,19 @@ extension DictationPipeline {
 
     /// The pieces joined, corrected across their seams, finished as a message and expanded; nil when nothing is writable.
     func join(
-        _ message: RunningMessage, going situation: Situation, seeing appContext: AppContext,
+        _ heard: [Piece], going situation: Situation, seeing appContext: AppContext,
         vocabulary: [String],
         recording metrics: any MetricsRecording, correcting corrector: (any WordCorrecting)? = nil,
         for mine: Int? = nil
     ) async -> JoinedDictation? {
         let formatter = DestinationFormatter.standard(for: situation)
         let pieces = await rejoiningUnits(
-            message.pieces, using: message, under: formatter, going: situation,
+            heard, under: formatter, going: situation,
             seeing: appContext, recording: metrics, for: mine)
         let grouping = situation.digits(for: formatter)
         let joined = PieceJoiner.join(
             pieces, under: formatter, grouping: grouping,
-            steps: situation.cleaningSteps(runningCleaner.cleaningSteps))
+            steps: situation.cleaningSteps(runningCleaner.cleaningSteps), pauseLength: runningProfile.pauses)
         let correctedAtSeams = await correctAcrossSeams(
             pieces, in: joined, seeing: appContext, recording: metrics, correcting: corrector, for: mine)
         let whole = await finishMessage(
@@ -274,7 +274,7 @@ extension DictationPipeline {
         guard written.hasRecognisableContent else { return nil }
         // Joiner-added stops do not separate a spoken snippet; the speaker's stops still do.
         let snippetInput = PieceJoiner.snippetInput(
-            pieces, under: formatter, grouping: grouping, using: written)
+            pieces, under: formatter, grouping: grouping, using: written, pauseLength: runningProfile.pauses)
         let expanded = await expand(
             written, matching: snippetInput, laidOut: formatter.layout, in: appContext.bundleIdentifier,
             for: mine)

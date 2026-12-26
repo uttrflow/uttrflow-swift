@@ -30,17 +30,18 @@ public struct MeaningPreservationGuard: Sendable {
     /// Makes a guard; it holds no state.
     public init() {}
 
-    /// Judges the rewrite against the kept words, the words a pass took out beyond its grant, the readings offered, the echo a pass took back, and the layout allowed.
+    /// Judges the rewrite against the kept words, the words a pass took out beyond its grant, the readings offered, the echo a pass took back, the layout allowed, and what was said before the draft.
     public func verdict(
         draft: Draft, rewritten: String, offering doubtful: [DoubtfulSpan] = [], echoed: String = "",
         layout: LayoutPolicy = [.paragraphs, .lists],
         grammar: GrammarPolicy = .repair,
-        grants: [PassID: RemovalGrant] = CleaningPipeline.standard.grants
+        grants: [PassID: RemovalGrant] = CleaningPipeline.standard.grants,
+        saidBefore before: String = ""
     ) -> GuardVerdict {
         verdict(
             on: GuardInput(
                 draft: draft, rewritten: rewritten, doubtful: doubtful, echoed: echoed, layout: layout,
-                grammar: grammar, grants: grants))
+                grammar: grammar, grants: grants, before: before))
     }
 
     /// Allows a chat-like opening only when it is the offered reading of the doubtful first run.

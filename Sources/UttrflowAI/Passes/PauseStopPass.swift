@@ -8,7 +8,7 @@ public struct PauseStopPass: PieceCleaningPass {
 
     /// The silence that ends a sentence: the pause that also ends a piece, so both boundaries agree.
     public static func sentencePause(for pauses: PauseLength) -> Duration {
-        .seconds(SpeechWindowing.standard.adjusted(for: pauses).sentencePause)
+        .seconds(pauses.sentencePause)
     }
 
     /// Where the text goes; only prose takes a stop from a pause.

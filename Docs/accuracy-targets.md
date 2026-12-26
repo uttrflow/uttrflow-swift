@@ -61,6 +61,11 @@ zero.
 | `seam-artefact` | seam-artefact rate | errors at the joins between separately recognised pieces (a duplicated, dropped or re-cased word, a stray stop) per join | `uttrflow-dev seams` over every cut of the corpus ([piece-seams.md](piece-seams.md)), and `uttrflow-eval seam-score` on spoken long-form clips, which counts artefacts per clip and not yet a rate |
 | `silence-insertion` | silence-insertion rate | inputs with no speech that produce any inserted text, divided by such inputs | `uttrflow-eval nonspeech`, with the repetition-loop rate; see [silence.md](silence.md#measuring-what-still-gets-through) |
 | `latin-output` | non-Latin output | outputs containing Devanagari or a translation, divided by outputs | the last check before insertion, see [latin-output.md](latin-output.md) |
+| `long-wer` | word error rate of a long dictation's final text | `wer`, but on the text the app inserts and against the text the speaker meant, over 500 to 2,000 words | `uttrflow-eval long-dictation` ([measuring-accuracy.md](measuring-accuracy.md#long-technical-dictation)); real voices not measured until a reading exists |
+| `long-terms` | wrong technical terms | technical terms the reference writes that the final text lacks or spells another way, divided by all of them | the same command |
+| `long-foreign` | words that do not belong | words of the final text that the reference sentence does not hold in any form, per 100 reference words | the same command |
+| `long-stops` | false sentence stops | sentence ends the final text has where the reference runs on, per 100 reference words | the same command |
+| `long-clean` | sentences needing no edit | reference sentences written with the same words, capitals and final mark, divided by all of them | the same command |
 | `tail-latency` | tail latency | the slowest dictations, from key release to words on screen | named here only; its stages, clocks and limits are set where latency is measured ([performance.md](performance.md)), not on this page |
 
 ## The targets
@@ -77,6 +82,7 @@ zero failures observed.
 | `entity-loss` | never rises from the last release, per language | every required term | — |
 | `wer` | no slice whose `PairedBootstrap.standard` interval against the last release lies wholly above zero | slices under two shared utterances report as too few to judge | — |
 | `wer-biased`, `wer-unbiased` | neither worse than the last release; a bias change that lowers one by raising the other is a trade, and the pull request says so | as `wer` | not gated |
+| `long-wer`, `long-terms`, `long-foreign`, `long-stops`, `long-clean` | none worse than the recorded run, each on its own | every long dictation | `make long-dictation-scorecard` holds the written transcripts to `Scripts/long_dictation_baseline.json`; recordings are compared on one reader's folder before and after, and real voices are never added to synthetic ones |
 | `formatting` | neither the `marks` nor the `case` figure worse than the last release | every case | — |
 | `seam-artefact` | 0 over every cut of the corpus, proved by a property over all cuts rather than by sampling | every cut | `make seam-audit` fails on a cut that differs and did not before; `make seam-score` fails on a clip with more artefacts than its baseline |
 | `silence-insertion` | 0 on the silent inputs | 2,995 silent inputs to certify 1 in 1,000 | report the count and the bound |

@@ -80,6 +80,26 @@ stays in `make verify`.
 gate and the soak run on the Mac that supplies their models, corpus or permissions. Their
 evidence belongs to the release checks in [dictation-quality.md](dictation-quality.md).
 
+## What a fork pull request can see
+
+Every workflow that runs on a pull request uses the `pull_request` event, never
+`pull_request_target` or `workflow_run`, so a fork's code runs with no repository secrets and a
+read-only token.
+
+- **Runs, and passes without secrets:** `ci.yml`, `quality.yml`, `security.yml`, `eval.yml`,
+  `dependency-review.yml` and `oracle-sweep.yml`. Each asks for `contents: read` only.
+- **Cannot do:** post the scorecard comment from `eval.yml`. A fork's token cannot comment, so that
+  step is `continue-on-error` and never fails the check; read the scorecard in the run's summary.
+- **Never reachable from a pull request:** signing, notarisation, update-signing and release
+  secrets. They are used only by `release.yml`, which runs on a `v*` tag push, and the tag must be
+  on `main`.
+- **Pull request text is data:** the title and body reach `quality.yml` through `env:`, not through
+  `${{ }}` inside a script, so they cannot inject shell.
+- **Actions are pinned** to full commit hashes, so a moved tag upstream cannot change what runs.
+
+A new workflow keeps this shape: `pull_request`, `contents: read`, no secrets. Anything that needs
+more is raised with the maintainers first.
+
 ## Scheduled and manual runs
 
 The checked-in workflows declare these schedules in UTC:
@@ -87,7 +107,7 @@ The checked-in workflows declare these schedules in UTC:
 | Workflow | Command or suite | Nightly schedule | Pull requests |
 |---|---|---|---|
 | `ci.yml` | `make verify-static` on every change; `make verify`, then `make app-preflight`, on manual dispatch | none | `make verify-static` only, every change, including documentation |
-| `eval.yml` | `make eval` | 03:30 | every change; the scope check skips Swift work when no lane input changed |
+| `eval.yml` | `make eval` | 03:30 | every change; a Linux scope job decides first; when no lane input changed, the check passes on Linux without a macOS runner |
 | `bench.yml` | `make bench` | 02:00 | none |
 | `oracle-sweep.yml` | the full clipboard oracle seed sweep | 04:00 | its declared reader, oracle-test and workflow paths |
 | `unanswered-prs.yml` | `Scripts/unanswered_prs.py`: the outside pull requests no maintainer has answered for 48 hours, in the job summary | 05:00 | none |

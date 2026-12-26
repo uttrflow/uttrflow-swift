@@ -58,6 +58,10 @@ What it rehearses is the microphone trap: a hardened build without the audio-inp
 entitlement does not prompt and does not error, and every sample is exactly 0.0, invisibly on
 any Mac that already granted this bundle identifier. `Docs/packaging.md` has the measurement.
 
+### Verifying a download
+
+The release notes `publish.sh` writes carry the SHA-256 of `Uttrflow.dmg` and the `shasum -a 256` command to check it. A notarised build's notes add `spctl` and `xcrun stapler validate`; an unsigned build's notes say `spctl` will reject it.
+
 ### Gatekeeper and an unsigned download
 
 Gatekeeper refuses an un-notarised app that arrived through a browser, saying it is damaged.

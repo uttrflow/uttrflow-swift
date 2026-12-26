@@ -1,5 +1,7 @@
 # AI suggestions (tab-to-complete)
 
+![AI suggestions: read the field, find a candidate from the corpus, this machine or the local model, decide, show, accept.](media/suggestions-flow.svg)
+
 AI suggestions finish the line the user is typing in another application: the rest of the line
 appears as grey text ahead of the caret, the accept key takes it, and typing on ignores it. The
 docs call the feature tab-to-complete. A candidate comes from one of three places, asked in this

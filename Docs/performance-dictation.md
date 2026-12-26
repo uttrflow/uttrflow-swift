@@ -6,7 +6,7 @@ A dictation is the recogniser (Whisper large-v3 turbo on CoreML through WhisperK
 after key-up, word error rate on a synthetic corpus, and what loading the model costs. Readings
 come from `uttrflow-bakeoff profile` (method in [`performance.md`](performance.md)) and from
 `uttrflow-dev bench` with `Scripts/dictation_bench.py` (below). Accuracy against recorded speech is
-[`measuring-accuracy.md`](measuring-accuracy.md); early transcription is
+[`measuring-accuracy.md`](measuring-accuracy.md); the path after release is
 [`early-transcription.md`](early-transcription.md).
 
 The current latency is the dated table in
@@ -29,7 +29,7 @@ load average up to 24:
 
 The profile reads audio off disk and types into nothing, so capture and insertion are not in it.
 The app times every stage of a real dictation as a `PipelineStage` — `microphoneOpen`,
-`keyDownToAudio`, `capture`, `drain`, `transcription`, `correction`, `transformation`, `expansion`,
+`keyDownToAudio`, `capture`, `transcription`, `correction`, `transformation`, `expansion`,
 `insertion` — and shows them on the Diagnostics page.
 
 **The microphone opening** builds the audio graph, queries the input format, installs a tap and
@@ -305,8 +305,9 @@ not a claim about real speakers.
 ### The wait
 
 **Historical, recorded by commit `7acaae647` (2026-09-14).** **All at once** hands the whole file over and releases the key, so every piece is recognised and
-tidied after key-up: what a retry does, and the worst case. **Real time** plays the file at speaking
-pace, so early transcription works ahead while the key is held. The wait is key-up to the words
+tidied after key-up: what every dictation does now. **Real time** played the file at speaking pace
+while pieces were recognised with the key held, which the product no longer does
+([why](early-transcription.md#why-nothing-is-worked-ahead)). The wait is key-up to the words
 being ready; recognising and tidying are each dictation's total across its pieces, so in real time
 they can exceed the wait.
 
@@ -326,9 +327,7 @@ they can exceed the wait.
 | 60 s, real time | 4 | 58.4 s | 2.75 s | 7.38 s | 17.6 s | 6.32 s | 7.19 s | 0.034 | 287 MB |
 | 120 s, real time | 3 | 116.2 s | 2.03 s | 2.19 s | 15.1 s | 9.79 s | 12.70 s | 0.034 | 372 MB |
 
-- **Early transcription holds the wait near two seconds from 30 s up.** All at once, a two-minute
-  dictation waits 20 s; spoken, 2 s. The 15 s passages have no breath long enough to cut at, so
-  they are one piece and wait for all of it.
+- **The wait grows with the recording.** All at once, a two-minute dictation waits 20 s.
 - **For a short dictation the tidier is half the wait.** A reply recognises in about 0.56 s and
   then waits about 0.5 s more for Apple's model, which returned the rules' answer on every reply
   measured.
@@ -373,7 +372,7 @@ over 528 decodes of the same corpus:
   against 1.33 s) but the footprint was **3.4 GB** against 250 MB, with a first recognition after
   launch of 2.4–8.1 s while shaders warmed: twelve times the dictation budget on an 8 GB Mac.
 - **Skipping Apple's model for longer dictations.** Identical to the rules on 117 of 120 synthetic
-  English clips, and the tidier is most of the all-at-once wait; but synthetic speech has none of
+  English clips, and the tidier is most of the wait; but synthetic speech has none of
   a person's pauses, fillers and slips, so this is not evidence that real dictation would match.
 - **A shorter vocabulary prompt than today's.** The listed words are already capped at 48 tokens
   (`VocabularyPrompt.maximumWordTokens`) and `WorkingSet.isRelevant` already keeps entries nobody

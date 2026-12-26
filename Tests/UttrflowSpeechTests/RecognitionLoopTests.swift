@@ -192,6 +192,46 @@ struct RecognitionLoopTests {
         #expect(RecognitionLoop.isLooping(partial, within: .seconds(1.8)))
     }
 
+    @Test("the quiet kept either side of the speech does not hide a looping partial decode")
+    func quietEdgesDoNotHideALoop() async throws {
+        let partial = "send the file. send the file. send the file. send"
+        let quiet = [Float](repeating: 0, count: 32_000)
+        let samples = quiet + [Float].voiced(count: 22_400) + quiet
+
+        let speech = try await speechJudged(samples)
+
+        #expect(speech < .seconds(2))
+        #expect(RecognitionLoop.isLooping(partial, within: speech))
+    }
+
+    @Test("quiet speech round a louder stretch still counts, so a phrase really repeated keeps decoding")
+    func unevenLevelsKeepTheirSpeech() async throws {
+        let partial = "send the file. send the file. send the file. send the file. send the file."
+        let soft = [Float].voiced(count: 160_000).map { $0 / 100 }
+        let samples = soft + [Float].voiced(count: 32_000) + soft + [Float](repeating: 0, count: 160_000)
+
+        let speech = try await speechJudged(samples)
+
+        #expect(speech > .seconds(20))
+        #expect(!RecognitionLoop.isLooping(partial, within: speech))
+    }
+
+    @Test("the speech a partial decode is judged against is never longer than the audio decoded")
+    func speechLengthStopsAtTheAudio() {
+        #expect(RecognitionLoop.speechLength(.seconds(40), within: 480_000) == .seconds(30))
+        #expect(RecognitionLoop.speechLength(.seconds(2), within: 480_000) == .seconds(2))
+    }
+
+    /// The speech length a looping decode is judged against once the engine has trimmed `samples`.
+    private func speechJudged(_ samples: [Float]) async throws -> Duration {
+        let backend = FakeTranscriptionBackend()
+        let audio = try #require(AudioSamples(samples: samples, sampleRate: AudioSamples.canonicalSampleRate))
+        _ = try await BackedSpeechEngine(kind: .whisperKit, backend: backend).transcribe(
+            audio, options: TranscriptionOptions())
+        let call = try #require(backend.calls.first)
+        return RecognitionLoop.speechLength(try #require(call.spoken), within: min(call.sampleCount, 480_000))
+    }
+
     @Test("a phrase said three times in a window long enough to hold it keeps decoding")
     func spokenRepeatKeepsDecoding() {
         let partial = "send the file. send the file. send the file."

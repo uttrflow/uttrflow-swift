@@ -1,5 +1,7 @@
 # The clipboard store
 
+![The clipboard from copy to paste: watch, classify, check for a secret, keep, show in the panel, choose.](media/clipboard-flow.svg)
+
 `ClipboardStore` in `Sources/UttrflowClipboard/ClipboardStore.swift` is everything the user has
 copied, held on this Mac between launches: two JSON files and an `Images` folder under
 Application Support. It is the sibling of `DictationHistoryStore` and differs from it in exactly

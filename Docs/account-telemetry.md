@@ -110,7 +110,7 @@ stays within what the server accepts.
 from the app (`capture` → `audio-capture`, `transformation` → `tidying`). The mapping in
 `TelemetryStage.init(_:)` is a total `switch`, so a stage added to the pipeline is a compile
 error there, which is the moment to decide whether it is reported. `microphoneOpen`,
-`keyDownToAudio`, `drain`, `correction` and `expansion` map to `nil` and are not sent, because
+`keyDownToAudio`, `correction` and `expansion` map to `nil` and are not sent, because
 the server's stage set is closed and an unknown value would refuse the whole report. No total
 is lost: `processingTotalMs` still times the whole wait.
 
