@@ -1,4 +1,4 @@
-// The `short-clip` command: what the silence padded onto a short clip costs, alone and as a dictation's last piece.
+// The `short-clip` command: what the silence padded onto a short clip costs.
 import ArgumentParser
 private import Foundation
 private import UttrflowAudio
@@ -6,47 +6,13 @@ private import UttrflowCore
 private import UttrflowEval
 private import UttrflowSpeech
 
-/// Decodes the short-utterance class under each padding, and long dictations' short last pieces alone and merged.
+/// Decodes the short-utterance class under each padding.
 struct ShortClipProbe: AsyncParsableCommand {
     static let configuration = CommandConfiguration(
         commandName: "short-clip",
         abstract:
-            "Measure the short-utterance class under each padding, and a short last piece alone against merged."
+            "Measure the short-utterance class under each padding."
     )
-
-    /// Invented paragraphs, each read before a pause and one reply from ``ShortUtterances``: a long dictation's lead.
-    static let leads = [
-        (
-            "the quarterly numbers are in the shared folder. please check the second tab before the call. "
-                + "the totals for march look lower than we expected. can you confirm them with finance",
-            "send it"
-        ),
-        (
-            "i moved the team lunch to thursday at noon. the room on the fourth floor is booked. "
-                + "bring the printed agenda if you can. let me know if anyone cannot make it",
-            "thanks"
-        ),
-        (
-            "the garden hose is leaking near the tap again. i put a bucket under it for now. "
-                + "we should buy a new washer this weekend. the hardware shop opens at nine",
-            "yes"
-        ),
-        (
-            "the draft report needs one more pass on the summary. the charts on page six are blurry. "
-                + "i will send the source files tonight. should we hold the release until monday",
-            "not yet"
-        ),
-        (
-            "our flight lands at half past six on friday. we will take the train into the city. "
-                + "the hotel is two streets from the station. dinner is booked for eight",
-            "sounds good"
-        ),
-        (
-            "the new kettle arrived this morning but the lid is cracked. i asked the shop for a refund. "
-                + "they said a courier will collect it tomorrow. i will leave it by the door",
-            "see you soon"
-        ),
-    ]
 
     @Option(name: .long, help: "Where the synthesised clips are written.")
     var clipsPath = ".uttrflow-eval/short-clips"
@@ -61,16 +27,10 @@ struct ShortClipProbe: AsyncParsableCommand {
         name: .long, help: "Measure only the replies spoken in this language code (en or hi); default all.")
     var language: String?
 
-    @Flag(name: .long, help: "Skip arm B, the long dictations' last pieces.")
-    var skipLastPieces = false
-
     @Option(
         name: .long, parsing: .upToNextOption,
         help: "Speaking rates in words a minute; the class is read at each.")
     var rates = [140, 220]
-
-    @Option(name: .long, help: "Seconds of silence between a long dictation's lead and its short reply.")
-    var pause = 1.5
 
     @Option(name: .long, help: "Where each model stage runs: shipping, gpu, neuralEngine, all or cpu.")
     var compute = SpeechComputePlan.shipping.rawValue
@@ -84,7 +44,6 @@ struct ShortClipProbe: AsyncParsableCommand {
             throw ValidationError(
                 "--language must be one of: " + LanguageCode.transcribed.map(\.value).joined(separator: ", "))
         }
-        if pause < 0 { throw ValidationError("--pause must not be negative.") }
         guard SpeechComputePlan(rawValue: compute) != nil else {
             throw ValidationError(
                 "Unknown compute plan '\(compute)'. Known: "
@@ -106,10 +65,9 @@ struct ShortClipProbe: AsyncParsableCommand {
         // One decode first, so the first measured clip does not carry the model's warm-up.
         _ = try await decoder.decode(Array(repeating: 0, count: 2 * AudioSamples.canonicalSampleRate))
         try await shortClips(decoder)
-        if !skipLastPieces { try await lastPieces(decoder) }
     }
 
-    /// Arm A: each reply of the class decoded alone, unpadded, as shipped, and under the two alternatives.
+    /// Each reply of the class decoded alone, unpadded, as shipped, and under the two alternatives.
     private func shortClips(_ decoder: Decoder) async throws {
         var outcomes: [Padding: [Reading]] = [:]
         var buckets: [ShortUtteranceBucket] = []
@@ -141,7 +99,7 @@ struct ShortClipProbe: AsyncParsableCommand {
         }
         Terminal.clearLine()
         print(
-            "Arm A: \(counted(readings.count, "short clip")) of \(ShortUtterances.all.count) replies, "
+            "\(counted(readings.count, "short clip")) of \(ShortUtterances.all.count) replies, "
                 + "\(refused) under the engine's \(BackedSpeechEngine.minimumDuration) floor")
         for padding in Padding.allCases {
             let scored = outcomes[padding] ?? []
@@ -188,57 +146,6 @@ struct ShortClipProbe: AsyncParsableCommand {
                     + cell(rates.invented, 10) + cell(rates.empty, 8)
                     + cell(rates.wrongScriptOrLanguage, 20) + cell(rates.writtenNonLatin, 19)
                     + cell(rates.wrongLanguage, 0))
-        }
-    }
-
-    /// Arm B: each long dictation windowed as shipped, its short last piece decoded merged and alone.
-    private func lastPieces(_ decoder: Decoder) async throws {
-        var merged: [Outcome] = []
-        var alone: [Outcome] = []
-        let rate = AudioSamples.canonicalSampleRate
-        let windowing = SpeechWindowing.standard
-        for voice in voices {
-            for (index, (lead, reply)) in Self.leads.enumerated() {
-                Terminal.show("\r  last piece \(voice) \(index + 1)/\(Self.leads.count)")
-                let samples =
-                    try synthesise(lead, voice: voice, rate: nil, name: "lead-\(voice)-\(index)").samples
-                    + Array(repeating: 0, count: Int(pause * Double(rate)))
-                    + synthesise(reply, voice: voice, rate: nil, name: "reply-\(voice)-\(index)").samples
-                let windows = windowing.windows(in: samples, sampleRate: rate)
-                // The cut the windowing withdrew when it joined the fragment to the window before it.
-                guard let tail = windows.last,
-                    let cut = windowing.nextCut(in: samples, sampleRate: rate, from: tail.lowerBound),
-                    cut < tail.upperBound
-                else { continue }
-                var ahead: [String] = []
-                for window in windows.dropLast() {
-                    ahead.append(try await decoder.decodeWindow(Array(samples[window])).text)
-                }
-                let whole = try await decoder.decodeWindow(Array(samples[tail]))
-                let before = try await decoder.decodeWindow(Array(samples[tail.lowerBound..<cut]))
-                let after = try await decoder.decodeWindow(Array(samples[cut..<tail.upperBound]))
-                let reference = lead + " " + reply
-                merged.append(
-                    .scored(reference, (ahead + [whole.text]).joined(separator: " "), seconds: whole.seconds)
-                )
-                alone.append(
-                    .scored(
-                        reference, (ahead + [before.text, after.text]).joined(separator: " "),
-                        seconds: after.seconds))
-            }
-        }
-        Terminal.clearLine()
-        print(
-            "\nArm B: \(merged.count) of \(voices.count * Self.leads.count) dictations end in a fragment "
-                + "the windowing joins to the window before it; decode time is the last window's, after key-up"
-        )
-        print("  \("merged (shipped)".padded(to: 36))\(summary(merged))")
-        print("  \("alone, padded".padded(to: 36))\(summary(alone))")
-        compare(alone, merged, label: "merged minus alone", confidence: 0.95)
-        for (one, other) in zip(merged, alone) where one.errors != other.errors {
-            print(
-                "    merged, \(one.errors) errors: '\(one.heard)'\n    alone, \(other.errors) errors: '\(other.heard)'"
-            )
         }
     }
 
@@ -365,7 +272,7 @@ private struct Reading {
     }
 }
 
-/// The recogniser, timed, with the engine's trim and padding in front of it for a window.
+/// The recogniser, timed.
 private struct Decoder {
     let backend: WhisperKitBackend
 
@@ -379,11 +286,5 @@ private struct Decoder {
         return Heard(
             text: raw.text.trimmingCharacters(in: .whitespacesAndNewlines),
             language: raw.languageIdentifier.flatMap(LanguageCode.init), seconds: elapsed / .seconds(1))
-    }
-
-    /// A window trimmed and padded as `BackedSpeechEngine` does; its loop repair is left out, since nothing here repeats.
-    func decodeWindow(_ samples: [Float]) async throws -> Heard {
-        guard let speech = AudioSamples.canonical(samples).speechOnly() else { return .nothing }
-        return try await decode(BackedSpeechEngine.padded(speech.audio, to: backend.minimumDuration))
     }
 }

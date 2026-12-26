@@ -40,7 +40,7 @@ private func makeRig(screen: AppContext = .fixture()) -> Rig {
         capture: capture, speech: speech, cleaner: FakeTranscriptCleaner(),
         context: FakeContextEngine(context: screen), inserter: FakeTextInserter(),
         recordings: recordings, clipboard: FakeTextInserter(.success(InsertionAttempt(.clipboard))),
-        clock: clock, earlyPoll: .seconds(600))
+        clock: clock)
     let cue = DiscardCueSpy()
     let controller = DictationController(
         dependencies: .init(pipeline: pipeline, monitor: SilentHotkeyMonitor(), cue: cue),

@@ -63,9 +63,9 @@ struct SpeechVariantTests {
         #expect(TimeStretch.stretched([], sampleRate: rate, rate: 1.5).isEmpty)
     }
 
-    /// Two bursts of tone with a pause between, so the cutter has one pause to find.
+    /// Two bursts of tone with a pause between, long enough together that one window cannot hold them.
     private func burstsWithPause(pause: Double) -> [Float] {
-        let burst = tone(200, seconds: 3)
+        let burst = tone(200, seconds: 20)
         return burst + [Float](repeating: 0, count: Int(pause * Double(rate))) + burst
     }
 
@@ -73,10 +73,10 @@ struct SpeechVariantTests {
         let structure = PaceStructure(samples: burstsWithPause(pause: 1.2), sampleRate: rate)
         #expect(structure.pieces == 2)
         #expect(structure.cuts.count == 1)
-        #expect(structure.speechSeconds > 5.5)
+        #expect(structure.speechSeconds > 39)
     }
 
-    @Test func fastingTheSpeechShortensThePauseBelowTheCut() {
+    @Test func fasterSpeechThatFitsOneWindowIsNotCut() {
         let slow = PaceStructure(samples: burstsWithPause(pause: 1.2), sampleRate: rate)
         let fast = PaceStructure(
             samples: SpeechVariant.rate(1.9).applied(
