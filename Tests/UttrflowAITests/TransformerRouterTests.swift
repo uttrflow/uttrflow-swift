@@ -457,6 +457,30 @@ struct TransformerBudgetTests {
             ])
     }
 
+    @Test("the rules answer once the person has waited long enough for a model", .timeLimit(.minutes(1)))
+    func aModelIsNotWaitedForPastTheTarget() async throws {
+        let clock = ManualClock()
+        let model = StubTransformer(kind: .foundationModels, hangs: true)
+        let router = TransformerRouter(
+            engines: [model, StubTransformer(kind: .rules)], preference: [.foundationModels, .rules],
+            clock: clock)
+        let deadline = Deadline(StageTimeout.modelsAfterRelease, clock: clock)
+
+        let running = Task {
+            try await ModelDeadline.$current.withValue(deadline) { try await router.transform(request) }
+        }
+        await clock.advanceWhenSomethingIsWaiting(by: StageTimeout.modelsAfterRelease)
+        #expect(try await running.value.producedBy == .rules)
+        #expect(model.transformCount == 1)
+
+        // With the time spent, the next part goes straight to the rules.
+        let next = try await ModelDeadline.$current.withValue(deadline) {
+            try await router.transform(request)
+        }
+        #expect(next.producedBy == .rules)
+        #expect(model.transformCount == 1)
+    }
+
     @Test("leaves the floor its turn when two models each spend theirs", .timeLimit(.minutes(1)))
     func twoHungModelsDoNotStarveTheFloor() async throws {
         let clock = ManualClock()

@@ -17,6 +17,7 @@ extension DictationPipeline {
         hasTurn = true
         heldWork.pause?.cancel()
         sinceRelease = UttrflowCore.stopwatch(from: clock)
+        modelDeadline = Deadline(StageTimeout.modelsAfterRelease, clock: clock)
         readsBeforeRelease = screenReads.cost.duration
 
         // Carried through every stage below, so a later dictation cannot revive this one.

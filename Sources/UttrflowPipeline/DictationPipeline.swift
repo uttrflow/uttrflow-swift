@@ -66,6 +66,8 @@ public actor DictationPipeline {
     var spokenFor: Duration?
     /// Reads how long ago the key came up, so the wait it costs the user is timed; `nil` for a retry.
     var sinceRelease: (() -> Duration)?
+    /// When the language models stop being waited for after key-up; `nil` for a retry, which nobody waits at a caret for.
+    var modelDeadline: Deadline?
     /// The screen-read time spent before key-up, which the wait after it does not include.
     var readsBeforeRelease: Duration = .zero
     /// The last dictations' waits, which name the cause of each slow one.
@@ -277,6 +279,7 @@ public actor DictationPipeline {
         inputTooLoud = false
         screenReads = DictationScreenReads()
         sinceRelease = nil
+        modelDeadline = nil
         waitedForLoad = false
     }
 

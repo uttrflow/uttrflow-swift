@@ -68,6 +68,26 @@ private final class CountingCleaner: TranscriptCleaning, Sendable {
     var requests: [TransformationRequest] { asked.withLock { $0 } }
 }
 
+/// A model that hands back its first answers unchanged and then never answers again.
+private actor HangingModel: CleanupModel {
+    private var answersLeft: Int
+    private(set) var isHanging = false
+
+    init(answering answersLeft: Int) { self.answersLeft = answersLeft }
+
+    func availability(for language: LanguageCode?) async -> TransformerAvailability { .available }
+
+    func rewrite(
+        _ text: String, instructions: String, kind: TransformerKind
+    ) async throws(TransformationError) -> String {
+        answersLeft -= 1
+        if answersLeft >= 0 { throw .transformFailed(kind: kind, failure: .other) }
+        isHanging = true
+        while !Task.isCancelled { await Task.yield() }
+        throw .cancelled
+    }
+}
+
 /// One dictation of a recording the microphone had delivered, in part or whole, before the key came up.
 private struct Rig {
     static let windowing = SpeechWindowing(comfortableLength: 1, maximumLength: 2.2, minimumSpeech: 0.2)
@@ -78,12 +98,15 @@ private struct Rig {
     let inserter = FakeTextInserter()
     let pipeline: DictationPipeline
 
-    init(_ recording: AudioSamples, speech: AudioReadingEngine = AudioReadingEngine()) {
+    init(
+        _ recording: AudioSamples, speech: AudioReadingEngine = AudioReadingEngine(),
+        cleaner tidier: (any TranscriptCleaning)? = nil, clock: ManualClock = ManualClock()
+    ) {
         capture = FakeAudioCaptureEngine(stopOutcome: .success(recording))
         self.speech = speech
         pipeline = DictationPipeline(
-            capture: capture, speech: speech, cleaner: cleaner,
-            context: FakeContextEngine(context: .fixture()), inserter: inserter, clock: ManualClock(),
+            capture: capture, speech: speech, cleaner: tidier ?? cleaner,
+            context: FakeContextEngine(context: .fixture()), inserter: inserter, clock: clock,
             windowing: Self.windowing)
     }
 
@@ -207,6 +230,37 @@ struct DictationPipelineHeldWorkTests {
 
         #expect(await rig.text() == (fails ? nil : expected.text))
         #expect(await rig.speech.windows == (fails ? Array(expected.windows.prefix(1)) : expected.windows))
+    }
+
+    /// Every word of the end the model never tidied is still written, beside the parts it finished in time.
+    @Test("a model still writing at the target is left, and no spoken word is lost")
+    func slowModelLosesNoWords() async throws {
+        let clock = ManualClock()
+        let model = HangingModel(answering: 1)
+        let recording = AudioSamples.canonical(Rig.recording(phrases: 9))
+        let rig = Rig(
+            recording,
+            cleaner: TransformerRouter(
+                engines: [
+                    GenerativeTextTransformer(kind: .foundationModels, model: model), RuleBasedTransformer(),
+                ],
+                preference: [.foundationModels, .rules], clock: clock), clock: clock)
+        await rig.capture.setCaptured(recording)
+        await rig.pipeline.startRecording()
+        try await eventually { await model.isHanging }
+
+        let finishing = Task { await rig.pipeline.finishRecording() }
+        try await eventually { await rig.pipeline.currentState == .tidying }
+        while await rig.text() == nil {
+            try Task.checkCancellation()
+            clock.advanceIfSomethingIsWaiting(exactly: StageTimeout.modelsAfterRelease)
+            await Task.yield()
+        }
+        await finishing.value
+
+        let expected = await Rig.afterRelease(recording)
+        #expect(await rig.text() == expected.text)
+        #expect(clock.now.offset <= .seconds(3))
     }
 
     /// The microphone change reaches the pipeline only with the finished recording.

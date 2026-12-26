@@ -48,7 +48,10 @@ extension DictationPipeline {
     ) async -> TransformationResult {
         if let early = await earlyAnswer(to: request, recording: metrics, for: mine) { return early }
         let spoken = request.transcription
-        if finalPiece { await runningCleaner.reserveFinalPiece(request.situation) }
+        let modelDeadline = modelDeadline
+        if finalPiece, modelDeadline?.isSpent != true {
+            await runningCleaner.reserveFinalPiece(request.situation)
+        }
         // Not `.rules`: no pass ran over these words, and a record that says otherwise cannot be read.
         let untidied = TransformationResult(text: spoken.text, producedBy: .untidied)
         guard layers.isOn(.formatting) else { return untidied }
@@ -63,7 +66,9 @@ extension DictationPipeline {
                 try await ColdStartMeter.$current.withValue(coldStart) {
                     try await withinTail(allowed, for: mine) {
                         [cleaner = runningCleaner] in
-                        try await cleaner.clean(request)
+                        try await ModelDeadline.$current.withValue(modelDeadline) {
+                            try await cleaner.clean(request)
+                        }
                     }
                 }
             }

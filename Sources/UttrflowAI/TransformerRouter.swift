@@ -110,9 +110,13 @@ public struct TransformerRouter: TranscriptCleaning {
                 }
                 throw TransformationError.noCapableTransformer
             }
-            // Its own allowance, cut so the floor's turn always fits inside the route.
-            let reserve = engine.kind == floorKind ? .zero : floorReserve
-            let allowance = min(engine.budget(for: request), deadline.remaining - reserve)
+            // Its own allowance, cut so the floor's turn always fits inside the route and nobody waits past the target for a model.
+            let left =
+                engine.kind == floorKind
+                ? deadline.remaining
+                : min(
+                    deadline.remaining - floorReserve, ModelDeadline.current?.remaining ?? deadline.remaining)
+            let allowance = min(engine.budget(for: request), left)
             guard allowance > .zero else { throw RouterAttemptFailure.timedOut(engine.kind) }
             let answer: TransformationResult?
             do {
