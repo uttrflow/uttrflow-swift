@@ -177,7 +177,16 @@ public actor WhisperKitBackend: TranscriptionBackend {
     ) async throws(SpeechEngineError) -> RawTranscript {
         try await load()
         guard let kit else { throw .modelLoadFailed(description: "the recogniser did not load") }
-        let backend = RetryBackend(kit: kit, spoken: spoken)
+        // A retry of the tail is judged by the whole piece's speech, which it can only hold less of.
+        let backend = DecodeBackend { samples, languageHint, vocabulary, precedingText in
+            let decoded = try await kit.transcribe(
+                samples, languageHint: languageHint, biasedTowards: vocabulary, after: precedingText,
+                spoken: spoken)
+            return rawTranscript(
+                from: decoded.results, promptPositions: decoded.promptPositions,
+                vocabularyPrompt: decoded.vocabularyPrompt,
+                conditioning: decoded.conditioning, split: decoded.split)
+        }
 
         do {
             let transcript = try await CappedDecodeRetry.transcribeRecoveringEmptyPrompt(
@@ -275,46 +284,6 @@ fileprivate func recognitionTimings(of timings: TranscriptionTimings) -> Recogni
         decodeSeconds: timings.decodingPredictions, wordTimingRuns: Int(timings.totalTimestampAlignmentRuns),
         wordTimingSeconds: timings.decodingWordTimestamps, recognitionSeconds: timings.fullPipeline,
         decodeOverheadSeconds: timings.decodingNonPrediction)
-}
-
-/// Adapts ``LoadedKit`` to ``TranscriptionBackend`` so ``CappedDecodeRetry`` can call it without knowing about WhisperKit.
-private struct RetryBackend: TranscriptionBackend {
-    let kit: LoadedKit
-    /// The speech in the whole piece, which a retry of its tail can only hold less of.
-    let spoken: Duration
-
-    var minimumDuration: Duration { .zero }
-
-    func load() async throws(SpeechEngineError) {}
-
-    func transcribe(
-        _ samples: [Float], languageHint: LanguageCode?
-    ) async throws(SpeechEngineError) -> RawTranscript {
-        try await transcribe(samples, languageHint: languageHint, biasedTowards: [])
-    }
-
-    func transcribe(
-        _ samples: [Float], languageHint: LanguageCode?, biasedTowards vocabulary: [String]
-    ) async throws(SpeechEngineError) -> RawTranscript {
-        try await transcribe(samples, languageHint: languageHint, biasedTowards: vocabulary, after: nil)
-    }
-
-    func transcribe(
-        _ samples: [Float], languageHint: LanguageCode?, biasedTowards vocabulary: [String],
-        after precedingText: String?
-    ) async throws(SpeechEngineError) -> RawTranscript {
-        do {
-            let decoded = try await kit.transcribe(
-                samples, languageHint: languageHint, biasedTowards: vocabulary, after: precedingText,
-                spoken: spoken)
-            return rawTranscript(
-                from: decoded.results, promptPositions: decoded.promptPositions,
-                vocabularyPrompt: decoded.vocabularyPrompt,
-                conditioning: decoded.conditioning, split: decoded.split)
-        } catch {
-            throw .recognition(failedWith: error)
-        }
-    }
 }
 
 extension FileSystemSpeechModelStore {
