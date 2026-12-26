@@ -93,19 +93,10 @@ struct QuickPanelRow: View, @MainActor Equatable {
                     // Shows the whole line as a tooltip; whether there is one is `PanelRow.tooltip`'s answer.
                     .help(row.linkHost?.tooltip ?? row.tooltip ?? "")
                 if row.additionalLineCount > 0 {
-                    Text(
-                        String(
-                            localized: "+\(row.additionalLineCount) lines",
-                            comment: "Clip row, lines after the summary")
-                    )
+                    Text(QuickPanelSpeech.additionalLinesText(row.additionalLineCount))
                     .font(.system(size: 9, weight: .medium))
                     .foregroundStyle(Color.panelLabelDim)
                     .fixedSize()
-                    .accessibilityLabel(
-                        String(
-                            localized: "\(row.additionalLineCount) additional lines",
-                            comment: "Clip row, lines after the summary spoken by VoiceOver")
-                    )
                     .help(row.tooltip ?? "")
                 }
                 trailing(row, showsActions: look.showsActions)
