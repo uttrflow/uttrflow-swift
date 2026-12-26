@@ -52,14 +52,6 @@ struct SentenceBoundaryPassTests {
         "takes back a mark the recogniser wrote where the speaker only hesitated",
         arguments: [
             (
-                "The lamp stays on until the... guests have left",
-                "The lamp stays on until the guests have left."
-            ),
-            (
-                "Baking takes longer but... The bread is better",
-                "Baking takes longer but the bread is better."
-            ),
-            (
                 "The bell rings twice. For the last lap of the race.",
                 "The bell rings twice for the last lap of the race."
             ),
@@ -83,6 +75,7 @@ struct SentenceBoundaryPassTests {
         "keeps a mark the words do not disprove",
         arguments: [
             "And then... nothing happened.",
+            "We are going to... ship it next week.",
             "He may still come... we can wait.",
             "The bell rings twice. For the last lap they ring it again.",
             "You can swap seats. While you wait I will buy the tickets.",

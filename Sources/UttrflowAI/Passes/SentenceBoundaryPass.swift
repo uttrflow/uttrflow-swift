@@ -22,15 +22,12 @@ struct SentenceBoundaryPass: WholeTextCleaningPass {
                 draft.replace(at: index, with: String(draft.words[index].text.dropLast()), by: Self.id)
                 continue
             }
-            guard shape.suffix == "." || Self.marksAHesitation(shape), !draft.words[nextIndex].isLayoutMark
-            else { continue }
+            guard shape.suffix == ".", !draft.words[nextIndex].isLayoutMark else { continue }
             guard !Abbreviations.ownsStop(shape.core) else { continue }
             // "the" closing a Hindi clause is थे, which ends a sentence; the evidence reads only the English word.
             guard !draft.isHindi(at: index) else { continue }
             let clause = Self.clause(endingAt: position, in: live, of: draft)
-            let bare =
-                Self.marksAHesitation(shape)
-                ? shape.prefix + shape.core : WordShape.withoutTrailingStop(draft.words[index].text)
+            let bare = WordShape.withoutTrailingStop(draft.words[index].text)
             // "Hi all." and "the one we spoke of." end their sentences though their last word could lead on.
             guard !TerminalStopPass.isGreetingAddress(clause, in: draft),
                 !SentenceBoundaryEvidence.endsOnStrandedPreposition(
@@ -60,12 +57,6 @@ struct SentenceBoundaryPass: WholeTextCleaningPass {
             draft.replace(at: nextIndex, with: WordShape.lowercased(draft.words[nextIndex].text), by: Self.id)
         }
         return draft
-    }
-
-    /// "until the... team": an ellipsis after a word no sentence ends on is where the speaker hesitated.
-    private static func marksAHesitation(_ shape: WordShape) -> Bool {
-        (shape.suffix == "..." || shape.suffix == "\u{2026}")
-            && MarkLegality.verdict(.stop, after: shape.core) == .illegal
     }
 
     /// The up to three words ending at `position`, the stop taken off the last: the subject a modal or "be" needs.

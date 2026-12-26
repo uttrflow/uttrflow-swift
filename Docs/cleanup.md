@@ -791,7 +791,7 @@ The words it goes by are in `clause-words.json`.
 2.6 s inside a sentence it wrote one at 39 of them ("we ordered a sofa. For the living room").
 `SentenceBoundaryPass` takes such a stop back where the words after it cannot stand alone: a phrase with
 no verb of its own, a lone "while" or "before" clause, or the noun an "a" or "an" still waits for. An
-ellipsis goes only after a word that ends no sentence ("until the... guests"). The same check runs before
+ellipsis is the speaker's own hesitation and stays. The same check runs before
 pauses part paragraphs, so a pause behind a wrong stop opens none. 9 of the 39 stay, each one a reading
 the words allow ("the shop sells bread. That is baked here").
 
