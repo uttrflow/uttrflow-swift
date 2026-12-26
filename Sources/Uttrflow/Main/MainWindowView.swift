@@ -45,6 +45,8 @@ struct MainWindowView: View {
         .foregroundStyle(Color.mainText, Color.mainMuted, Color.mainDim)
         // One tint at the root, so a control added later cannot arrive in the stock blue.
         .tint(Color.dockAccent)
+        // The keyboard reaches nothing behind the notice until it is answered.
+        .disabled(model.content.earlierChoices != nil)
         .confirmationSheet(confirmations, onIntent: onIntent)
         .overlay {
             if let earlier = model.content.earlierChoices {
