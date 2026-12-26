@@ -289,7 +289,9 @@ struct DictationPipelineHeldWorkTests {
         try await eventually { await rig.pipeline.currentState == .tidying }
         while await rig.text() == nil {
             try Task.checkCancellation()
-            clock.advanceIfSomethingIsWaiting(exactly: StageTimeout.modelsAfterRelease)
+            if !clock.advanceIfSomethingIsWaiting(exactly: StageTimeout.modelsAfterRelease) {
+                clock.advanceIfSomethingIsWaiting(exactly: DictationPipeline.lastWait)
+            }
             await Task.yield()
         }
         await finishing.value

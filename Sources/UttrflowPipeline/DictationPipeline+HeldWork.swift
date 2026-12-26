@@ -30,6 +30,9 @@ extension DictationPipeline {
     /// The shortest wait between two looks at the audio of a held key.
     static let heldPause = Duration.milliseconds(500)
 
+    /// How long an answer asked for early is still waited for once the models' time is up.
+    static let lastWait = Duration.milliseconds(100)
+
     /// Whether the key that began the dictation at `mine` is still down.
     func isHeld(_ mine: Int) -> Bool {
         state == .recording && !hasTurn && isStillRunning(mine)
@@ -118,7 +121,7 @@ extension DictationPipeline {
         guard isStillRunning(mine), let asked = heldWork.answers.first(where: { $0.request == request })
         else { return nil }
         // A finished answer is taken however late it is; one still being written is waited for like any other.
-        let left = max(.milliseconds(100), modelDeadline?.remaining ?? StageTimeout.transformation)
+        let left = max(Self.lastWait, modelDeadline?.remaining ?? StageTimeout.transformation)
         let waited: TransformationResult?? = await metrics.measuring(
             .transformation, clock: clock, generation: mine
         ) {
