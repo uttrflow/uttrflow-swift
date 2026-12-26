@@ -203,6 +203,7 @@ the code and these pages call it.
 | [core-settings-launch-at-login.md](core-settings-launch-at-login.md) | Launch at login |
 | [core-engine-kinds.md](core-engine-kinds.md) | Which transformer kinds a build contains |
 | [settings-decoding.md](settings-decoding.md) | Settings: why decoding is forgiving, field by field |
+| [troubleshooting-permissions.md](troubleshooting-permissions.md) | Microphone and Accessibility: where to turn each on, and what each denial looks like |
 
 ## Measuring it
 
