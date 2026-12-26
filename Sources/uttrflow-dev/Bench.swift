@@ -91,7 +91,7 @@ struct Bench: AsyncParsableCommand {
         let vocabulary = job.vocabulary
         let pipeline = DictationPipeline(
             capture: playback, speech: speech, cleaner: cleaner, context: FixedScreen(context: job.context),
-            inserter: PrintingInserter(), speechWords: { _ in vocabulary },
+            inserter: UnseenInserter(), speechWords: { _ in vocabulary },
             corrector: TimedCorrector(inner: job.dictionary, log: log),
             profile: UserProfile(preferredLanguages: job.languages))
         let states = await pipeline.states()

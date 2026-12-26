@@ -45,6 +45,8 @@ public struct TranscriptionCase: Sendable, Equatable, Codable, Identifiable {
     public let mustKeep: [String]
     /// Everything this passage stresses, in the catalogue's vocabulary; rows built from this overlap.
     public let stresses: [String]
+    /// The text the app should insert, where that is not what was read: slips mended, fillers and corrections gone.
+    package let written: String?
 
     public init(
         id: String,
@@ -53,7 +55,8 @@ public struct TranscriptionCase: Sendable, Equatable, Codable, Identifiable {
         romanised: String,
         devanagari: String? = nil,
         mustKeep: [String] = [],
-        stresses: [String] = []
+        stresses: [String] = [],
+        written: String? = nil
     ) {
         self.id = id
         self.language = language
@@ -63,6 +66,7 @@ public struct TranscriptionCase: Sendable, Equatable, Codable, Identifiable {
         self.mustKeep = mustKeep
         // The hand-written corpus states its stress once, in the typed field, so the list derives from it.
         self.stresses = stressor.labels(from: stresses)
+        self.written = written
     }
 
     /// Decodes by hand so a passage recorded without the newer fields still decodes.
@@ -76,7 +80,8 @@ public struct TranscriptionCase: Sendable, Equatable, Codable, Identifiable {
             romanised: try container.decode(String.self, forKey: .romanised),
             devanagari: try container.decodeIfPresent(String.self, forKey: .devanagari),
             mustKeep: try container.decodeIfPresent([String].self, forKey: .mustKeep) ?? [],
-            stresses: try container.decodeIfPresent([String].self, forKey: .stresses) ?? []
+            stresses: try container.decodeIfPresent([String].self, forKey: .stresses) ?? [],
+            written: try container.decodeIfPresent(String.self, forKey: .written)
         )
     }
 

@@ -11,6 +11,7 @@ Read these numbers with their limits:
 
 - 4 cases, 0 of them with nothing to score. 0 cases are held out: every case in the baseline is scored here.
 - Each cohort is one voice: synthesised-example.
+- Real speech: not measured. Every voice in this baseline is synthetic.
 - Rates are never pooled across slices. A slice under 100 reference words, or of a single case, is too small to judge.
 - These figures are not comparable with figures published for other tools, which use other passages, voices and normalisation.
 
