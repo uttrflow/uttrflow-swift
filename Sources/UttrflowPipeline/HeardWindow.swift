@@ -103,7 +103,9 @@ extension PieceJoiner {
             runsOn || formatter.terminalStop == .never
             ? before.hearing(before.heard.replacingLastWord(withoutSentenceStop)) : before
         let open = WordTokens.words(before.heard.text, .display).last.map { !WordShape($0).endsSentence }
-        guard runsOn || open == true else { return (ended, after) }
+        // A label cut inside its quotation keeps its capitals: "Save | As".
+        let quoted = !before.heard.text.count { $0 == "\"" }.isMultiple(of: 2)
+        guard runsOn || open == true, !quoted else { return (ended, after) }
         let context = head + "\n" + tail
         return (
             ended, after.hearing(after.heard.replacingFirstWord { lowercasedOpening($0, in: context) })

@@ -22,7 +22,7 @@ private func timed(_ text: String, pauses: [Int: Int]) -> Transcription {
         audioDuration: .milliseconds(clock))
 }
 
-@Suite("A dictation is tidied as one text, so a pause never writes a full stop")
+@Suite("A dictation is tidied as one text, so a pause alone never writes a full stop")
 struct WholeTextTidyingTests {
     private static let document = AppContext.fixture(
         applicationName: "TextEdit", bundleIdentifier: "com.apple.TextEdit", documentName: "Notes")
@@ -84,6 +84,7 @@ struct WholeTextTidyingTests {
                 ["We moved the review.", "um", "To the Thursday slot."],
                 "We moved the review to the Thursday slot."
             ),
+            (["Use the \"Save", "As\" option."], "Use the \"Save As\" option."),
         ])
     func heardStops(pieces: [String], expected: String) async {
         #expect(await written(pieces.map { Transcription(text: $0) }) == expected)

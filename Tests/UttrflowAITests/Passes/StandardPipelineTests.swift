@@ -11,7 +11,7 @@ struct StandardPipelineTests {
             CleaningPipeline.standard.ids == [
                 "fillers", "repeatedPhrase", "stammers", "selfCorrection", "spokenPunctuation",
                 "spokenCasing",
-                "layoutWords", "spelledName", "numberForms", "contractions", "spacing", "pauseComma",
+                "layoutWords", "spelledName", "numberForms", "contractions", "spacing", "pauseStop",
                 "spelledInitialism", "acronymCasing", "sentenceBoundary", "firstWord", "commentMarker",
                 "terminalStop",
             ])

@@ -281,6 +281,15 @@
       "licence": "MIT"
     },
     {
+      "note": "read through DataTable; see Docs/data-tables.md",
+      "sha256": "c602c6108dccf27dbb5e0c45467f6794482bb40f65be1d07a9081a4ccd8e77c7",
+      "path": "Sources/UttrflowCore/Resources/Tables/clause-words.json",
+      "origin": "authored",
+      "redistribution": true,
+      "bytes": 5676,
+      "licence": "MIT"
+    },
+    {
       "licence": "MIT",
       "redistribution": true,
       "note": "read through DataTable; see Docs/data-tables.md",

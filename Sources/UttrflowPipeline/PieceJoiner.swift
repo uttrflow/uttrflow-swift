@@ -672,7 +672,7 @@ enum PieceJoiner {
         return cued ? .topicCue : nil
     }
 
-    /// Whether the words before this one end a sentence, without which no pause parts a paragraph.
+    /// Whether the words ahead of it end a sentence, without which no pause parts a paragraph.
     private static func followsSentence(_ word: Int, in draft: Draft) -> Bool {
         let live = draft.presentIndices
         guard let position = livePosition(of: word, in: live), position > 0 else { return false }

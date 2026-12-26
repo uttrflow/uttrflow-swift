@@ -14,7 +14,7 @@ struct CleaningStepsPipelineTests {
         #expect(
             built == [
                 .fillers, .repeatedPhrase, .stammers, .selfCorrection, .spokenPunctuation,
-                .spokenCasing, .layoutWords, .spelledName, .numberForms, .contractions, .spacing, .pauseComma,
+                .spokenCasing, .layoutWords, .spelledName, .numberForms, .contractions, .spacing, .pauseStop,
                 .spelledInitialism, .acronymCasing, SentenceBoundaryPass.id, .firstWord, CommentMarkerPass.id,
                 .terminalStop,
             ])
@@ -41,7 +41,7 @@ struct CleaningStepsPipelineTests {
         let pipeline = CleaningPipeline.standard(for: formatter, situation: .unknown, steps: steps)
         #expect(
             pipeline.ids == [
-                .spokenCasing, .spelledName, .pauseComma, .spelledInitialism, .acronymCasing,
+                .spokenCasing, .spelledName, .pauseStop, .spelledInitialism, .acronymCasing,
                 SentenceBoundaryPass.id,
                 .firstWord, CommentMarkerPass.id, .terminalStop,
             ])

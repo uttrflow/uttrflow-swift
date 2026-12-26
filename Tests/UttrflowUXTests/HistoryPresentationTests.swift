@@ -619,7 +619,7 @@ struct HistoryWordCountTests {
         let steps: [PassID] = [
             .fillers, .stammers, .repeatedPhrase, .selfCorrection, .spokenPunctuation, .spokenEmoji,
             .spokenCasing, .codeEditorCommands, .layoutWords, .markdownContinuation, .numberForms,
-            .contractions, .spacing, .pauseComma, .spelledInitialism, .acronymCasing, .atMention,
+            .contractions, .spacing, .pauseStop, .spelledInitialism, .acronymCasing, .atMention,
             .firstWord, .terminalStop, .caretEcho,
         ]
         let labels = steps.map { HistoryPresenter.label(of: $0) }

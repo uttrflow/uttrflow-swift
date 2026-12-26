@@ -20,11 +20,11 @@ private func timed(_ text: String, pauses: [Int: Duration]) -> Transcription {
 private func ms(_ value: Int) -> Duration { .milliseconds(value) }
 
 private func punctuated(_ text: String, pauses: [Int: Duration]) -> String {
-    PauseCommaPass().apply(Draft(transcription: timed(text, pauses: pauses))).text
+    PauseStopPass().apply(Draft(transcription: timed(text, pauses: pauses))).text
 }
 
-@Suite("PauseCommaPass commas")
-struct PauseCommaTests {
+@Suite("PauseStopPass")
+struct PauseStopTests {
     @Test(
         "puts a comma after sorry, thanks or done where the speaker paused",
         arguments: [
@@ -46,7 +46,6 @@ struct PauseCommaTests {
                 "sorry was busy will call in a bit", [0: ms(400), 2: ms(1_000)],
                 "sorry, was busy will call in a bit"
             ),
-            ("the kettle boiled the tea is ready", [2: ms(1_000)], "the kettle boiled the tea is ready"),
             (
                 "turn the lights on we are leaving now", [3: ms(2_000)],
                 "turn the lights on we are leaving now"
@@ -60,6 +59,59 @@ struct PauseCommaTests {
         #expect(punctuated(text, pauses: pauses) == expected)
         let whole = CleaningPipeline.standard.run(Draft(transcription: timed(text, pauses: pauses))).text
         #expect(whole.filter { $0 == "." }.count == 1, "only the message's own closing stop: \(whole)")
+    }
+
+    @Test(
+        "ends the sentence at a long pause where the words on both sides are clauses of their own",
+        arguments: [
+            ("the kettle boiled the tea is ready", 2, "the kettle boiled. the tea is ready"),
+            (
+                "the room is booked do you need anything else", 3,
+                "the room is booked. do you need anything else"
+            ),
+            (
+                "the meeting moved to noon please update your calendar", 4,
+                "the meeting moved to noon. please update your calendar"
+            ),
+            (
+                "the shop gave us a discount someone will need to buy a hose", 5,
+                "the shop gave us a discount. someone will need to buy a hose"
+            ),
+            (
+                "we planned a budget each family could pay a little at the start", 3,
+                "we planned a budget. each family could pay a little at the start"
+            ),
+            (
+                "they want a simple plan we drew the beds in rows", 4,
+                "they want a simple plan. we drew the beds in rows"
+            ),
+        ])
+    func twoClauses(text: String, after: Int, expected: String) {
+        #expect(punctuated(text, pauses: [after: ms(1_000)]) == expected)
+        #expect(punctuated(text, pauses: [after: ms(500)]) == text)
+        #expect(punctuated(text, pauses: [:]) == text)
+    }
+
+    @Test(
+        "writes no stop where a clause belongs to the words before the pause",
+        arguments: [
+            ("i think we should move the launch", 1), ("she said the build is green", 1),
+            ("we found the app is slow", 1), ("i told him the server is down", 2),
+            ("the problem is the cache is cold", 2), ("when the build is green we ship the app", 4),
+            ("we read the report the team wrote last week", 3),
+            ("we read the report the team wrote this week", 3),
+            ("this is the app the team builds every day", 3),
+            ("send me the file you mentioned yesterday", 3),
+            ("the thing we built is a small tool", 3), ("make sure the tests are green", 1),
+            ("we need the room the class is booked for", 3),
+            ("we ship when the tests pass the app is ready", 5),
+            ("we need the tool the team wants to buy", 3), ("this is the lot the council gave us", 3),
+            ("the whole thing we created the app is slow", 4), ("i like the screen we made for the demo", 3),
+        ])
+    func oneSentence(text: String, after: Int) {
+        for pause in [1_000, 2_000, 3_000] {
+            #expect(punctuated(text, pauses: [after: ms(pause)]) == text)
+        }
     }
 
     @Test(
@@ -77,7 +129,7 @@ struct PauseCommaTests {
     @Test("leaves untimed words alone")
     func untimed() {
         #expect(
-            PauseCommaPass().apply(Draft(text: "sorry was busy will call in a bit")).text
+            PauseStopPass().apply(Draft(text: "sorry was busy will call in a bit")).text
                 == "sorry was busy will call in a bit")
     }
 
@@ -118,6 +170,6 @@ struct PauseCommaTests {
     func notInCode() {
         let draft = Draft(
             transcription: timed("sorry was busy", pauses: [0: .milliseconds(450)]))
-        #expect(PauseCommaPass(destination: .codeEditor).apply(draft).text == "sorry was busy")
+        #expect(PauseStopPass(destination: .codeEditor).apply(draft).text == "sorry was busy")
     }
 }

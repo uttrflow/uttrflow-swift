@@ -188,7 +188,7 @@ destination — so `apply` sees only the draft. The passes, in the order they ru
 | `ContractionsPass` | dont → don't | word list | piece |
 | `SpelledInitialismPass` | a p i → API | adjacent letter names | piece, and again after the model |
 | `SpacingPass` | no space before `, . ? ! : ;`, one after; collapse runs | none | piece |
-| `PauseCommaPass` | a comma after "sorry", "thanks" or "done" said with a pause after it; a pause never writes a full stop | recogniser word timing of 300 ms or more; prose destinations only | piece |
+| `PauseStopPass` | a full stop at a sentence-length pause between two whole clauses; a comma after "sorry", "thanks" or "done" said with a pause after it | `ClauseEvidence` on the words both sides, and the recogniser's word timing; prose destinations only | piece |
 | `SentenceBoundaryPass` | takes back a stop where the sentence runs on | `SentenceBoundaryEvidence` | message |
 | `FirstWordPass` | capitalise, or lower-case after a mid-sentence caret | `sentenceState` + `FirstWordPolicy` | message |
 | `TerminalStopPass` | add or withhold the final mark | `TerminalStopPolicy`, `LayoutPolicy` | message |
@@ -427,7 +427,7 @@ edge or a pause does to the words is settled before any of them is tidied:
   `Restatement.discardedStart` is asked, and restored if nothing matched.
 - **Layout commands** said apart, "new line" or "bullet point" with a pause around them.
 
-It never writes a full stop.
+This step never writes a full stop.
 
 Some passes are only correct over the whole message, and their scope is in the type.
 `CleaningPipeline.piece(numbers:digits:…)` is what a part gets: it takes no

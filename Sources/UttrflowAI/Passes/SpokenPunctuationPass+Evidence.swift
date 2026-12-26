@@ -127,7 +127,7 @@ extension SpokenPunctuationPass {
             && draft.shape(at: live[next - 1]).suffix.hasSuffix(",")
     }
 
-    /// A sentence-length silence after a full stop's name closes the sentence it was said for.
+    /// A sentence-length silence after a full stop's name closes the sentence before the name.
     func isPauseClosed(before next: Int, in live: [Int], of draft: Draft) -> Bool {
         guard next < live.count, let after = draft.pause(before: live[next]) else { return false }
         return after >= sentencePause

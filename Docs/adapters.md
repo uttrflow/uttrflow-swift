@@ -280,7 +280,7 @@ reading of cues.
   piece's passes with the adapter's notation, and the message's own passes follow.
 - When the evidence is weak, or a prose cue rules it out, the choice abstains and the text is tidied
   as `CleaningScope.piece`, with the adapter-neutral passes only: fillers, repeats, stammers,
-  self-correction, spoken punctuation, the comma at a pause, numbers and spacing, and spoken casing,
+  self-correction, spoken punctuation, the marks at a pause, numbers and spacing, and spoken casing,
   which a code editor takes only in code (not in a comment, between tags or in a quoted value) and
   not when set to plain prose. The result is prose.
 - A text long enough to be split is judged before it is split, so every part takes the same choice.
