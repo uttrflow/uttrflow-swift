@@ -1183,7 +1183,6 @@ uttrflow-eval pace --structure-only    # cuts and the loop check only; loads no 
   interval on the change from 1.0x, as `noise` does (`ConditionTable`).
 - Per condition, pooled over every recording (`PaceStructure`, no recogniser involved):
   - pieces: how many pieces `SpeechWindowing.windows` cuts the clip into;
-  - early: cuts that end a piece sooner than `SpeechWindowing.minimumLength` after it began;
   - mid-word (with a recogniser only): cuts that fall strictly inside a word the recogniser
     timed, over all cuts of recordings with timed words;
   - said-twice cut: of the recordings with at least `RecognitionLoop.fewestCopyWords` words, how
@@ -1194,7 +1193,8 @@ uttrflow-eval pace --structure-only    # cuts and the loop check only; loads no 
 
 ### Measured on one speaker's recordings, cuts and loop check only
 
-One speaker, `reader-1`, built-in microphone, no recogniser: the structure half of the sweep on
+**Historical: the piece and mid-word counts below are from windowing that cut at every sentence-long
+pause.** A recording is now cut only where it passes 30 s. One speaker, `reader-1`, built-in microphone, no recogniser: the structure half of the sweep on
 18 quiet passages, 6 deliberately fast English passages and 6 English passages read in a noisy
 room. The audio stays on the recording Mac. Pieces and early cuts are for the 18 quiet passages;
 the loop check is counted per recording.
