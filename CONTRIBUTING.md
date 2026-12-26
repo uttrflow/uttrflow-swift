@@ -250,7 +250,8 @@ The ones a first pull request most often misses:
 
 For reviewers. The first reply goes out within two hours and says three things: thanks by name,
 what happens next, and when to expect the review. Edit it to fit the pull request; never paste it
-unchanged.
+unchanged. [`Docs/agents/reviewing-first-prs.md`](Docs/agents/reviewing-first-prs.md) is the checklist
+a first pull request is read against.
 
 ```text
 Thanks for your first pull request, @<name>. <One specific, true sentence about what it does well.>
