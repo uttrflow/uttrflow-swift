@@ -1,6 +1,6 @@
 // The one-time notice for a person whose earlier privacy choices have no control. See `Design/released/privacy-choices-notice.html`.
 import UttrflowPredict
-import UttrflowSettings
+public import UttrflowSettings
 
 /// What the notice says; it names only the choices this person made.
 public struct EarlierChoicesNotice: Sendable, Equatable {

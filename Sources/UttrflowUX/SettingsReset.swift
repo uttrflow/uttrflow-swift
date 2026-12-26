@@ -4,7 +4,7 @@ import struct Foundation.Date
 public import UttrflowDictionary
 public import UttrflowHistory
 public import UttrflowClipboard
-import UttrflowSettings
+public import UttrflowSettings
 
 // MARK: - What can be undone
 
