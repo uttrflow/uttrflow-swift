@@ -21,12 +21,17 @@ public enum PersonaFact: Sendable, Hashable {
     var kinds: Set<EvidenceRow.Kind> {
         switch self {
         case .word: [.use, .revert, .restore]
-        case .style: [.styleMessage, .styleWords, .styleSentences, .styleShortMessage, .styleClosingStop]
+        case .style: Self.styleKinds
         case .noticedWords: [.sighting]
         case .pair: [.pairConfirmed, .pairVetoed, .pairAllowed, .pairRetried]
         case .spelling: [.spellingPreference, .spellingPreferenceCleared]
         }
     }
+
+    /// The rows that count how dictations are written, whatever kind of place they went into.
+    static let styleKinds: Set<EvidenceRow.Kind> = [
+        .styleMessage, .styleWords, .styleSentences, .styleShortMessage, .styleClosingStop,
+    ]
 
     /// The row subject, or `nil` when the fact spans every subject of its kinds.
     var subject: String? {

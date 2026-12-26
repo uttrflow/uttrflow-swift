@@ -540,14 +540,13 @@ Three surfaces, so a word that went missing can be accounted for rather than gue
   hands the merged account to `DiagnosticsRecorder`, which keeps the last one only. Nothing
   is written to disk or sent anywhere; the **Copy Diagnostics** report ("Clean-up steps, last
   dictation") counts the words rather than quoting them, and gives a refusal only as its
-  `RefusalKind` summary, because that string is pasted somewhere else. Only the steps
-  Settings offers are listed, so the section reads the same whether the model answered or
+  `RefusalKind` summary, because that string is pasted somewhere else. Only the steps in `CleaningSteps.offered` are listed, so the section reads the same whether the model answered or
   declined, and a row names the first few words and counts the rest. A reset that clears the
   transcripts clears this too (`DiagnosticsRecorder.forget()`).
-- **A step can be switched off.** Settings → Dictation → "Clean-up steps" offers the ten
-  steps in `CleaningSteps.offered` — filler words, repeated phrases, stammers,
-  self-corrections, spoken punctuation, emoji by name, layout words, numbers, contractions and
-  spacing — all on by default except emoji by name, which starts off. The choice is stored as
+- **Two spoken commands can be switched.** `CleaningSteps.offered` names the ten steps a person can
+  recognise in their text, which Diagnostics lists. Settings → Dictation → "Spoken commands" offers two
+  of them (`CleaningSteps.spokenCommands`): layout words, on by default, and emoji by name, off by
+  default. The rest always run, and a stored choice about them is dropped on reading. The choice is stored as
   two sets: the default-on steps somebody switched off, and the default-off steps somebody
   switched on (`Settings.cleaning`), so a default-on step a later build adds is on for
   everybody who never said otherwise. `CleaningPipeline.piece` builds only the ones left on.
@@ -574,8 +573,7 @@ Three surfaces, so a word that went missing can be accounted for rather than gue
 
 All three take effect on the next dictation, not the next launch: `DictationPipeline.adopt`
 takes a freshly built cleaner and the overrides as they now stand. A dictation under way
-keeps the cleaner and the overrides it began with, so a step switched off while the user is
-speaking cannot treat the second half of what they say differently from the first.
+keeps the cleaner and the overrides it began with, so a command switched off while the user is speaking cannot treat the second half of what they say differently from the first.
 
 ## Context doubt: a surely heard word that sits apart from its sentence
 

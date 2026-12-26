@@ -34,12 +34,7 @@ struct SettingsPaneView: View {
                     .padding(.top, 30)
             }
             ForEach(pane.groups) { group in
-                VStack(alignment: .leading, spacing: 12) {
-                    SettingsGroupView(group: group, model: model, paneUnavailability: pane.unavailability)
-                    if let example = pane.example, example.groupID == group.id {
-                        SettingsTidyExampleView(example: example)
-                    }
-                }
+                SettingsGroupView(group: group, model: model, paneUnavailability: pane.unavailability)
             }
             if let callout = pane.callout {
                 SettingsCalloutView(callout: callout)
@@ -286,47 +281,6 @@ struct SettingsRowView: View {
     /// A search can hide the row that is listening, and a hidden row cannot be told the keys.
     private func recordingRowGone() {
         if recordsHere { model.cancelRecordingShortcut() }
-    }
-}
-
-/// The same sentence as said and as written, side by side with an arrow between.
-struct SettingsTidyExampleView: View {
-    let example: SettingsTidyExample
-
-    var body: some View {
-        HStack(spacing: 10) {
-            box(label: "You said", text: example.spoken, isWritten: false)
-            Image(systemName: "arrow.right")
-                .font(.system(size: 13, weight: .medium))
-                .foregroundStyle(PagePalette.dictation)
-            box(label: example.writtenLabel, text: example.written, isWritten: true)
-        }
-        .accessibilityElement(children: .combine)
-    }
-
-    private func box(label: String, text: String, isWritten: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(label.uppercased())
-                .font(.system(size: 10, weight: .semibold))
-                .tracking(0.8)
-                .foregroundStyle(isWritten ? SettingsPalette.dictationInk : PagePalette.faint)
-            Text(text)
-                .font(BrandFont.display(size: 14, weight: isWritten ? .medium : .regular))
-                .foregroundStyle(isWritten ? PagePalette.text : SettingsPalette.ink(0.6))
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 12)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(
-            isWritten ? PagePalette.dictation.opacity(0.08) : SettingsPalette.ink(0.035),
-            in: .rect(cornerRadius: 12, style: .continuous)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .strokeBorder(
-                    isWritten ? PagePalette.dictation.opacity(0.3) : SettingsPalette.ink(0.07), lineWidth: 1)
-        )
     }
 }
 

@@ -2,6 +2,7 @@ import UttrflowUX
 
 struct MainContentSnapshot: Sendable {
     let notice: MainNotice?
+    var earlierChoices: EarlierChoicesNotice?
     let home: HomeSnapshot
     let sidebar: SidebarSnapshot
     let history: HistorySnapshot
@@ -17,6 +18,7 @@ struct MainContentSnapshot: Sendable {
     func presented() -> MainContent {
         MainContent(
             notice: notice,
+            earlierChoices: earlierChoices,
             home: HomePresenter.page(for: home),
             sidebar: SidebarPresenter.sidebar(for: sidebar),
             history: HistoryPresenter.page(for: history),

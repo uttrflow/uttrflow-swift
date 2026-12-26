@@ -26,10 +26,10 @@ residual risks here when it lands, and is held to the rules below.
    application the user declined teaches nothing. An application nobody has been asked about is
    learned from, because everything learned stays on this Mac; that default is
    `ConsentState.dictationMayLearn` and `CapturePreferences` ([predict.md](predict.md)).
-   **Learn from my dictation**, off in Settings, declines every application at once before the
-   learner runs (`SwitchedLearningConsent`). An application left out of History, or every
-   application while History keeps no dictation text, is declined the same way, so a dictation
-   History forgets teaches nothing either (`KeptOutOfHistory` in `LearntEvidence.swift`).
+   Settings has no switch for it. A person who refused learning, or kept text out of History, in
+   an earlier build keeps that refusal until they answer the notice about it
+   ([settings-decoding.md](settings-decoding.md#choices-an-earlier-build-offered)), and what they said
+   under it is never learned from afterwards (`Settings.learnsSince`).
 
 ## Assets
 
@@ -69,8 +69,8 @@ residual risks here when it lands, and is held to the rules below.
 | Only learned dictionary words are removed by `removeLearned()` | `Tests/UttrflowDictionaryTests/PersonalDictionaryStoreTests.swift` |
 | A word is learned only after three sightings that were also spoken, never from window chrome | `Tests/UttrflowDictionaryTests/DictionaryLearningTests.swift`, `Tests/UttrflowDictionaryTests/LearnableWordsTests.swift` |
 | Secure and one-time-code fields are refused before consent is consulted; unasked applications are refused | `Tests/UttrflowPredictCaptureTests/CaptureGateTests.swift` |
-| A declined application, or the Settings switch turned off, teaches dictation nothing | `Tests/UttrflowPipelineTests/DictationLearningConsentTests.swift` |
-| A declined application, or the Settings switch turned off, writes no style or pairing row to the evidence ledger, History's backfill included; the person's own History actions are the exception, as undoing a correction writes its revert and veto rows and allowing a pairing writes its allow row whatever the switch says | `Tests/UttrflowTests/PersonaLearningConsentTests.swift` |
+| A declined application, or an earlier refusal not yet answered, teaches dictation nothing | `Tests/UttrflowPipelineTests/DictationLearningConsentTests.swift` |
+| A declined application, or an earlier refusal not yet answered, writes no style or pairing row to the evidence ledger, History's backfill included; the person's own History actions are the exception, as undoing a correction writes its revert and veto rows and allowing a pairing writes its allow row whatever was refused | `Tests/UttrflowTests/PersonaLearningConsentTests.swift` |
 | Secrets are swept out of captured lines | `Tests/UttrflowPredictCaptureTests/SecretSweepTests.swift` |
 | Nothing is read in or around a secure field | `Tests/UttrflowContextTests/SurroundingsSecureTests.swift`, `Tests/UttrflowCoreTests/SecureFieldTests.swift` |
 | Dictation into a secure field is marked as kept nowhere | `Tests/UttrflowPipelineTests/DictationSecureFieldTests.swift` |
@@ -97,8 +97,8 @@ residual risks here when it lands, and is held to the rules below.
 - **A system diagnostic** the user chooses to share carries the unified log, application
   identifiers included.
 - **A screenshot of Settings** shows learned words and the applications that taught the corpus.
-- **Learning is on until the person acts.** It runs in every application not declined until
-  **Learn from my dictation** is turned off; nothing asks first.
+- **Learning is always on.** It runs in every application not declined on the AI suggestions screen;
+  nothing asks first, and **Forget what was learned** removes what it kept.
 
 ## Shell-alias metadata
 

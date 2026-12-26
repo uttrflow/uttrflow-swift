@@ -16,8 +16,7 @@ Shortcut rows, activation choices and hands-free presentation are assembled in
 
 ## Outcomes, not engines
 
-`SettingsTidyingLevel` is stated as an outcome (how much help), never as a list of
-implementations. The user chooses what they want, never which engine gives it to them, so swapping
+A choice is stated as an outcome, never as a list of implementations. The user chooses what they want, never which engine gives it to them, so swapping
 an engine is never a change of screen.
 
 ## There is no "off" for tidying
@@ -25,29 +24,21 @@ an engine is never a change of screen.
 The transformer preference order always ends in a floor that can handle anything, so something
 always runs. Offering an "off" would promise a state the pipeline has no way to be in.
 
-## One copy for the tidying row
+## Quality has no control
 
-`SettingsTidyingLevel.rowLabel` ("How much clean-up") and `.rowExplanation` are held on the
-type, and `SettingsPresenter.tidyingRow` is the one row every screen draws, so the level has one
-wording everywhere; two wordings of one setting read as two settings. The row is on the Languages
-tab, in the "Clean-up" group, above the example that shows the level in force.
-
-## The preference order is normalised, not trusted
-
-`SettingsEngines.normalised(_:)` enforces two rules rather than describing them:
-
-- Kinds this build does not contain are dropped, so a configuration written by another build
-  cannot select an engine that is not here.
-- The floor (`TransformerKind.rules`) is appended last, always, so the pipeline cannot reach the
-  end of the list with the text untouched. That dead end loses the user their words rather than
-  merely tidying them badly. Rules can neither invent nor refuse, which is what makes it the only
-  safe last entry.
+A setting whose only effect is to make dictation less accurate is not offered: how much clean-up
+runs, which clean-up steps run, English correction, how long a pause ends a sentence, learning, and
+what dictation reads are all decided by the app. What stays is a matter of taste or privacy: the
+languages, where words go, two spoken commands (`CleaningSteps.spokenCommands`), and one choice about
+keeping dictations. A stored value from a build that offered more is read back as the shipped one
+([settings-decoding.md](settings-decoding.md#choices-an-earlier-build-offered)).
 
 ## Retention offers only values that survive the round trip
 
 The settings store treats a period of zero or less as corrupt and quietly replaces it, so a screen
 offering one would show a choice, save it, and reopen showing something else.
-`SettingsRetention.offeredDays` is therefore Always, then 1, 3, 7, 14, 30 and 90 days
+`SettingsRetention.offeredDays`, the clipboard history's menu, is therefore Always, then 1, 3, 7, 14,
+30 and 90 days
 (`finiteOfferedDays`), and `SettingsRetentionTests` proves each survives by putting it through
 `Settings` rather than by restating the store's rule.
 
@@ -57,20 +48,16 @@ long one needs no new branch where a transcript is kept or swept. It is the ship
 transcripts. Screens that would otherwise count the period out loud say "until you delete it"
 instead, and every Insights range fits inside it.
 
-Transcripts are the only thing there is a period for. Audio has no setting: it is deleted the
+Transcripts have one switch, **Delete dictations after 7 days**, off by default. Audio has no setting: it is deleted the
 moment it becomes text, and kept for a day only when it could not be, so the dictation can be
 retried (see [`recordings.md`](recordings.md)).
 
-Below that, Privacy's "Dictations left out of History" group offers two ways to keep no text at all. "Keep no dictation text"
-(`Settings.keepsNoTranscripts`) leaves every dictation out of History, and each app added with
-"Leave an app out of History" (`Settings.historyExcludedApplications`, through
-`SettingsChange.keepsHistory`) leaves out only its dictations. Both are read by `HistoryKeeping`
-when a dictation ends, so a change applies to the next one; the dictation is still typed.
+## A notice replaces the privacy choices that went
 
-The Dictation tab's "What Uttrflow has picked up" group adds "Never learn from an app"
-(`Settings.learningExcludedApplications`, through `SettingsChange.learnsInApplication`). `LearntEvidence`
-reads it as one more refusal in the `LearningConsent` chain, so the dictionary, the style rows and the edit
-pairs all stop for that app, and the pipeline reads it before it counts or learns a word.
+`EarlierChoicesNotice` lists the privacy choices a person made in an earlier build that Settings no
+longer offers, in the words those settings used. The main window shows it until it is answered with
+"Keep dictations" or "Delete after 7 days" (`MainIntent.answerEarlierChoices`), and every listed choice
+stays in force until then. Someone who made none never sees it.
 
 ## Languages are listed, not derived
 
@@ -136,5 +123,4 @@ keep their own spelling.
 | clean-up, for the processing step | tidying, tidying up, the tidier | group and row titles, diagnostics stages, notices, errors |
 | cleaning up, for the working status | tidying up | menu bar, floating button, wait line |
 
-The clean-up level is edited in one place, Languages. The Dictation tab lists the clean-up steps
-and the level's explanation points to them, so no preference has two editable copies.
+No preference has two editable copies.

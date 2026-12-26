@@ -96,6 +96,16 @@ public struct CleaningSteps: Sendable, Equatable, Codable {
             example: "yes , that works"),
     ]
 
+    /// The steps Settings offers, a matter of taste rather than of quality; every other step always runs.
+    public static let spokenCommands = [PassID.layoutWords, .spokenEmoji].compactMap(step)
+
+    /// The same choices with every step that is no longer offered back at its default.
+    public var keepingSpokenCommands: CleaningSteps {
+        let kept = Set(Self.spokenCommands.map(\.id))
+        return CleaningSteps(
+            switchedOff: switchedOff.intersection(kept), switchedOn: switchedOn.intersection(kept))
+    }
+
     /// The step a page shows under this name, or nothing when nothing offers it.
     public static func step(_ id: PassID) -> CleaningStep? { offered.first { $0.id == id } }
 

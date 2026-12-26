@@ -60,7 +60,7 @@ struct SettingsSessionTests {
     @Test("hands back nothing, and says why, when a change is refused")
     func refusedChangeSavesNothing() {
         var session = SettingsSession(settings: .default)
-        let saved = session.apply(.retention(days: 0))
+        let saved = session.apply(.clipboardRetention(days: 0))
 
         #expect(saved == nil)
         #expect(session.rejection != nil)
@@ -70,7 +70,7 @@ struct SettingsSessionTests {
     @Test("clears the last refusal as soon as something succeeds")
     func refusalDoesNotLinger() {
         var session = SettingsSession(settings: .default)
-        session.apply(.retention(days: 0))
+        session.apply(.clipboardRetention(days: 0))
         session.apply(.anchor(.bottomLeft))
         #expect(session.rejection == nil)
     }
@@ -180,12 +180,12 @@ struct SettingsSessionTests {
     @Test("beginning and cancelling both clear the last refusal")
     func recordingStateClearsRefusals() {
         var session = SettingsSession(settings: .default)
-        session.apply(.retention(days: 0))
+        session.apply(.clipboardRetention(days: 0))
         session.beginRecordingShortcut()
         #expect(session.rejection == nil)
         #expect(session.recorder.isRecording)
 
-        session.apply(.retention(days: 0))
+        session.apply(.clipboardRetention(days: 0))
         session.cancelRecordingShortcut()
         #expect(session.rejection == nil)
         #expect(!session.recorder.isRecording)

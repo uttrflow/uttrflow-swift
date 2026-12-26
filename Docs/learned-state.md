@@ -82,12 +82,14 @@ the migration and two projections, and checks them against `DictionaryEntry` its
 unwritten. It exists only when the app has encryption, so it is never written in plain text.
 It sends nothing anywhere and logs nothing about its rows.
 
-- **Retention**: the same promise as History. Every read and append takes the History
-  `RetentionWindow`; a row is measured from the first instant of its day, so it never outlives
-  the window, and a clock too far ahead to be believed only hides a row rather than deleting it.
-  The hourly retention sweep and every Settings count apply it to the disk.
-- **Reset**: "Reset everything" deletes the file. "Forget learned words" keeps it, because
-  rows also count uses of words the user added.
+- **Retention**: rows stay until they are forgotten, and outlast the dictations they came from,
+  because a row holds counts and keyed names, never dictated text. Every read and append takes a
+  `RetentionWindow` of `Settings.learnedRetentionDays`, which is `keepAlwaysDays`; only a period chosen
+  in an earlier build and not yet answered for makes it shorter. A row is measured from the first
+  instant of its day, and a clock too far ahead to be believed only hides a row.
+- **Reset**: "Reset everything" deletes the file. "Forget what was learned" removes
+  the style rows (`PersonaFact.styleKinds`) and keeps the rest, because rows also count uses of words the
+  user added.
 
 ## Style signals
 
@@ -199,7 +201,8 @@ same set. Undoing a correction writes one `revert` row for its entry. The retent
 backfills History's dictations from days before the ledger's first row, as `use` and style rows
 with provenance `migration`, once: a ledger holding any `migration` row is not backfilled again.
 The backfill asks the same consent as every live write (`LearntEvidence.consent`): a dictation
-into a declined application adds no row, and with the learning switch off nothing is backfilled.
+into a declined application adds no row, and nothing is backfilled while
+an earlier refusal to learn stands, nor from before the moment it ended (`Settings.learnsSince`).
 No row carries a word of the text, and nothing leaves this Mac.
 
 ## Still open

@@ -35,6 +35,7 @@ struct PersonaLearningConsentTests {
         .save(CapturePreferences(consent: [declined: .declined]))
         let store = UserDefaultsSettingsStore(store: ModelDownloadSettingsStore())
         var settings = store.load()
+        settings.privacyChoicesAnswered = false
         settings.learnsFromDictation = learns
         store.save(keeping(settings))
         let keys = EncryptedStore(keys: Keys())

@@ -59,14 +59,14 @@ public enum SettingsDestinations {
     public static let automaticID = "automatic"
     static let automaticTitle = "Work it out"
 
-    /// The rows offering the clean-up steps, one tick each, in the order they run, each with its example.
-    public static func steps(
+    /// The spoken commands, one tick each with its example; every other clean-up step always runs.
+    static func spokenCommands(
         _ steps: CleaningSteps, previewer: CleaningPreviewer = .none
     ) -> SettingsGroup {
         SettingsGroup(
-            id: "cleaningSteps",
-            title: "Clean-up steps",
-            rows: CleaningSteps.offered.map { step in
+            id: "spokenCommands",
+            title: "Spoken commands",
+            rows: CleaningSteps.spokenCommands.map { step in
                 let isOn = steps.runs(step.id)
                 return SettingsRow(
                     id: "step-\(step.id.rawValue)",

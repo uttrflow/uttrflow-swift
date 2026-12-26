@@ -8,6 +8,8 @@ import SwiftUI
 struct MainContent: Sendable, Equatable {
     /// Why the last change asked for on a page did not happen; drawn above whichever page is showing.
     var notice: MainNotice?
+    /// The one-time notice about privacy choices that are gone, until it is answered.
+    var earlierChoices: EarlierChoicesNotice?
     var home: HomePresentation
     var sidebar: SidebarPresentation
     var history: HistoryPresentation

@@ -224,9 +224,9 @@ Dictation asks the same file before it learns (`LearningConsent` in `UttrflowCor
 learner, the usage counts, the style counts and the heard-to-meant pairs from a re-dictation or a
 hand edit write nothing about an application the user declined. An application
 never asked about is learned from, because everything dictation learns stays on this Mac; that
-default is `ConsentState.dictationMayLearn` and lives nowhere else. **Learn from my dictation**,
-turned off on the Dictation tab of Settings, declines every application before dictation learns
-anything (`SwitchedLearningConsent`); it leaves typing capture to its own switch. A secure field
+default is `ConsentState.dictationMayLearn` and lives nowhere else. Settings has no switch for dictation learning; a refusal made in
+an earlier build holds until it is answered (`SwitchedLearningConsent`,
+[settings-decoding.md](settings-decoding.md#choices-an-earlier-build-offered)). A secure field
 teaches nothing whatever the answer. One reset removes the file, so it forgets the answers for both features.
 
 Typing capture also refuses two cases the application's answer cannot see. A window whose title

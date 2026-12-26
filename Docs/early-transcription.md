@@ -42,8 +42,8 @@ recogniser writes "the" as "Duh!", "a" as "Ah." and "and" as nothing, so a cut t
 that is passed over. A microphone change always ends a window ([`microphone.md`](microphone.md)), and
 is the one place a fragment can stand alone.
 
-The "Pauses while you speak" setting (`PauseLength`) does not move a cut. It sets only how long a
-pause must be before `PauseStopPass` ends a sentence there.
+`PauseLength` does not move a cut. It sets only how long a pause must be before `PauseStopPass`
+ends a sentence there, and has no control in Settings.
 
 ## What happens to the windows
 

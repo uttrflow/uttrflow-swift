@@ -29,9 +29,7 @@ extension SettingsEditor {
         case .hidesWindowsFromCapture: settings.hidesWindowsFromCapture = isOn
         case .suggestionsEnabled: settings.suggestions.isEnabled = isOn
         case .quietSuggestions: settings.suggestions.isQuiet = isOn
-        case .learnsFromDictation: settings.learnsFromDictation = isOn
-        case .keepsNoTranscripts: settings.keepsNoTranscripts = isOn
-        case .correctsEnglish: settings.profile.correctsEnglish = isOn
+        case .deletesOldDictations: settings.setDeletesOldDictations(isOn)
         }
     }
 
@@ -62,15 +60,10 @@ extension SettingsEditor {
             capabilities.canCheckForUpdates
                 ? nil
                 : "This build has no update feed, so there is nothing to check."
-        case .suggestionsEnabled, .sendsCrashReports, .hidesWindowsFromCapture, .learnsFromDictation,
-            .keepsNoTranscripts:
+        case .suggestionsEnabled, .sendsCrashReports, .hidesWindowsFromCapture, .deletesOldDictations:
             nil
         case .quietSuggestions:
             settings.suggestions.isEnabled ? nil : suggestionsAreOff
-        case .correctsEnglish:
-            SettingsTidyingLevel(preference: settings.engines.transformerPreference) == .light
-                && !settings.profile.correctsEnglish
-                ? "Choose Standard under Languages to correct your English." : nil
         }
     }
 

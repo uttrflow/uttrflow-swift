@@ -129,14 +129,14 @@ struct GrammarCorrectionTests {
 
 @Suite("The warmed policy follows the last request", .bug(id: 8461))
 struct WarmedGrammarTests {
-    @Test("correction off warms the instructions that leave grammar alone after one dictation")
+    @Test("a Hindi dictation warms the instructions that leave grammar alone after one dictation")
     func warmsWhatWasLastUsed() async throws {
-        let model = FakeCleanupModel { _ in "The room is booked." }
+        let model = FakeCleanupModel { _ in "Acha main kal office aaunga." }
         let sut = GenerativeTextTransformer(kind: .foundationModels, model: model)
         let request = TransformationRequest(
-            transcription: Transcription(text: "the room is booked"),
+            transcription: Transcription(text: "acha main kal office aaunga"),
             context: AppContext(bundleIdentifier: "com.apple.TextEdit"),
-            profile: UserProfile(correctsEnglish: false))
+            profile: UserProfile())
 
         _ = try? await sut.transform(request)
         await sut.warm(for: request.situation)

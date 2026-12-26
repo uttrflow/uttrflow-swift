@@ -3,75 +3,17 @@ public import UttrflowCore
 public import UttrflowPredict
 import UttrflowSettings
 
-// MARK: - Tidying
-
-/// How much Uttrflow tidies what was said, with no "off" because a floor always runs.
-public enum SettingsTidyingLevel: String, Sendable, Equatable, CaseIterable {
-    /// Punctuation, capitalisation and spacing. The floor, and nothing above it.
-    case light
-    /// Filler words removed and grammar repaired as well, wherever an engine can.
-    case standard
-
-    /// What the level is called on screen.
-    public var title: String {
-        switch self {
-        case .light: "Light"
-        case .standard: "Standard"
-        }
-    }
-
-    /// What the row is called on both screens that draw it.
-    public static let rowLabel = "How much clean-up"
-    /// What the row says underneath on both screens that draw it.
-    public static let rowExplanation = """
-        Both levels remove filler sounds and stammers and add punctuation. Standard can also \
-        correct your English. \
-        Neither level changes, reorders or drops the words you meant. \
-        The steps that run are listed under Dictation, in Clean-up steps.
-        """
-}
-
-extension SettingsTidyingLevel {
-    /// Reads the level back out of a stored preference order: anything above the floor is standard.
-    public init(preference: [TransformerKind]) {
-        let resolved = EngineConfiguration(speech: .whisperKit, transformerPreference: preference)
-            .resolvedTransformerPreference
-        self = resolved.contains { $0 != .rules } ? .standard : .light
-    }
-
-    /// The preference order this level means, floor included.
-    public var preference: [TransformerKind] {
-        switch self {
-        case .light: SettingsEngines.normalised([])
-        case .standard: SettingsEngines.normalised(TransformerKind.selectable)
-        }
-    }
-}
-
 // MARK: - The preference order
 
-/// The one place that knows what a valid clean-up preference looks like.
+/// The one place that names the clean-up floor.
 public enum SettingsEngines {
-    /// Drops kinds this build lacks and appends the floor. See `Docs/ux-settings-model.md`.
-    public static func normalised(_ preference: [TransformerKind]) -> [TransformerKind] {
-        let selectable = Set(TransformerKind.selectable)
-        var ordered: [TransformerKind] = []
-        for kind in preference {
-            guard kind != floor, selectable.contains(kind), !ordered.contains(kind) else {
-                continue
-            }
-            ordered.append(kind)
-        }
-        return ordered + [floor]
-    }
-
     /// The kind that declines nothing, and so the only safe last entry.
     public static let floor = TransformerKind.rules
 }
 
 // MARK: - Retention
 
-/// How long transcripts are kept, offering only periods the store round-trips unchanged.
+/// How long clipboard history is kept, offering only periods the store round-trips unchanged.
 public enum SettingsRetention {
     /// Finite periods offered in the menu, all within the maximum retention window.
     public static let finiteOfferedDays = [1, 3, 7, 14, 30, 90]

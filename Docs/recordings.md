@@ -145,7 +145,7 @@ A 240-second recording is about 7.7 MB as 16-bit WAV, so the limit holds about 3
 
 `AppDelegate.sweepExpired` does the deleting at launch, after every dictation that finishes or
 fails, when a retention setting changes, and hourly while the app is open, whether or not a window
-is open. The same sweep drops transcripts past the History retention setting and clipboard clips
+is open. The same sweep drops transcripts past the 7 days **Delete dictations after 7 days** allows, when it is on, and clipboard clips
 past their retention windows, including their picture files. Opening the main window reads each
 list too and deletes as it reads. A file in the recordings folder that is not a recording is deleted
 once it is outside the same window.

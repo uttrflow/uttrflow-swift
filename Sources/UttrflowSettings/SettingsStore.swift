@@ -1,3 +1,4 @@
+public import struct Foundation.Date
 public import UttrflowCore
 public import UttrflowPredict
 
@@ -10,7 +11,7 @@ public struct Settings: Sendable, Equatable, Codable {
     /// Who the user is and how they write.
     public var profile: UserProfile
 
-    /// Which clean-up steps run, so a user can switch one off and see what it was doing.
+    /// The spoken commands the user has switched; every other clean-up step always runs.
     public var cleaning: CleaningSteps
 
     /// The quality preset every app is dictated under unless ``destinations`` names one for it.
@@ -90,23 +91,29 @@ public struct Settings: Sendable, Equatable, Codable {
     /// Whether crash and hang reports go to Uttrflow; off until the user turns it on. See `Docs/crash-reporting.md`.
     public var sendsCrashReports: Bool
 
-    /// Whether dictation learns words in any application; off, every application is treated as declined.
-    public var learnsFromDictation: Bool
+    /// An earlier choice: whether dictation learns words in any application. See `Docs/settings-decoding.md`.
+    public package(set) var learnsFromDictation: Bool
 
     /// Whether the interface is drawn light, dark, or however the Mac is set.
     public var appearance: AppAppearance
 
     /// How many days finished text is kept before it is deleted automatically; ``keepAlwaysDays`` keeps it.
-    public var transcriptRetentionDays: Int
+    public package(set) var transcriptRetentionDays: Int
 
-    /// Whether no dictation is written to history at all, whatever app it went into.
-    public var keepsNoTranscripts: Bool
+    /// Whether the earlier privacy choices are settled; until then they stay in force. See `Docs/settings-decoding.md`.
+    public package(set) var privacyChoicesAnswered: Bool
 
-    /// Bundle identifiers of apps whose dictations are inserted and then forgotten.
-    public var historyExcludedApplications: [String]
+    /// Only dictations from this moment on teach anything, set when an answer ends a refusal to learn.
+    public package(set) var learnsSince: Date?
 
-    /// Bundle identifiers of apps whose dictations never teach the dictionary or the persona.
-    public var learningExcludedApplications: [String]
+    /// An earlier choice: whether no dictation is written to history at all.
+    public package(set) var keepsNoTranscripts: Bool
+
+    /// An earlier choice: bundle identifiers of apps whose dictations are inserted and then forgotten.
+    public package(set) var historyExcludedApplications: [String]
+
+    /// An earlier choice: bundle identifiers of apps whose dictations never teach the dictionary or the persona.
+    public package(set) var learningExcludedApplications: [String]
 
     /// How many days an unkept clip survives; a clip with an alias, category or pin has no clock.
     public var clipboardRetentionDays: Int
@@ -123,11 +130,11 @@ public struct Settings: Sendable, Equatable, Codable {
     /// The input device dictation opens, by its stable UID; nil follows the system default.
     public var microphoneUID: String?
 
-    /// How much of the front application a dictation reads: its name only, or the text around the caret too.
-    public var contextLevel: ContextLevel
+    /// An earlier choice: how much of the front application a dictation reads.
+    public package(set) var contextLevel: ContextLevel
 
-    /// Applications read at a level of their own instead of ``contextLevel``.
-    public var contextLevelOverrides: ContextLevelOverrides
+    /// An earlier choice: applications read at a level of their own instead of ``contextLevel``.
+    public package(set) var contextLevelOverrides: ContextLevelOverrides
 
     /// The preset this app is dictated under: its own override, else the one chosen for every app.
     func qualityPreset(forBundleIdentifier bundle: String?) -> QualityPreset {
@@ -168,6 +175,8 @@ public struct Settings: Sendable, Equatable, Codable {
         learnsFromDictation: Bool = true,
         appearance: AppAppearance = .dark,
         transcriptRetentionDays: Int = Settings.defaultTranscriptRetentionDays,
+        privacyChoicesAnswered: Bool = true,
+        learnsSince: Date? = nil,
         keepsNoTranscripts: Bool = false,
         historyExcludedApplications: [String] = [],
         learningExcludedApplications: [String] = [],
@@ -207,6 +216,8 @@ public struct Settings: Sendable, Equatable, Codable {
         self.learnsFromDictation = learnsFromDictation
         self.appearance = appearance
         self.transcriptRetentionDays = transcriptRetentionDays
+        self.privacyChoicesAnswered = privacyChoicesAnswered
+        self.learnsSince = learnsSince
         self.keepsNoTranscripts = keepsNoTranscripts
         self.historyExcludedApplications = historyExcludedApplications
         self.learningExcludedApplications = learningExcludedApplications
@@ -260,7 +271,8 @@ public struct Settings: Sendable, Equatable, Codable {
 
     /// The defaults an install onboarded on an earlier build keeps: ⌥Space, and transcripts kept for a week.
     public static let earlierInstall = Settings(
-        shortcuts: .earlierDefault, transcriptRetentionDays: Settings.defaultRetentionDays)
+        shortcuts: .earlierDefault, transcriptRetentionDays: Settings.defaultRetentionDays,
+        privacyChoicesAnswered: false)
 }
 
 extension Settings {
@@ -299,6 +311,8 @@ extension Settings {
         case learnsFromDictation
         case appearance
         case transcriptRetentionDays
+        case privacyChoicesAnswered
+        case learnsSince
         case keepsNoTranscripts
         case historyExcludedApplications
         case learningExcludedApplications
@@ -321,7 +335,7 @@ extension Settings {
         self.init(
             engines: container.value(forKey: .engines, default: fallback.engines),
             profile: container.value(forKey: .profile, default: fallback.profile),
-            cleaning: container.value(forKey: .cleaning, default: fallback.cleaning),
+            cleaning: container.value(forKey: .cleaning, default: fallback.cleaning).keepingSpokenCommands,
             qualityPreset: container.value(forKey: .qualityPreset, default: fallback.qualityPreset),
             destinations: container.value(forKey: .destinations, default: fallback.destinations),
             // A saved file with no dictation shortcut predates ⌃⌥ held, so it keeps ⌥Space.
@@ -384,6 +398,9 @@ extension Settings {
                 ),
                 default: fallback.transcriptRetentionDays, keepsAlways: true
             ),
+            // Absent in every file an earlier build wrote, so whatever that file chose is still to be answered.
+            privacyChoicesAnswered: container.value(forKey: .privacyChoicesAnswered, default: false),
+            learnsSince: container.value(forKey: .learnsSince, default: fallback.learnsSince),
             keepsNoTranscripts: container.value(
                 forKey: .keepsNoTranscripts, default: fallback.keepsNoTranscripts),
             historyExcludedApplications: container.value(
@@ -408,6 +425,7 @@ extension Settings {
             contextLevelOverrides: container.value(
                 forKey: .contextLevelOverrides, default: fallback.contextLevelOverrides)
         )
+        settleRetiredChoices()
     }
 
     /// The stored retention, or `fallback` when it is invalid. Finite periods cannot exceed a year.

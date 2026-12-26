@@ -46,6 +46,12 @@ struct MainWindowView: View {
         // One tint at the root, so a control added later cannot arrive in the stock blue.
         .tint(Color.dockAccent)
         .confirmationSheet(confirmations, onIntent: onIntent)
+        .overlay {
+            if let earlier = model.content.earlierChoices {
+                EarlierChoicesSheet(notice: earlier, onIntent: onIntent)
+            }
+        }
+        .animation(.easeOut(duration: 0.15), value: model.content.earlierChoices)
         // SwiftUI still reserves a safe area for the transparent title bar; the island keeps its own inset.
         .ignoresSafeArea(.container, edges: .top)
     }

@@ -3,14 +3,7 @@ import UttrflowSettings
 extension SettingsPresenter {
     // MARK: - Dictation
 
-    /// The switch that corrects broken English, which only the standard level can do.
-    static func correctEnglishRow(_ settings: Settings, _ capabilities: SettingsCapabilities) -> SettingsRow {
-        toggleRow(
-            .correctsEnglish, label: "Correct my English",
-            explanation: "Fixes grammar and broken sentences", settings, capabilities)
-    }
-
-    /// Dictation: how it is transcribed, where the words go, the clean-up steps, and what was learned.
+    /// Dictation: where the words go, the spoken commands, and what was learned.
     static func dictation(
         _ settings: Settings,
         _ capabilities: SettingsCapabilities,
@@ -24,9 +17,6 @@ extension SettingsPresenter {
             title: title(of: .dictation),
             banner: nil,
             groups: [
-                SettingsGroup(
-                    id: "correction", title: "Speech recognition",
-                    rows: [correctEnglishRow(settings, capabilities)]),
                 SettingsDestinations.places(
                     settings.destinations, recentApps: personalisation.recentDictationApps),
                 SettingsDestinations.adapterModes(
@@ -34,21 +24,12 @@ extension SettingsPresenter {
                 SettingsDestinations.plainTextApps(
                     personalisation.plainTextApps, overrides: settings.destinations),
 
-                SettingsDestinations.steps(settings.cleaning, previewer: capabilities.cleaningPreviewer),
+                SettingsDestinations.spokenCommands(
+                    settings.cleaning, previewer: capabilities.cleaningPreviewer),
                 SettingsGroup(
                     id: "learned",
                     title: "What Uttrflow has picked up",
-                    rows: [
-                        toggleRow(
-                            .learnsFromDictation,
-                            label: "Learn from my dictation",
-                            explanation:
-                                "On in every app you have not turned off. Off, no new words are learned anywhere.",
-                            settings, capabilities
-                        ).with(icon: .symbol("brain", .amber)),
-                        learnedWordsRow(personalisation),
-                    ] + settings.learningExcludedApplications.map(notLearningFromRow)
-                        + [addLearningExclusionRow]),
+                    rows: [learnedWordsRow(personalisation)]),
                 personalDataTransferGroup,
                 pages,
             ].compactMap(\.self) + availabilityGroups,

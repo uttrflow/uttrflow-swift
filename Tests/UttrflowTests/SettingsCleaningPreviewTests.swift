@@ -15,14 +15,14 @@ struct SettingsCleaningPreviewTests {
         settings.cleaning = steps
         let pane = SettingsPresenter.pane(
             for: .dictation, settings: settings, capabilities: SettingsCapabilities.thisMac())
-        let group = try #require(pane.groups.first { $0.id == "cleaningSteps" })
+        let group = try #require(pane.groups.first { $0.id == "spokenCommands" })
         return Dictionary(uniqueKeysWithValues: group.rows.map { ($0.id, $0.explanation ?? "") })
     }
 
     @Test("every offered step's row carries the pipeline's output for its example, on and off")
     func rowsCarryThePipelineOutput() throws {
         let rows = try explanations(.default)
-        for step in CleaningSteps.offered {
+        for step in CleaningSteps.spokenCommands {
             let preview = CleaningStepPreview.of(step)
             let text = try #require(rows["step-\(step.id.rawValue)"])
             #expect(text.contains("\u{201C}\(preview.without)\u{201D}"), "\(step.name): off")
@@ -32,8 +32,8 @@ struct SettingsCleaningPreviewTests {
 
     @Test("a step's example reads the same whichever way its own tick is, since it shows both")
     func ownTickDoesNotChangeIt() throws {
-        let on = try explanations(CleaningSteps.default.setting(.fillers, isOn: true))
-        let off = try explanations(CleaningSteps.default.setting(.fillers, isOn: false))
-        #expect(on["step-fillers"] == off["step-fillers"])
+        let on = try explanations(CleaningSteps.default.setting(.layoutWords, isOn: true))
+        let off = try explanations(CleaningSteps.default.setting(.layoutWords, isOn: false))
+        #expect(on["step-layoutWords"] == off["step-layoutWords"])
     }
 }

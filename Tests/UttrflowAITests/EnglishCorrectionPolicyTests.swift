@@ -3,23 +3,23 @@ import UttrflowCore
 
 @testable import UttrflowAI
 
-@Suite("Switching English correction off", .bug(id: 8461))
-struct CorrectEnglishSwitchTests {
+@Suite("English is always corrected in prose", .bug(id: 8461))
+struct EnglishCorrectionPolicyTests {
     private let spoken = "the upload is fail"
 
-    private func request(correctsEnglish: Bool) -> TransformationRequest {
+    private var request: TransformationRequest {
         TransformationRequest(
             transcription: Transcription(text: spoken),
             context: AppContext(bundleIdentifier: "com.apple.TextEdit"),
-            profile: UserProfile(correctsEnglish: correctsEnglish))
+            profile: UserProfile())
     }
 
-    @Test("judges the rewrite as spoken", arguments: [(true, GrammarPolicy.repair), (false, .asSpoken)])
-    func policy(correctsEnglish: Bool, expected: GrammarPolicy) {
+    @Test("judges the rewrite as a repair")
+    func policy() {
         let formatter = DestinationFormatter.standard(for: .document)
         let resolved = GrammarPolicy.resolved(
-            for: request(correctsEnglish: correctsEnglish), draft: Draft(text: spoken), formatter: formatter)
-        #expect(resolved == expected)
+            for: request, draft: Draft(text: spoken), formatter: formatter)
+        #expect(resolved == .repair)
     }
 
     private func instructions(for request: TransformationRequest) async throws -> String? {
@@ -29,12 +29,10 @@ struct CorrectEnglishSwitchTests {
         return model.calls.first?.instructions
     }
 
-    @Test("gives the correcting instructions only when it is on", arguments: [true, false])
-    func prompt(correctsEnglish: Bool) async throws {
-        let sent = try await instructions(for: request(correctsEnglish: correctsEnglish))
-        let builder = PromptBuilder.standard
-        let grammar: GrammarPolicy = correctsEnglish ? .repair : .asSpoken
-        #expect(sent == builder.instructions(for: .document, grammar: grammar))
+    @Test("gives the correcting instructions")
+    func prompt() async throws {
+        let sent = try await instructions(for: request)
+        #expect(sent == PromptBuilder.standard.instructions(for: .document, grammar: .repair))
     }
 
     @Test("romanised Hindi is sent the instructions that leave grammar alone")

@@ -36,7 +36,7 @@ that holds the persona, and the table at the end says how far it meets each rule
 | 5. one undecodable row costs only itself | met: kept aside as a quarantine record, the readable rows stay usable | `EvidenceLedgerStoreTests.undecodableRowAtCurrentVersionIsQuarantined` |
 | 4. unknown fields kept | not needed while rule 2 holds: no build rewrites a file newer than itself | |
 | 5. unreadable file refused | met: writes throw `unreadable` | `EvidenceLedgerError.unreadable` |
-| 6. recompute when unreadable | met: the unreadable file is kept aside, the next retention sweep rebuilds the History-backed rows, and Diagnostics says so until the copy expires with the History window or Reset deletes it | `EvidenceSourcesTests.unreadableLedgerIsRebuiltFromHistory`, `EvidenceLedgerStoreTests.setAsideLedgerStaysNamedUntilReset` |
+| 6. recompute when unreadable | met: the unreadable file is kept aside, the next retention sweep rebuilds the History-backed rows, and Diagnostics says so until Reset deletes the copy | `EvidenceSourcesTests.unreadableLedgerIsRebuiltFromHistory`, `EvidenceLedgerStoreTests.setAsideLedgerStaysNamedUntilReset` |
 
 ## Primary and recomputable fields in the ledger
 
@@ -46,7 +46,7 @@ that holds the persona, and the table at the end says how far it meets each rule
 | `EvidenceRow` with provenance `migration` | recomputable | backfilled from History dictations older than the first live row (`EvidenceSources.backfill`) |
 | Projections (`netUses`, style rates, spelling and pair preferences) | recomputable | summed from the rows on every read |
 
-Ledger rows follow the History retention window ([learned-state.md](learned-state.md#where-the-ledger-lives)).
+Ledger rows outlast the dictations they came from ([learned-state.md](learned-state.md#where-the-ledger-lives)).
 
 ## Counts follow the revision that produced them
 
