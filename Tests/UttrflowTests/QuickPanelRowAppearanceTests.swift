@@ -11,10 +11,10 @@ private func row(
     _ text: String = "a clip", kind: ClipKind = .text, isSelected: Bool = false,
     isMasked: Bool = false, alias: String? = nil, isPinned: Bool = false,
     measurements: String? = nil, checklist: String? = nil, language: String? = nil,
-    category: String? = nil, containsDisplayHazards: Bool = false
+    category: String? = nil, containsDisplayHazards: Bool = false, additionalLineCount: Int = 0
 ) -> PanelRow {
     PanelRow(
-        id: UUID(), summary: text, kind: kind, symbolName: "doc", when: "2 minutes ago",
+        id: UUID(), summary: text, additionalLineCount: additionalLineCount, kind: kind, symbolName: "doc", when: "2 minutes ago",
         alias: alias, category: category, isPinned: isPinned, isMasked: isMasked,
         isSelected: isSelected, matched: nil, measurements: measurements, checklist: checklist,
         language: language, isMonospaced: false,
@@ -104,6 +104,18 @@ struct QuickPanelSpeechTests {
         let spoken = QuickPanelSpeech.label(for: clip)
 
         #expect(spoken == "Text, /second, the second thing, 2 minutes ago")
+    }
+
+    @Test("Additional line counts are drawn and spoken correctly")
+    func additionalLineCounts() {
+        #expect(QuickPanelSpeech.additionalLinesText(1) == "+1 line")
+        #expect(QuickPanelSpeech.additionalLinesText(2) == "+2 lines")
+        let one = row("first", additionalLineCount: 1)
+        let two = row("first", additionalLineCount: 2)
+        #expect(QuickPanelSpeech.label(for: one) == "Text, first, 1 additional line, 2 minutes ago")
+        #expect(QuickPanelSpeech.label(for: two) == "Text, first, 2 additional lines, 2 minutes ago")
+        let masked = row("secret", kind: .secret, isMasked: true, additionalLineCount: 3)
+        #expect(!QuickPanelSpeech.label(for: masked).contains("additional line"))
     }
 
     @Test("a pinned picture reads its measurements and collection")
