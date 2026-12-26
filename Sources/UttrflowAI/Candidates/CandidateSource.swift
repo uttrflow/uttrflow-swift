@@ -113,9 +113,12 @@ public struct DoubtfulWords: Sendable {
         self.scorer = scorer
     }
 
-    /// The sources that need nothing wired to them: the screen, the words everybody knows, shipped technical terms, and a homophone partner.
+    /// The sources that need nothing wired to them: the screen, the words everybody knows, shipped technical terms, software senses, and a homophone partner.
     public static let standard = DoubtfulWords(
-        sources: [ScreenCandidates(), PhoneticCandidates(), TechnicalCandidates(), HomophoneCandidates()])
+        sources: [
+            ScreenCandidates(), PhoneticCandidates(), TechnicalCandidates(), SoftwareSenseCandidates(),
+            HomophoneCandidates(),
+        ])
 
     /// The standard sources with the user's own dictionary asked first.
     public static func including(
@@ -130,14 +133,23 @@ public struct DoubtfulWords: Sendable {
         let said = UncertainSpan.saidWords(in: draft).map(\.text)
         let apart = await apartFromContext(in: draft, for: situation)
         let spelled = screenSpelled(in: said, for: situation)
-        let runs = UncertainSpan.spans(in: draft, apart: apart, spelled: spelled).filter {
+        let sensed =
+            sources.contains { $0 is SoftwareSenseCandidates }
+            ? SoftwareSenseCandidates.sensed(in: said, for: situation) : []
+        let runs = UncertainSpan.spans(in: draft, apart: apart, spelled: spelled, sensed: sensed).filter {
             !Self.isCoordinator($0) && !Self.isCount($0, in: said)
         }
         guard !runs.isEmpty else { return [] }
 
         let reach = NGramModel.maxOrder - 1
         let words = runs.map { Draft.Word(text: $0.text, heard: $0.text, evidence: .score($0.confidence)) }
-        let answers = await answers(for: words, in: situation)
+        var answers = await answers(for: words, in: situation)
+        // A software sense is a reading only of a word the dictation itself puts beside software.
+        for (position, source) in sources.enumerated() where source is SoftwareSenseCandidates {
+            for place in runs.indices where !sensed.contains(runs[place].range.lowerBound) {
+                answers[position][place] = []
+            }
+        }
         let offered = Self.hypotheses(
             for: words, answers: answers,
             around: runs.map { run in
@@ -199,7 +211,8 @@ public struct DoubtfulWords: Sendable {
         Set(
             sources.indices.filter {
                 !(sources[$0] is any SoundAlikeSource)
-                    && (countingTerms || !(sources[$0] is TechnicalCandidates))
+                    && (countingTerms
+                        || !(sources[$0] is TechnicalCandidates || sources[$0] is SoftwareSenseCandidates))
             }
             .flatMap { answers[$0][place] }.map { $0.spelling.lowercased() })
     }

@@ -324,6 +324,7 @@ ALLOWED_TEXT_RESOURCES=(
     "Contents/Resources/Uttrflow_UttrflowCore.bundle/Contents/Resources/quantity-words.json"
     "Contents/Resources/Uttrflow_UttrflowCore.bundle/Contents/Resources/recogniser-words.json"
     "Contents/Resources/Uttrflow_UttrflowCore.bundle/Contents/Resources/romanised-variants.json"
+    "Contents/Resources/Uttrflow_UttrflowCore.bundle/Contents/Resources/software-senses.json"
     "Contents/Resources/Uttrflow_UttrflowCore.bundle/Contents/Resources/sound-keys.txt"
     "Contents/Resources/Uttrflow_UttrflowCore.bundle/Contents/Resources/spoken-commands.json"
     "Contents/Resources/Uttrflow_UttrflowCore.bundle/Contents/Resources/sql-words.json"

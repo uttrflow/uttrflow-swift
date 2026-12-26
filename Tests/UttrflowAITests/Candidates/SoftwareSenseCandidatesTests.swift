@@ -1,0 +1,74 @@
+import Testing
+import UttrflowCore
+
+@testable import UttrflowAI
+
+@Suite("Software senses: an everyday word offered for its sound-alike in a dictation about software")
+struct SoftwareSenseCandidatesTests {
+    private static func situation(_ destination: Destination) -> Situation {
+        Situation(app: .unknown, insertion: .unknown, destination: destination)
+    }
+
+    private static func readings(
+        of heard: String, in text: String, for destination: Destination = .plain
+    ) async -> [String] {
+        await DoubtfulWords.standard.spans(in: .heard(text), for: situation(destination))
+            .filter { $0.heard == heard }.flatMap(\.candidates).map(\.spelling)
+    }
+
+    @Test(
+        "offers the software word when two other software words are said",
+        arguments: [
+            ("cue", "queue", "the worker takes the next job from the cue"),
+            ("quarry", "query", "the quarry joins four tables on the server"),
+            ("brunch", "branch", "rebase the brunch before you merge"),
+            ("threat", "thread", "the lock is held by a background threat in the worker"),
+            ("cash", "cache", "restart the server and clear the cash after the deploy"),
+            ("cues", "queues", "both cues share one worker and one database"),
+        ])
+    func offersInSoftwareTalk(heard: String, meant: String, text: String) async {
+        #expect(await Self.readings(of: heard, in: text).contains(meant))
+    }
+
+    @Test(
+        "offers nothing in everyday speech",
+        arguments: [
+            ("cash", "bring cash because the machine takes only coins"),
+            ("cue", "the light was her cue for the second scene"),
+            ("brunch", "book a table for brunch on sunday"),
+            ("sink", "the kitchen sink is blocked again"),
+            ("route", "take the coast route to the port"),
+        ])
+    func offersNothingInEverydaySpeech(heard: String, text: String) async {
+        #expect(await Self.readings(of: heard, in: text).isEmpty)
+    }
+
+    @Test("a code editor is evidence enough, and plain text with one software word is not")
+    func destinationIsEvidence() async {
+        #expect(await Self.readings(of: "cash", in: "clear the cash first", for: .codeEditor) == ["cache"])
+        #expect(await Self.readings(of: "cash", in: "clear the cash on the server").isEmpty)
+    }
+
+    @Test("never offers a reading for a software word or a form of one")
+    func softwareWordsStand() {
+        for word in ["cache", "queued", "threads", "commits", "queries", "root"] {
+            #expect(SoftwareSenseCandidates.senses(soundingLike: word).isEmpty, "\(word)")
+        }
+    }
+
+    @Test("a short word is offered only for one said exactly alike")
+    func shortWordsNeedTheSameSound() {
+        #expect(SoftwareSenseCandidates.senses(soundingLike: "bite") == ["byte"])
+        #expect(SoftwareSenseCandidates.senses(soundingLike: "write").isEmpty)
+        #expect(SoftwareSenseCandidates.senses(soundingLike: "boat").isEmpty)
+    }
+
+    @Test("the guard accepts the offered software word and refuses it where it was not offered")
+    func guardJudges() async {
+        let draft = Draft.heard("the worker takes the next job from the cue")
+        let spans = await DoubtfulWords.standard.spans(in: draft, for: Self.situation(.plain))
+        let written = "The worker takes the next job from the queue."
+        #expect(MeaningPreservationGuard().verdict(draft: draft, rewritten: written, offering: spans).isAccepted)
+        #expect(!MeaningPreservationGuard().verdict(draft: draft, rewritten: written).isAccepted)
+    }
+}

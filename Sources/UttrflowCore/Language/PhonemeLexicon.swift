@@ -16,6 +16,9 @@ public struct PhonemeLexicon: Sendable {
     /// The fewest sounds a pair needs before a whole phoneme apart is still one word misheard when either is read from its spelling; such a shorter pair may differ by one near phoneme only, as two guessed vowels put "chini" a whole phoneme from "khana".
     static let soundsForWholePhoneme = 5
 
+    /// The fewest sounds two listed everyday words need before one near phoneme apart is still one misheard as the other.
+    static let soundsForNearPhoneme = 4
+
     /// The bundled phoneme classes: one class a line, `#` comments. See `Docs/pronunciation-lexicon.md`.
     static let bundledClasses = bundledText("phoneme-classes", "txt") ?? ""
 
@@ -336,6 +339,17 @@ extension PhonemeLexicon {
     /// Whether two texts are within the indexed distance of each other: one phoneme apart, or two near ones.
     public func soundsNear(_ text: String, _ other: String) -> Bool {
         (soundDistance(text, other) ?? .infinity) <= Self.indexedDistance
+    }
+
+    /// Whether two listed words are close enough for one everyday word to be heard as the other: said alike, one near phoneme apart in at least four sounds, or a whole phoneme apart in at least `soundsForWholePhoneme`. A shorter pair meets too many others: "log" is a phoneme from "like", "look" and "long".
+    package func soundsConfusable(_ word: String, _ other: String) -> Bool {
+        sounds(of: word).contains { one in
+            sounds(of: other).contains { two in
+                let fewest = min(one.count, two.count)
+                let cap = fewest >= Self.soundsForWholePhoneme ? 2 : fewest >= Self.soundsForNearPhoneme ? 1 : 0
+                return halfCosts(one, two, cap: cap) <= cap
+            }
+        }
     }
 
     /// Whether two differently spelt words are listed with one pronunciation in common: homophones, "hear" and "here".

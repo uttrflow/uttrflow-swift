@@ -157,7 +157,7 @@ public struct PromptBuilder: Sendable, Equatable {
         switch span.reason {
         case .lowScore: "(heard at \(hundredths(span.confidence)))"
         case .outOfContext: "(heard at \(hundredths(span.confidence)), unusual in this sentence)"
-        case .homophoneClass: "(heard at \(hundredths(span.confidence)), sounds like another word)"
+        case .homophoneClass, .softwareSense: "(heard at \(hundredths(span.confidence)), sounds like another word)"
         case .spelledOnScreen: "(heard at \(hundredths(span.confidence)), spelled so on screen)"
         }
     }

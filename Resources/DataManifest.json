@@ -457,6 +457,15 @@
     {
       "licence": "MIT",
       "redistribution": true,
+      "note": "written for this repository, copied from no list; read through DataTable; see Docs/lexicon.md",
+      "sha256": "eacdce66de9d49df290ce03925ba5b2dbd3259b6edcd2dbfbab76f2f44767d6d",
+      "path": "Sources/UttrflowCore/Resources/Tables/software-senses.json",
+      "origin": "authored",
+      "bytes": 2220
+    },
+    {
+      "licence": "MIT",
+      "redistribution": true,
       "note": "written for this repository, copied from no list; read through DataTable; see Docs/data-tables.md",
       "sha256": "cd939c65db408cb65df79b10ecc23bb072ffc85eb4d5a2889a2967f190c3e696",
       "path": "Sources/UttrflowCore/Resources/Tables/technical-lexicon.json",

@@ -677,6 +677,23 @@ Word-vector distance does not decide these pairs. The right word sits nearer its
 wrong one in 4 of 11 programmer pairs (`NLEmbedding`, closest content word), against 103 of 126 sense
 carriers, so sentence fit by word vectors is no evidence for technical speech.
 
+### A software sense
+
+`SoftwareSenseCandidates` offers one of 11 everyday words with a software sense (cache, queue, sync, root,
+kernel, suite, byte, query, branch, thread, commit) for a word it sounds like: "back to the end of the
+cue" → "queue". All of these must hold:
+
+1. the dictation goes to a code editor or a terminal, or it holds at least two other software words: rows of
+   `software-senses.json` or shipped tools, languages, commands and concepts that are no ordinary word;
+2. the two words are said alike, or differ by one near phoneme in at least four sounds or by a whole
+   phoneme in at least five (`PhonemeLexicon.soundsConfusable`);
+3. the heard word is no function word and no software word or form of one;
+4. outside code, the sentence does not read the heard word as a verb.
+
+The model chooses between the heard word and the reading; the rules never swap one. The words are used only
+here and are not put in the recogniser prompt, where each token costs a decoder step in every window
+([performance-dictation.md](performance-dictation.md#what-the-recognising-time-is-made-of)).
+
 ## Who owns each homophone class
 
 `HomophoneOwnership` gives every class in `HomophoneCarriers` and `HomophoneLexiconClasses` exactly one
