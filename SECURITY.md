@@ -1,5 +1,14 @@
 # Security
 
+**In short**
+
+- Found a security problem? Report it privately with the link below. Do not post it in an
+  issue or a pull request.
+- Anything else, including a bug, a doc fix, a test or a feature, is welcome as a normal
+  issue or pull request. See [CONTRIBUTING.md](CONTRIBUTING.md).
+- Sending a pull request is safe. CI runs on your fork's code without our signing keys or
+  other secrets; those are used only for release builds.
+
 ## Reporting a vulnerability
 
 **Please do not open a public issue.** Use GitHub's private reporting:

@@ -203,9 +203,7 @@ struct DictationSecureFieldTests {
             context: FakeContextEngine(context: secureScreen),
             inserter: FakeTextInserter(.success(InsertionAttempt(.pasteboard))),
             recordings: recordings, clock: ManualClock(),
-            windowing: SpeechWindowing(
-                minimumLength: 1, sentencePause: 0.3, comfortableLength: 2, anyPause: 0.2,
-                maximumLength: 5, minimumSpeech: 0.2))
+            windowing: SpeechWindowing(comfortableLength: 1, maximumLength: 2.2, minimumSpeech: 0.2))
 
         let state = await dictate(with: pipeline)
 
