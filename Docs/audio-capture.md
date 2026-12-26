@@ -179,8 +179,8 @@ travel with the recording as `AudioSamples.gaps` and reach the capture-quality s
 
 ## Why the samples are stored in blocks
 
-Working ahead reads the audio while it is still growing: `capturedSoFar(from:)` is called once
-a second for the whole of a dictation. A single `[Float]` is not used: handing that array out
+End on silence reads the audio while it is still growing: `capturedSoFar(from:)` is called again and
+again for the whole of a dictation. A single `[Float]` is not used: handing that array out
 makes it non-uniquely referenced, so the very next `append`, which runs on the tap's real-time
 thread inside the same lock, would copy the whole buffer before it could add anything. At
 canonical mono 16 kHz that is 15.4 MB at four minutes, once per read, charged to the one thread

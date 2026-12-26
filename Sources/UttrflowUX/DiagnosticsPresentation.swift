@@ -571,7 +571,6 @@ public enum DiagnosticsPresenter {
         case .microphoneOpen: "Opening the microphone"
         case .keyDownToAudio: "Shortcut to first audio"
         case .capture: "Recording"
-        case .drain: "Finishing the piece already under way"
         case .transcription: "Transcribing"
         case .correction: "Checking the dictionary"
         case .transformation: "Clean-up"

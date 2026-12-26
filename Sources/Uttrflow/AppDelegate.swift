@@ -120,9 +120,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
     /// How the recording in progress is going against ``DictationLimit``.
     private var recordingAdvice: DictationAdvice = .keepGoing
     private var silenceSecondsLeft: Int?
-    /// The finished pieces' words while the key is held, drawn under the recording line.
-    private var heardSoFar: String?
-    private var heardTask: Task<Void, Never>?
     /// What the dock has to say to end a recording that is under way right now.
     private var recordingStopGesture: StopGesture = .letGo
 
@@ -749,7 +746,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         return DictationPresenter.dock(
             for: state, advice: recordingAdvice, speechModel: speechModelLoad,
             download: speechReadiness.download, stopGesture: recordingStopGesture,
-            heardSoFar: heardSoFar, waited: waitStarted.map { $0.duration(to: .now) } ?? .zero,
+            waited: waitStarted.map { $0.duration(to: .now) } ?? .zero,
             silenceSecondsLeft: silenceSecondsLeft)
     }
 
@@ -1024,7 +1021,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 
     func applicationWillTerminate(_ notification: Notification) {
         stateTask?.cancel()
-        heardTask?.cancel()
         dismissalTask?.cancel()
         completions?.stop()
         pressureSource.stop()
@@ -1576,13 +1572,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         dock.update(with: dockPresentation(for: lastDictationState))
     }
 
-    /// Redraws the floating button as each piece of a held recording is finished.
-    private func heardSoFarChanged(to words: String?) {
-        guard words != heardSoFar else { return }
-        heardSoFar = words
-        dock.update(with: dockPresentation(for: lastDictationState))
-    }
-
     /// Redraws the menu and the floating button when the gesture that ends a recording has changed.
     private func recordingStopGestureChanged(to gesture: StopGesture) {
         guard gesture != recordingStopGesture else { return }
@@ -1636,11 +1625,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         stateTask = Task { [weak self] in
             for await snapshot in await pipeline.statesWithRevisions() {
                 self?.render(snapshot.state, pipelineRevision: snapshot.revision)
-            }
-        }
-        heardTask = Task { [weak self] in
-            for await words in await pipeline.wordsHeardSoFar() {
-                self?.heardSoFarChanged(to: words)
             }
         }
     }

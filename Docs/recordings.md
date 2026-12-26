@@ -164,12 +164,13 @@ time. A retry or a delete stops the playback first.
 
 ## A retry hears what the live dictation heard
 
-A retry reads the 16-bit file back and cuts the whole recording in one pass, where the live path
-cut float samples a poll at a time. `uttrflow-eval retry-parity` decodes the same audio both ways,
-and also as one piece, at float and at 16-bit, so the cuts and the rounding are measured apart.
+A retry reads the 16-bit file back and goes through the same path as the live recording, whose
+samples are float. `uttrflow-eval retry-parity` decodes the same audio both ways, and also as one
+piece, at float and at 16-bit, so the cuts and the rounding are measured apart.
 Each passage is the eight invented `say` sentences in one voice, joined by silences of 1.2, 0.35,
 0.9 and 0.25 s, played at 0 dB and at -30 dB, where 16-bit rounding costs the most precision.
-Measured on an Apple M5 Pro with the shipping model:
+Measured on an Apple M5 Pro with the shipping model, when a recording was cut at every sentence-long
+pause:
 
 | Passage | Seconds | Live | Retry, float | Retry, 16-bit | Whole, float | Whole, 16-bit |
 |---|---|---|---|---|---|---|
