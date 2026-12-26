@@ -215,6 +215,12 @@ request.
    code means? [`Docs/glossary.md`](Docs/glossary.md) defines the common ones.
 4. **Open a pull request against `main`.** The [pull request template](.github/PULL_REQUEST_TEMPLATE.md)
    asks for what changed, how you tested it and your `make verify` result. CI runs on it. It must be green.
+   A green pull request means the static checks passed on a Linux runner, about two minutes after
+   the push. They need no secrets, so they run the same for a fork. The Swift build, unit tests and
+   signed-bundle check run on macOS before a release, not on every pull request, so run
+   `make verify` yourself. The corpus lane (`make eval`) runs only when the change touches
+   what it reads. If a first pull request shows "Approve and run", a maintainer approves it
+   within hours; later pull requests run without it.
 5. **A maintainer reviews and merges.** Nobody can push to `main` directly, including the
    maintainer. What the reviewer checks, and the small fixes we make ourselves instead of sending
    your PR back, are in
