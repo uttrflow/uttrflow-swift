@@ -31,10 +31,7 @@ public struct CalibrationProfile: Sendable, Equatable {
     /// The pause setting whose sentence pause the long mid-sentence gap stays under; nil when no gap was timed.
     public var pauses: PauseLength? {
         guard let longPause else { return nil }
-        return PauseLength.allCases.first {
-            longPause < SpeechWindowing.standard.adjusted(for: $0).sentencePause
-        }
-            ?? .veryLong
+        return PauseLength.allCases.first { longPause < $0.sentencePause } ?? .veryLong
     }
 
     /// The subjects of the `calibration` rows; a missed term is `missed:` and the term.

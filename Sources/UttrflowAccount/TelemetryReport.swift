@@ -52,7 +52,7 @@ public enum TelemetryStage: String, Sendable, Equatable, CaseIterable, Codable {
     case tidying
     case insertion
 
-    /// `nil` for correction, expansion and the drain, which the server cannot name. See Docs/account-telemetry.md.
+    /// `nil` for correction and expansion, which the server cannot name. See Docs/account-telemetry.md.
     public init?(_ stage: PipelineStage) {
         switch stage {
         case .capture: self = .audioCapture
@@ -60,7 +60,7 @@ public enum TelemetryStage: String, Sendable, Equatable, CaseIterable, Codable {
         case .transformation: self = .tidying
         case .insertion: self = .insertion
         // The server's domain is closed and has no name for the opening, and audio capture is a different cost.
-        case .microphoneOpen, .keyDownToAudio, .correction, .expansion, .drain: return nil
+        case .microphoneOpen, .keyDownToAudio, .correction, .expansion: return nil
         }
     }
 }

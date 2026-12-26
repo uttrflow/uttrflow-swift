@@ -3,48 +3,22 @@ import UttrflowAI
 import UttrflowCore
 
 extension DictationPipeline {
-    /// Recognises every pending span in order, with one tidy running beside the next recognition.
+    /// Recognises every window in order, with one tidy running beside the next recognition.
     func recognise(
-        _ audio: AudioSamples, _ work: [Span], early earlyContext: AppContext?, seeing read: AppContext?,
-        delivery: Delivery, recording tally: StageTally, for mine: Int
+        _ audio: AudioSamples, _ windows: [Range<Int>], seeing: AppContext,
+        recording tally: StageTally, for mine: Int
     ) async -> Recognition {
-        var appContext = read
         var pieces: [(position: Int, piece: Piece)] = []
-        let vocabularyContext = earlyContext ?? AppContext()
         // One tidy runs beside the next recognition, which the two stages allow. See `Docs/early-transcription.md`.
         let ending: Recognition? = await withTaskGroup(of: (position: Int, piece: Piece).self) { tidying in
-            // A span the early loop left unfinished is done here, in its place, so the words stay in order.
-            let finalPending = work.indices.last(where: {
-                if case .pending = work[$0] { return true }
-                return false
-            })
-            // What the next piece is decoded and tidied after, the same on every path. See `Docs/early-transcription.md`.
+            // What the next piece is decoded and tidied after. See `Docs/early-transcription.md`.
             var rolling: RollingContext?
-            for (spanIndex, span) in work.enumerated() {
-                let window: Range<Int>
-                if let carried = span.carried(following: rolling) { rolling = carried.after(rolling) }
-                switch span {
-                case .done(let piece, _):
-                    // A finished piece waits for no tidy; the positions put it in its place.
-                    pieces.append((spanIndex, piece))
-                    continue
-                case .tidying(let running):
-                    let task = running.task
-                    // The next recognition starts while this tidy runs; the next new tidy waits for it.
-                    if spanIndex == work.indices.last {
-                        await runningCleaner.reserveFinalPiece(dictationContext?.situation)
-                    }
-                    tidying.addTask { (spanIndex, await task.value) }
-                    continue
-                case .pending(let range):
-                    window = range
-                }
+            for (position, window) in windows.enumerated() {
                 let heard: Transcription?
                 do {
                     heard = try await transcribe(
-                        audio, window,
-                        biasedTowards: await vocabulary(mine, seeing: vocabularyContext), after: rolling,
-                        recording: tally, skippingAMiss: true, for: mine)
+                        audio, window, biasedTowards: await vocabulary(mine, seeing: seeing), after: rolling,
+                        recording: tally, for: mine)
                 } catch {
                     tidying.cancelAll()
                     return .failed(
@@ -58,34 +32,31 @@ extension DictationPipeline {
                 }
                 guard let heard else { continue }
 
-                // The first piece ends transcribing, whether or not the screen was read while recording.
+                // The first piece ends transcribing.
                 if state == .transcribing { transition(to: .tidying) }
-                if appContext == nil { appContext = await contextFor(delivery) }
-                let seeing = appContext ?? AppContext()
-                let finalPiece = spanIndex == finalPending
                 // Corrected before the next recognition, which is decoded after these words; the tidy runs beside it.
                 let corrected = await correct(heard, seeing: seeing, recording: tally, for: mine)
                 let preceding = rolling
-                let carried = RollingContext.carried(after: corrected, heard: heard, following: preceding)
-                rolling = carried.after(preceding)
+                rolling = RollingContext.carried(after: corrected, heard: heard, following: preceding)
+                    .after(preceding)
                 tidying.addTask {
                     let piece = await self.finish(
                         heard, saying: corrected, seeing: seeing,
-                        finalPiece: finalPiece, after: preceding, recording: tally, for: mine)
-                    return (spanIndex, piece)
+                        finalPiece: position == windows.indices.last, after: preceding, recording: tally,
+                        for: mine)
+                    return (position, piece)
                 }
             }
             while let last = await tidying.next() { pieces.append(last) }
             return nil
         }
-        return ending ?? .heard(pieces.sorted { $0.position < $1.position }.map(\.piece), seeing: appContext)
+        return ending ?? .heard(pieces.sorted { $0.position < $1.position }.map(\.piece))
     }
 
     /// Recognises one window of the audio, answering `nil` when nothing was said in it; speech with no words is decoded twice.
     func transcribe(
         _ audio: AudioSamples, _ window: Range<Int>, biasedTowards words: [String],
-        after rolling: RollingContext?, recording metrics: any MetricsRecording, skippingAMiss skips: Bool,
-        for mine: Int
+        after rolling: RollingContext?, recording metrics: any MetricsRecording, for mine: Int
     ) async throws -> Transcription? {
         let whole = window == audio.samples.indices
         // Reuse the full recording when this window already covers it.
@@ -120,8 +91,8 @@ extension DictationPipeline {
         case .nothing:
             return nil
         case .missed:
-            // Alone, or while recording where the end decodes it again, a miss fails; otherwise the rest still go in.
-            guard skips, !whole else { throw SpeechEngineError.speechWithoutWords }
+            // Alone, a miss fails; otherwise the rest still go in.
+            guard !whole else { throw SpeechEngineError.speechWithoutWords }
             missedPieces += 1
             return nil
         }

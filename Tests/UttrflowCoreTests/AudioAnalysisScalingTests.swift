@@ -1,4 +1,4 @@
-// Counted-work bounds for the audio analyses that run every second while recording.
+// Counted-work bounds for the audio analyses that run over a whole recording.
 
 import Foundation
 import Testing
@@ -47,20 +47,6 @@ struct AudioAnalysisScalingTests {
         #expect(short <= Self.short.count)
         #expect(long <= Self.long.count)
         #expect(long <= short * 8)
-    }
-
-    @Test("one cut reads no more of a 240 s recording than of a 30 s one, since a window never passes 30 s")
-    func nextCutIsBoundedByTheWindow() {
-        let windowing = SpeechWindowing.standard
-        let short = Recording.samplesRead {
-            _ = windowing.nextCut(in: Self.short, sampleRate: Recording.rate, from: 0)
-        }
-        let long = Recording.samplesRead {
-            _ = windowing.nextCut(in: Self.long, sampleRate: Recording.rate, from: 0)
-        }
-        #expect(short > 0)
-        #expect(long <= short)
-        #expect(long <= Int(windowing.maximumLength) * Recording.rate * 2)
     }
 
     @Test("cutting a whole recording into windows reads each sample a bounded number of times")

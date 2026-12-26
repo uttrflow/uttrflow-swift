@@ -120,11 +120,11 @@ struct ShellPromptTests {
     func nushellAndPowerShellPathPrompts() {
         #expect(ShellPrompt.input(in: "~/code/uttrflow-swift> git status") == "git status")
         #expect(ShellPrompt.input(in: "~/code/uttrflow-swift\n> git status") == "git status")
-        #expect(ShellPrompt.input(in: "PS /Users/dev/project> git status") == "git status")
+        #expect(ShellPrompt.input(in: "PS /Users/you/project> git status") == "git status")
         #expect(
-            ShellPrompt.input(in: #"PS /Users/dev/project> Write-Output `"hello ❯ world`""#)
+            ShellPrompt.input(in: #"PS /Users/you/project> Write-Output `"hello ❯ world`""#)
                 == #"Write-Output `"hello ❯ world`""#)
-        #expect(ShellPrompt.input(in: "PS /Users/dev/one`>two> Get-Location") == "Get-Location")
+        #expect(ShellPrompt.input(in: "PS /Users/you/one`>two> Get-Location") == "Get-Location")
     }
 
     @Test("A directory-looking command still keeps its spaced redirection.")
