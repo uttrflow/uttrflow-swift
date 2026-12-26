@@ -42,8 +42,9 @@ make hooks                       # install the commit-msg and pre-push gates, on
 ```
 
 `swift build` does not build the app bundle; `make app-preflight` does. Run `make verify` before
-every push; CI runs it as `make --keep-going verify`, so one failing check does not hide the
-rest. Commands in these files write the base branch as `origin/main`; in a fork, use the remote
+every push; a pull request's CI runs only the static subset, `make --keep-going
+verify-static` on Linux with no Swift build, so a green pull request does not prove the
+Swift compiles or the tests pass. Commands in these files write the base branch as `origin/main`; in a fork, use the remote
 that points at this repository.
 
 ## Layout
