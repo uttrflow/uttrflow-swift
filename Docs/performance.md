@@ -44,7 +44,9 @@ wakes the process 1.7 times a second ([`performance-idle.md`](performance-idle.m
 
 **Dictation alone, with AI suggestions off, is nearly free on memory too.** Peak footprint 379 MB,
 peak resident 536 MB, with clean-up on, and ten consecutive dictations left the process smaller
-than it started. AI suggestions on is a separate, multi-gigabyte mode — the budget is 3.0 GB between passes
+than it started. That is without the local model: a Mac with 16 GB or more that has it on disk also
+loads it for dictation, and then the memory figures for suggestions on apply until it is released.
+AI suggestions on is a separate, multi-gigabyte mode — the budget is 3.0 GB between passes
 and 3.5 GB at a pass's peak; measured between passes is 3,169–3,201 MB with the kept cache
 (performance-suggestions.md), close to half of memory on an 8 GB Mac — covered in "The memory
 budget" below; this headline does not cover it.
@@ -190,14 +192,15 @@ Measured on Release builds with `/usr/bin/time -l` and MLX's own counters.
 | holder | loaded when | released when | cost |
 |---|---|---|---|
 | speech model, Whisper large-v3 turbo on CoreML | launch, `loadSpeechModel()` | critical memory pressure or quit | +114 MB footprint loaded, 267 MB peak footprint and 340 MB peak resident mid-dictation; the weights are file-mapped, so macOS can drop them themselves |
-| suggestion model, Gemma 3 4B QAT on MLX | launch or the moment AI suggestions is turned on, only for somebody who turned it on | AI suggestions turned off; no query for `IdleRelease.tight` (3 minutes) on a Mac under 16 GB, `IdleRelease.roomy` (10 minutes) otherwise; memory pressure; or quit | 2,485 MB of GPU memory, 3,036 MB at a pass's peak, 3,464 MB peak process footprint; anonymous, so nothing but a release frees it |
+| suggestion model, Gemma 3 4B QAT on MLX | launch or the moment AI suggestions is turned on; with suggestions off, the start of a dictation on a Mac with 16 GB or more that has the weights on disk | AI suggestions turned off; no query or dictation for `IdleRelease.tight` (3 minutes) on a Mac under 16 GB, `IdleRelease.roomy` (10 minutes) otherwise; memory pressure; or quit | 2,485 MB of GPU memory, 3,036 MB at a pass's peak, 3,464 MB peak process footprint; anonymous, so nothing but a release frees it |
 | MLX's buffer cache | during a pass | the end of every pass | capped at 256 MB (`GPUBufferCache.limit`), 0 MB between passes |
 | the last pass's prompt in a KV cache | the end of a suggestion pass | the next pass trims it, or the weights are dropped | 91 MB of GPU memory over one typed reply |
 | the recording | the shortcut | the end of the dictation | at most 15 MB: 240 s (`DictationLimit`) at 16 kHz in 4-byte samples |
 | clipboard thumbnails | the panel is drawn | least recently used first | at most 32 MB (`ClipboardBudget.standard.images`), see [`clipboard-budget.md`](clipboard-budget.md) |
 | clipboard, history, dictionary and suggestion stores | launch | quit | under a megabyte of text each at measured sizes; the prediction corpus queries in-memory SQLite and writes encrypted snapshots to disk |
 
-Clean-up runs in Apple's model process, not this one, and is not counted here. How the suggestion
+Clean-up by Apple's model runs in its own process, not this one, and is not counted here; clean-up
+by the local model uses the copy in the table. How the suggestion
 model is released, reloaded and kept off a Mac under pressure is in
 [`performance-suggestions.md`](performance-suggestions.md).
 
@@ -211,6 +214,10 @@ model is released, reloaded and kept off a Mac under pressure is in
 | suggestions on, peak of a pass | ≤ 3.5 GB | ≤ 3.5 GB |
 | after turning suggestions off | back to the idle line within a second | same |
 
+The two "suggestions off" lines are for a process without the local model. While a dictation on a
+Mac with 16 GB or more holds it, the "suggestions on" lines apply, until 10 minutes pass without a
+use.
+
 The speech model fits inside the first two lines with room to spare, so it stays loaded between
 dictations. `AppDelegate` lets the recogniser go only at critical pressure, unless a dictation is under way, and
 only once the last reload has held for the wait of the same `ModelMemoryPressure` policy the
@@ -219,7 +226,7 @@ because a reload can recompile for minutes ([`startup.md`](startup.md)). Calm re
 background after that wait, and a key-down before that loads it; no surface says loading meanwhile.
 
 The suggestion model is what the budget is about: on an 8 GB Mac its 3 GB is close to half of all
-memory, so nothing loads it for somebody who never asked, and turning the feature off releases its
+memory, so there nothing loads it for somebody who never turned suggestions on, and turning the feature off releases its
 weights and GPU buffers. The scorer keeps compact CPU prefix buckets across reloads so an idle
 reload can reuse them; the 190 MB reading in the linked suggestion measurements is the pre-index
 model/Metal baseline, not the current process total ([`performance-suggestions.md`](performance-suggestions.md)).

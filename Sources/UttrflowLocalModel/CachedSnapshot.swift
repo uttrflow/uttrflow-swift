@@ -324,6 +324,13 @@ extension LocalModel {
         CachedSnapshot.diskUsage(identifier: identifier, in: cache)
     }
     package var cachedBytes: Int64? { cachedBytes(in: HubCache.default.cacheDirectory) }
+    /// Whether every file the model loads from is whole in `cache`.
+    func isInstalled(in cache: URL) -> Bool {
+        CachedSnapshot.complete(
+            identifier: identifier, revision: revision, in: cache,
+            minimumWeightBytes: minimumWeightBytes) != nil
+    }
+    package var isInstalled: Bool { isInstalled(in: HubCache.default.cacheDirectory) }
     func removeCachedFiles(in cache: URL) throws {
         try CachedSnapshot.remove(identifier: identifier, in: cache)
     }

@@ -53,7 +53,7 @@ enum UttrflowApp {
             container: container, environment: ProcessInfo.processInfo.environment,
             encryptedStore: encryptedStore)
         let (reloads, reported) = AsyncStream<IdleReload>.makeStream()
-        // One model both validates a remembered suggestion and invents one where there is none; its weights are fetched when the feature is first built, never at launch.
+        // One model validates a remembered suggestion, invents one where there is none and tidies dictation; its weights are fetched when suggestions is first built, never at launch or by a dictation.
         let configuredModel =
             LocalModel.configured(UserDefaults.standard.string(forKey: LocalModel.configurationKey))
         let local = MLXCandidateScorer(
@@ -64,6 +64,9 @@ enum UttrflowApp {
             model: local,
             idleAfter: IdleRelease.window(physicalMemory: ProcessInfo.processInfo.physicalMemory),
             onReload: { reported.yield($0) })
+        let tidier = DictationTidyModel(
+            localTidier: model, physicalMemory: ProcessInfo.processInfo.physicalMemory,
+            isInstalled: { configuredModel.isInstalled })
         // Every use is discretionary: utility priority, and no pass in Low Power Mode, under thermal pressure or while dictating.
         let generating = DiscretionaryGenerator(
             model,
@@ -88,7 +91,9 @@ enum UttrflowApp {
                 removeFiles: { try configuredModel.removeCachedFiles() }),
             allowModelReload: { await scoring.allowReloadAfterRelease() },
             encryptedStore: encryptedStore,
-            localTidier: local)
+            localTidier: tidier, localTidierStatus: tidier.status,
+            localTidierMemory: LocalTidierMemory(
+                setAside: { await tidier.setAside() }, allowLoading: { tidier.allowLoading() }))
         application.delegate = delegate
         // A reload after an idle release is shown where the user is looking, not only in Settings.
         Task { @MainActor in
