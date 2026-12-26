@@ -303,9 +303,9 @@ declines and time per category, Hindi among them under `multilingual`. This line
 make bakeoff BAKEOFF_CONFIGURATION=Release ARGS="--models qwen3,qwen35 --results-path .bakeoff/local-models"
 ```
 
-Clean-up opens a new chat session for each piece, so the model reads the rules and the worked
-examples again every time (`MLXCandidateScorer.tidy`). The time of a short piece is mostly that
-reading, which is why the two lengths are timed apart.
+Clean-up reads the rules and the worked examples once and starts each piece from a copy of that
+reading (`MLXCandidateScorer.tidy`). The first piece after a load, or after a change of destination,
+still pays for the whole prompt.
 
 ## Baseline on the current corpus
 
