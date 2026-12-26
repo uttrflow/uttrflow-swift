@@ -405,6 +405,10 @@ e2e-predict-cleanup-test: ## Prove the live prediction harness removes its scrat
 publish-resume-test: ## Prove a rerun after release creation resumes the feed update instead of failing or duplicating. Needs no build.
 	./Scripts/publish_resume_test.sh
 
+.PHONY: homebrew-cask-test
+homebrew-cask-test: ## Prove the cask update changes only the version, the digest and a notarised build's caveat. Needs Python only.
+	python3 Scripts/homebrew_cask_test.py
+
 .PHONY: publish-cleanup-test
 publish-cleanup-test: ## Prove publish.sh leaves no release-sized temp file behind. Needs no build.
 	./Scripts/publish_cleanup_test.sh
@@ -454,7 +458,7 @@ disclosure-history: ## Scan every commit on every ref. Run before a repo goes pu
 # nightly and files an issue when it fails.
 # The checks of `verify` that need no Swift build, so they run on a Linux runner. Pull requests run
 # only these; the whole of `verify` runs nightly, on manual dispatch and on the release tag.
-VERIFY_STATIC := verify-assets accessibility-controls audio-audit closed-list-audit comment-audit context-reach-audit corpus-edit-audit data-manifest dependency-pin-test design-audit disclosure-audit docs-audit duplicate-table-audit e2e-predict-cleanup-test exclusion-audit flake-audit formatting-gap-ratchet-test hits-test hook-test issue-template-audit issue-template-test layering-audit log-audit match-audit mutation-probe-test pasteboard-audit pii-audit pii-audit-test pii-audit-test pre-push-lock-test provider-mark-test public-api-audit python-imports-audit range-test ratchet-test release-notes-test release-quality-test release-tag-test root-audit snapshot-fixture-audit store-permissions string-audit test-name-audit type-name-audit uitest-result-path word-split-audit eval-scope-test predict-scorecard-test quality-grid-scorecard-test dependabot-labels-test entitlement-gate-test update-feed-test
+VERIFY_STATIC := verify-assets accessibility-controls audio-audit closed-list-audit comment-audit context-reach-audit corpus-edit-audit data-manifest dependency-pin-test design-audit disclosure-audit docs-audit duplicate-table-audit e2e-predict-cleanup-test exclusion-audit flake-audit formatting-gap-ratchet-test hits-test hook-test issue-template-audit issue-template-test layering-audit log-audit match-audit mutation-probe-test pasteboard-audit pii-audit pii-audit-test pii-audit-test pre-push-lock-test provider-mark-test public-api-audit python-imports-audit range-test ratchet-test release-notes-test release-quality-test release-tag-test root-audit snapshot-fixture-audit store-permissions string-audit test-name-audit type-name-audit uitest-result-path word-split-audit eval-scope-test predict-scorecard-test quality-grid-scorecard-test dependabot-labels-test entitlement-gate-test update-feed-test homebrew-cask-test
 .PHONY: verify-static
 verify-static: ## The checks of verify that need no Swift build: what a pull request runs. Needs Python only.
 	@VERIFY_INNER=1 $(MAKE) --no-print-directory -j$(VERIFY_JOBS) $(VERIFY_STATIC)
@@ -469,7 +473,7 @@ bench: ## Run the scale and timing checks: the energy budget, the scaling suites
 	@VERIFY_INNER=1 $(MAKE) --no-print-directory -j$(VERIFY_JOBS) bench
 else
 unexport VERIFY_INNER
-verify: formatting-gap-ratchet-test eval-scope-test quality-grid-scorecard-test predict-scorecard-test pii-audit pii-audit-test pii-audit-test snapshot-fixture-audit data-manifest verify-assets audio-audit root-audit disclosure-audit issue-template-audit test-name-audit docs-audit design-audit comment-audit corpus-edit-audit match-audit closed-list-audit duplicate-table-audit word-split-audit accessibility-controls layering-audit public-api-audit string-audit type-name-audit python-imports-audit ratchet-test mutation-probe-test range-test hits-test hook-test pre-push-test pre-push-lock-test update-feed-test entitlement-gate-test issue-template-test dependabot-labels-test dependency-pin-test flake-audit uitest-arguments eval-arguments bench-test uitest-result-path developer-dir-test log-audit store-permissions pasteboard-audit context-reach-audit bundle-requirement-test bundle-test release-tag-test release-notes-test release-quality-test provider-mark-test release-order-test notarise-dmg-test e2e-predict-cleanup-test publish-resume-test publish-cleanup-test offline-audit-tokenizer-test exclusion-audit size-budget lint build coverage offline-audit
+verify: formatting-gap-ratchet-test eval-scope-test quality-grid-scorecard-test predict-scorecard-test pii-audit pii-audit-test pii-audit-test snapshot-fixture-audit data-manifest verify-assets audio-audit root-audit disclosure-audit issue-template-audit test-name-audit docs-audit design-audit comment-audit corpus-edit-audit match-audit closed-list-audit duplicate-table-audit word-split-audit accessibility-controls layering-audit public-api-audit string-audit type-name-audit python-imports-audit ratchet-test mutation-probe-test range-test hits-test hook-test pre-push-test pre-push-lock-test update-feed-test entitlement-gate-test issue-template-test dependabot-labels-test dependency-pin-test flake-audit uitest-arguments eval-arguments bench-test uitest-result-path developer-dir-test log-audit store-permissions pasteboard-audit context-reach-audit bundle-requirement-test bundle-test release-tag-test release-notes-test release-quality-test provider-mark-test release-order-test notarise-dmg-test e2e-predict-cleanup-test publish-resume-test publish-cleanup-test homebrew-cask-test offline-audit-tokenizer-test exclusion-audit size-budget lint build coverage offline-audit
 eval: seam-audit eval-tests rules-scorecard quality-grid-scorecard long-dictation-scorecard
 bench: perf-budget offline-test soak-test bench-tests
 
