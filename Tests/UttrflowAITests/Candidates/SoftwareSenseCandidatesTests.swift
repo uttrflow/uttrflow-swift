@@ -1,5 +1,6 @@
 import Testing
 import UttrflowCore
+import UttrflowDictionary
 
 @testable import UttrflowAI
 
@@ -47,6 +48,25 @@ struct SoftwareSenseCandidatesTests {
     func destinationIsEvidence() async {
         #expect(await Self.readings(of: "cash", in: "clear the cash first", for: .codeEditor) == ["cache"])
         #expect(await Self.readings(of: "cash", in: "clear the cash on the server").isEmpty)
+    }
+
+    private static func readings(
+        in text: String, mix: [Destination: Double]
+    ) async -> [String] {
+        await DoubtfulWords.including(dictionary: { PhoneticIndex(entries: []) }, usualMix: { mix })
+            .spans(in: .heard(text), for: situation(.plain)).flatMap(\.candidates).map(\.spelling)
+    }
+
+    @Test("one software word is enough for a person who usually dictates into software tools, and none is not")
+    func usualTopicLowersTheEvidence() async {
+        let engineer: [Destination: Double] = [.codeEditor: 0.4, .messaging: 0.6]
+        let writer: [Destination: Double] = [.document: 0.9, .codeEditor: 0.1]
+        let one = "clear the cash on the server"
+        #expect(await Self.readings(in: one, mix: engineer).contains("cache"))
+        #expect(await Self.readings(in: one, mix: writer).isEmpty)
+        #expect(await Self.readings(in: one, mix: [:]).isEmpty)
+        #expect(await Self.readings(in: "bring cash because the machine takes only coins", mix: engineer).isEmpty)
+        #expect(await Self.readings(in: "the light was her cue for the second scene", mix: engineer).isEmpty)
     }
 
     @Test("never offers a reading for a software word or a form of one")

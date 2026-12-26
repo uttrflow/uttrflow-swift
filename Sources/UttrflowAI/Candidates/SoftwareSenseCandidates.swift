@@ -5,6 +5,15 @@ import UttrflowDictionary
 struct SoftwareSenseCandidates: CandidateSource {
     /// The fewest different software words a dictation outside code holds, beside the word in question, before it is about software; one alone is common in everyday speech ("a table for two").
     static let fewestSoftwareWords = 2
+    /// The fewest for a person who usually dictates into software tools; still one, because somebody who writes code also books a table for brunch.
+    static let fewestSoftwareWordsWhenUsual = 1
+
+    /// Whether this person usually dictates into software tools, read only when the answer changes what is offered.
+    let usuallySoftware: @Sendable () async -> Bool
+
+    init(usuallySoftware: @escaping @Sendable () async -> Bool = { false }) {
+        self.usuallySoftware = usuallySoftware
+    }
 
     func candidates(for word: Draft.Word, in situation: Situation) async -> [Reading] {
         Self.senses(soundingLike: word.text).map { Reading($0) }
@@ -23,15 +32,25 @@ struct SoftwareSenseCandidates: CandidateSource {
         }
     }
 
-    /// The positions of the said words that a software sense sounds like, each in a dictation about software; empty anywhere else.
-    static func sensed(in said: [String], for situation: Situation) -> Set<Int> {
+    /// The positions of the said words that a software sense sounds like, asking for less evidence of a person who usually dictates into software tools.
+    func sensed(in said: [String], for situation: Situation) async -> Set<Int> {
+        let sure = Self.sensed(in: said, for: situation)
+        let likely = Self.sensed(in: said, for: situation, needing: Self.fewestSoftwareWordsWhenUsual)
+        guard likely != sure else { return sure }
+        return await usuallySoftware() ? likely : sure
+    }
+
+    /// The positions of the said words that a software sense sounds like, each in a dictation with at least `fewest` other software words; empty anywhere else.
+    static func sensed(
+        in said: [String], for situation: Situation, needing fewest: Int = fewestSoftwareWords
+    ) -> Set<Int> {
         let marks = said.map(softwareWord(in:))
         let inCode = [.codeEditor, .terminal].contains(situation.destination)
         return Set(
             said.indices.filter { index in
                 guard !senses(soundingLike: said[index]).isEmpty else { return false }
                 let others = Set(marks.indices.filter { $0 != index }.compactMap { marks[$0] })
-                return inCode || others.count >= fewestSoftwareWords
+                return inCode || others.count >= fewest
             })
     }
 

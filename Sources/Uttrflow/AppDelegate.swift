@@ -1370,9 +1370,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 
     /// The tidier for these settings, built here alone so no caller can leave the dictionary out of it.
     private func cleaner(for settings: Settings) -> TransformerRouter {
-        TextTransformers.router(
+        let days = settings.transcriptRetentionDays
+        return TextTransformers.router(
             configuration: settings.engines, steps: settings.cleaning,
-            spellings: { [dictionary] in await dictionary.index() }, localModel: localTidier,
+            spellings: { [dictionary] in await dictionary.index() },
+            // Read inside History's window, so an expired or reset ledger says nothing about the user.
+            usualMix: { [evidence] in
+                guard let evidence else { return [:] }
+                return DomainMix.project(
+                    await evidence.rows(keeping: RetentionWindow(days: days, now: Date())))
+            },
+            localModel: localTidier,
             outcomes: diagnostics)
     }
 

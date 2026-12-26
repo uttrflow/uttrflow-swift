@@ -114,17 +114,25 @@ public struct DoubtfulWords: Sendable {
     }
 
     /// The sources that need nothing wired to them: the screen, the words everybody knows, shipped technical terms, software senses, and a homophone partner.
-    public static let standard = DoubtfulWords(
-        sources: [
-            ScreenCandidates(), PhoneticCandidates(), TechnicalCandidates(), SoftwareSenseCandidates(),
-            HomophoneCandidates(),
-        ])
+    public static let standard = DoubtfulWords(sources: shipped(usualMix: { [:] }))
 
-    /// The standard sources with the user's own dictionary asked first.
+    /// The standard sources with the user's own dictionary asked first, and the share of their words each destination usually gets.
     public static func including(
-        dictionary index: @escaping @Sendable () async -> PhoneticIndex
+        dictionary index: @escaping @Sendable () async -> PhoneticIndex,
+        usualMix: @escaping @Sendable () async -> [Destination: Double] = { [:] }
     ) -> DoubtfulWords {
-        DoubtfulWords(sources: [DictionaryCandidates(index: index)] + standard.sources)
+        DoubtfulWords(sources: [DictionaryCandidates(index: index)] + shipped(usualMix: usualMix))
+    }
+
+    /// The sources every build has, in the order they are asked.
+    private static func shipped(
+        usualMix: @escaping @Sendable () async -> [Destination: Double]
+    ) -> [any CandidateSource] {
+        [
+            ScreenCandidates(), PhoneticCandidates(), TechnicalCandidates(),
+            SoftwareSenseCandidates(usuallySoftware: { DomainMix.isUsuallySoftware(await usualMix()) }),
+            HomophoneCandidates(),
+        ]
     }
 
     /// Every doubtful run that a source had a reading for, most deserving first and never overlapping.
@@ -133,9 +141,8 @@ public struct DoubtfulWords: Sendable {
         let said = UncertainSpan.saidWords(in: draft).map(\.text)
         let apart = await apartFromContext(in: draft, for: situation)
         let spelled = screenSpelled(in: said, for: situation)
-        let sensed =
-            sources.contains { $0 is SoftwareSenseCandidates }
-            ? SoftwareSenseCandidates.sensed(in: said, for: situation) : []
+        let software = sources.lazy.compactMap { $0 as? SoftwareSenseCandidates }.first
+        let sensed = await software?.sensed(in: said, for: situation) ?? []
         let runs = UncertainSpan.spans(in: draft, apart: apart, spelled: spelled, sensed: sensed).filter {
             !Self.isCoordinator($0) && !Self.isCount($0, in: said)
         }

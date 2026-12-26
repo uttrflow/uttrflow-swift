@@ -685,6 +685,9 @@ cue" → "queue". All of these must hold:
 
 1. the dictation goes to a code editor or a terminal, or it holds at least two other software words: rows of
    `software-senses.json` or shipped tools, languages, commands and concepts that are no ordinary word;
+   One other software word is enough for a person who usually dictates into software tools, which
+   `DomainMix.isUsuallySoftware` reads from the evidence ledger: a quarter of their words went to code editors,
+   terminals and SQL editors. Their usual topic is never enough alone;
 2. the two words are said alike, or differ by one near phoneme in at least four sounds or by a whole
    phoneme in at least five (`PhonemeLexicon.soundsConfusable`);
 3. the heard word is no function word and no software word or form of one;

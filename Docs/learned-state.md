@@ -118,7 +118,7 @@ is a count per code.
 
 `DomainMix` projects each destination's share of the dictated words from the `styleWords` rows, so it
 writes nothing of its own. Below 200 words in all it claims no mix. Each destination is classified by
-`DestinationClassifier`, so a misclassified application shows up in the mix as the wrong destination.
+`DestinationClassifier`, which decides [how much evidence a software word needs](cleanup.md#a-software-sense), so a misclassified application shows up in the mix as the wrong destination.
 
 ## Spelling preferences
 
