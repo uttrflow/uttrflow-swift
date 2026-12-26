@@ -84,8 +84,10 @@ struct DictationTidyModelTests {
     @Test("a dictation loads the weights from disk though nobody turned suggestions on, and never downloads")
     func loadsFromDisk() async throws {
         let inner = DiskModel()
-        let tidier = tidier(over: IdleReleasingModel(model: inner, idleAfter: .seconds(600)))
+        let holder = IdleReleasingModel(model: inner, idleAfter: .seconds(600))
+        let tidier = tidier(over: holder)
         await tidier.warm(instructions: "")
+        await holder.pendingWork?.value
         #expect(await tidier.availability(for: .english) == .available)
         #expect(await inner.steps == ["reload"])
         let prompt = ModelPrompt(rules: "", examples: [])
@@ -93,15 +95,13 @@ struct DictationTidyModelTests {
         #expect(try await tidier.rewrite("a", prompt: prompt, kind: .localModel) == "tidied: a")
     }
 
-    @Test("clean-up waits for a load under way, and gives up once the limit has passed since it began")
-    func waitsWithinTheLimit() async throws {
-        let clock = ManualClock()
+    @Test("clean-up never waits for a load: the next engine answers until it lands")
+    func neverWaitsForALoad() async throws {
         let inner = DiskModel(holdsLoads: true)
-        let holder = IdleReleasingModel(model: inner, idleAfter: .seconds(600), clock: clock)
+        let holder = IdleReleasingModel(model: inner, idleAfter: .seconds(600))
         let tidier = tidier(over: holder)
-        await tidier.warm(instructions: "")
+        #expect(await !tidier.availability(for: .english).isAvailable)
         try await arrival(of: inner.loadHeld.fired)
-        clock.advance(by: DictationTidyModel<DiskModel>.loadLimit)
         #expect(await !tidier.availability(for: .english).isAvailable)
         await inner.openGate()
         await holder.pendingWork?.value
@@ -109,22 +109,15 @@ struct DictationTidyModelTests {
         #expect(await inner.steps == ["reload"])
     }
 
-    @Test("clean-up asked for during a load is answered by the load landing")
-    func aLoadThatLandsAnswers() async throws {
-        let inner = DiskModel(holdsLoads: true)
-        let tidier = tidier(over: IdleReleasingModel(model: inner, idleAfter: .seconds(600)))
-        let asked = Task { await tidier.availability(for: .english) }
-        try await arrival(of: inner.loadHeld.fired)
-        await inner.openGate()
-        #expect(await asked.value == .available)
-    }
-
     @Test("a model that is not on disk is unavailable, so the next engine answers")
     func missingWeightsFallThrough() async {
         let inner = DiskModel(failsToLoad: true)
-        let tidier = tidier(over: IdleReleasingModel(model: inner, idleAfter: .seconds(600)))
-        #expect(await !tidier.availability(for: .english).isAvailable)
+        let holder = IdleReleasingModel(model: inner, idleAfter: .seconds(600))
+        let tidier = tidier(over: holder)
+        await tidier.warm(instructions: "")
+        await holder.pendingWork?.value
         #expect(await inner.steps == ["reload"])
+        #expect(await !tidier.availability(for: .english).isAvailable)
     }
 
     @Test("Hindi is left to the next engine without loading anything")
@@ -152,13 +145,18 @@ struct DictationTidyModelTests {
     @Test("memory pressure frees the model, and dictation loads it again only once allowed")
     func pressureSetsItAside() async {
         let inner = DiskModel()
-        let tidier = tidier(over: IdleReleasingModel(model: inner, idleAfter: .seconds(600)))
+        let holder = IdleReleasingModel(model: inner, idleAfter: .seconds(600))
+        let tidier = tidier(over: holder)
+        await tidier.warm(instructions: "")
+        await holder.pendingWork?.value
         #expect(await tidier.availability(for: .english) == .available)
         await tidier.setAside()
         await tidier.setAside()
         #expect(await !tidier.availability(for: .english).isAvailable)
         #expect(await inner.steps == ["reload", "release"])
         tidier.allowLoading()
+        await tidier.warm(instructions: "")
+        await holder.pendingWork?.value
         #expect(await tidier.availability(for: .english) == .available)
         #expect(await inner.steps == ["reload", "release", "reload"])
     }
@@ -180,7 +178,10 @@ struct DictationTidyModelTests {
         let clock = ManualClock()
         let inner = DiskModel()
         let holder = IdleReleasingModel(model: inner, idleAfter: .seconds(600), clock: clock)
-        #expect(await tidier(over: holder).availability(for: .english) == .available)
+        let tidier = tidier(over: holder)
+        await tidier.warm(instructions: "")
+        await holder.pendingWork?.value
+        #expect(await tidier.availability(for: .english) == .available)
         #expect(await holder.releaseIfIdle(at: .seconds(599)))
         #expect(await !holder.releaseIfIdle(at: .seconds(600)))
         #expect(await inner.steps == ["reload", "release"])
