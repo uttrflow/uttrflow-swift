@@ -279,6 +279,11 @@ design-audit: ## Prove colours, typefaces and contrast follow Docs/agents/design
 	printf '\ndesign-audit: every design check passed\n'
 
 .PHONY: docs-audit
+.PHONY: link-audit
+link-audit: ## Fail on a dead http(s) link in README.md or CONTRIBUTING.md. Needs network; not part of verify.
+	@python3 Scripts/link_audit.py --self-test
+	@python3 Scripts/link_audit.py
+
 docs-audit: ## Prove the documentation still describes this tree, including that CLAUDE.md delegates to AGENTS.md. Needs no build.
 	@python3 Scripts/rule_file_duplicate_audit.py --self-test
 	@python3 Scripts/rule_file_duplicate_audit.py
