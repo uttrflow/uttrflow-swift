@@ -3,7 +3,7 @@
 The goal of dictation in Uttrflow is **an accurate transcript of what the speaker said,
 cleaned of the noise of speaking and laid out the way they would have typed it.** It reads
 each word in context, replaces a word that was misheard with the one the context calls for, and
-corrects grammar. Today a piece tidied during recording sees only the last sentence of the piece
+corrects grammar. Today each piece of a long recording, tidied after the key is released, sees only the last sentence of the piece
 before it, and the final pass over the whole message can be skipped when its time runs out;
 reading the whole dictation every time is planned. Rephrasing clumsy speech into written prose is
 planned; until the meaning guard allows it, the catalogue below is what clean-up does. Every idea

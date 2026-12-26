@@ -60,8 +60,8 @@ Dictation is what the speaker meant, read in context and written well.
    recipient) and Hindi or Hinglish words stay as spoken (`GrammarPolicy.resolved`).
 2. Context decides each word: the earlier sentences and the user's dictionary are read before a
    word is kept, so a topic set in one sentence carries into the next and a sound-alike from
-   another topic is replaced. Today a piece tidied during recording reads only the piece before
-   it; reading the whole dictation is planned.
+   another topic is replaced. Today each piece of a long recording is tidied after the key is
+   released and reads only the last sentence of the piece before it; reading the whole dictation is planned.
 3. The model's job, the thresholds and the passes are in `Docs/cleanup.md`,
    `Docs/cleanup-design.md`, `Docs/ai-model-output.md` and `Docs/ai-correction-thresholds.md`.
 4. Hindi and Hinglish are romanised the way people type them: "हाँ ठीक है" becomes "Haan thik
