@@ -6,14 +6,6 @@ import UttrflowPipeline
 
 /// Plays recordings into a fresh `DictationPipeline` each, with an empty dictionary and nothing on screen.
 package struct DictationReplay: Sendable {
-    /// How a recording reaches the pipeline.
-    package enum Pace: Sendable {
-        /// At speaking pace, so the pieces are cut where a live dictation cuts them.
-        case spoken
-        /// Whole at key-down, which saves the time it took to say and may cut elsewhere.
-        case atOnce
-    }
-
     /// How a dictation ended.
     package enum Ending: Sendable, Equatable {
         case inserted(String)
@@ -31,16 +23,15 @@ package struct DictationReplay: Sendable {
 
     private let speech: any SpeechEngine
     private let cleaner: any TranscriptCleaning
-    private let pace: Pace
 
-    package init(speech: any SpeechEngine, cleaner: any TranscriptCleaning, pace: Pace = .spoken) {
+    package init(speech: any SpeechEngine, cleaner: any TranscriptCleaning) {
         self.speech = speech
         self.cleaner = cleaner
-        self.pace = pace
     }
 
     package func dictate(_ audio: AudioSamples) async -> Ending {
-        let playback = PlaybackCaptureEngine(audio: audio, sharesEarly: true, realTime: pace == .spoken)
+        // A held key only records, so the file handed over at once is recognised as if it were spoken live.
+        let playback = PlaybackCaptureEngine(audio: audio, realTime: false)
         let pipeline = DictationPipeline(
             capture: playback, speech: speech, cleaner: cleaner, context: FixedScreen(),
             inserter: UnseenInserter(), corrector: Self.emptyDictionary)
@@ -50,7 +41,6 @@ package struct DictationReplay: Sendable {
             return .idle
         }
         await pipeline.startRecording()
-        await playback.playedOut()
         await pipeline.finishRecording()
         return Self.ending(await watcher.value)
     }

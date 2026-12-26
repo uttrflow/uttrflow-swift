@@ -129,8 +129,10 @@ measures are read side by side and never added together.
 
 **One source, three texts.** A run written `{meant|read|heard}` gives the text the app should insert,
 the text the reader sees and the transcript a recogniser would hand over; `{meant|read}` is heard as it
-is read, and `{/}` is a pause. In the heard text a pause ends the piece with a stop and starts the next
-with a capital, which is what decoding each piece alone tends to produce.
+is read, and `{/}` is a pause to think. In the heard text a pause is a stop and a capital, which is what
+the recogniser tends to write there, with 1.5 s of silence. Every word is timed at an even pace and the
+text is cut into windows by the rule that cuts a recording ([early-transcription.md](early-transcription.md)):
+at most 30 s each, at the longest silence.
 
 ### From the written transcripts
 
@@ -176,9 +178,8 @@ uttrflow-eval record --passages long --corpus-path <folder> --cohort <reader>-lo
 uttrflow-eval long-dictation --corpus-path <folder>
 ```
 
-Each recording is played into the whole pipeline at the pace it was spoken, so its pieces are cut where a
-live dictation cuts them; `--fast` hands the file over at once and may cut elsewhere. The dictionary is
-empty and nothing is on screen. `--cleaner rules` scores the rules alone, `--list` prints each fault with the final
+Each recording is handed to the whole pipeline at once: a held key only records, so its windows and
+words are those of a live dictation. The dictionary is empty and nothing is on screen. `--cleaner rules` scores the rules alone, `--list` prints each fault with the final
 text, and `--baseline <file>` with `--save-baseline` or `--fail-on-regression` compares two builds over
 the same folder.
 

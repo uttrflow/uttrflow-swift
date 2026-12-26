@@ -145,7 +145,7 @@ struct Seams: AsyncParsableCommand {
     /// A pipeline handed recognised words, cleaning with `cleaner`, with no dictionary, seeing nothing and inserting nowhere.
     static func pipeline(cleaning cleaner: any TranscriptCleaning) -> DictationPipeline {
         DictationPipeline(
-            capture: PlaybackCaptureEngine(audio: .empty, sharesEarly: false), speech: NoRecogniser(),
+            capture: PlaybackCaptureEngine(audio: .empty), speech: NoRecogniser(),
             cleaner: cleaner, context: FixedScreen(context: AppContext()), inserter: UnseenInserter(),
             corrector: DictionaryCorrections { _ in PhoneticIndex(entries: []) }, clock: UnboundedClock())
     }

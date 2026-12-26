@@ -51,7 +51,7 @@ struct LongDictationTests {
         ])
         #expect(marked.written == "We were filling the cache.\n\nThen it stopped.")
         #expect(marked.prompt == "Um, we was filling the cache.\n\nThen … it stopped.")
-        #expect(marked.heard.map(\.text) == ["Um, we was filling the cash.", "Then.", "It stopped."])
+        #expect(marked.heard.map(\.text) == ["Um, we was filling the cash. Then. It stopped."])
     }
 
     @Test("only a misheard word is doubted")
@@ -61,10 +61,36 @@ struct LongDictationTests {
         #expect(words.filter { $0.confidence < 1 }.map(\.text) == ["cash", "box,"])
     }
 
-    @Test("a pause closes the piece with a stop in place of a comma, and keeps a stop already there")
-    func pauses() {
+    @Test("a pause is heard as a stop in place of a comma, with its silence, and keeps a stop already there")
+    func pauses() throws {
         let heard = dictation(["If it fails, {/} we stop. {/} then we look."]).heard
-        #expect(heard.map(\.text) == ["If it fails.", "We stop.", "Then we look."])
+        #expect(heard.map(\.text) == ["If it fails. We stop. Then we look."])
+        let words = heard.flatMap(\.segments).flatMap(\.words)
+        let silence = try #require(words[3].start) - (try #require(words[2].end))
+        #expect(silence > .seconds(PauseLength.usual.sentencePause))
+        #expect(words[1].start == words[0].end)
+    }
+
+    @Test("a long dictation is cut at the longest silence of a comfortably long window, and loses no word")
+    func windows() {
+        let sentence = Array(repeating: "word", count: 19).joined(separator: " ") + " end."
+        let paused = Array(repeating: "word", count: 5).joined(separator: " ") + " {/} go on."
+        let heard = dictation([
+            Array(repeating: sentence, count: 2).joined(separator: " ") + " " + paused + " " + sentence
+        ]).heard
+        #expect(heard.count == 2)
+        #expect(heard[0].text.hasSuffix("word."))
+        #expect(heard[1].text.hasPrefix("Go on."))
+        #expect(heard[0].trailingSilence == heard[1].leadingSilence)
+        #expect(heard[0].trailingSilence > .zero)
+        #expect(dictation([]).heard.isEmpty)
+        let endless = dictation([Array(repeating: "word", count: 200).joined(separator: " ")]).heard
+        #expect(endless.count == 3)
+        #expect(endless.flatMap(\.segments).flatMap(\.words).count == 200)
+        #expect(
+            HeardTranscript([["one", "two", "three"]]).windows(
+                under: SpeechWindowing(comfortableLength: 0.1, maximumLength: 0.2)
+            ).count == 1)
     }
 
     @Test("a passage's meant text survives being stored, and an older record without one still reads")

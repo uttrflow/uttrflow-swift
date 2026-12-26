@@ -33,23 +33,23 @@ extension DictationPipeline {
     /// The words this dictation ranked once, or none when it never read a screen to rank them against.
     var rankedWords: [String] { dictationContext?.vocabulary ?? dictationWords ?? [] }
 
-    /// The screen as it stands while the key is held, read once for every early piece.
-    func earlyContextRead(_ mine: Int) async -> AppContext {
-        if let seen = early.context { return seen }
+    /// The screen as it stands while the key is held, read once for the whole dictation.
+    func keyDownContextRead(_ mine: Int) async -> AppContext {
+        if let seen = keyDown.context { return seen }
         var read: AppContext
         // The wider walk overlaps the field read and the speaking, and has its own short deadline.
         async let names = readOnScreenNames()
-        if let pending = early.pendingInsertion {
+        if let pending = keyDown.pendingInsertion {
             read = await contextAfterPendingInsertion(pending, for: mine)
         } else {
             read = await readContext()
         }
         read = read.adding(onScreenNames: await names)
         // Counted before the decision below, which runs without a suspension, so a waiter sees it made.
-        early.readsSettled += 1
+        keyDown.readsSettled += 1
         // A read the user cancelled belongs to no dictation: the one now under way read its own screen.
         guard isStillRunning(mine) else { return read }
-        early.context = read
+        keyDown.context = read
         insertedInto = read.applicationName
         insertedIntoIdentifier = read.bundleIdentifier
         destinationIsSecure = read.isSecure
@@ -75,7 +75,7 @@ extension DictationPipeline {
             let latest = await readContext()
             let preceding = latest.precedingText.map(PendingInsertionConfirmation.collapsed) ?? ""
             if preceding.hasSuffix(wanted) {
-                early.pendingInsertion = nil
+                keyDown.pendingInsertion = nil
                 return latest
             }
             do { try await clock.sleep(for: PendingInsertionConfirmation.interval) } catch { break }
@@ -117,7 +117,8 @@ extension DictationPipeline {
     func insertionContextForWrite(matching destination: AppContext?) async -> AppContext {
         // With no key, click or switch since the last read, and no earlier paste still landing, it is the caret now.
         let unchanged =
-            early.pendingInsertion == nil ? screenReads.unchanged(inputsNow: await context.inputsSeen()) : nil
+            keyDown.pendingInsertion == nil
+            ? screenReads.unchanged(inputsNow: await context.inputsSeen()) : nil
         let current = if let unchanged { unchanged } else { await readContext() }
         guard let destination else { return current }
         if let expected = destination.bundleIdentifier, let actual = current.bundleIdentifier {
@@ -139,7 +140,7 @@ extension DictationPipeline {
             insertedIntoIdentifier = read.bundleIdentifier
             destinationIsSecure = read.isSecure
             notePrivateWindow(in: read)
-            let recordedDestination = early.context ?? dictationContext?.app ?? read
+            let recordedDestination = keyDown.context ?? dictationContext?.app ?? read
             recordingDestination = recordedDestination
             let fieldKind =
                 dictationContext?.situation.destination

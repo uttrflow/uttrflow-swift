@@ -241,7 +241,7 @@ extension DictationPipeline {
             rolling = carried.after(rolling)
         }
         let joined = await join(
-            RunningMessage(pieces), going: situation, seeing: appContext, vocabulary: vocabulary,
+            pieces, going: situation, seeing: appContext, vocabulary: vocabulary,
             recording: NoOpMetricsRecorder(), correcting: corrector, for: generation + 1)
         return PieceTrace(
             pieces: pieces, joined: joined,
@@ -250,14 +250,14 @@ extension DictationPipeline {
 
     /// The pieces joined, corrected across their seams, finished as a message and expanded; nil when nothing is writable.
     func join(
-        _ message: RunningMessage, going situation: Situation, seeing appContext: AppContext,
+        _ heard: [Piece], going situation: Situation, seeing appContext: AppContext,
         vocabulary: [String],
         recording metrics: any MetricsRecording, correcting corrector: (any WordCorrecting)? = nil,
         for mine: Int? = nil
     ) async -> JoinedDictation? {
         let formatter = DestinationFormatter.standard(for: situation)
         let pieces = await rejoiningUnits(
-            message.pieces, using: message, under: formatter, going: situation,
+            heard, under: formatter, going: situation,
             seeing: appContext, recording: metrics, for: mine)
         let grouping = situation.digits(for: formatter)
         let joined = PieceJoiner.join(

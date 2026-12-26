@@ -15,7 +15,7 @@ struct UttrflowEvalCommand: AsyncParsableCommand {
             FitFromTable.self, VocabularyPromptProbeCommand.self,
             FallbackSweepProbe.self, ClosedPhraseMarksProbe.self, HarvestConfusions.self,
             SynthesiseHarvestClips.self,
-            FinalPieceProbe.self, PronunciationKeyProbe.self, OmissionCoverageProbe.self, WordDoubtProbe.self,
+            PronunciationKeyProbe.self, OmissionCoverageProbe.self, WordDoubtProbe.self,
             AccentGroupReport.self, RelistenProbe.self, HomophoneTable.self, LearningCurve.self,
             PathCoverageProbe.self, AccuracyReportCommand.self, ShortClipProbe.self, SilenceStopProbe.self,
             PersonaEvaluationCommand.self,

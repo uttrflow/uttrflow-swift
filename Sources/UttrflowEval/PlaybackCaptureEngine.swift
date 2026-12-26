@@ -2,18 +2,16 @@
 import UttrflowAudio
 package import UttrflowCore
 
-/// A microphone that plays a file at real time, or hands it over at once, so working ahead has something to work on.
+/// A microphone that plays a file at real time, or hands it over at once.
 package actor PlaybackCaptureEngine: AudioCaptureEngine {
     private let audio: AudioSamples
-    private let sharesEarly: Bool
     private let realTime: Bool
     private let accumulator = SampleAccumulator()
     private var currentState: AudioCaptureState = .idle
     private var feeder: Task<Void, Never>?
 
-    package init(audio: AudioSamples, sharesEarly: Bool, realTime: Bool = true) {
+    package init(audio: AudioSamples, realTime: Bool = true) {
         self.audio = audio
-        self.sharesEarly = sharesEarly
         self.realTime = realTime
     }
 
@@ -63,12 +61,12 @@ package actor PlaybackCaptureEngine: AudioCaptureEngine {
     }
 
     package func capturedSoFar() async -> AudioSamples {
-        guard sharesEarly, currentState == .recording else { return .empty }
+        guard currentState == .recording else { return .empty }
         return .canonical(accumulator.snapshot)
     }
 
     package func capturedSoFar(from start: Int) async -> AudioSamples {
-        guard sharesEarly, currentState == .recording else { return .empty }
+        guard currentState == .recording else { return .empty }
         return .canonical(accumulator.samples(from: start))
     }
 }

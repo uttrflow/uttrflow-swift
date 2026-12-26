@@ -143,7 +143,7 @@ struct LongDictationRunTests {
     @Test("a recording is dictated through the pipeline and scored on what was meant")
     func recording() async {
         let speech = FakeSpeechEngine(transcribeOutcome: .success(Transcription(text: "The cache is full.")))
-        let replay = DictationReplay(speech: speech, cleaner: Self.rules, pace: .atOnce)
+        let replay = DictationReplay(speech: speech, cleaner: Self.rules)
         let read = recording(passage("Um, the cache is full.", written: "The cache is full."), cohort: nil)
         let audio = AudioSamples.canonical([Float](repeating: 0.2, count: 16_000))
         let result = await scorer.score(read, audio: audio, by: replay)
@@ -156,7 +156,7 @@ struct LongDictationRunTests {
     func failedRecording() async {
         let replay = DictationReplay(
             speech: FakeSpeechEngine(transcribeOutcome: .success(Transcription(text: ""))),
-            cleaner: Self.rules, pace: .spoken)
+            cleaner: Self.rules)
         let read = recording(passage("The cache is full.", written: nil), cohort: "reader")
         let audio = AudioSamples.canonical([Float](repeating: 0.2, count: 8_000))
         let result = await scorer.score(read, audio: audio, by: replay)

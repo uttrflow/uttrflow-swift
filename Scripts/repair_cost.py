@@ -23,7 +23,7 @@ UNDO_LAST_WAIT = 0.00115  # the last dictation taken out of the field by its rec
 REPLACE_WAIT = 0.00117    # one word rewritten inside the last dictation, N=200
 
 # Both decode paths on the same clips (Docs/repair-cost.md#net-speed): final word error rate, wait after key-up, N clips.
-# Faster is early transcription while the key is held; Most accurate decodes the whole recording at key-up.
+# Faster recognised pieces while the key was held, which the product no longer does; Most accurate decodes the whole recording at key-up.
 SETTINGS = {
     "Faster": (0.022, 2.80, 3),
     "Most accurate": (0.022, 7.41, 6),

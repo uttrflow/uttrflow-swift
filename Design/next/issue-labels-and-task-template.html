@@ -1,0 +1,45 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Issue labels and starter task form</title>
+<style>
+:root{--pg:#fff;--ink:#1f2328;--mute:#59636e;--line:#d1d9e0;--chip:#f6f8fa;--sys:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root{--pg:#0d1117;--ink:#f0f6fc;--mute:#9198a1;--line:#3d444d;--chip:#151b23}}
+body{background:var(--pg);color:var(--ink);font:14px/1.5 var(--sys);padding:28px 16px 48px}
+.shell{max-width:980px;margin:0 auto}h1{font:600 22px var(--sys);margin:0 0 4px}.lede{color:var(--mute);max-width:90ch}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start;margin:20px 0}
+@media (max-width:900px){.pair{grid-template-columns:minmax(0,1fr)}}
+figure{margin:0;display:grid;gap:8px}figcaption{color:var(--mute);font-size:12.5px}figcaption b{display:block;color:var(--ink);font-size:14px}
+img{width:100%;height:auto}.cur{border:1px dashed var(--line);border-radius:10px;padding:16px;color:var(--mute)}
+code{background:var(--chip);padding:1px 5px;border-radius:4px;font-size:12.5px}
+table{border-collapse:collapse;margin:8px 0}td,th{border-bottom:1px solid var(--line);padding:4px 12px 4px 0;text-align:left;font-size:13px}
+</style>
+<div class="shell">
+<h1>Issue labels and starter task form</h1>
+<p class="lede">Two images and one issue form. The labels tell a visitor which issue is theirs; the form makes every starter task carry the same five facts. Light and dark are inside each SVG. Names and paths are synthetic. 0 in-app change.</p>
+
+<div class="pair">
+<figure><div class="cur">Today: labels use GitHub defaults, so &ldquo;good first issue&rdquo; is a different purple from the README card, and nothing says what &ldquo;claimed&rdquo; or &ldquo;help wanted&rdquo; means.</div><figcaption><b>Current</b>Default colours, no meaning shown.</figcaption></figure>
+<figure><img src="media/issue-labels.svg" alt="Issue labels: good first issue, help wanted, claimed, and the non-code labels docs, tests, translation, accessibility."><figcaption><b>Labels, 720&times;232</b>One line each. Teal matches the README card chip. Non-code work is named so it reads as a first-class contribution.</figcaption></figure>
+</div>
+
+<div class="pair">
+<figure><div class="cur">Today: starter tasks are free text. Some name the file, some do not; none promise a test or a time.</div><figcaption><b>Current</b>Free text; quality depends on who wrote it.</figcaption></figure>
+<figure><img src="media/task-template.svg" alt="Starter task form with title, file to change, test to add, three steps, size and the claim line."><figcaption><b>Starter task form, 720&times;396</b>Same fields as the README card, in the same order: file, test, steps, claim.</figcaption></figure>
+</div>
+
+<h3>Build notes for dev</h3>
+<table>
+<tr><th>Label</th><th>Colour</th><th>White text contrast</th><th>GitHub description</th></tr>
+<tr><td><code>good first issue</code></td><td><code>#128077</code></td><td>4.79:1</td><td>Small and scoped, with files, steps and a test. About 30 minutes.</td></tr>
+<tr><td><code>help wanted</code></td><td><code>#0b5cad</code></td><td>6.6:1</td><td>For experienced Swift developers. Comment before you start.</td></tr>
+<tr><td><code>claimed</code></td><td><code>#8250df</code></td><td>5.0:1</td><td>Someone has asked for it. Maintainers leave it alone.</td></tr>
+<tr><td><code>docs</code> <code>tests</code> <code>translation</code> <code>accessibility</code></td><td>outline, no fill</td><td>text is the page ink</td><td>Not code, still counts.</td></tr>
+</table>
+<ul>
+<li>Labels: set with <code>gh label create --force</code> (idempotent). Copy <code>media/issue-labels.svg</code> to <code>Docs/media/</code> and link it from <code>CONTRIBUTING.md</code> under &ldquo;Pick a task&rdquo;; alt text equals the SVG <code>&lt;desc&gt;</code>.</li>
+<li>Form: <code>.github/ISSUE_TEMPLATE/starter_task.yml</code>, fields in the order drawn, all <code>required: true</code>, size is a dropdown (<code>About 30 minutes</code>, <code>About 1 hour</code>) and sets <code>labels: ["good first issue"]</code>. The claim line is a final <code>type: markdown</code> block. Add the form to <code>config.yml</code> only if blank issues stay off; it is for maintainers, so no contact link.</li>
+<li>Type and colour: the README GitHub neutrals, system sans, two weights. Colour is never the only signal: every label carries its name.</li>
+</ul>
+<h3>Acceptance</h3>
+<ul><li>Both SVGs render sharp at 1x and 2x in light and dark on github.com at 375 px and 720 px.</li><li>The form validates in GitHub&rsquo;s template preview and refuses an empty required field.</li><li>Label colours match the table; the README card chip and the label are the same teal.</li><li><code>make docs-audit</code>, <code>make disclosure-audit</code> and <code>make pii-audit</code> pass.</li></ul>
+</div>

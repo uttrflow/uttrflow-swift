@@ -152,7 +152,7 @@ struct Clean: AsyncParsableCommand {
         }
         let index = PhoneticIndex(entries: try dictionaryEntries())
         let pipeline = DictationPipeline(
-            capture: PlaybackCaptureEngine(audio: .empty, sharesEarly: false), speech: NoRecogniser(),
+            capture: PlaybackCaptureEngine(audio: .empty), speech: NoRecogniser(),
             cleaner: cleaner, context: FixedScreen(context: context), inserter: UnseenInserter(),
             corrector: DictionaryCorrections { _ in index })
         let cleaned = await pipeline.clean(try transcriptions(of: said), seeing: context)

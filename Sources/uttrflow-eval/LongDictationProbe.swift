@@ -31,11 +31,6 @@ struct LongDictationProbe: AsyncParsableCommand {
     @Option(name: .long, help: "Clean up as the app does (shipping) or with the rules alone (rules).")
     var cleaner = Cleaner.shipping
 
-    @Flag(
-        name: .long,
-        help: "Hand each recording over at once instead of at speaking pace; pieces may be cut elsewhere.")
-    var fast = false
-
     @Option(name: .customLong("model"), help: "Speech model variant. Defaults to the shipping model.")
     var modelVariant: String?
 
@@ -95,7 +90,7 @@ struct LongDictationProbe: AsyncParsableCommand {
                 "\(folder) holds no recordings. Make them with: uttrflow-eval record --passages long")
         }
         let speech = try await preparedSpeech()
-        let replay = DictationReplay(speech: speech, cleaner: cleaning, pace: fast ? .atOnce : .spoken)
+        let replay = DictationReplay(speech: speech, cleaner: cleaning)
         var scored: [ScoredDictation] = []
         for recording in recorded {
             if let reason = LongDictationScorer.refusal(of: recording.passage) {

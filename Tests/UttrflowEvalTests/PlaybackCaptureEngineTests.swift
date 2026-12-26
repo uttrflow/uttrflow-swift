@@ -11,7 +11,7 @@ struct PlaybackCaptureEngineTests {
 
     @Test("at once, the whole file is there at key-down, and a second start is refused")
     func atOnce() async throws {
-        let engine = PlaybackCaptureEngine(audio: audio, sharesEarly: true, realTime: false)
+        let engine = PlaybackCaptureEngine(audio: audio, realTime: false)
         #expect(await engine.capturedSoFar().isEmpty)
         try await engine.start()
         #expect(await engine.state == .recording)
@@ -24,17 +24,16 @@ struct PlaybackCaptureEngineTests {
 
     @Test("at speaking pace, the file is whole once it has played out")
     func spoken() async throws {
-        let engine = PlaybackCaptureEngine(audio: audio, sharesEarly: false)
+        let engine = PlaybackCaptureEngine(audio: audio)
         try await engine.start()
         await engine.playedOut()
-        #expect(await engine.capturedSoFar().isEmpty)
-        #expect(await engine.capturedSoFar(from: 0).isEmpty)
+        #expect(await engine.capturedSoFar().samples.count == 4_000)
         #expect(try await engine.stop().samples.count == 4_000)
     }
 
     @Test("a cancelled recording leaves nothing and can start again")
     func cancelled() async throws {
-        let engine = PlaybackCaptureEngine(audio: audio, sharesEarly: true, realTime: false)
+        let engine = PlaybackCaptureEngine(audio: audio, realTime: false)
         try await engine.start()
         await engine.cancel()
         #expect(await engine.state == .idle)
