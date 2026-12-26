@@ -4,7 +4,7 @@ extension DictationPipeline {
     /// How long `stage` may take for the dictation that began at `mine`: its own limit, cut to what the tail has left, and nil when none is left.
     func tailLimit(_ stage: Duration, for mine: Int?) -> (limit: Duration, budgeted: Bool)? {
         guard let mine, let tail, tail.generation == mine else { return (stage, false) }
-        let left = max(.zero, tailAllowance - tail.spent)
+        let left = max(.zero, tail.allowance - tail.spent)
         guard left > .zero else { return nil }
         return left < stage ? (left, true) : (stage, false)
     }

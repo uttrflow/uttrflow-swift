@@ -1,6 +1,286 @@
 {
   "contributors": [
     {
+      "login": "sukriti-g",
+      "profileUrl": "https://github.com/sukriti-g",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/223268145?v=4",
+      "prs": [
+        {
+          "number": 62,
+          "title": "Add Homebrew install instructions",
+          "url": "https://github.com/uttrflow/uttrflow-swift/pull/62",
+          "version": "Unreleased",
+          "mergedAt": "2026-09-06T06:28:27Z"
+        }
+      ]
+    },
+    {
+      "login": "sonalisrisivani",
+      "profileUrl": "https://github.com/sonalisrisivani",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/120260089?v=4",
+      "prs": [
+        {
+          "number": 90,
+          "title": "Align docs on a 4,000+ test suite size",
+          "url": "https://github.com/uttrflow/uttrflow-swift/pull/90",
+          "version": "Unreleased",
+          "mergedAt": "2026-09-06T08:44:36Z"
+        },
+        {
+          "number": 91,
+          "title": "Prefix Sources/ on module-relative paths in predict-context.md",
+          "url": "https://github.com/uttrflow/uttrflow-swift/pull/91",
+          "version": "Unreleased",
+          "mergedAt": "2026-09-06T06:30:55Z"
+        }
+      ]
+    },
+    {
+      "login": "mikemikimike",
+      "profileUrl": "https://github.com/mikemikimike",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/186855910?v=4",
+      "prs": [
+        {
+          "number": 108,
+          "title": "docs: describe current offline setup flow",
+          "url": "https://github.com/uttrflow/uttrflow-swift/pull/108",
+          "version": "Unreleased",
+          "mergedAt": "2026-09-06T10:13:10Z"
+        }
+      ]
+    },
+    {
+      "login": "be-student",
+      "profileUrl": "https://github.com/be-student",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/80899085?v=4",
+      "prs": [
+        {
+          "number": 117,
+          "title": "refactor(eval): remove unused profile metrics",
+          "url": "https://github.com/uttrflow/uttrflow-swift/pull/117",
+          "version": "Unreleased",
+          "mergedAt": "2026-09-06T16:44:16Z"
+        }
+      ]
+    },
+    {
+      "login": "nishthasagta",
+      "profileUrl": "https://github.com/nishthasagta",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/325703842?v=4",
+      "prs": [
+        {
+          "number": 350,
+          "title": "List every failed case under --verbose, each with its reason",
+          "url": "https://github.com/uttrflow/uttrflow-swift/pull/350",
+          "version": "Unreleased",
+          "mergedAt": "2026-09-13T09:16:04Z"
+        },
+        {
+          "number": 293,
+          "title": "Ask the size question before classifying a copy",
+          "url": "https://github.com/uttrflow/uttrflow-swift/pull/293",
+          "version": "Unreleased",
+          "mergedAt": "2026-09-12T17:28:06Z"
+        },
+        {
+          "number": 120,
+          "title": "Lay out spoken numbering as an ordered list",
+          "url": "https://github.com/uttrflow/uttrflow-swift/pull/120",
+          "version": "Unreleased",
+          "mergedAt": "2026-09-06T17:33:09Z"
+        }
+      ]
+    },
+    {
+      "login": "vijit-vishnoi",
+      "profileUrl": "https://github.com/vijit-vishnoi",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/178656787?v=4",
+      "prs": [
+        {
+          "number": 280,
+          "title": "Fix #248: Convert spoken money amounts under ten to numerals",
+          "url": "https://github.com/uttrflow/uttrflow-swift/pull/280",
+          "version": "Unreleased",
+          "mergedAt": "2026-09-12T15:40:31Z"
+        },
+        {
+          "number": 242,
+          "title": "Fix #115: Convert spoken dates to numerals",
+          "url": "https://github.com/uttrflow/uttrflow-swift/pull/242",
+          "version": "Unreleased",
+          "mergedAt": "2026-09-10T18:51:38Z"
+        }
+      ]
+    },
+    {
+      "login": "Rayan-and-beyond",
+      "profileUrl": "https://github.com/Rayan-and-beyond",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/263488867?v=4",
+      "prs": [
+        {
+          "number": 437,
+          "title": "Fix prose spelling guard in evaluation corpus",
+          "url": "https://github.com/uttrflow/uttrflow-swift/pull/437",
+          "version": "Unreleased",
+          "mergedAt": "2026-09-14T03:55:34Z"
+        }
+      ]
+    },
+    {
+      "login": "addu2612",
+      "profileUrl": "https://github.com/addu2612",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/117341727?v=4",
+      "prs": [
+        {
+          "number": 471,
+          "title": "docs: reconcile manual and workflow releases",
+          "url": "https://github.com/uttrflow/uttrflow-swift/pull/471",
+          "version": "Unreleased",
+          "mergedAt": "2026-09-14T06:52:56Z"
+        }
+      ]
+    },
+    {
+      "login": "Arman16-1998",
+      "profileUrl": "https://github.com/Arman16-1998",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/229973340?v=4",
+      "prs": [
+        {
+          "number": 728,
+          "title": "docs: document clipboard panel shortcuts",
+          "url": "https://github.com/uttrflow/uttrflow-swift/pull/728",
+          "version": "Unreleased",
+          "mergedAt": "2026-09-14T14:29:41Z"
+        }
+      ]
+    },
+    {
+      "login": "tayfuryldz",
+      "profileUrl": "https://github.com/tayfuryldz",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/238304586?v=4",
+      "prs": [
+        {
+          "number": 799,
+          "title": "test: cover accepted suggestion refusals",
+          "url": "https://github.com/uttrflow/uttrflow-swift/pull/799",
+          "version": "Unreleased",
+          "mergedAt": "2026-09-15T03:34:38Z"
+        }
+      ]
+    },
+    {
+      "login": "iibaranov-IG",
+      "profileUrl": "https://github.com/iibaranov-IG",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/287694593?v=4",
+      "prs": [
+        {
+          "number": 800,
+          "title": "Open the right System Settings pane for blocked recovery",
+          "url": "https://github.com/uttrflow/uttrflow-swift/pull/800",
+          "version": "Unreleased",
+          "mergedAt": "2026-09-15T04:04:28Z"
+        }
+      ]
+    },
+    {
+      "login": "kmadiar",
+      "profileUrl": "https://github.com/kmadiar",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/31612381?v=4",
+      "prs": [
+        {
+          "number": 829,
+          "title": "Stop one closing brace from scoring two code signals",
+          "url": "https://github.com/uttrflow/uttrflow-swift/pull/829",
+          "version": "Unreleased",
+          "mergedAt": "2026-09-21T08:38:08Z"
+        }
+      ]
+    },
+    {
+      "login": "isaim0011",
+      "profileUrl": "https://github.com/isaim0011",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/297376048?v=4",
+      "prs": [
+        {
+          "number": 1034,
+          "title": "Clarify that model debounce sleeps what is left from the keystroke",
+          "url": "https://github.com/uttrflow/uttrflow-swift/pull/1034",
+          "version": "Unreleased",
+          "mergedAt": "2026-09-21T08:51:09Z"
+        }
+      ]
+    },
+    {
+      "login": "Cid-oe",
+      "profileUrl": "https://github.com/Cid-oe",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/228890207?v=4",
+      "prs": [
+        {
+          "number": 1196,
+          "title": "docs: update dockSuccessInk hexes and contrast ratios in app-dock.md (#1194)",
+          "url": "https://github.com/uttrflow/uttrflow-swift/pull/1196",
+          "version": "Unreleased",
+          "mergedAt": "2026-09-22T14:12:11Z"
+        }
+      ]
+    },
+    {
+      "login": "nooraja",
+      "profileUrl": "https://github.com/nooraja",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/6254116?v=4",
+      "prs": [
+        {
+          "number": 1331,
+          "title": "Remove stale dock meter state and documentation",
+          "url": "https://github.com/uttrflow/uttrflow-swift/pull/1331",
+          "version": "Unreleased",
+          "mergedAt": "2026-09-23T03:59:10Z"
+        }
+      ]
+    },
+    {
+      "login": "Tiyatrotist",
+      "profileUrl": "https://github.com/Tiyatrotist",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/179411334?v=4",
+      "prs": [
+        {
+          "number": 1437,
+          "title": "docs: correct cold-load descriptions",
+          "url": "https://github.com/uttrflow/uttrflow-swift/pull/1437",
+          "version": "Unreleased",
+          "mergedAt": "2026-09-24T16:24:05Z"
+        }
+      ]
+    },
+    {
+      "login": "Aaqibhafeezkhan",
+      "profileUrl": "https://github.com/Aaqibhafeezkhan",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/292322256?v=4",
+      "prs": [
+        {
+          "number": 8385,
+          "title": "docs(clipboard): explain set-aside name collisions",
+          "url": "https://github.com/uttrflow/uttrflow-swift/pull/8385",
+          "version": "Unreleased",
+          "mergedAt": "2026-12-23T12:33:31Z"
+        },
+        {
+          "number": 8386,
+          "title": "fix(design): align released typography with shipped brand",
+          "url": "https://github.com/uttrflow/uttrflow-swift/pull/8386",
+          "version": "Unreleased",
+          "mergedAt": "2026-12-22T20:39:13Z"
+        },
+        {
+          "number": 2134,
+          "title": "Fix picture existence checks without reading image data",
+          "url": "https://github.com/uttrflow/uttrflow-swift/pull/2134",
+          "version": "Unreleased",
+          "mergedAt": "2026-09-28T17:16:15Z"
+        }
+      ]
+    },
+    {
       "login": "efegokdemir",
       "profileUrl": "https://github.com/efegokdemir",
       "avatarUrl": "https://avatars.githubusercontent.com/u/72094408?v=4",
@@ -193,27 +473,6 @@
           "url": "https://github.com/uttrflow/uttrflow-swift/pull/8492",
           "version": "Unreleased",
           "mergedAt": "2026-12-22T05:03:50Z"
-        }
-      ]
-    },
-    {
-      "login": "Aaqibhafeezkhan",
-      "profileUrl": "https://github.com/Aaqibhafeezkhan",
-      "avatarUrl": "https://avatars.githubusercontent.com/u/292322256?v=4",
-      "prs": [
-        {
-          "number": 8385,
-          "title": "docs(clipboard): explain set-aside name collisions",
-          "url": "https://github.com/uttrflow/uttrflow-swift/pull/8385",
-          "version": "Unreleased",
-          "mergedAt": "2026-12-23T12:33:31Z"
-        },
-        {
-          "number": 8386,
-          "title": "fix(design): align released typography with shipped brand",
-          "url": "https://github.com/uttrflow/uttrflow-swift/pull/8386",
-          "version": "Unreleased",
-          "mergedAt": "2026-12-22T20:39:13Z"
         }
       ]
     },

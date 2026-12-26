@@ -5,7 +5,7 @@ import UttrflowCore
 extension DictationPipeline {
     /// The adapter is chosen once, from every corrected word: a dictation that reads as notation is tidied once as one text, and otherwise a spoken number, time, address or quotation cut by a pause is tidied again as one piece so the unit is read whole.
     func rejoiningUnits(
-        _ pieces: [Piece], using message: RunningMessage, under formatter: DestinationFormatter,
+        _ pieces: [Piece], under formatter: DestinationFormatter,
         going situation: Situation, seeing appContext: AppContext,
         recording metrics: any MetricsRecording, for mine: Int?
     ) async -> [Piece] {
@@ -24,7 +24,9 @@ extension DictationPipeline {
         var groups: [[Piece]] = []
         for piece in pieces {
             if let previous = groups.last?.last,
-                message.unitRunsAcross(previous.corrected.text, into: piece.corrected.text, going: situation)
+                PieceJoiner.unitRunsAcross(
+                    previous.corrected.text, into: piece.corrected.text, under: .standard(for: situation),
+                    going: situation)
                     || PieceJoiner.quotationRunsAcross(previous.cleaned.text, into: piece.cleaned.text)
             {
                 groups[groups.count - 1].append(piece)
