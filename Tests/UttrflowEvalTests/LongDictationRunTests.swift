@@ -55,6 +55,25 @@ struct LongDictationRunTests {
             ])
     }
 
+    @Test("a real voice that gets worse is not hidden by a synthetic one that gets better")
+    func voicesApart() {
+        let (good, bad) = ("The cache is full. We wait.", "The cash is full. We wait.")
+        let run = { (real: String, synthetic: String) in
+            LongDictationRun(
+                cleaner: "rules",
+                scored: [
+                    self.scored("a", real, cohort: "reader-1"),
+                    self.scored("b", synthetic, cohort: "synthesised-voice"),
+                ])
+        }
+        #expect(run(bad, good).regressions(from: run(good, bad)).first == "word errors 0 -> 1")
+        #expect(
+            run(good, bad).regressions(from: run(bad, good)).first == "synthetic voices: word errors 0 -> 1")
+        let swapped = LongDictationRun(
+            cleaner: "rules", scored: [scored("a", good), scored("b", good, cohort: "reader-1")])
+        #expect(swapped.mismatch(with: run(good, good)) != nil)
+    }
+
     @Test("a context case is judged on its word, not on exact wording")
     func context() throws {
         let testCase = try contextCase("context-cache-cash")

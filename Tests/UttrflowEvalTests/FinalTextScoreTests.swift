@@ -67,6 +67,13 @@ struct FinalTextScoreTests {
         #expect(measured.tally.wordErrors > 0)
     }
 
+    @Test("words of two sentences written as one are foreign to both")
+    func joinedAcrossSentences() {
+        let measured = FinalTextScore.measure(
+            "We checkout. Comes smoke.", against: "We check. Out comes smoke.", terms: [])
+        #expect(measured.strangeWords == ["checkout."])
+    }
+
     @Test("a stop inside a sentence is false, and one after a dropped ending is not")
     func falseStops() {
         let measured = score("We moved. The cache to Redis. The checkout service reads user_id from it.")

@@ -152,14 +152,18 @@ The recorded run, rules alone, over 3,024 reference words:
 | Measure | Recorded |
 |---|---:|
 | Word error rate | 4.9% |
-| Wrong technical terms | 31 of 134 (23.1%) |
+| Wrong technical terms | 32 of 134 (23.9%) |
 | Words that do not belong, per 100 words | 2.3 |
-| False sentence stops, per 100 words | 0.6 overall; 2.8 in the dictation that pauses in mid-sentence |
-| Sentences needing no edit | 87 of 207 (42.0%) |
+| False sentence stops, per 100 words | 0.7 overall; 2.9 in the dictation that pauses in mid-sentence |
+| Sentences needing no edit | 88 of 207 (42.5%) |
 | Context-dependent mishearings | 6 of 24, the six where the word as heard is right |
 
-A change that moves a measure on purpose records the run again with `--save-baseline` and says in the pull
-request which measure moved and why.
+A change that moves a measure on purpose records the run again and says in the pull request which measure
+moved and why:
+
+```bash
+uttrflow-eval long-dictation --cleaner rules --baseline Scripts/long_dictation_baseline.json --save-baseline
+```
 
 ### From recordings
 
@@ -179,9 +183,11 @@ uttrflow-eval long-dictation --corpus-path <folder>
 ```
 
 Each recording is handed to the whole pipeline at once: a held key only records, so its windows and
-words are those of a live dictation. The dictionary is empty and nothing is on screen. `--cleaner rules` scores the rules alone, `--list` prints each fault with the final
-text, and `--baseline <file>` with `--save-baseline` or `--fail-on-regression` compares two builds over
-the same folder.
+words are those of a live dictation. The dictionary is empty and nothing is on screen. `--cleaner rules`
+scores the rules alone, and `--list` prints the final text with its wrong terms, words that do not belong
+and false stops. To compare two builds over one folder, run the first with `--baseline <file>
+--save-baseline`, which overwrites the file, and the second with `--baseline <file>`; adding
+`--fail-on-regression` makes a worse measure an error.
 
 Real voices and synthetic ones are reported under separate headings and never added together. A folder
 without a person's voice prints "Real voices: not measured". The command reads any folder `record` made, leaving out by name the Hindi and

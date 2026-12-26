@@ -86,7 +86,7 @@ struct LongDictationProbe: AsyncParsableCommand {
         let store = TranscriptionCorpusStore(directory: URL(fileURLWithPath: folder))
         let recorded = try store.all(ordering: PassageSet.long.passages)
         guard !recorded.isEmpty else {
-            throw CleanExit.message(
+            throw ValidationError(
                 "\(folder) holds no recordings. Make them with: uttrflow-eval record --passages long")
         }
         let speech = try await preparedSpeech()
@@ -111,7 +111,7 @@ struct LongDictationProbe: AsyncParsableCommand {
         }
         let store = FileSystemSpeechModelStore.whisperKit()
         guard modelFolder != nil || store.isInstalled(model) else {
-            throw CleanExit.message("\(model.variant) is not installed. Run: uttrflow-dev models install")
+            throw ValidationError("\(model.variant) is not installed. Run: uttrflow-dev models install")
         }
         let speech = SpeechEngineFactory.make(
             kind: .whisperKit, model: model,

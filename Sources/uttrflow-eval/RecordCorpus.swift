@@ -67,6 +67,11 @@ struct RecordCorpus: AsyncParsableCommand {
                 "'\(cohort)' is not a name the corpus catalogue accepts. Two to sixty-four "
                     + "lowercase letters, digits and hyphens — try '\(CorpusSlug.sanitised(cohort))'.")
         }
+        if let cohort, RecordingCohort.isSynthetic(cohort) {
+            throw ValidationError(
+                "'\(RecordingCohort.syntheticPrefix)' names synthetic voices; a person's cohort needs another name."
+            )
+        }
         for passage in passages.passages {
             let slug = CorpusSlug.make(passage: passage.id, cohort: cohort)
             if !CorpusSlug.isValid(slug) {
@@ -291,7 +296,7 @@ struct RecordCorpus: AsyncParsableCommand {
     private func printProgress(_ store: TranscriptionCorpusStore, corpus: [TranscriptionCase]) throws {
         let recorded = try store.all()
         let remaining = store.remaining(from: corpus)
-        print("\(recorded.count) of \(corpus.count) recorded in \(corpusPath)")
+        print("\(corpus.count - remaining.count) of \(corpus.count) recorded in \(corpusPath)")
         for passage in recorded {
             print(
                 "  \(passage.id.padded(to: 22)) \(String(format: "%5.1f", passage.durationSeconds))s"

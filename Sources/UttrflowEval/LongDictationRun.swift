@@ -44,6 +44,8 @@ package struct LongDictationRun: Sendable, Equatable, Codable {
     /// The clean-up engine that wrote the texts, since two engines' runs are not one measurement.
     package let cleaner: String
     package let dictations: [String: FinalTextTally]
+    /// The dictations a synthetic voice read, so real speech is never judged by a total that holds them.
+    package let synthetic: [String]
     /// The context cases that passed; the rest of `contextCases` failed.
     package let contextPassed: [String]
     package let contextCases: Int
@@ -52,6 +54,7 @@ package struct LongDictationRun: Sendable, Equatable, Codable {
         self.cleaner = cleaner
         dictations = Dictionary(
             scored.map { ($0.id, $0.score.tally) }, uniquingKeysWith: { first, _ in first })
+        synthetic = scored.filter { RecordingCohort.isSynthetic($0.cohort ?? "") }.map(\.id).sorted()
         contextPassed = context.filter(\.passed).map(\.id).sorted()
         contextCases = context.count
     }
@@ -68,13 +71,20 @@ package struct LongDictationRun: Sendable, Equatable, Codable {
         guard changed.isEmpty, contextCases == baseline.contextCases else {
             return (["the cases changed"] + changed.sorted()).joined(separator: ", ")
         }
+        guard synthetic == baseline.synthetic else {
+            return "a dictation read by a person in one run is synthetic in the other"
+        }
         return nil
     }
 
-    /// Each measure whose total is worse than in `baseline`, and each context case it passed that fails now.
+    /// Each measure whose total is worse than in `baseline`, real and synthetic voices apart, and each context case it passed that fails now.
     package func regressions(from baseline: Self) -> [String] {
-        let measures = zip(total.faults, baseline.total.faults).compactMap { now, before in
-            now.count > before.count ? "\(now.name) \(before.count) -> \(now.count)" : nil
+        let measures = [false, true].flatMap { isSynthetic in
+            zip(total(synthetic: isSynthetic).faults, baseline.total(synthetic: isSynthetic).faults)
+                .filter { now, before in now.count > before.count }
+                .map { now, before in
+                    (isSynthetic ? "synthetic voices: " : "") + "\(now.name) \(before.count) -> \(now.count)"
+                }
         }
         return measures
             + Set(baseline.contextPassed).subtracting(contextPassed).sorted().map {
@@ -82,7 +92,9 @@ package struct LongDictationRun: Sendable, Equatable, Codable {
             }
     }
 
-    package var total: FinalTextTally { dictations.values.reduce(FinalTextTally(), +) }
+    private func total(synthetic isSynthetic: Bool) -> FinalTextTally {
+        dictations.filter { synthetic.contains($0.key) == isSynthetic }.values.reduce(FinalTextTally(), +)
+    }
 
     package func write(to url: URL) throws(EvaluationStoreError) {
         let encoder = JSONEncoder()

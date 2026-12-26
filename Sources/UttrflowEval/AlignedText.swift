@@ -102,17 +102,19 @@ struct AlignedText {
             let said = reference[sentences[home]]
             if said.contains(where: { $0.key == word.key || sameForm(word.key, $0.key) }) { return nil }
             // One word written as two, or two written as one, is a spacing fault and not a foreign word.
-            let split = said.contains { Self.joins(written, into: $0.key, using: index) }
-            let joined = said.indices.contains { Self.joins(reference, into: word.key, using: $0) }
+            let split = said.contains { Self.joins(written[...], into: $0.key, using: index) }
+            let joined = said.indices.contains { Self.joins(said, into: word.key, using: $0) }
             return split || joined ? nil : word.surface
         }
     }
 
-    /// Whether a run of two or three words holding the one at `index` spells `whole` once the spaces go.
-    private static func joins(_ words: [SeamScore.Word], into whole: String, using index: Int) -> Bool {
+    /// Whether a run of two or three of `words` holding the one at `index` spells `whole` once the spaces go.
+    private static func joins(
+        _ words: ArraySlice<SeamScore.Word>, into whole: String, using index: Int
+    ) -> Bool {
         (2...3).contains { length in
-            (max(0, index - length + 1)...index).contains { start in
-                start + length <= words.count
+            (max(words.startIndex, index - length + 1)...index).contains { start in
+                start + length <= words.endIndex
                     && words[start..<(start + length)].map(\.key).joined() == whole
             }
         }

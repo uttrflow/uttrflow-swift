@@ -76,7 +76,7 @@ struct LongDictationTests {
         let sentence = Array(repeating: "word", count: 19).joined(separator: " ") + " end."
         let paused = Array(repeating: "word", count: 5).joined(separator: " ") + " {/} go on."
         let heard = dictation([
-            Array(repeating: sentence, count: 2).joined(separator: " ") + " " + paused + " " + sentence
+            Array(repeating: sentence, count: 3).joined(separator: " ") + " " + paused + " " + sentence
         ]).heard
         #expect(heard.count == 2)
         #expect(heard[0].text.hasSuffix("word."))

@@ -44,7 +44,8 @@ class EvalScopeTests(unittest.TestCase):
         for path in [
             "Tests/UttrflowEvalTests/CorpusTests.swift", "Scripts/rules_scorecard.py",
             "Scripts/rules_scorecard.json", "Scripts/scorecard_accepted.txt",
-            "Scripts/seam_baseline.json", "Scripts/long_dictation_baseline.json", "Makefile", "Package.swift", "Package.resolved",
+            "Scripts/seam_baseline.json", "Scripts/long_dictation_baseline.json",
+            "Sources/uttrflow-eval/LongDictationProbe.swift", "Makefile", "Package.swift", "Package.resolved",
             ".github/workflows/eval.yml",
         ]:
             with self.subTest(path=path):

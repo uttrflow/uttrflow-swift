@@ -11,7 +11,7 @@
   ],
   "dictations" : {
     "long-architecture-talk" : {
-      "cleanSentences" : 36,
+      "cleanSentences" : 34,
       "falseStops" : 2,
       "referenceWords" : 1121,
       "sentences" : 79,
@@ -21,14 +21,14 @@
       "wrongTerms" : 13
     },
     "long-design-pauses" : {
-      "cleanSentences" : 12,
-      "falseStops" : 17,
+      "cleanSentences" : 15,
+      "falseStops" : 18,
       "referenceWords" : 611,
       "sentences" : 38,
       "strangeWords" : 8,
       "terms" : 26,
       "wordErrors" : 18,
-      "wrongTerms" : 5
+      "wrongTerms" : 6
     },
     "long-incident-writeup" : {
       "cleanSentences" : 21,
@@ -50,5 +50,8 @@
       "wordErrors" : 37,
       "wrongTerms" : 6
     }
-  }
+  },
+  "synthetic" : [
+
+  ]
 }

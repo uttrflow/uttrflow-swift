@@ -42,7 +42,10 @@ public struct ContaminationAudit: Sendable {
             + (TranscriptionCorpus.all + TranscriptionCorpus.codeMixing).flatMap { passage in
                 passage.forms.map { (passage.id, $0) }
             }
-            + LongDictation.all.flatMap { [($0.id, $0.prompt), ($0.id, $0.written)] }
+            + LongDictation.all.flatMap { dictation in
+                [dictation.prompt, dictation.written, dictation.heard.map(\.text).joined(separator: " ")]
+                    .map { (dictation.id, $0) }
+            }
     }
 
     /// The audit over the whole corpus as it stands.
