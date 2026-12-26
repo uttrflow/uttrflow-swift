@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 232" width="720" height="232" role="img" aria-labelledby="t d" font-family="-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+<title id="t">Issue labels</title>
+<desc id="d">good first issue: small and scoped, with the files and steps, about 30 minutes. help wanted: larger work for experienced Swift developers. claimed: someone has asked for it, so maintainers leave it alone. docs, tests, translation and accessibility mark work that is not code.</desc>
+<style>
+.bg{fill:#fff;stroke:#d1d9e0}.h{font-size:15px;font-weight:600;fill:#1f2328}.n{font-size:13px;font-weight:600;fill:#1f2328}.m{font-size:12.5px;fill:#59636e}.ln{stroke:#d1d9e0}.lt{font-size:12px;font-weight:600;fill:#fff;text-anchor:middle}.o{fill:#fff;stroke:#59636e}.ot{font-size:12px;font-weight:600;fill:#1f2328;text-anchor:middle}
+@media (prefers-color-scheme:dark){.bg{fill:#0d1117;stroke:#3d444d}.h,.n,.ot{fill:#f0f6fc}.m{fill:#9198a1}.ln{stroke:#3d444d}.o{fill:#0d1117;stroke:#9198a1}}
+</style>
+<rect class="bg" x="0.5" y="0.5" width="719" height="231" rx="10"/>
+<text class="h" x="24" y="36">Issue labels</text>
+<line class="ln" x1="24" y1="50" x2="696" y2="50"/>
+<rect x="24" y="66" width="128" height="24" rx="12" fill="#128077"/><text class="lt" x="88" y="82.5">good first issue</text>
+<text class="n" x="172" y="78">Start here</text><text class="m" x="172" y="95">Small and scoped, with the files, steps and a test. About 30 minutes.</text>
+<rect x="24" y="108" width="128" height="24" rx="12" fill="#0b5cad"/><text class="lt" x="88" y="124.5">help wanted</text>
+<text class="n" x="172" y="120">Bigger work</text><text class="m" x="172" y="137">For experienced Swift developers. Comment on the issue before you start.</text>
+<rect x="24" y="150" width="128" height="24" rx="12" fill="#8250df"/><text class="lt" x="88" y="166.5">claimed</text>
+<text class="n" x="172" y="162">Taken</text><text class="m" x="172" y="179">Someone has asked for it. Maintainers leave it alone until it is released.</text>
+<rect class="o" x="24.5" y="192.5" width="45" height="22" rx="11"/><text class="ot" x="47" y="207.5">docs</text>
+<rect class="o" x="76.5" y="192.5" width="45" height="22" rx="11"/><text class="ot" x="99" y="207.5">tests</text>
+<rect class="o" x="128.5" y="192.5" width="88" height="22" rx="11"/><text class="ot" x="172.5" y="207.5">translation</text>
+<rect class="o" x="224.5" y="192.5" width="104" height="22" rx="11"/><text class="ot" x="276.5" y="207.5">accessibility</text>
+<text class="m" x="344" y="207.5">Not code, still counts. Add one of these next to the labels above.</text>
+</svg>
