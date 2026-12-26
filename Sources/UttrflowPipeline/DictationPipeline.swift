@@ -101,6 +101,8 @@ public actor DictationPipeline {
 
     /// What key-down starts, taken over by the release pass.
     var keyDown = KeyDownWork()
+    /// The words finished while the key is held, taken over by the release pass.
+    var heldWork = HeldWork()
     /// The last learning and counting queued behind a dictation's insertion; the next queues after it.
     var postInsertion: Task<Void, Never>?
     /// What reading the screen has cost the dictation under way, and its latest reading.
@@ -268,6 +270,7 @@ public actor DictationPipeline {
 
     /// Clears what one attempt learnt about its words, so the next asks afresh.
     func forgetTheLastAttempt() {
+        heldWork.cancel()
         dictationWords = nil
         dictationContext = nil
         missedPieces = 0
@@ -288,6 +291,7 @@ public actor DictationPipeline {
         let seen = keyDown.context ?? dictationContext?.app
         let listenedFor = state == .recording && !hasTurn ? stopwatch?() : nil
         keyDown.cancel()
+        heldWork.cancel()
         guard let listenedFor, listenedFor >= Self.restoreThreshold else {
             // A slip or a short take is cancelled silently, as a restart rather than a loss.
             await capture.cancel()

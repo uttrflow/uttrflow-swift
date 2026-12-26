@@ -295,12 +295,17 @@ public actor StageTally: MetricsRecording {
         PipelineStage.allCases.compactMap { totals[$0] }
     }
 
+    /// Hands on what each piece cost the recogniser and how sure it was, without the time the stages took.
+    package func reportDecoding(to recorder: any MetricsRecording) async {
+        for effort in decoding { await recorder.recordDecoding(effort) }
+        for segments in reliability { await recorder.recordReliability(segments) }
+    }
+
     /// Hands every total on as a single measurement.
     public func report(to recorder: any MetricsRecording) async {
         for measurement in measurements { await recorder.record(measurement) }
-        for effort in decoding { await recorder.recordDecoding(effort) }
         if tidyColdStart > .zero { await recorder.recordTidyColdStart(tidyColdStart) }
-        for segments in reliability { await recorder.recordReliability(segments) }
+        await reportDecoding(to: recorder)
     }
 }
 

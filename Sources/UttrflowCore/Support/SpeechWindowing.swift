@@ -31,6 +31,25 @@ public struct SpeechWindowing: Sendable, Equatable {
         }
     }
 
+    /// The first window of audio still being recorded, once nothing said later can move its cut; nil until then.
+    public func settledWindow(in samples: [Float], sampleRate: Int, boundaries: [Int] = []) -> Range<Int>? {
+        guard sampleRate > 0 else { return nil }
+        // A stretch the microphone has left is complete, so its cuts are already the final ones.
+        if let edge = boundaries.filter({ $0 > 0 && $0 < samples.count }).min() {
+            return tile(Array(samples[..<edge]), sampleRate: sampleRate).first
+        }
+        guard samples.count > Int(maximumLength * Double(sampleRate)) else { return nil }
+        let frameLength = Swift.max(1, Int(VoiceActivity.frameDuration * Double(sampleRate)))
+        let loudness = VoiceActivity.frameLoudness(of: samples, frameLength: frameLength)
+        let end = reach(in: loudness, from: 0)
+        let threshold = threshold(of: loudness[..<end])
+        // A last word can still forbid a cut until this much speech follows every place the cut could fall.
+        guard loudness[end...].count(where: { $0 >= threshold }) >= Swift.max(1, frames(minimumSpeech)) else {
+            return nil
+        }
+        return 0..<cut(in: loudness, from: 0) * frameLength
+    }
+
     /// The windows of one unbroken stretch of audio.
     private func tile(_ samples: [Float], sampleRate: Int) -> [Range<Int>] {
         let frameLength = Swift.max(1, Int(VoiceActivity.frameDuration * Double(sampleRate)))
@@ -51,9 +70,8 @@ public struct SpeechWindowing: Sendable, Equatable {
 
     /// The frame that ends the window beginning at `start`: the middle of its longest pause, else its quietest stretch.
     private func cut(in loudness: [Float], from start: Int) -> Int {
-        let end = Swift.min(loudness.count, start + Swift.max(1, frames(maximumLength)))
-        let threshold = VoiceActivity.threshold(
-            forFloor: VoiceActivity.percentile(loudness[start..<end].sorted(), VoiceActivity.floorPercentile))
+        let end = reach(in: loudness, from: start)
+        let threshold = threshold(of: loudness[start..<end])
         let earliest = Swift.min(start + Swift.max(1, frames(comfortableLength)), end)
         let fragment = fragmentCuts(in: loudness, above: threshold)
         let gap = Swift.max(1, frames(Self.shortestGap))
@@ -64,6 +82,17 @@ public struct SpeechWindowing: Sendable, Equatable {
             return pause.middle
         }
         return quietest(in: loudness, within: earliest..<end, lasting: gap, avoiding: fragment) ?? end
+    }
+
+    /// The frame no cut of the window beginning at `start` falls past.
+    private func reach(in loudness: [Float], from start: Int) -> Int {
+        Swift.min(loudness.count, start + Swift.max(1, frames(maximumLength)))
+    }
+
+    /// The loudness that parts speech from quiet in one window.
+    private func threshold(of window: ArraySlice<Float>) -> Float {
+        VoiceActivity.threshold(
+            forFloor: VoiceActivity.percentile(window.sorted(), VoiceActivity.floorPercentile))
     }
 
     /// The cuts that would leave some speech after them, but less than ``minimumSpeech``.

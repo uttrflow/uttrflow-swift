@@ -168,7 +168,23 @@ struct TextPartsTests {
         let ranges = TextParts.ranges(of: words)
         #expect(ranges.dropFirst().allSatisfy { words[$0.lowerBound] == "and" })
         let plain = TextParts.ranges(of: Array(repeating: "word", count: 400))
-        #expect(plain.map(\.count) == [133, 133, 134])
+        #expect(plain.map(\.count) == [150, 150, 100])
+    }
+
+    /// Every length of a text is what the speaker has said so far, and the whole is what they said by the release.
+    @Test("a part finished while speaking is the part the whole text is cut into")
+    func finishedPartsStay() {
+        let whole = Self.words(700, stopped: true)
+        let ranges = TextParts.ranges(of: whole)
+        #expect(ranges.count > 4)
+        var most = 0
+        for count in 1..<whole.count {
+            let finished = TextParts.finished(in: Array(whole[..<count]))
+            #expect(finished.elementsEqual(ranges.prefix(finished.count)))
+            most = max(most, finished.count)
+        }
+        #expect(most == ranges.count - 1)
+        #expect(TextParts.finished(in: Self.words(700, stopped: false)).isEmpty)
     }
 
     @Test("each part keeps the scores and times of its own words")

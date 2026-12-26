@@ -41,18 +41,14 @@ extension DictationPipeline {
         }
     }
 
-    /// Tidies the transcript, falling back to exactly what was said. The only optional stage.
+    /// Tidies one part, falling back to exactly what was said. The only optional stage.
     func tidy(
-        _ spoken: Transcription, seeing appContext: AppContext, finalPiece: Bool = false,
-        after preceding: String? = nil, as scope: CleaningScope = .piece,
-        recording metrics: any MetricsRecording, for mine: Int
+        _ request: TransformationRequest, finalPiece: Bool, recording metrics: any MetricsRecording,
+        for mine: Int
     ) async -> TransformationResult {
-        // Every part of a dictation is tidied against the one screen read, so all see one situation.
-        let (situation, profile) = tidyingFrame(seeing: appContext)
-        let request = TransformationRequest(
-            transcription: spoken, context: appContext, profile: profile, situation: situation, scope: scope,
-            precedingPiece: preceding)
-        if finalPiece { await runningCleaner.reserveFinalPiece(situation) }
+        if let early = await earlyAnswer(to: request, recording: metrics, for: mine) { return early }
+        let spoken = request.transcription
+        if finalPiece { await runningCleaner.reserveFinalPiece(request.situation) }
         // Not `.rules`: no pass ran over these words, and a record that says otherwise cannot be read.
         let untidied = TransformationResult(text: spoken.text, producedBy: .untidied)
         guard layers.isOn(.formatting) else { return untidied }

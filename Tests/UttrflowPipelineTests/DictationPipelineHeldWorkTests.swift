@@ -1,0 +1,242 @@
+// Tests what is recognised and tidied while the key is held, against the same recording worked on after release.
+import Foundation
+import Synchronization
+import Testing
+
+@testable import UttrflowAI
+@testable import UttrflowCore
+@testable import UttrflowPipeline
+import UttrflowTestSupport
+
+/// A recogniser whose words depend only on the audio and the lead-in, so a different window or context reads differently.
+private actor AudioReadingEngine: SpeechEngine {
+    let kind = SpeechEngineKind.whisperKit
+    private(set) var windows: [Int] = []
+    private let failingCalls: Set<Int>
+    private var heldCall: Int?
+    private var gate: CheckedContinuation<Void, Never>?
+
+    init(failingCalls: Set<Int> = [], holding heldCall: Int? = nil) {
+        self.failingCalls = failingCalls
+        self.heldCall = heldCall
+    }
+
+    var isHolding: Bool { gate != nil }
+
+    func release() {
+        gate?.resume()
+        gate = nil
+    }
+
+    func prepare() async throws(SpeechEngineError) {}
+
+    func transcribe(
+        _ audio: AudioSamples, options: TranscriptionOptions
+    ) async throws(SpeechEngineError) -> Transcription {
+        windows.append(audio.samples.count)
+        let call = windows.count
+        if call == heldCall { await withCheckedContinuation { gate = $0 } }
+        if failingCalls.contains(call) { throw .transcriptionFailed(description: "call \(call)") }
+        let names = ["amber", "birch", "cedar", "dune", "elm", "fern", "grove"]
+        let pick = (audio.samples.count / 320 + (options.precedingText?.count ?? 0)) % names.count
+        let sentence = "The \(names[pick]) worker reads the queue and writes the result to the store."
+        let text = Array(repeating: sentence, count: 3).joined(separator: " ")
+        let spoken = text.spokenWords
+        let each = audio.duration / spoken.count
+        return Transcription(
+            text: text, detectedLanguage: DetectedLanguage(code: .english, confidence: 1),
+            segments: [
+                TranscriptionSegment(
+                    text: text, start: .zero, end: audio.duration,
+                    words: spoken.enumerated().map {
+                        TranscribedWord(
+                            text: String($1), confidence: 1, start: each * $0, end: each * ($0 + 1))
+                    })
+            ], audioDuration: audio.duration)
+    }
+}
+
+/// The rules, remembering every request they were given.
+private final class CountingCleaner: TranscriptCleaning, Sendable {
+    private let asked = Mutex<[TransformationRequest]>([])
+
+    func clean(_ request: TransformationRequest) async throws(TransformationError) -> TransformationResult {
+        asked.withLock { $0.append(request) }
+        return try await RuleBasedTransformer().transform(request)
+    }
+
+    var requests: [TransformationRequest] { asked.withLock { $0 } }
+}
+
+/// One dictation of a recording the microphone had delivered, in part or whole, before the key came up.
+private struct Rig {
+    static let windowing = SpeechWindowing(comfortableLength: 1, maximumLength: 2.2, minimumSpeech: 0.2)
+
+    let capture: FakeAudioCaptureEngine
+    let speech: AudioReadingEngine
+    let cleaner = CountingCleaner()
+    let inserter = FakeTextInserter()
+    let pipeline: DictationPipeline
+
+    init(_ recording: AudioSamples, speech: AudioReadingEngine = AudioReadingEngine()) {
+        capture = FakeAudioCaptureEngine(stopOutcome: .success(recording))
+        self.speech = speech
+        pipeline = DictationPipeline(
+            capture: capture, speech: speech, cleaner: cleaner,
+            context: FakeContextEngine(context: .fixture()), inserter: inserter, clock: ManualClock(),
+            windowing: Self.windowing)
+    }
+
+    /// Phrases with pauses between them, each long enough to settle the window before it.
+    static func recording(phrases: Int) -> [Float] {
+        let rate = Double(AudioSamples.canonicalSampleRate)
+        return (0..<phrases).flatMap { phrase in
+            (0..<Int((1.1 + 0.1 * Double(phrase % 4)) * rate)).map { 0.3 * Float(sin(Double($0) * 0.07)) }
+                + [Float](repeating: 0, count: Int(0.4 * rate))
+        }
+    }
+
+    /// Holds the key until everything that can be worked on early has been.
+    func hold(hearing audio: AudioSamples) async throws {
+        await capture.setCaptured(audio)
+        await pipeline.startRecording()
+        try await eventually { await pipeline.heldWork.pause != nil }
+        for asked in await pipeline.heldWork.answers { _ = await asked.answer.value }
+    }
+
+    func text() async -> String? {
+        if case .inserted(let outcome) = await pipeline.currentState { outcome.text } else { nil }
+    }
+
+    /// The words the same recording ends in when nothing is worked on before release.
+    static func afterRelease(_ recording: AudioSamples) async -> (text: String?, windows: [Int]) {
+        let rig = Rig(recording)
+        await rig.pipeline.startRecording()
+        await rig.pipeline.finishRecording()
+        return (await rig.text(), await rig.speech.windows)
+    }
+}
+
+@Suite("Dictation pipeline: what is finished while the key is held", .timeLimit(.minutes(1)))
+struct DictationPipelineHeldWorkTests {
+    @Test("the words and windows are those of the same recording after release", arguments: [2, 5, 9, 14])
+    func sameWordsAsAfterRelease(phrases: Int) async throws {
+        let recording = AudioSamples.canonical(Rig.recording(phrases: phrases))
+        let expected = await Rig.afterRelease(recording)
+        let rig = Rig(recording)
+        try await rig.hold(hearing: recording)
+        let early = await rig.speech.windows.count
+        #expect(rig.inserter.received.isEmpty)
+        #expect(await rig.pipeline.currentState == .recording)
+
+        await rig.pipeline.finishRecording()
+
+        #expect(expected.text != nil)
+        #expect(await rig.text() == expected.text)
+        #expect(await rig.speech.windows == expected.windows)
+        #expect(expected.windows.count - early <= 2, "only the end of the recording waits for the release")
+    }
+
+    @Test("a finished part is tidied while the key is held, and not again after it")
+    func finishedPartsAreTidiedOnce() async throws {
+        let recording = AudioSamples.canonical(Rig.recording(phrases: 14))
+        let rig = Rig(recording)
+        try await rig.hold(hearing: recording)
+        let early = rig.cleaner.requests
+        #expect(early.count >= 3)
+
+        await rig.pipeline.finishRecording()
+
+        let all = rig.cleaner.requests
+        #expect(all.count - early.count <= 2, "only the end of the text waits for the release")
+        #expect(all.indices.allSatisfy { !all[..<$0].contains(all[$0]) }, "no part is tidied twice")
+        #expect(await rig.pipeline.heldWork.answers.isEmpty)
+    }
+
+    @Test("a cancelled dictation drops the words worked out while it was held")
+    func cancelLeavesNothing() async throws {
+        let recording = AudioSamples.canonical(Rig.recording(phrases: 9))
+        let rig = Rig(recording)
+        try await rig.hold(hearing: recording)
+        let read = await rig.speech.windows.count
+
+        await rig.pipeline.cancel()
+
+        #expect(await rig.pipeline.heldWork.recognising == nil)
+        #expect(await rig.pipeline.heldWork.answers.isEmpty)
+        #expect(rig.inserter.received.isEmpty)
+        #expect(await rig.speech.windows.count == read)
+
+        // The next dictation starts from its own first window.
+        let expected = await Rig.afterRelease(recording)
+        try await rig.hold(hearing: recording)
+        await rig.pipeline.finishRecording()
+        #expect(await rig.text() == expected.text)
+    }
+
+    @Test("a window that failed while the key was held is recognised again after release")
+    func heldFailureIsTriedAgain() async throws {
+        let recording = AudioSamples.canonical(Rig.recording(phrases: 5))
+        let expected = await Rig.afterRelease(recording)
+        let rig = Rig(recording, speech: AudioReadingEngine(failingCalls: [2]))
+        await rig.capture.setCaptured(recording)
+        await rig.pipeline.startRecording()
+        try await eventually { await rig.speech.windows.count == 2 }
+        _ = await rig.pipeline.heldWork.recognising?.value
+
+        await rig.pipeline.finishRecording()
+
+        #expect(await rig.text() == expected.text)
+        #expect(await rig.speech.windows.count == expected.windows.count + 1)
+    }
+
+    @Test(
+        "a decode the key comes up on is waited for, and its failure is not waited for twice",
+        arguments: [false, true])
+    func decodeUnderWayAtRelease(fails: Bool) async throws {
+        let recording = AudioSamples.canonical(Rig.recording(phrases: 5))
+        let expected = await Rig.afterRelease(recording)
+        let rig = Rig(recording, speech: AudioReadingEngine(failingCalls: fails ? [1] : [], holding: 1))
+        await rig.capture.setCaptured(recording)
+        await rig.pipeline.startRecording()
+        try await eventually { await rig.speech.isHolding }
+
+        let finishing = await rig.pipeline.stopListening()
+        await rig.speech.release()
+        await finishing?.value
+
+        #expect(await rig.text() == (fails ? nil : expected.text))
+        #expect(await rig.speech.windows == (fails ? Array(expected.windows.prefix(1)) : expected.windows))
+    }
+
+    /// The microphone change reaches the pipeline only with the finished recording.
+    @Test("windows the finished recording is not cut into are recognised again")
+    func movedCutsStartAgain() async throws {
+        let samples = Rig.recording(phrases: 9)
+        let change = AudioSamples.canonicalSampleRate / 2
+        let recording = AudioSamples.canonical(samples, discontinuities: [change])
+        let expected = await Rig.afterRelease(recording)
+        let rig = Rig(recording)
+        try await rig.hold(hearing: .canonical(samples))
+
+        await rig.pipeline.finishRecording()
+
+        #expect(await rig.text() == expected.text)
+        #expect(await rig.speech.windows.suffix(expected.windows.count).elementsEqual(expected.windows))
+    }
+
+    @Test("a microphone change while the key is held keeps the windows of the finished recording")
+    func microphoneChange() async throws {
+        let samples = Rig.recording(phrases: 9)
+        let recording = AudioSamples.canonical(
+            samples, discontinuities: [AudioSamples.canonicalSampleRate * 4])
+        let expected = await Rig.afterRelease(recording)
+        let rig = Rig(recording)
+        try await rig.hold(hearing: recording)
+
+        await rig.pipeline.finishRecording()
+
+        #expect(await rig.text() == expected.text)
+        #expect(await rig.speech.windows == expected.windows)
+    }
+}

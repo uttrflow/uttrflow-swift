@@ -372,9 +372,9 @@ struct DictationPipelineReleaseTests {
         #expect(inserter.received == ["W1 x"], "no space is added for a caret that was never read")
     }
 
-    /// The one rule the release path rests on: a held key only records.
-    @Test("nothing is recognised or tidied before the key is released, however long it is held")
-    func nothingRunsBeforeRelease() async throws {
+    /// The third phrase is too short to settle the second cut, so only the first window may be read early.
+    @Test("a held key shows nothing, and recognises only the windows no later audio can change")
+    func onlySettledWindowsRunBeforeRelease() async throws {
         let capture = FakeAudioCaptureEngine(stopOutcome: .success(Take.threePieces))
         // The microphone has already delivered every phrase and pause while the key is still down.
         await capture.setCaptured(Take.threePieces)
@@ -391,7 +391,7 @@ struct DictationPipelineReleaseTests {
         }
 
         #expect(await pipeline.currentState == .recording)
-        #expect(await speech.calls == 0)
+        #expect(await speech.calls == 1)
         #expect(cleaner.seen.isEmpty)
 
         await pipeline.finishRecording()
