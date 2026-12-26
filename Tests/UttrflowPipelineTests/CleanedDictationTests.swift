@@ -37,19 +37,19 @@ struct CleanedDictationTests {
             text: text, segments: [TranscriptionSegment(text: text, start: .zero, end: .zero, words: words)])
     }
 
-    @Test("each piece is reported as tidied, and the joined text is what one dictation of them writes")
+    @Test("each piece is reported as heard and corrected, and the text is what one dictation of them writes")
     func piecesAndWhole() async {
         let cleaned = await pipeline().clean(
             [Transcription(text: "four hundred"), Transcription(text: "and twenty dollars")],
             seeing: AppContext())
 
-        #expect(cleaned.pieces == ["400", "and 20 dollars"])
+        #expect(cleaned.pieces == ["four hundred", "and twenty dollars"])
         let whole = await pipeline().clean(
             [Transcription(text: "four hundred and twenty dollars")], seeing: AppContext())
         #expect(cleaned.text == whole.text)
     }
 
-    @Test("a dictionary word split by a pause is corrected across the seam")
+    @Test("a dictionary word split by a pause is corrected in the whole text")
     func dictionaryAcrossSeam() async {
         let cleaned = await pipeline(knowing: [Self.entry]).clean(
             [

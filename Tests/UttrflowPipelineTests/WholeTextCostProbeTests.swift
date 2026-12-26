@@ -19,13 +19,13 @@ struct WholeTextCostProbeTests {
         "remind me to send the draft to the reviewers before friday evening",
     ]
 
-    /// Pieces for `seconds` of speech, one per five seconds.
-    private static func pieces(seconds: Int) -> [Piece] {
+    /// Windows for `seconds` of speech, one per five seconds.
+    private static func windows(seconds: Int) -> [HeardWindow] {
         (0..<(seconds / 5)).map { index in
             let text = sentences[index % sentences.count]
-            return Piece(
+            return HeardWindow(
                 heard: Transcription(text: text), corrected: .unchanged(text),
-                cleaned: TransformationResult(text: text, producedBy: .rules))
+                span: .seconds(index * 5)..<(.seconds(index * 5 + 5)))
         }
     }
 
@@ -40,31 +40,35 @@ struct WholeTextCostProbeTests {
     }
 
     @Test(
-        "prints the cost of the unit seams, joining, finishing and the Latin check",
+        "prints the cost of joining, splitting, laying out, finishing and the Latin check",
         arguments: [30, 120, 300])
     func wholeTextCost(seconds: Int) {
         let formatter = DestinationFormatter.standard(for: .document)
-        let pieces = Self.pieces(seconds: seconds)
-        let joined = PieceJoiner.join(pieces, under: formatter)
-        let message = CleaningPipeline.message(for: formatter, situation: .unknown)
-        let finished = message.run(Draft(keepingLineBreaks: joined.cleaned.text)).text
-
         let document = Situation(app: .unknown, insertion: .unknown, destination: .document)
-        let units = Self.medianMilliseconds {
-            for (head, tail) in zip(pieces, pieces.dropFirst()) {
-                _ = PieceJoiner.unitRunsAcross(
-                    head.corrected.text, into: tail.corrected.text, under: formatter, going: document)
-            }
+        let windows = Self.windows(seconds: seconds)
+        let whole = PieceJoiner.whole(windows, under: formatter, going: document)
+        let text = whole.spoken.text
+        let spoken = WordTokens.words(text, .display)
+        let cut = PausedPlaces(in: whole.spoken, joints: whole.spokenJoints, atLeast: .seconds(0.8))
+            .cut(text, saying: spoken, from: 0).map(\.text)
+        let laid = PieceJoiner.laidOut(cut, under: formatter)
+        let message = CleaningPipeline.message(for: formatter, situation: .unknown)
+        let finished = message.run(Draft(keepingLineBreaks: laid)).text
+
+        let join = Self.medianMilliseconds {
+            _ = PieceJoiner.whole(windows, under: formatter, going: document)
         }
-        let join = Self.medianMilliseconds { _ = PieceJoiner.join(pieces, under: formatter) }
+        let split = Self.medianMilliseconds { _ = whole.spoken.parts(TextParts.ranges(of: spoken)) }
+        let layout = Self.medianMilliseconds { _ = PieceJoiner.laidOut(cut, under: formatter) }
         let finish = Self.medianMilliseconds {
-            _ = message.run(Draft(keepingLineBreaks: joined.cleaned.text))
+            _ = message.run(Draft(keepingLineBreaks: laid))
         }
         let latin = Self.medianMilliseconds { _ = LatinScript.enforced(finished) }
         let words = finished.split(separator: " ").count
         print(
             "WHOLETEXT seconds=\(seconds) words=\(words) "
-                + "units=\(String(format: "%.2f", units))ms "
+                + "split=\(String(format: "%.2f", split))ms "
+                + "layout=\(String(format: "%.2f", layout))ms "
                 + "join=\(String(format: "%.2f", join))ms "
                 + "message=\(String(format: "%.2f", finish))ms latin=\(String(format: "%.2f", latin))ms")
         #expect(words >= seconds * 2)

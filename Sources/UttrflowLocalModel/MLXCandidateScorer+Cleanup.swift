@@ -3,7 +3,7 @@ public import UttrflowCore
 
 /// The same loaded weights tidy dictation, so the app holds one copy of the model for suggestions and clean-up.
 extension MLXCandidateScorer: CleanupModel {
-    /// Available only while the weights are loaded; a dictation never waits on a load.
+    /// Available only while the weights are loaded; ``DictationTidyModel`` loads them for a dictation.
     public func availability(for language: LanguageCode?) async -> TransformerAvailability {
         guard container != nil else { return .unavailable(reason: .other("the local model is not loaded")) }
         guard let language else { return .available }

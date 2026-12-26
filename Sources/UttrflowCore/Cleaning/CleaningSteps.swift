@@ -99,7 +99,7 @@ public struct CleaningSteps: Sendable, Equatable, Codable {
     /// The steps Settings offers, a matter of taste rather than of quality; every other step always runs.
     public static let spokenCommands = [PassID.layoutWords, .spokenEmoji].compactMap(step)
 
-    /// The same choices with every step that is no longer offered back at its default.
+    /// The same choices with every step without a control back at its default.
     public var keepingSpokenCommands: CleaningSteps {
         let kept = Set(Self.spokenCommands.map(\.id))
         return CleaningSteps(

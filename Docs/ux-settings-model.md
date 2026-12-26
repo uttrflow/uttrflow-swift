@@ -27,7 +27,7 @@ always runs. Offering an "off" would promise a state the pipeline has no way to 
 ## Quality has no control
 
 A setting whose only effect is to make dictation less accurate is not offered: how much clean-up
-runs, which clean-up steps run, English correction, how long a pause ends a sentence, learning, and
+runs, which clean-up steps run, English correction, how long a pause counts as one, learning, and
 what dictation reads are all decided by the app. What stays is a matter of taste or privacy: the
 languages, where words go, two spoken commands (`CleaningSteps.spokenCommands`), and one choice about
 keeping dictations. A stored value from a build that offered more is read back as the shipped one

@@ -1,4 +1,4 @@
-// The one-time notice about privacy choices that no longer exist, centred over a veiled main window.
+// The one-time notice about privacy choices Settings has no control for, centred over a veiled main window.
 
 import UttrflowUX
 import SwiftUI

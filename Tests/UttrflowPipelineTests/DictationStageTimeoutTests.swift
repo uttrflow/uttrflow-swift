@@ -580,7 +580,7 @@ struct DictationStageTimeoutTests {
         await pipeline.startRecording()
         let finishing = Task { await pipeline.finishRecording() }
         await waitForCall(corrector.calls)
-        await expire(StageTimeout.correction, at: .tidying, of: pipeline, on: clock)
+        await expire(StageTimeout.correction, at: .transcribing, of: pipeline, on: clock)
         await settle(finishing)
 
         #expect(inserter.received == ["Tidied."])
@@ -644,7 +644,7 @@ struct DictationStageTimeoutTests {
         await pipeline.startRecording()
         let finishing = Task { await pipeline.finishRecording() }
         await waitForCall(corrector.calls)
-        await expire(StageTimeout.correction, at: .tidying, of: pipeline, on: clock)
+        await expire(StageTimeout.correction, at: .transcribing, of: pipeline, on: clock)
         // The tidier had its own 30 s, but half the tail is gone, so it is cut at what remains.
         await expire(StageTimeout.tail - StageTimeout.correction, at: .tidying, of: pipeline, on: clock)
         await settle(finishing)

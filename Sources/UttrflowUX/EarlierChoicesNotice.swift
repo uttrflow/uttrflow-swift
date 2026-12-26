@@ -1,4 +1,4 @@
-// The one-time notice for a person whose earlier privacy choices no longer exist. See `Design/released/privacy-choices-notice.html`.
+// The one-time notice for a person whose earlier privacy choices have no control. See `Design/released/privacy-choices-notice.html`.
 import UttrflowPredict
 import UttrflowSettings
 

@@ -228,6 +228,27 @@ struct SpokenPunctuationPassTests {
         #expect(cleaned(input, by: sut) == expected)
     }
 
+    @Test(
+        "ends a sentence with a spoken full stop where a sentence-length pause follows it",
+        arguments: [
+            ("ship it period we leave tomorrow", 3, 1_000, "ship it. we leave tomorrow"),
+            ("ship it period we leave tomorrow", 3, 200, "ship it period we leave tomorrow"),
+            ("the trial period ten days", 3, 1_000, "the trial period ten days"),
+        ])
+    func pauseClosesASpokenFullStop(text: String, opening: Int, pause: Int, expected: String) {
+        let words = text.split(separator: " ").enumerated().map { index, word in
+            let start = index * 300 + (index >= opening ? pause : 0)
+            return TranscribedWord(
+                text: String(word), confidence: 1, start: .milliseconds(start),
+                end: .milliseconds(start + 300))
+        }
+        let heard = Transcription(
+            text: text,
+            segments: [TranscriptionSegment(text: text, start: .zero, end: .seconds(5), words: words)],
+            audioDuration: .seconds(5))
+        #expect(sut.apply(Draft(transcription: heard)).text == expected)
+    }
+
     @Test("ends a sentence with a spoken full stop before a layout mark already placed")
     func fullStopBeforeLayoutMark() {
         let draft = Draft(
