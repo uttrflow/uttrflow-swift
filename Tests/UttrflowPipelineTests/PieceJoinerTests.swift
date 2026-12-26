@@ -580,6 +580,17 @@ struct PieceJoinerWholeTests {
         #expect(corrected.spokenJoints.keys.sorted() == [3])
         #expect(heard.correcting([]).spoken.text == "open utter flow and ship it")
     }
+
+    @Test("a correction across a joint, already written with the marks around its words, keeps them once")
+    func correctionAcrossAJointKeepsItsMarksOnce() {
+        let heard = whole(["open utter", "flow."])
+        let crossing = DictationCorrection(
+            heard: "utter flow", wrote: "Uttrflow", wordRange: 1..<3, entryID: UUID(),
+            reason: .unknown("dictionary"), heardConfidence: 0.3)
+        let written = DictationCorrection.applying([crossing], to: heard.heard.text).corrections
+        #expect(written.map(\.wrote) == ["Uttrflow."])
+        #expect(heard.correcting(written).spoken.text == "open Uttrflow.")
+    }
 }
 
 @Suite("A joint between windows never ends a sentence; a stop heard there stays unless the sentence runs on")

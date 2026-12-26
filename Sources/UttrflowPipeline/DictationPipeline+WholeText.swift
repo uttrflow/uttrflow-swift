@@ -54,10 +54,10 @@ extension DictationPipeline {
     ) async -> [Piece] {
         let spoken = whole.spoken
         let words = WordTokens.words(spoken.text, .display)
-        // Notation is judged on the whole, so every part of a dictated query or command is read as one.
+        // Notation is judged and written on the whole: a part that opens inside a query or formula reads as prose.
         let scope: CleaningScope =
             NotationEvidence.writesNotation(in: spoken.text, situation: situation) ? .notated : .piece
-        let parts = spoken.parts(TextParts.ranges(of: words))
+        let parts = scope == .notated ? [spoken] : spoken.parts(TextParts.ranges(of: words))
         var tidied: [Piece] = []
         for (index, part) in parts.enumerated() {
             let cleaned = await tidy(

@@ -173,10 +173,20 @@ struct TextPartsTests {
 
     @Test("each part keeps the scores and times of its own words")
     func partsKeepTheirWords() {
-        let whole = timed("one two three four", pauses: [:])
+        let words = ["one", "two", "three", "four"].enumerated().map { index, word in
+            TranscribedWord(
+                text: word, confidence: 0.2 * Double(index + 1), start: .milliseconds(index * 400),
+                end: .milliseconds(index * 400 + 300))
+        }
+        let whole = Transcription(
+            text: "one two three four",
+            segments: [
+                TranscriptionSegment(
+                    text: "one two three four", start: .zero, end: .milliseconds(1_600), words: words)
+            ])
         let parts = whole.parts([0..<2, 2..<4])
         #expect(parts.map(\.text) == ["one two", "three four"])
-        #expect(parts[1].segments[0].words.map(\.start) == [.milliseconds(800), .milliseconds(1_200)])
+        #expect(parts.map { $0.segments.flatMap(\.words) } == [Array(words[..<2]), Array(words[2...])])
         #expect(Transcription(text: "one two").parts([0..<1, 1..<2]).allSatisfy { $0.segments.isEmpty })
     }
 }

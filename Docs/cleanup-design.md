@@ -410,7 +410,8 @@ edge or a pause does to the words is settled before any of them is tidied:
   read. Past that length the on-device model outlasts its time or drops words
   (`Docs/context-budget.md`). Parts are tidied in order, each shown the words of the part before it
   as context, and each answer is held to its own part by the meaning guard, so a part that is refused
-  or times out falls back to the rules alone.
+  or times out falls back to the rules alone. A dictation that reads as notation is never split: a
+  part that opens inside a query or a formula holds nothing that says so, and would read as prose.
 - **Finding the pauses again.** `PausedPlaces` lists the words a pause of
   `PauseLength.sentencePause` or a window edge comes before, and finds each in the tidied text by
   aligning the words. A pause before a word the tidier removed, or inside a list it laid out, is
