@@ -64,7 +64,7 @@ wall-clock limit waits for a measurement on that Mac; none is estimated from thi
 | typing, suggestions on | the tap callback does one atomic load; a turn per keystroke, coalesced to one running and one waiting; a model pass only after 120 ms of quiet (`generationDebounceInMilliseconds`), cancelled by the next key | as budgeted |
 | a model suggestion pass | at utility priority; none in Low Power Mode or at serious thermal pressure | `DiscretionaryGenerator`; 0.17 processor-seconds a pass here |
 | a copy | classified at utility priority, off the main thread | 0.085 processor-seconds here for the costliest 2 MB clip measured |
-| between dictations, the tidier | no prewarmed model session that nothing will use | one warm at key-down; one after each piece tidied while the key is held; none after the last piece (`DictationPipeline`) |
+| between dictations, the tidier | no prewarmed model session that nothing will use | one warm at key-down and none after it (`DictationPipeline`) |
 | animation | none continuous while nobody can see it; none decorative under Reduce Motion, Low Power Mode or serious thermal pressure | `MotionBudget` and `WindowAttention`; nothing runs continuously while hidden |
 
 The source gate uses these limits for the key path (the limits are parsed by `perf_budget_audit.py`):
@@ -381,47 +381,24 @@ After key release the pieces are joined: a pause that cut a spoken number, time 
 found by reading the words either side of each seam (`PieceJoiner.unitRunsAcross`), the pieces are
 laid end to end (`PieceJoiner.join`), the message-wide passes run once over the joined text
 (`CleaningPipeline.message`, from `TransformerRouter.finishMessage`), and the Latin check runs over
-the result. None has a deadline. A seam's verdict reads only the two pieces beside it, so
-`RunningMessage` decides each one while the key is held, as the early loop takes in each finished
-piece, and key-up decides only the seams beside the pieces it finishes itself.
+the result. None has a deadline.
 `WholeTextCostProbeTests` times each stage over invented 12-word pieces, one per 5 s of speech,
 document destination, as the median of 7 runs of the test thread's CPU time, and prints one
-`WHOLETEXT` line per length. "Seams held" is spread over the dictation, a seam per piece; every
-other column is spent after key-up.
+`WHOLETEXT` line per length. The product
+cuts a piece about every 25 s, so its seams cost a fifth of the seams column.
 
-| speech | words | seams held ms | last seam ms | join ms | message passes ms | Latin check ms |
-|---|---|---|---|---|---|---|
-| 30 s | 73 | 44.0 | 11.8 | 8.2 | 5.8 | 0.14 |
-| 120 s | 292 | 248.3 | 13.7 | 33.2 | 22.2 | 0.54 |
-| 300 s | 730 | 677.4 | 10.7 | 81.1 | 54.2 | 1.29 |
+| speech | words | seams ms | join ms | message passes ms | Latin check ms |
+|---|---|---|---|---|---|
+| 30 s | 73 | 44.0 | 8.2 | 5.8 | 0.14 |
+| 120 s | 292 | 248.3 | 33.2 | 22.2 | 0.54 |
+| 300 s | 730 | 677.4 | 81.1 | 54.2 | 1.29 |
 
 Measured on Apple M5 Pro, 48 GB, debug test build (`swift test --filter WholeTextCostProbe`), so the
-absolute figures overstate a release build; the growth with length is the finding. The work after
-key-up is 26 ms at 30 s and 147 ms at 300 s. Before seams were decided while the key was held, and
-before the passes stopped rereading the text, it was 67 ms and 970 ms: every seam was read at
-key-up (678 ms at 300 s), and the message passes cost 196 ms, 28 times their 30 s cost, because the
-sentence-boundary pass read every word after each stop. What remains grows with the dictation
+absolute figures overstate a release build; the growth with length is the finding. Before
+the passes stopped rereading the text, the message passes cost 196 ms at 300 s, 28 times their 30 s
+cost, because the sentence-boundary pass read every word after each stop. What remains grows with the dictation
 because the joiner and the message passes each still read the whole joined text once;
 `CleaningPassScalingTests` holds every message pass to the growth bound it holds the piece passes to.
-
-### The last piece at key-up
-
-The audio left to decode after release is the last window `SpeechWindowing.standard` cuts, so its
-length depends on the speaker's pauses. `uttrflow-eval final-piece` renders word timings as loud
-words and quiet gaps, runs the shipped windowing over 20, 30, 60, 90 and 120 s dictations, and
-reports the last window's length at key-up. Without `--alignments` it uses 20 invented speakers per
-group, words 0.25 to 0.45 s, word gaps 0.03 to 0.12 s, a sentence pause every 8 to 16 words.
-
-| speakers | dictations | p50 s | p95 s | over 5 s | over 10 s |
-|---|---|---|---|---|---|
-| sentence pauses 0.3 to 0.75 s | 100 | 14.8 | 29.6 | 80% | 66% |
-| sentence pauses 0.9 to 1.4 s | 100 | 4.5 | 8.3 | 43% | 1% |
-
-A speaker who never pauses as long as the 0.8 s sentence pause leaves a last piece of 15 s typical
-and up to the 30 s window, because a shorter pause ends a window only after 15 s. Tail figures
-measured on speech with long pauses therefore understate the wait for fluent speakers. The same run
-on public read speech with word alignments takes `--alignments <file>` (group, speaker, utterance,
-word, start, end, tab-separated, fetched at measurement time and never committed).
 
 ## Microphone opening budget
 

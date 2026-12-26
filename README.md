@@ -12,43 +12,58 @@ brew install --cask uttrflow/tap/uttrflow
 </div>
 
 <p align="center">
-  <a href="https://github.com/uttrflow/releases/releases/latest/download/Uttrflow.dmg">Download the DMG</a> ·
-  <a href="#install">First-launch steps</a> ·
+  Or <a href="https://github.com/uttrflow/releases/releases/latest/download/Uttrflow.dmg">download the DMG</a>
+  (Apple Silicon, macOS 26 or later; <a href="#install">first-launch steps</a>).
+</p>
+
+<p align="center">
+  If it's useful, a <a href="https://github.com/uttrflow/uttrflow-swift">⭐ star</a> helps others find it.
+</p>
+
+<p align="center">
   <a href="https://uttrflow.com">uttrflow.com</a> ·
+  <a href="#install">Install</a> ·
   <a href="#find-your-way-around">Find your way around</a> ·
-  <a href="#build-it-with-us">Contribute</a><br>
-  Apple Silicon, macOS 26 or later.
+  <a href="#build-it-with-us">Contribute</a> ·
+  <a href="CONTRIBUTING.md">Fork to first pull request</a>
 </p>
 
 <p align="center">
   <a href="https://uttrflow.com">
-    <img src="Docs/media/readme-banner.png" width="880"
+    <img src="Docs/media/readme-hero.gif" width="880"
          alt="Uttrflow: hold Control and Option, talk, let go, and the words land at your cursor in any app.">
   </a>
 </p>
 
 <p align="center">
 
-[![CI status](https://github.com/uttrflow/uttrflow-swift/actions/workflows/ci.yml/badge.svg)](https://github.com/uttrflow/uttrflow-swift/actions/workflows/ci.yml)
-[![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
-[![Download the latest Uttrflow DMG](https://img.shields.io/badge/download-latest-0b7f76.svg)](https://github.com/uttrflow/releases/releases/latest/download/Uttrflow.dmg)
+[![CI status](https://github.com/uttrflow/uttrflow-swift/actions/workflows/ci.yml/badge.svg)](https://github.com/uttrflow/uttrflow-swift/actions/workflows/ci.yml) [![CodeQL scan status](https://github.com/uttrflow/uttrflow-swift/actions/workflows/codeql.yml/badge.svg)](https://github.com/uttrflow/uttrflow-swift/actions/workflows/codeql.yml) [![OpenSSF Scorecard score](https://api.scorecard.dev/projects/github.com/uttrflow/uttrflow-swift/badge)](https://scorecard.dev/viewer/?uri=github.com/uttrflow/uttrflow-swift) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE) [![Download the latest Uttrflow DMG](https://img.shields.io/badge/download-latest-0b7f76.svg)](https://github.com/uttrflow/releases/releases/latest/download/Uttrflow.dmg) [![Uttrflow website](https://img.shields.io/badge/website-uttrflow.com-0b7f76.svg)](https://uttrflow.com)
 
 </p>
 
-<p align="center"><b>If it saves you time, a ⭐ star helps others find it.</b></p>
 
-## Dictation: talk like you'd explain it, and it lands like you wrote it
+## What is Uttrflow?
+
+Uttrflow is a free, open-source macOS app (MIT licence) that combines voice dictation, a clipboard history and AI typing suggestions (the clipboard and suggestions are in beta). Hold Control and Option, talk, let go, and the words are typed at your cursor in any app.
+
+Speech recognition runs on your Mac, so your voice is not uploaded. Dictation works offline after the one-time model download. Clean-up removes fillers such as "um", adds punctuation and applies your own dictionary.
+
+It needs an Apple silicon Mac (M1 or later) running macOS 26 or later. Install with `brew install --cask uttrflow/tap/uttrflow` or download the DMG. The source is at github.com/uttrflow/uttrflow-swift.
+
+## Dictation: hold two keys, talk, and the text lands at your cursor
 
 <p align="center">
   <img src="Docs/media/readme-dictation.png" width="820"
        alt="A chat composer in a backend channel holding a dictated message. Beside it, a card shows the raw speech with um and uh struck out, and the cleaned sentence that landed.">
 </p>
 
+<p align="center"><sub>Raw speech beside the cleaned sentence that lands in the chat box, with the um and uh removed.</sub></p>
+
 **Hold ⌃ ⌥** (Control and Option) in any app and talk. Let go, and the words land at your cursor.
 
 - Recognition runs on your Mac.
 - Clean-up removes fillers, adds punctuation and applies your dictionary, matched by sound.
-- Works offline once you have signed in.
+- Works offline after the one-time model download.
 
 **In the code:** `UttrflowAudio` → `UttrflowSpeech` → `UttrflowAI` → `UttrflowPipeline` →
 `UttrflowInput`, with the dock in `Sources/Uttrflow/Dock`. Read
@@ -58,24 +73,28 @@ brew install --cask uttrflow/tap/uttrflow
 
 <p align="center">
   <img src="Docs/media/readme-clipboard.png" width="720"
-       alt="The clipboard panel open over a terminal, searching for pg. Kind filters sit above clips for SQL, a link, a masked secret with the alias pg-prod, a shell command, a colour and a file path.">
+       alt="The clipboard panel open over a terminal, searching for pg. Filter chips read All, Text, Links, Code and Images. Below them are six clips: a SQL query, a postgres link, a masked secret with the alias pg-prod, a shell command, a colour and a file path. A strip of keycaps under the panel shows ⇧, ⌘, V, ↓, ⏎ and esc, followed by the word open.">
 </p>
+
+<p align="center"><sub>Search the clipboard from any app; secrets stay masked.</sub></p>
 
 **⇧⌘V** opens it · **↑↓** choose · **⌘1** All · **⌘2–⌘9** choose a collection · **⏎** paste · **⌘⏎** paste as plain text · **⌘Z** undo a delete · **esc** close
 
-- It knows code (with a language chip), links, colours, images and paths.
+- It tells code (with a language chip), links, colours, images and paths apart.
 - It re-indents or formats code, and shows you the diff first.
 - Secrets are masked. Clips can be pinned, aliased and filed into folders.
 
 **In the code:** `UttrflowClipboard` and `Sources/Uttrflow/Panel`. Read
 [`Docs/panel.md`](Docs/panel.md) and [`Docs/clipboard-secrets.md`](Docs/clipboard-secrets.md).
 
-## AI suggestions (Beta): Any tool, get suggestions as you type
+## AI suggestions (Beta): finish the line you are typing
 
 <p align="center">
   <img src="Docs/media/readme-suggestions.png" width="820"
        alt="An SSH session in a terminal after a failed service check. Grey ghost text finishes a journalctl command, with a right-arrow key hint to accept it.">
 </p>
+
+<p align="center"><sub>Grey ghost text finishes the command; press the right arrow to accept it.</sub></p>
 
 Built for the places with no autocomplete, like a shell on a server or a SQL editor. Grey
 ghost text finishes the line you're on.
@@ -104,6 +123,9 @@ and drag it to Applications. Either way the app updates itself from then on.
 [uttrflow.com/download](https://uttrflow.com/download) names the current version and its size.
 On first launch macOS asks for Microphone and Accessibility access; dictation needs both.
 
+To check the DMG, run `shasum -a 256 Uttrflow.dmg` and compare the result with the SHA-256 digest
+on the [release page](https://github.com/uttrflow/releases/releases/latest). Homebrew checks it for you.
+
 <details>
 <summary><b>macOS says Uttrflow "is damaged and can't be opened"</b></summary>
 
@@ -119,12 +141,49 @@ Homebrew quarantines what it downloads too, so the command is needed after eithe
 
 </details>
 
+## Is it safe?
+
+Six things you can check yourself from a clone. Run each command from the repository root.
+
+1. **Dictation makes no network connection.** Once the speech model is on disk, hold the
+   key, talk, and the words land with no network use. `make offline-audit` checks the source,
+   and the built app when there is one. Method and limits: [`Docs/offline.md`](Docs/offline.md).
+2. **Network code lives in five places, none on the dictation path.** Sign-in and usage
+   statistics, first-run sign-in, model downloads (two modules) and opt-in crash reports.
+   ```bash
+   grep -rlE "URLSession|NWConnection|CFNetwork" Sources | xargs -n1 dirname | sort -u
+   ```
+   The list also shows `uttrflow-dev` and `uttrflow-eval`, developer tools that ship in no
+   release. The listing is a map; the proof is the audit in 1.
+3. **Your clipboard, history, dictionary and snippets are never sent anywhere.** They are
+   files in `~/Library/Application Support/Uttrflow`. None of the modules that hold them
+   appears in the list from 2.
+4. **Audio stays on this Mac, encrypted, and is deleted.** It is kept up to a day so a failed
+   dictation can be retried, then deleted; audio from a password field is deleted at once.
+   `swift test --filter SettingsPrivacyCopyTests` checks that the app's own wording says so.
+   Detail: [`Docs/recordings.md`](Docs/recordings.md).
+5. **Crash reports and usage statistics are off until you switch them on.** Usage statistics
+   carry numbers, never what you dictate.
+   ```bash
+   grep -nE "sharesUsageStatistics: Bool = false|sendsCrashReports: Bool = false" Sources/UttrflowSettings/SettingsStore.swift
+   ```
+   Detail: [`Docs/crash-reporting.md`](Docs/crash-reporting.md),
+   [`Docs/account-telemetry.md`](Docs/account-telemetry.md).
+6. **Updates are signed, and the app asks for one entitlement: the microphone.**
+   ```bash
+   plutil -extract SUPublicEDKey raw Resources/Uttrflow-Info.plist   # the public update key
+   plutil -p Resources/Uttrflow.entitlements                        # the only entitlement
+   ```
+
+What this does not claim: that sign-in works offline (it needs a network once), or that a
+release build can never send a crash report (it can, if you opt in).
+
 ## Privacy
 
 Dictation runs on your Mac and your voice is never sent anywhere. The audio of each dictation
 stays on this Mac for at most a day, only so a lost dictation can be retried, then is deleted.
 The one-time speech model download (about 646 MB) and signing in need a network once; after
-that dictating, the clipboard and history work with Wi-Fi off.
+the model download, dictating, the clipboard and history work with Wi-Fi off.
 
 - **Password managers' concealed mark is honoured.** Concealed text is treated as a secret, and
   a secret nobody kept is not written to clipboard history or saved clips.
@@ -140,6 +199,75 @@ that dictating, the clipboard and history work with Wi-Fi off.
 Every claim, with the code and test behind it: [`Docs/privacy.md`](Docs/privacy.md).
 Open source under the MIT licence, free, with no subscriptions or paid plans.
 
+## FAQ
+
+<details>
+<summary><b>Why does macOS say "Uttrflow is damaged and can't be opened"?</b></summary>
+
+The build is not yet notarised by Apple, so macOS quarantines it and refuses the first launch.
+The app is not damaged. Run `xattr -dr com.apple.quarantine /Applications/Uttrflow.app`, then
+open it. See [Install](#install).
+
+</details>
+
+<details>
+<summary><b>Does my voice leave my Mac?</b></summary>
+
+No. Dictation runs on your Mac and your voice is never sent anywhere. See
+[`Docs/privacy.md`](Docs/privacy.md).
+
+</details>
+
+<details>
+<summary><b>Which Macs and macOS versions does it run on?</b></summary>
+
+Apple Silicon Macs on macOS 26 or later. See [Install](#install).
+
+</details>
+
+<details>
+<summary><b>Does it work offline?</b></summary>
+
+Yes, after setup. The one-time speech model download (about 646 MB) and signing in need a
+network once. After that, dictating, the clipboard and history work with Wi-Fi off. See
+[`Docs/offline.md`](Docs/offline.md).
+
+</details>
+
+<details>
+<summary><b>Does it keep recordings of what I said?</b></summary>
+
+The audio of each dictation stays on this Mac for at most a day, only so a lost dictation can
+be retried, then is deleted. See [`Docs/privacy.md`](Docs/privacy.md).
+
+</details>
+
+<details>
+<summary><b>What does it do with passwords I copy?</b></summary>
+
+It honours a password manager's concealed mark. Concealed text is not written to clipboard
+history or saved clips. You can also exclude an app from clipboard capture, or pause capture
+for an hour. See [`Docs/clipboard-secrets.md`](Docs/clipboard-secrets.md).
+
+</details>
+
+<details>
+<summary><b>What does it cost, and what permissions does it need?</b></summary>
+
+It is free and MIT licensed, with no subscriptions or paid plans. On first launch macOS asks
+for Microphone and Accessibility access; dictation needs both.
+
+</details>
+
+<details>
+<summary><b>Why do dictated lists show up as plain text, not a formatted list?</b></summary>
+
+Dictation inserts plain text, so list markers arrive as literal characters. Detecting rich-text
+destinations first is tracked in [issue #2397](https://github.com/uttrflow/uttrflow-swift/issues/2397),
+which is open.
+
+</details>
+
 ## Find your way around
 
 | I want to work on… | Start in | Read first |
@@ -152,19 +280,27 @@ Open source under the MIT licence, free, with no subscriptions or paid plans.
 
 ## Build it with us
 
-Every merged pull request puts you on the wall below. You need no account, API key or server
-of ours, so a clone builds and runs complete.
+Every merged pull request puts you on the wall below. Building from source needs no
+account, API key or server of ours, so a clone builds and runs complete. (The released app
+asks you to sign in once; see [Privacy](#privacy).)
 
 ```bash
-git clone https://github.com/uttrflow/uttrflow-swift.git
+git clone \
+  https://github.com/uttrflow/uttrflow-swift.git
 cd uttrflow-swift
-make bootstrap   # checks your Mac, installs git hooks, builds once
-make verify      # lint, audits, build, tests
-make app         # build and sign dist/Uttrflow.app
+
+# check your Mac, install hooks, build once
+make bootstrap
+
+# lint, audits, build, tests
+make verify
+
+# build and sign dist/Uttrflow.app
+make app
 ```
 
 - Pick up a [good first issue](https://github.com/uttrflow/uttrflow-swift/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22):
-  small, self-contained, and checked to be real before it is filed.
+  small and self-contained.
 - Ask a question or share an idea in [Discussions](https://github.com/uttrflow/uttrflow-swift/discussions).
 - Read [`CONTRIBUTING.md`](CONTRIBUTING.md) for how a change gets in, and
   [`Docs/architecture.md`](Docs/architecture.md) for how the code is arranged.
@@ -178,18 +314,18 @@ make app         # build and sign dist/Uttrflow.app
 
 Thank you to everyone who has sent a fix, filed an issue or asked a good question. Merged
 contributors so far: @NginxL, @5UM-4N, @tnalbant, @flaviomartil, @sapeyasapeya-create,
-@sapeya-dev, @SyedFrazAli, @GITTANNAGARI, @Aaqibhafeezkhan and @MuhammadArsalanSiddique. Every merged pull request is
+@sapeya-dev, @SyedFrazAli, @GITTANNAGARI, @Aaqibhafeezkhan, @MuhammadArsalanSiddique,
+@pawanshrivas7, @nishthasagta, @vijit-vishnoi, @sonalisrisivani, @sukriti-g, @mikemikimike,
+@be-student, @Rayan-and-beyond, @addu2612, @Arman16-1998, @tayfuryldz, @iibaranov-IG,
+@kmadiar, @isaim0011, @Cid-oe, @nooraja, @Tiyatrotist, @efegokdemir, @minutechreview and
+@timerloggedout-spec. Every merged pull request is
 named in the [changelog](CHANGELOG.md) under the release that carries it.
 
 ## Licence
 
-MIT — see [`LICENSE`](LICENSE). The code is yours to fork, modify and ship, commercially
-included.
+MIT — see [`LICENSE`](LICENSE). You may fork, modify and ship it, commercially too.
 
-The name and the mark are not covered by it, and MIT has no trademark clause of its own,
-so [`TRADEMARK.md`](TRADEMARK.md) says the one thing this asks of a fork: give it your own
-name and your own icon. Somebody who cannot tell a fork from the original cannot make an
-informed decision about what is reading their microphone.
+The name and the mark are not covered by it; [`TRADEMARK.md`](TRADEMARK.md) asks a fork to use its own name and icon.
 
 Sign-in provider marks belong to their owners and are not in this repository at all; see
 `Scripts/fetch-provider-marks.sh`.

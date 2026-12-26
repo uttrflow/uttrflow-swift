@@ -23,12 +23,12 @@ struct DockPresentationCaseTests {
                     accessibilityLabel: "Uttrflow. Ready to listen."))
     }
 
-    @Test("recording lights the waveform and says how to finish, with the words heard so far")
+    @Test("recording lights the waveform and says how to finish")
     func recording() {
         #expect(
-            DictationPresenter.dock(for: .recording, stopGesture: .clickAgain, heardSoFar: "alpha  beta")
+            DictationPresenter.dock(for: .recording, stopGesture: .clickAgain)
                 == DockPresentation(
-                    symbolName: "mic.fill", primaryLine: "Click to finish", secondaryLine: "alpha beta",
+                    symbolName: "mic.fill", primaryLine: "Click to finish", secondaryLine: nil,
                     showsWaveform: true, showsProgress: false, isRecording: true, action: nil,
                     accessibilityLabel: "Listening. Click the button again to finish."))
     }
@@ -37,7 +37,7 @@ struct DockPresentationCaseTests {
     func recordingNearItsCap() {
         #expect(
             DictationPresenter.dock(
-                for: .recording, advice: .approaching(remaining: .seconds(10)), heardSoFar: "alpha")
+                for: .recording, advice: .approaching(remaining: .seconds(10)))
                 == DockPresentation(
                     symbolName: "mic.fill", primaryLine: "Let go to finish", secondaryLine: "10 sec left",
                     showsWaveform: true, showsProgress: false, isRecording: true, action: nil,

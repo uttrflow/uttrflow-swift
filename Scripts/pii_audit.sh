@@ -191,6 +191,39 @@ else
 fi
 
 # ---------------------------------------------------------------------------
+# 3. No local account name in a home-directory path.
+# ---------------------------------------------------------------------------
+#
+# A sample path copied from a terminal carries the account name of whoever copied it. The
+# placeholders below are the only names allowed after `/Users/`; anything else is read as
+# a real account. `Shared` and `Library` are macOS's own folders, not accounts.
+PLACEHOLDER_HOMES='you|me|name|username|user|someone|sample|whoever|avery|priya|example|Shared|Library'
+# PII_AUDIT_PATH_DIR lets the test scan a scratch directory outside the tree; unset, the
+# check scans the tree.
+find_home_paths() {
+    if [[ -n "${PII_AUDIT_PATH_DIR:-}" ]]; then
+        grep -rnIE '/Users/[A-Za-z0-9._-]+' "$PII_AUDIT_PATH_DIR" 2>/dev/null
+    else
+        git grep --untracked -nIE '/Users/[A-Za-z0-9._-]+' -- . 2>/dev/null
+    fi
+}
+
+printf '\nHome-directory paths\n'
+
+home_hits="$(
+    find_home_paths \
+        | grep -viE "/Users/($PLACEHOLDER_HOMES)([^A-Za-z0-9._-]|\$)" || true
+)"
+
+if [[ -n "${home_hits//[[:space:]]/}" ]]; then
+    fail "a home-directory path names a local account" \
+        "Write /Users/you/ in samples and fixtures." \
+        "" $'\n'"$home_hits"
+else
+    pass "every /Users/ path uses a placeholder name"
+fi
+
+# ---------------------------------------------------------------------------
 printf '\n'
 if [[ "$failures" -gt 0 ]]; then
     printf 'pii audit: %s check(s) failed. Nothing above may be published.\n\n' "$failures" >&2
