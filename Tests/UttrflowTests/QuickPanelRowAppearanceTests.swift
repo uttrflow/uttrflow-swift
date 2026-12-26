@@ -14,7 +14,8 @@ private func row(
     category: String? = nil, containsDisplayHazards: Bool = false, additionalLineCount: Int = 0
 ) -> PanelRow {
     PanelRow(
-        id: UUID(), summary: text, additionalLineCount: additionalLineCount, kind: kind, symbolName: "doc", when: "2 minutes ago",
+        id: UUID(), summary: text, additionalLineCount: additionalLineCount, kind: kind, symbolName: "doc",
+        when: "2 minutes ago",
         alias: alias, category: category, isPinned: isPinned, isMasked: isMasked,
         isSelected: isSelected, matched: nil, measurements: measurements, checklist: checklist,
         language: language, isMonospaced: false,

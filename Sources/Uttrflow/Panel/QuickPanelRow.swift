@@ -94,10 +94,10 @@ struct QuickPanelRow: View, @MainActor Equatable {
                     .help(row.linkHost?.tooltip ?? row.tooltip ?? "")
                 if row.additionalLineCount > 0 {
                     Text(QuickPanelSpeech.additionalLinesText(row.additionalLineCount))
-                    .font(.system(size: 9, weight: .medium))
-                    .foregroundStyle(Color.panelLabelDim)
-                    .fixedSize()
-                    .help(row.tooltip ?? "")
+                        .font(.system(size: 9, weight: .medium))
+                        .foregroundStyle(Color.panelLabelDim)
+                        .fixedSize()
+                        .help(row.tooltip ?? "")
                 }
                 trailing(row, showsActions: look.showsActions)
             }
