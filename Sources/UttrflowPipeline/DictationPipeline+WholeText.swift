@@ -55,7 +55,8 @@ extension DictationPipeline {
         let requests = partRequests(of: whole.spoken, seeing: appContext, cut: TextParts.ranges)
         if isStillRunning(mine) { heldWork.dropAnswers(except: requests) }
         var tidied: [Piece] = []
-        for (index, request) in requests.enumerated() {
+        // A cancelled dictation inserts nothing, so the parts after it are not asked for.
+        for (index, request) in requests.enumerated() where !wasCancelled(mine) {
             let part = request.transcription
             let cleaned = await tidy(
                 request, finalPiece: index == requests.count - 1, recording: metrics, for: mine)

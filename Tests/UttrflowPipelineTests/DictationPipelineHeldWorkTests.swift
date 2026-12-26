@@ -8,6 +8,14 @@ import Testing
 @testable import UttrflowPipeline
 import UttrflowTestSupport
 
+/// Yields until `condition` holds; the suite's time limit ends a wait that never does.
+private func eventually(_ condition: () async -> Bool) async throws {
+    while await !condition() {
+        try Task.checkCancellation()
+        await Task.yield()
+    }
+}
+
 /// A recogniser whose words depend only on the audio and the lead-in, so a different window or context reads differently.
 private actor AudioReadingEngine: SpeechEngine {
     let kind = SpeechEngineKind.whisperKit
@@ -68,6 +76,20 @@ private final class CountingCleaner: TranscriptCleaning, Sendable {
     var requests: [TransformationRequest] { asked.withLock { $0 } }
 }
 
+/// A cleaner that runs a step of the test before it answers.
+private actor StoppingCleaner: TranscriptCleaning {
+    private var step: @Sendable () async -> Void = {}
+    private(set) var asked = 0
+
+    func beforeAnswering(_ step: @escaping @Sendable () async -> Void) { self.step = step }
+
+    func clean(_ request: TransformationRequest) async throws(TransformationError) -> TransformationResult {
+        asked += 1
+        await step()
+        return TransformationResult(text: request.transcription.text, producedBy: .rules)
+    }
+}
+
 /// A model that hands back its first answers unchanged and then never answers again.
 private actor HangingModel: CleanupModel {
     private var answersLeft: Int
@@ -113,10 +135,13 @@ private struct Rig {
     /// Phrases with pauses between them, each long enough to settle the window before it.
     static func recording(phrases: Int) -> [Float] {
         let rate = Double(AudioSamples.canonicalSampleRate)
-        return (0..<phrases).flatMap { phrase in
-            (0..<Int((1.1 + 0.1 * Double(phrase % 4)) * rate)).map { 0.3 * Float(sin(Double($0) * 0.07)) }
-                + [Float](repeating: 0, count: Int(0.4 * rate))
+        var samples: [Float] = []
+        for phrase in 0..<phrases {
+            let length = Int((1.1 + 0.1 * Double(phrase % 4)) * rate)
+            samples += (0..<length).map { (index: Int) -> Float in 0.3 * Float(sin(Double(index) * 0.07)) }
+            samples += [Float](repeating: 0, count: Int(0.4 * rate))
         }
+        return samples
     }
 
     /// Holds the key until everything that can be worked on early has been.
@@ -195,6 +220,25 @@ struct DictationPipelineHeldWorkTests {
         try await rig.hold(hearing: recording)
         await rig.pipeline.finishRecording()
         #expect(await rig.text() == expected.text)
+    }
+
+    @Test("cancelling while a part is tidied asks for no part after it")
+    func cancelStopsTheParts() async throws {
+        let words = Array(repeating: "we moved the pump and then we cleaned the filter.", count: 40)
+        let recording = AudioSamples.canonical(Rig.recording(phrases: 1))
+        let cleaner = StoppingCleaner()
+        let pipeline = DictationPipeline(
+            capture: FakeAudioCaptureEngine(stopOutcome: .success(recording)),
+            speech: FakeSpeechEngine(
+                transcribeOutcome: .success(Transcription(text: words.joined(separator: " ")))),
+            cleaner: cleaner, context: FakeContextEngine(context: .fixture()), inserter: FakeTextInserter(),
+            clock: ManualClock())
+        await cleaner.beforeAnswering { await pipeline.cancel() }
+
+        await pipeline.startRecording()
+        await pipeline.finishRecording()
+
+        #expect(await cleaner.asked == 1)
     }
 
     @Test("a window that failed while the key was held is recognised again after release")

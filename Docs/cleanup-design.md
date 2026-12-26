@@ -411,8 +411,9 @@ edge or a pause does to the words is settled before any of them is tidied:
   is held ([`early-transcription.md`](early-transcription.md#what-runs-while-the-key-is-held)). No
   pause is read. Past that length the on-device model outlasts its time or drops words
   (`Docs/context-budget.md`). Parts are tidied in order, each shown the words of the part before it
-  as context, and each answer is held to its own part by the meaning guard, so a part that is refused
-  or times out falls back to the rules alone.
+  as context, and each answer is held to its own part by the meaning guard, so a part the model
+  is refused on or runs out of time for falls back to the rules alone. Only when the whole tidying stage
+  runs out does a part go in as it was heard, with no layout over it.
 - **Finding the pauses again.** `PausedPlaces` lists the words a pause of
   `PauseLength.sentencePause` or a window edge comes before, and finds each in the tidied text by
   aligning the words. A pause before a word the tidier removed, or inside a list it laid out, is
