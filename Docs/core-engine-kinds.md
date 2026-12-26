@@ -20,15 +20,40 @@ show the order that actually runs.
 
 | Kind | Selectable | Why |
 |---|---|---|
-| `.localModel` | always | The open-weight model through MLX; available only while its weights are loaded, so a dictation never waits on a load or a download. |
+| `.localModel` | always | The open-weight model through MLX, with or without AI suggestions; a dictation loads weights already on disk and waits for them within a limit, and never downloads. |
 | `.foundationModels` | always | Apple's on-device model. |
 | `.rules` | always | Deterministic punctuation, capitalisation and filler removal; the floor every preference ends in. |
 | `.cloud` | never | No build contains a hosted engine; the case remains only so a stored record or preference naming it still decodes, and the preference drops it. See [`offline.md`](offline.md). |
 | `.untidied` | never | Not an engine: it is what a record says when every engine was starved or refused and the transcript went in as heard. |
 
 `EngineConfiguration.default` is `[.localModel, .foundationModels, .rules]` with WhisperKit for
-speech: the local model while it is loaded, Apple's model when it is not or declines, rules as
-the floor.
+speech: the local model once its weights are loaded, Apple's model when they are not or it
+declines, rules as the floor.
+
+## When a dictation loads the local model
+
+`DictationTidyModel` (`Sources/UttrflowLocalModel/DictationTidyModel.swift`) is what clean-up asks.
+It shares one `IdleReleasingModel`, and so one copy of the weights, with AI suggestions, and works
+whether or not suggestions are on:
+
+- **Start.** The pipeline warms clean-up as a dictation starts, and that begins the load, so it
+  runs while the person speaks.
+- **Limit.** Clean-up waits for the weights at most 8 s from when their load began
+  (`DictationTidyModel.loadLimit`), then the next engine takes the dictation. The load carries on
+  for the next one. The limit is about twice the slowest reload in
+  [`performance-suggestions.md`](performance-suggestions.md).
+- **No download.** It only loads a copy that `CachedSnapshot` finds whole on disk. The one step
+  that installs the model is still turning AI suggestions on.
+- **Memory.** A Mac with 16 GB or more loads the weights for dictation and releases them after
+  `IdleRelease.roomy` (10 minutes) without a use. A smaller Mac never loads them for dictation, and
+  uses them only while suggestions already holds them. Under memory pressure the weights go, and no
+  dictation loads them until `ModelMemoryPressure` has seen calm for its wait.
+- **Hindi.** It is withheld from the local model (`DictationTidyModel.withheld`), because rules beat
+  it by 32 points on the multilingual cases ([`bakeoff.md`](bakeoff.md), "When the tidier needs the
+  model"). Apple's model declines Hindi too, so rules tidy it.
+
+Settings and Diagnostics ask `DictationTidyModel.status`, which answers from the disk and never
+loads or waits.
 
 ## The local model is one protocol and one setting
 

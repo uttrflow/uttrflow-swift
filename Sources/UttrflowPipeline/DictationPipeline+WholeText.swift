@@ -72,10 +72,11 @@ extension DictationPipeline {
     ) -> [TransformationRequest] {
         // Every part of a dictation is tidied against the one screen read, so all see one situation.
         let (situation, profile) = tidyingFrame(seeing: appContext)
-        // Notation is judged on the whole, so every part of a dictated query or command is read as one.
+        // Notation is judged and written on the whole: a part that opens inside a query or formula reads as prose.
         let scope: CleaningScope =
             NotationEvidence.writesNotation(in: spoken.text, situation: situation) ? .notated : .piece
-        let parts = spoken.parts(cut(WordTokens.words(spoken.text, .display)))
+        let parts =
+            scope == .notated ? [spoken] : spoken.parts(cut(WordTokens.words(spoken.text, .display)))
         return parts.enumerated().map { index, part in
             TransformationRequest(
                 transcription: part, context: appContext, profile: profile, situation: situation,
