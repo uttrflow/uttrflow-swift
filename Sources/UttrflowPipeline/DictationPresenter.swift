@@ -113,15 +113,14 @@ public enum DictationPresenter {
     /// `waited` is the time since key release, which names the stage once the wait runs long.
     public static func dock(
         for state: DictationState, advice: DictationAdvice = .keepGoing,
-        stopGesture: StopGesture = .letGo, heardSoFar: String? = nil, waited: Duration = .zero,
+        stopGesture: StopGesture = .letGo, waited: Duration = .zero,
         silenceSecondsLeft: Int? = nil
     ) -> DockPresentation {
         switch state {
         case .idle: .notice("mic", nil, nil, label: "Uttrflow. Ready to listen.")
         case .recording:
             listening(
-                advice: advice, stopGesture: stopGesture, heardSoFar: heardSoFar,
-                silenceSecondsLeft: silenceSecondsLeft)
+                advice: advice, stopGesture: stopGesture, silenceSecondsLeft: silenceSecondsLeft)
         // One animation throughout; the line names the stage only once the wait has run long.
         case .transcribing, .tidying, .inserting:
             working(WaitLine.stage(of: state, waited: waited), waited: waited)
@@ -134,8 +133,7 @@ public enum DictationPresenter {
 
     /// The lit microphone, saying what to do rather than what is happening, since the waveform already says it.
     static func listening(
-        advice: DictationAdvice, stopGesture: StopGesture, heardSoFar: String?,
-        silenceSecondsLeft: Int? = nil
+        advice: DictationAdvice, stopGesture: StopGesture, silenceSecondsLeft: Int? = nil
     ) -> DockPresentation {
         // The quiet about to end the recording is sooner than the cap, so it is said first.
         let remaining =
@@ -144,8 +142,7 @@ public enum DictationPresenter {
         let prefix = stopGesture.recordingAccessibilityPrefix
         return .listening(
             stopGesture.recordingLine,
-            // The time left outranks the words, which are already safe in the recording.
-            remaining ?? heardSoFar.map { latest(of: $0) },
+            remaining,
             label: remaining.map { "\(prefix). \($0)." } ?? "\(prefix).")
     }
 
@@ -222,11 +219,11 @@ public enum DictationPresenter {
     /// The button with the speech model's download or load drawn in where it would otherwise rest or fall silent.
     public static func dock(
         for state: DictationState, advice: DictationAdvice = .keepGoing, speechModel: SpeechModelLoad?,
-        download: Double? = nil, stopGesture: StopGesture = .letGo, heardSoFar: String? = nil,
+        download: Double? = nil, stopGesture: StopGesture = .letGo,
         waited: Duration = .zero, silenceSecondsLeft: Int? = nil
     ) -> DockPresentation {
         let drawn = dock(
-            for: state, advice: advice, stopGesture: stopGesture, heardSoFar: heardSoFar, waited: waited,
+            for: state, advice: advice, stopGesture: stopGesture, waited: waited,
             silenceSecondsLeft: silenceSecondsLeft)
         if case .idle = state, let download { return resting(downloading: download) }
         // A press records through a load, so only the menu bar and Home say one is running.
@@ -306,16 +303,6 @@ public enum DictationPresenter {
         let collapsed = WordTokens.words(text, .display).joined(separator: " ")
         guard collapsed.count > limit else { return collapsed }
         return collapsed.prefix(limit).trimmingSuffixWhitespace() + "…"
-    }
-
-    /// The newest words of a growing text, since the panel follows speech as it is finished.
-    static func latest(of text: String, limit: Int = 60) -> String {
-        let collapsed = WordTokens.words(text, .display).joined(separator: " ")
-        guard collapsed.count > limit else { return collapsed }
-        let tail = collapsed.suffix(limit)
-        // Starts on a whole word, so the glance never opens mid-word.
-        let start = tail.firstIndex(of: " ").map { tail.index(after: $0) } ?? tail.startIndex
-        return "…" + tail[start...]
     }
 }
 

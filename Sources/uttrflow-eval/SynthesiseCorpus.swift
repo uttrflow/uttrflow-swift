@@ -3,7 +3,7 @@ import ArgumentParser
 private import Foundation
 private import UttrflowAudio
 private import UttrflowCore
-private import UttrflowEval
+internal import UttrflowEval
 
 /// Writes a repeatable corpus that needs no microphone, for comparing recognisers on one Mac.
 struct SynthesiseCorpus: AsyncParsableCommand {
@@ -21,11 +21,16 @@ struct SynthesiseCorpus: AsyncParsableCommand {
     @Option(name: .long, help: "The Indian-English `say` voice that reads the code-mixed Hinglish passages.")
     var codeMixingVoice = "Rishi"
 
+    @Option(
+        name: .long,
+        help: "Which passages to read: standard, or long for the software-engineering dictations.")
+    var passages = PassageSet.standard
+
     func run() async throws {
         let store = TranscriptionCorpusStore(directory: URL(fileURLWithPath: corpusPath))
         // Whole Hindi passages stay unread: a Latin-script voice reading them measures the synthesiser.
-        let english = store.remaining().filter { $0.language == .english }
-        let mixed = store.remaining(from: TranscriptionCorpus.codeMixing)
+        let english = store.remaining(from: passages.passages).filter { $0.language == .english }
+        let mixed = passages == .standard ? store.remaining(from: TranscriptionCorpus.codeMixing) : []
         try synthesise(english, voice: voice, into: store)
         try synthesise(mixed, voice: codeMixingVoice, into: store)
         print("Synthesised \(english.count + mixed.count) passages into \(corpusPath).")
@@ -40,7 +45,8 @@ struct SynthesiseCorpus: AsyncParsableCommand {
             throw CleanExit.message("Voice '\(voice)' is not installed; `say -v ?` lists those that are.")
         }
         let cohort = RecordingCohort(
-            id: "synthesised-\(installed.lowercased())", speaker: installed, setting: "say, 16 kHz")
+            id: RecordingCohort.syntheticPrefix + installed.lowercased(), speaker: installed,
+            setting: "say, 16 kHz")
         let scratch = FileManager.default.temporaryDirectory.appendingPathComponent("uttrflow-say.wav")
         for passage in passages {
             guard SaySynthesizer().speak(passage.prompt, voice: installed, to: scratch) else {

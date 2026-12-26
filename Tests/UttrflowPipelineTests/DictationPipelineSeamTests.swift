@@ -76,12 +76,16 @@ struct DictationPipelineSeamTests {
     ) async -> DictationOutcome? {
         await ScenarioDriver.run(
             Scenario(
-                pieces: lines.map { ScriptedPiece($0, wordConfidence: 0.2) }, context: context,
-                cleaner: cleaner, corrector: corrector, snippets: snippets, take: take)
+                pieces: lines.map {
+                    ScriptedPiece($0, wordConfidence: 0.2, pauseBefore: Self.sentenceEndPause)
+                }, context: context, cleaner: cleaner, corrector: corrector, snippets: snippets, take: take)
         ).outcome
     }
 
     private static let rules = ScenarioCleaners.rules
+
+    /// Longer than the pause that ends a sentence, so each seam here is a sentence end the speaker made.
+    private static let sentenceEndPause = 1.0
 
     @Test("a chat message cut at its sentence ends keeps the stop at every seam and its final one")
     func longChatMessageKeepsItsSeams() async {

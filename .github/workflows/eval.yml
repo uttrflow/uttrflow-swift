@@ -23,21 +23,19 @@ permissions:
   contents: read
 
 jobs:
-  eval:
-    name: make eval
-    # The standard hosted runner `ci.yml` uses; the package targets macOS 26 APIs.
-    runs-on: macos-26
-    timeout-minutes: 45
-    permissions:
-      contents: read
-      # Only to post the scorecard on the pull request.
-      pull-requests: write
-
+  # Decides whether the lane reads anything the change touched. It runs on Linux so a change to
+  # documentation never waits for a macOS runner, which can be slow to start.
+  scope:
+    name: eval scope
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      run: ${{ steps.scope.outputs.run }}
+      base: ${{ steps.scope.outputs.base }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
-          # The base commit's recorded scorecard is read with `git show`.
           fetch-depth: 0
 
       - name: Decide whether anything the lane reads changed
@@ -54,7 +52,7 @@ jobs:
             exit 0
           fi
           echo "base=$base" >> "$GITHUB_OUTPUT"
-          read_by_the_lane='^(Sources/(UttrflowAI|UttrflowCore|UttrflowDictionary|UttrflowEval|UttrflowPipeline|UttrflowSpeech|UttrflowClipboard|UttrflowTestSupport)/|Tests/Uttrflow(Eval|AI|Core|Dictionary|Clipboard)Tests/|Scripts/(quality_grid_scorecard\.py|quality_grid_scorecard_test\.py|quality_grid_baseline\.json|eval_scope_test\.py|rules_scorecard\.(py|json)|scorecard_accepted\.txt|seam_baseline\.json)$|Makefile$|Package\.(swift|resolved)$|\.github/workflows/eval\.yml$)'
+          read_by_the_lane='^(Sources/uttrflow-eval/LongDictationProbe\.swift$|Sources/(UttrflowAI|UttrflowCore|UttrflowDictionary|UttrflowEval|UttrflowPipeline|UttrflowSpeech|UttrflowClipboard|UttrflowTestSupport)/|Tests/Uttrflow(Eval|AI|Core|Dictionary|Clipboard)Tests/|Scripts/(quality_grid_scorecard\.py|quality_grid_scorecard_test\.py|quality_grid_baseline\.json|eval_scope_test\.py|rules_scorecard\.(py|json)|scorecard_accepted\.txt|seam_baseline\.json|long_dictation_baseline\.json)$|Makefile$|Package\.(swift|resolved)$|\.github/workflows/eval\.yml$)'
           if git diff --name-only "$base" HEAD | grep -qE "$read_by_the_lane"; then
             echo "run=true" >> "$GITHUB_OUTPUT"
           else
@@ -62,12 +60,36 @@ jobs:
             echo "Nothing the corpus lane reads changed; it passes without running." >> "$GITHUB_STEP_SUMMARY"
           fi
 
+  eval:
+    name: make eval
+    needs: scope
+    # The check stays required and always reports. When nothing the lane reads changed, it runs on
+    # Linux and only says so; otherwise it takes the macOS 26 runner the package needs.
+    runs-on: ${{ needs.scope.outputs.run == 'true' && 'macos-26' || 'ubuntu-latest' }}
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      # Only to post the scorecard on the pull request.
+      pull-requests: write
+
+    steps:
+      - name: Nothing the corpus lane reads changed
+        if: needs.scope.outputs.run != 'true'
+        run: echo "Nothing the corpus lane reads changed; it passes without running." >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        if: needs.scope.outputs.run == 'true'
+        with:
+          persist-credentials: false
+          # The base commit's recorded scorecard is read with `git show`.
+          fetch-depth: 0
+
       - name: Select Xcode
-        if: steps.scope.outputs.run == 'true'
+        if: needs.scope.outputs.run == 'true'
         run: sudo xcode-select -s /Applications/Xcode.app
 
       - name: Cache SwiftPM
-        if: steps.scope.outputs.run == 'true'
+        if: needs.scope.outputs.run == 'true'
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
         with:
           path: .build
@@ -75,17 +97,17 @@ jobs:
           restore-keys: spm-${{ runner.os }}-
 
       - name: Eval
-        if: steps.scope.outputs.run == 'true'
-        run: make --keep-going eval EVAL_BASE=${{ steps.scope.outputs.base }}
+        if: needs.scope.outputs.run == 'true'
+        run: make --keep-going eval EVAL_BASE=${{ needs.scope.outputs.base }}
 
       - name: Show the scorecard
-        if: ${{ !cancelled() && steps.scope.outputs.run == 'true' }}
+        if: ${{ !cancelled() && needs.scope.outputs.run == 'true' }}
         run: |
           if [[ -f .build/rules-scorecard.md ]]; then cat .build/rules-scorecard.md >> "$GITHUB_STEP_SUMMARY"; fi
 
       # A fork's token cannot comment, so this never fails the check.
       - name: Post the scorecard on the pull request
-        if: ${{ !cancelled() && github.event_name == 'pull_request' && steps.scope.outputs.run == 'true' }}
+        if: ${{ !cancelled() && github.event_name == 'pull_request' && needs.scope.outputs.run == 'true' }}
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}

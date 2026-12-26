@@ -29,9 +29,8 @@ struct AuxTensePairTests {
     }
 
     @Test(
-        "rejects a perfect aux swap (have/has/had)",
+        "rejects a perfect aux tense swap (have/had, has/had)",
         arguments: [
-            ("i have notes", "i has notes", "have -> has"),
             ("i have notes", "i had notes", "have -> had"),
             ("she has a plan", "she had a plan", "has -> had"),
         ]

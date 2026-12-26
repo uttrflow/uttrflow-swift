@@ -372,9 +372,7 @@ struct DictationPipelineRecordingTests {
             capture: capture, speech: speech, cleaner: FakeTranscriptCleaner(),
             context: FakeContextEngine(context: .fixture()), inserter: FakeTextInserter(),
             speechWords: { _ in words.next() },
-            windowing: SpeechWindowing(
-                minimumLength: 1, sentencePause: 0.3, comfortableLength: 2, anyPause: 0.2,
-                maximumLength: 5, minimumSpeech: 0.2))
+            windowing: SpeechWindowing(comfortableLength: 1, maximumLength: 2.2, minimumSpeech: 0.2))
 
         await pipeline.startRecording()
         await pipeline.finishRecording()

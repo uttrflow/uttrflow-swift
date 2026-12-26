@@ -32,18 +32,12 @@ struct Bench: AsyncParsableCommand {
 
     @OptionGroup var modelsDirectory: ModelsDirectoryOptionGroup
 
-    @Option(name: .long, help: "Seconds between looks at the recording for a piece to work ahead on.")
-    var earlyPoll: Double = 1
-
     @Option(
         name: .long,
         help: "Seconds to wait before each job, so the tidier's kept session goes cold as it does in use.")
     var idleBefore: Double = 0
 
     func validate() throws {
-        guard earlyPoll.isFinite, earlyPoll >= 0.01, earlyPoll <= 60 else {
-            throw ValidationError("--early-poll must be between 0.01 and 60 seconds.")
-        }
         guard idleBefore.isFinite, idleBefore >= 0, idleBefore <= 3_600 else {
             throw ValidationError("--idle-before must be between 0 and 3600 seconds.")
         }
@@ -93,15 +87,13 @@ struct Bench: AsyncParsableCommand {
         _ job: BenchJob, speech: TimedSpeech, cleaner: TimedCleaner, log: BenchLog
     ) async throws -> [String: Any] {
         let audio = try AudioFileReader.read(contentsOf: URL(fileURLWithPath: job.wav))
-        let playback = PlaybackCaptureEngine(audio: audio, sharesEarly: true, realTime: job.realTime)
+        let playback = PlaybackCaptureEngine(audio: audio, realTime: job.realTime)
         let vocabulary = job.vocabulary
-        let backlog = BacklogRecorder()
         let pipeline = DictationPipeline(
             capture: playback, speech: speech, cleaner: cleaner, context: FixedScreen(context: job.context),
-            inserter: PrintingInserter(), speechWords: { _ in vocabulary },
-            corrector: TimedCorrector(inner: job.dictionary, log: log), metrics: backlog,
-            profile: UserProfile(preferredLanguages: job.languages),
-            earlyPoll: .milliseconds(Int(earlyPoll * 1000)))
+            inserter: UnseenInserter(), speechWords: { _ in vocabulary },
+            corrector: TimedCorrector(inner: job.dictionary, log: log),
+            profile: UserProfile(preferredLanguages: job.languages))
         let states = await pipeline.states()
         let watcher = Task { () -> (DictationState, ContinuousClock.Instant) in
             for await state in states where !state.isBusy && state != .idle { return (state, .now) }
@@ -137,11 +129,6 @@ struct Bench: AsyncParsableCommand {
             "wait": keyUp.duration(to: at).inSeconds, "cpu": cost?.cpuSeconds ?? -1,
             "peakMB": megabytes(peak.bytes), "events": log.events(),
         ]
-        // Audio the early loop has not decoded at key-up; the tail grows with it once a piece takes longer to process than to say.
-        if let left = backlog.last {
-            result["backlogSeconds"] = left.seconds
-            result["backlogPieces"] = left.pieces
-        }
         switch ended {
         case .inserted(let outcome):
             result["text"] = outcome.text
@@ -215,19 +202,6 @@ private func emit(_ event: [String: Any]) {
 /// Bytes as megabytes, or -1 when the reading failed.
 private func megabytes(_ bytes: Int64?) -> Double {
     bytes.map { Double($0) / 1_048_576 } ?? -1
-}
-
-/// Keeps the backlog the pipeline reports at key-up, which `bench` prints with the wait.
-private final class BacklogRecorder: MetricsRecording {
-    private let latest = Mutex<WorkAheadBacklog?>(nil)
-
-    var last: WorkAheadBacklog? { latest.withLock { $0 } }
-
-    func record(_ measurement: StageMeasurement) async {}
-
-    func recordBacklog(_ backlog: WorkAheadBacklog) async {
-        latest.withLock { $0 = backlog }
-    }
 }
 
 /// The highest footprint seen across the samples of one dictation.

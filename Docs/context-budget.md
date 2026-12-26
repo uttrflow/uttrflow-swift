@@ -24,9 +24,9 @@ person notices a delay.
 
 ## When the screen is read
 
-`DictationPipeline.beginWorkingAhead` starts a context read the moment recording begins, so it
+`DictationPipeline.beginKeyDownWork` starts a context read the moment recording begins, so it
 overlaps the speaking. That reading warms the tidier for where the words are heading, ranks the
-recogniser's vocabulary, and is carried into tidying as `earlyContext` rather than taken again. Its
+recogniser's vocabulary, and is carried into tidying as `keyDown.context` rather than taken again. Its
 100 ms adds to the time between stopping speaking and seeing text only when a dictation is too
 short to cover it.
 

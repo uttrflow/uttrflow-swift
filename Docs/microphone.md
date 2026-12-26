@@ -62,8 +62,7 @@ microphone permission the same way ([`audio-capture.md`](audio-capture.md)).
 
 A gap is kept, not refused. The audio from before the change and the audio from after it sit next
 to each other with the missing seconds gone, so the change is recorded as a discontinuity: a sample
-offset in `AudioSamples.discontinuities`. `SpeechWindowing` always ends a piece there (at a pause
-just before it when there is one), never joins a short tail back across it, and the pieces either
+offset in `AudioSamples.discontinuities`. `SpeechWindowing` always ends a piece there, never joins a short tail back across it, and the pieces either
 side are recognised apart and joined at the seam as pieces cut at a pause are. No word is invented
 across the hole and none is dropped.
 

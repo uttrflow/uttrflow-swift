@@ -4,7 +4,7 @@ import UttrflowCore
 extension DictationPipeline {
     /// Begins listening. Does nothing if a dictation is already under way.
     public func startRecording() async {
-        guard !isBusy, early.pendingCaptureElapsed == nil else { return }
+        guard !isBusy, keyDown.pendingCaptureElapsed == nil else { return }
         hasTurn = true
         generation += 1
         let mine = generation
@@ -16,21 +16,21 @@ extension DictationPipeline {
 
     /// Opens the microphone before a modifier shortcut settles, keeping speech from key-down onward.
     public func beginModifierPress(measuring elapsed: @escaping @Sendable () -> Duration) async {
-        guard early.pendingCapture == nil, !isBusy else { return }
+        guard keyDown.pendingCapture == nil, !isBusy else { return }
         generation += 1
         let mine = generation
         observers.updateGeneration(mine)
-        early.pendingCaptureElapsed = elapsed
+        keyDown.pendingCaptureElapsed = elapsed
         do {
             try await metrics.measuring(.microphoneOpen, clock: clock, generation: mine) { [capture] in
                 try await capture.start()
             }
         } catch {
-            early.pendingCaptureElapsed = nil
+            keyDown.pendingCaptureElapsed = nil
             transition(to: .failed(DictationFailure(error)))
             return
         }
-        early.pendingCapture = Task {}
+        keyDown.pendingCapture = Task {}
     }
 
     /// Makes a modifier press's already-open microphone the recording under way.
@@ -50,20 +50,20 @@ extension DictationPipeline {
 
     /// Cancels a modifier press that became another shortcut before it settled.
     public func cancelModifierPress() async {
-        guard early.pendingCapture != nil else { return }
-        early.pendingCapture = nil
-        early.pendingCaptureElapsed = nil
+        guard keyDown.pendingCapture != nil else { return }
+        keyDown.pendingCapture = nil
+        keyDown.pendingCaptureElapsed = nil
         await capture.cancel()
     }
 
     /// Adopts audio already arriving as a dictation after the modifier press settles.
     private func startRecordingUsingOpenCapture(for mine: Int) async {
         screenReads = DictationScreenReads()
-        if let pendingCapture = early.pendingCapture {
+        if let pendingCapture = keyDown.pendingCapture {
             await pendingCapture.value
-            early.pendingCapture = nil
-            let elapsed = early.pendingCaptureElapsed
-            early.pendingCaptureElapsed = nil
+            keyDown.pendingCapture = nil
+            let elapsed = keyDown.pendingCaptureElapsed
+            keyDown.pendingCaptureElapsed = nil
             if let elapsed {
                 await metrics.record(
                     .init(stage: .keyDownToAudio, duration: elapsed(), succeeded: true, generation: mine))
@@ -95,9 +95,8 @@ extension DictationPipeline {
         destinationIsPrivate = false
         recordedFacts = nil
         cleaningRecords = []
-        droppedSpans = []
         transition(to: .recording)
-        beginWorkingAhead(mine)
+        beginKeyDownWork(mine)
         if isLoading { waitedForLoad = true }
     }
 }
