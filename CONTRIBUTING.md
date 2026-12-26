@@ -211,6 +211,9 @@ Small PRs get reviewed. Large ones get reviewed eventually. If you are planning 
 substantial, open an issue first so you do not build something that then gets declined for
 a reason that could have been said in a paragraph.
 
+Once your pull request is merged, your GitHub handle is added to the contributors list in the
+[README](README.md#build-it-with-us). Only the handle is listed, never a real name or email.
+
 ## Claiming an issue, and what claiming it guarantees you
 
 ![Issue labels: good first issue, help wanted, claimed](Docs/media/issue-labels.svg)

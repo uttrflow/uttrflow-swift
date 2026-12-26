@@ -38,6 +38,9 @@ offers every installed copy a downgrade.
 **Two.** Update `CHANGELOG.md`: move everything under `## [Unreleased]` into a new
 version heading with today's date.
 
+Regenerate the contributors block in the README, so everyone whose pull request is in this release
+is listed. Handles only, no names or emails.
+
 Run `make accuracy-report VERSION=<version>` and commit the report it writes under
 `Docs/accuracy-reports/` with the new line of `Docs/accuracy-history.json`; the release notes link
 that report ([`Docs/measuring-accuracy.md`](Docs/measuring-accuracy.md#the-release-report)).
