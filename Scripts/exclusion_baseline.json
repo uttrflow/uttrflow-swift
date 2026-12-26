@@ -1,17 +1,17 @@
 {
   "files": {
-    "Uttrflow/AppDelegate.swift": 4718,
+    "Uttrflow/AppDelegate.swift": 4708,
     "Uttrflow/Main/HomeHeroView.swift": 488,
     "Uttrflow/Main/MainPieces.swift": 646,
-    "Uttrflow/MenuBar/MenuBarController.swift": 446,
+    "Uttrflow/MenuBar/MenuBarController.swift": 418,
     "Uttrflow/MenuBar/MenuBarPopoverView.swift": 474,
     "Uttrflow/Panel/QuickPanelController.swift": 439,
     "Uttrflow/Panel/QuickPanelView.swift": 464,
     "Uttrflow/Suggestion/SuggestionCoordinator.swift": 1461,
     "Uttrflow/Suggestion/SuggestionPanelController.swift": 449,
     "UttrflowInput/SystemInput.swift": 792,
-    "UttrflowLocalModel/MLXCandidateScorer.swift": 683,
-    "UttrflowSpeech/WhisperKitBackend.swift": 444
+    "UttrflowLocalModel/MLXCandidateScorer.swift": 742,
+    "UttrflowSpeech/WhisperKitBackend.swift": 426
   },
-  "total": 11504
+  "total": 11507
 }
