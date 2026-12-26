@@ -124,6 +124,40 @@ struct PauseStopTests {
         }
     }
 
+    /// Invented speech with no marks: a full stop ends each sentence, and a bar is a pause inside one.
+    private static let unmarked = """
+        we cleaned the hall | after the party. the chairs go back on the truck. there is still paint \
+        on the floor. close the side door | before you leave. she keeps the spare key | under the mat. \
+        the shop sells lamps | that are made by hand. our guests arrive at noon. please bring the big table
+        """
+
+    /// The unmarked words, with a second and a half of silence at every full stop and bar.
+    private static func unmarkedSpeech() -> (words: String, pauses: [Int: Duration]) {
+        var words: [String] = []
+        var pauses: [Int: Duration] = [:]
+        for token in unmarked.split(separator: " ") {
+            if token == "|" || token.hasSuffix(".") {
+                pauses[token == "|" ? words.count - 1 : words.count] = ms(1_500)
+            }
+            if token != "|" { words.append(token.filter { $0 != "." }) }
+        }
+        return (words.joined(separator: " "), pauses)
+    }
+
+    @Test("long speech written with no marks takes its stops at sentence ends and none at a thinking pause")
+    func unmarkedSpeechTakesStops() {
+        let speech = Self.unmarkedSpeech()
+        #expect(punctuated(speech.words, pauses: speech.pauses) == Self.unmarked.replacing(" |", with: ""))
+    }
+
+    @Test("a sentence the recogniser ended takes no stop from the looser reading, however long the text")
+    func markedSpeechKeepsItsStops() {
+        let marked = Array(repeating: "We cleaned the hall | the chairs go back on the truck.", count: 6)
+        let words = marked.joined(separator: " ").replacing(" |", with: "")
+        let pauses = Dictionary(uniqueKeysWithValues: (0..<6).map { ($0 * 11 + 3, ms(1_500)) })
+        #expect(punctuated(words, pauses: pauses) == words)
+    }
+
     @Test(
         "reads a full stop's name set apart by pauses on both sides as the mark, and the same words run on as words"
     )

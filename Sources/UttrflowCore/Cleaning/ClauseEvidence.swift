@@ -14,6 +14,43 @@ package enum ClauseEvidence {
             previous.joined(separator: " "), into: following.joined(separator: " "))
     }
 
+    /// "we cleaned the hall | the chairs go back on monday": a verb before the place and a new subject or an order after it, which is enough in speech the recogniser left unmarked.
+    package static func thoughtEnds(after previous: [String], before following: [String]) -> Bool {
+        let before = previous.map(WordShape.init)
+        guard opensThought(following.map(WordShape.init)),
+            holdsVerb(before[...], LexicalClass.tags(ofWords: before.map(\.core))[...])
+        else { return false }
+        return !SentenceBoundaryEvidence.sentenceRunsOn(
+            previous.joined(separator: " "), into: following.joined(separator: " "))
+    }
+
+    /// Whether the words open on a subject with a verb after it, on "there is", or on an order with its object: "close the door", but not "look better".
+    private static func opensThought(_ words: [WordShape]) -> Bool {
+        guard words.count >= shortestOpening else { return false }
+        let tags = LexicalClass.tags(ofWords: words.map(\.core))
+        let opening = words[0].key
+        if opening == "please" { return tags[1] == .verb }
+        if opening == "there" { return FunctionWords.beForms.contains(words[1].key) }
+        if tags[0] == .verb, !FunctionWords.beForms.contains(opening), !modals.contains(opening) {
+            return FunctionWords.determiners.contains(words[1].key)
+                || FunctionWords.possessives.contains(words[1].key)
+                || ClauseWords.words(in: .quantifier).contains(words[1].key)
+        }
+        // "the shop sells bread | that is baked here": "that" carries on far more often than it opens.
+        return opening != "that" && opensOnSubject(opening) && holdsVerb(words.dropFirst(), tags.dropFirst())
+    }
+
+    private static func holdsVerb(_ words: ArraySlice<WordShape>, _ tags: ArraySlice<NLTag?>) -> Bool {
+        zip(words, tags).contains { isVerb($0, $1) }
+    }
+
+    /// Whether the word can begin a subject: "we", "the", "our", "every".
+    private static func opensOnSubject(_ key: String) -> Bool {
+        FunctionWords.subjectPronouns.contains(key) || ClauseWords.words(in: .subject).contains(key)
+            || FunctionWords.determiners.contains(key) || FunctionWords.possessives.contains(key)
+            || ClauseWords.words(in: .quantifier).contains(key)
+    }
+
     /// Whether the words are a subject, its verb straight after it, and no second subject with a verb.
     static func isOneClause(_ words: [WordShape]) -> Bool {
         guard words.count > 1 else { return false }
