@@ -46,6 +46,18 @@ make verify-static   # the same checks CI runs on every pull request, including 
 `make verify` is the pull request gate, not the first step: it runs far more than a first
 change needs and takes longer. Open the pull request when it is green.
 
+`make verify` is the full gate. Measured on an Apple M5 Pro (18 cores), a fresh clone takes about
+15 minutes the first time, because it compiles everything, and about 2.5 minutes on a later run.
+`make check` takes about 20 minutes the first time for the same reason and about 25 seconds after.
+While you work, use the quick loop instead:
+
+```bash
+make check         # lint, build, and the tests of only the modules your branch changes
+```
+
+`make check` compares your branch with `origin/main` and does not replace `make verify`, which you
+still run before you push.
+
 To try the app itself:
 
 ```bash

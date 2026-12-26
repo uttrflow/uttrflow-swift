@@ -21,6 +21,10 @@ build: ## Compile every module.
 test: ## Run the test suite.
 	$(SWIFT) test
 
+.PHONY: check
+check: ## The quick loop: lint, build, and the tests of the modules your branch changes.
+	./Scripts/check.sh
+
 .PHONY: coverage
 coverage: ## Run tests and enforce the per-module coverage floor.
 	./Scripts/coverage.sh $(COVERAGE_ARGS)
