@@ -20,11 +20,16 @@ required="26.6"
 lowest="$(printf '%s\n%s\n' "$required" "$xcode_version" | sort -V | head -n 1)"
 [ "$lowest" = "$required" ] || fail "Xcode $required or later is required (found $xcode_version)."
 
+# A full disk fails deep inside codesign or SwiftPM with an opaque error; say so up front.
+min_free_gb=8
+free_gb="$(df -g . | awk 'NR==2 {print $4}')"
+[ "${free_gb:-0}" -ge "$min_free_gb" ] || fail "only ${free_gb:-0} GB free here; a first build needs about $min_free_gb GB. Free some space and run again."
+
 echo "macOS $(sw_vers -productVersion), arm64, Xcode $xcode_version: ok"
 
 make hooks
-echo "Building once; a first build takes a few minutes..."
-xcrun swift build
+echo "Building the app and the test targets once; a cold clone takes about 10 minutes..."
+xcrun swift build --build-tests
 
 cat <<'NEXT'
 

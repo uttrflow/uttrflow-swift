@@ -77,12 +77,12 @@ package struct PersonaRow: Sendable, Equatable {
 
     /// How many of the item's terms the transcript holds, whatever their case.
     package var termsHeard: Int {
-        let words = Set(TailCommit.scoredWords(transcript))
-        return item.terms.count { words.contains(TailCommit.normalized($0)) }
+        let words = Set(WordScoring.scoredWords(transcript))
+        return item.terms.count { words.contains(WordScoring.normalized($0)) }
     }
 
     package var wordErrors: WordErrorRate {
-        TailCommit.wordErrorRate(hypothesis: transcript, reference: item.sentence)
+        WordScoring.wordErrorRate(hypothesis: transcript, reference: item.sentence)
     }
 }
 

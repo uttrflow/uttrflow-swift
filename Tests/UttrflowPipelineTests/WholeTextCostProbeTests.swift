@@ -40,7 +40,7 @@ struct WholeTextCostProbeTests {
     }
 
     @Test(
-        "prints the cost of the unit seams held and at key-up, joining, finishing and the Latin check",
+        "prints the cost of the unit seams, joining, finishing and the Latin check",
         arguments: [30, 120, 300])
     func wholeTextCost(seconds: Int) {
         let formatter = DestinationFormatter.standard(for: .document)
@@ -50,14 +50,11 @@ struct WholeTextCostProbeTests {
         let finished = message.run(Draft(keepingLineBreaks: joined.cleaned.text)).text
 
         let document = Situation(app: .unknown, insertion: .unknown, destination: .document)
-        let held = Self.medianMilliseconds {
-            var running = RunningMessage()
-            for piece in pieces.dropLast() { running.fold(piece, going: document) }
-        }
-        // The seam the last piece makes is the one key-up decides; every other was folded while the key was held.
-        let (head, tail) = (pieces[pieces.count - 2].corrected.text, pieces[pieces.count - 1].corrected.text)
         let units = Self.medianMilliseconds {
-            _ = RunningMessage().unitRunsAcross(head, into: tail, going: document)
+            for (head, tail) in zip(pieces, pieces.dropFirst()) {
+                _ = PieceJoiner.unitRunsAcross(
+                    head.corrected.text, into: tail.corrected.text, under: formatter, going: document)
+            }
         }
         let join = Self.medianMilliseconds { _ = PieceJoiner.join(pieces, under: formatter) }
         let finish = Self.medianMilliseconds {
@@ -66,7 +63,7 @@ struct WholeTextCostProbeTests {
         let latin = Self.medianMilliseconds { _ = LatinScript.enforced(finished) }
         let words = finished.split(separator: " ").count
         print(
-            "WHOLETEXT seconds=\(seconds) words=\(words) held=\(String(format: "%.2f", held))ms "
+            "WHOLETEXT seconds=\(seconds) words=\(words) "
                 + "units=\(String(format: "%.2f", units))ms "
                 + "join=\(String(format: "%.2f", join))ms "
                 + "message=\(String(format: "%.2f", finish))ms latin=\(String(format: "%.2f", latin))ms")

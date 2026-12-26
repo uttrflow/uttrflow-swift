@@ -701,6 +701,13 @@ struct DictationStageTimeoutTests {
         #expect(inserter.received == ["Tidied."])
         #expect(await recorder.records.flatMap(\.skippedStages) == [.init(.finish, .timeout)])
     }
+
+    @Test(
+        "the tail grows with the audio past one recogniser window",
+        arguments: [(0, 30), (10, 30), (30, 30), (31, 30.2), (300, 84), (900, 204)])
+    func tailGrowsWithTheRecording(audio: Double, seconds: Double) {
+        #expect(abs(StageTimeout.tail(of: .seconds(audio)) / .seconds(1) - seconds) < 0.001)
+    }
 }
 
 extension DictationState {
