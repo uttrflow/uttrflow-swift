@@ -197,6 +197,24 @@ The ones a first pull request most often misses:
 - **`make verify` is green**: it runs the coverage floor, the PII audit, the disclosure audit and
   the offline audit, among others.
 
+### Reply to a first pull request
+
+For reviewers. The first reply goes out within two hours and says three things: thanks by name,
+what happens next, and when to expect the review. Edit it to fit the pull request; never paste it
+unchanged.
+
+```text
+Thanks for your first pull request, @<name>. <One specific, true sentence about what it does well.>
+
+Next: I read the diff and the checks, then reply with a review within <one working day>. If
+something needs changing I will name the file, the line and the rule, and ask for at most three
+changes. Fork checks that wait for approval start once I approve them.
+
+Questions in the meantime are welcome here.
+```
+
+After the merge, thank them by name again and add them to the changelog credits.
+
 ## Releases, and how quality is kept without a staging branch
 
 There is one long-lived branch: `main`. A release is a **tag**, not a branch.
