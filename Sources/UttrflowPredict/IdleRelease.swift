@@ -64,8 +64,6 @@ public actor IdleReleasingModel<Model: ReleasableModel>: ReleasableModel {
     /// The latest prepare, release or reload; a step that finishes under an older one changes nothing.
     private var generation = 0
     private var lastAsked = Duration.zero
-    /// When the latest load starts, which a dictation counts its wait from.
-    private var loadAskedAt = Duration.zero
     /// The latest load or release, which the next one waits for so they land in the order they were asked.
     private var work: Task<Void, Never>?
     /// Stops the load in flight, so a release reads no more weights and fetches no more bytes for it.
@@ -95,7 +93,6 @@ public actor IdleReleasingModel<Model: ReleasableModel>: ReleasableModel {
         forgetReloadFailures()
         isHeld = true
         lastAsked = elapsed()
-        loadAskedAt = lastAsked
         let asked = advance()
         let previous = work
         let model = model
@@ -165,14 +162,12 @@ public actor IdleReleasingModel<Model: ReleasableModel>: ReleasableModel {
         reloadInBackground()
     }
 
-    /// Whether the weights are in memory, waiting for a load under way until it is `limit` old.
-    public func isLoaded(within limit: Duration) async -> Bool {
-        lastAsked = elapsed()
-        if await model.isReady { return true }
-        let left = limit - (elapsed() - loadAskedAt)
-        guard isHeld, left > .zero, let load = work else { return false }
-        _ = await withDeadline(left, clock: clock) { await load.value }
-        return await model.isReady
+    /// Whether the weights are in memory now; asking counts as a use, and neither starts a load nor waits for one.
+    public var isLoaded: Bool {
+        get async {
+            lastAsked = elapsed()
+            return await model.isReady
+        }
     }
 
     /// Releases the weights only when they are held, so a Mac that never loaded them does no work for it.
@@ -248,7 +243,6 @@ public actor IdleReleasingModel<Model: ReleasableModel>: ReleasableModel {
 
     private func reloadInBackground() {
         isHeld = true
-        loadAskedAt = elapsed()
         let asked = advance()
         onReload(.started)
         let previous = work

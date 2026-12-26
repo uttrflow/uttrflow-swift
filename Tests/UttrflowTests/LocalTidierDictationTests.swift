@@ -64,6 +64,7 @@ struct LocalTidierDictationTests {
             metrics: RecordingMetricsRecorder(), clock: ContinuousClock())
 
         await pipeline.startRecording()
+        try await eventually { await model.isReady }
         await pipeline.finishRecording()
 
         guard case .inserted(let outcome) = await pipeline.currentState else {

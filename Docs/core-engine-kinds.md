@@ -20,7 +20,7 @@ show the order that actually runs.
 
 | Kind | Selectable | Why |
 |---|---|---|
-| `.localModel` | always | The open-weight model through MLX, with or without AI suggestions; a dictation loads weights already on disk and waits for them within a limit, and never downloads. |
+| `.localModel` | always | The open-weight model through MLX, with or without AI suggestions; a dictation loads weights already on disk, never waits for them and never downloads. |
 | `.foundationModels` | always | Apple's on-device model. |
 | `.rules` | always | Deterministic punctuation, capitalisation and filler removal; the floor every preference ends in. |
 | `.cloud` | never | No build contains a hosted engine; the case remains only so a stored record or preference naming it still decodes, and the preference drops it. See [`offline.md`](offline.md). |
@@ -38,10 +38,9 @@ whether or not suggestions are on:
 
 - **Start.** The pipeline warms clean-up as a dictation starts, and that begins the load, so it
   runs while the person speaks.
-- **Limit.** Clean-up waits for the weights at most 8 s from when their load began
-  (`DictationTidyModel.loadLimit`), then the next engine takes the dictation. The load carries on
-  for the next one. The limit is about twice the slowest reload in
-  [`performance-suggestions.md`](performance-suggestions.md).
+- **No wait.** When the weights are not loaded by the time the words are ready, the next engine takes
+  the dictation. The load carries on for the next one, so the first short dictation after a release
+  is the one that misses the model.
 - **No download.** It only loads a copy that `CachedSnapshot` finds whole on disk. The one step
   that installs the model is still turning AI suggestions on.
 - **Memory.** A Mac with 16 GB or more loads the weights for dictation and releases them after
