@@ -77,7 +77,8 @@ struct DictationPipelineSeamTests {
     ) async -> DictationOutcome? {
         await ScenarioDriver.run(
             Scenario(
-                pieces: lines.map { ScriptedPiece($0, wordConfidence: 0.2, pauseBefore: pause) }, context: context,
+                pieces: lines.map { ScriptedPiece($0, wordConfidence: 0.2, pauseBefore: pause) },
+                context: context,
                 cleaner: cleaner, corrector: corrector, snippets: snippets, take: take)
         ).outcome
     }

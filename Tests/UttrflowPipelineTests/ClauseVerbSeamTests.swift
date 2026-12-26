@@ -23,7 +23,8 @@ struct ClauseVerbSeamTests {
         SeamCut(pieces: ["Call me when the build", "Is done"], whole: "Call me when the build is done"),
         SeamCut(pieces: ["Tell me if she", "Can come"], whole: "Tell me if she can come"),
         SeamCut(
-            pieces: ["Call me when you arrive.", "Then we eat"], whole: "Call me when you arrive. Then we eat"),
+            pieces: ["Call me when you arrive.", "Then we eat"], whole: "Call me when you arrive. Then we eat"
+        ),
     ]
 
     @Test("a seam inside a subordinate clause that has no verb yet runs on", arguments: cuts)
