@@ -73,6 +73,21 @@ git init -q --bare -b main "$downloads_bare"
 git -C "$downloads_seed" remote add origin "$downloads_bare"
 git -C "$downloads_seed" push -q origin main
 
+# The Homebrew tap publish.sh bumps after the feed: a second local repository, so the
+# cask edit and push run unmodified and the result can be read back.
+tap_bare="$test_root/tap.git"
+tap_seed="$test_root/tap-seed"
+git init -q -b main "$tap_seed"
+git -C "$tap_seed" config user.email "publish-test@example.invalid"
+git -C "$tap_seed" config user.name "Publish Test"
+mkdir -p "$tap_seed/Casks"
+printf 'cask "uttrflow" do\n  version "1.0.0"\n  sha256 "%064d"\nend\n' 0 > "$tap_seed/Casks/uttrflow.rb"
+git -C "$tap_seed" add Casks/uttrflow.rb
+git -C "$tap_seed" commit -qm seed
+git init -q --bare -b main "$tap_bare"
+git -C "$tap_seed" remote add origin "$tap_bare"
+git -C "$tap_seed" push -q origin main
+
 # ---------------------------------------------------------------------------
 # Fakes for every external tool publish.sh shells out to that would otherwise touch the
 # network or a real disk image.
@@ -175,7 +190,9 @@ case "\$1 \$2" in
         ;;
     "repo clone")
         dest="\$4"
-        git clone --quiet --depth 1 "\$downloads" "\$dest"
+        source="\$downloads"
+        [[ "\$3" == *tap* ]] && source="$tap_bare"
+        git clone --quiet --depth 1 "\$source" "\$dest"
         ;;
     *)
         echo "fake gh: unhandled \$*" >&2
@@ -187,6 +204,7 @@ chmod +x "$fake_bin/gh"
 
 export PATH="$fake_bin:$PATH"
 export UTTRFLOW_DOWNLOADS_REPO="test/releases"
+export UTTRFLOW_TAP_REPO="test/homebrew-tap"
 export SENTRY_DSN="synthetic-environment-dsn"
 
 for dsn in absent empty space tab newline mixed; do
@@ -293,6 +311,15 @@ git clone --quiet "$downloads_bare" "$verify_clone"
 if ! grep -Fq '2026.9.14' "$verify_clone/latest.json"; then
     echo "error: latest.json was not updated to the published version" >&2
     cat "$verify_clone/latest.json" >&2
+    exit 1
+fi
+tap_clone="$test_root/tap-clone"
+git clone --quiet "$tap_bare" "$tap_clone"
+expected_sha="$(shasum -a 256 "$image" | awk '{print $1}')"
+if ! grep -Fq 'version "2026.9.14"' "$tap_clone/Casks/uttrflow.rb" \
+    || ! grep -Fq "sha256 \"$expected_sha\"" "$tap_clone/Casks/uttrflow.rb"; then
+    echo "error: the Homebrew cask was not bumped to the published image" >&2
+    cat "$tap_clone/Casks/uttrflow.rb" >&2
     exit 1
 fi
 if ! grep -Fq '2026.9.14' "$verify_clone/appcast.xml"; then

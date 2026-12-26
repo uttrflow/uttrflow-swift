@@ -423,6 +423,27 @@ else
     echo "  updated"
 fi
 
+# The Homebrew cask, bumped from the same image that was just uploaded so the tap cannot
+# drift behind latest.json. The release is already public by now, so a failure here warns
+# loudly instead of aborting: re-run this block by hand with the same token.
+TAP_REPO="${UTTRFLOW_TAP_REPO:-uttrflow/homebrew-tap}"
+step "Bumping the Homebrew cask in $TAP_REPO"
+DMG_SHA="$(shasum -a 256 "$IMAGE" | awk '{print $1}')"
+TAP_CLONE="$(mktemp -d -t uttrflow-tap)"
+if gh repo clone "$TAP_REPO" "$TAP_CLONE" -- --depth 1 --quiet \
+    && sed -i.bak -e "s/^  version \".*\"/  version \"$VERSION\"/" \
+        -e "s/^  sha256 \".*\"/  sha256 \"$DMG_SHA\"/" "$TAP_CLONE/Casks/uttrflow.rb" \
+    && rm "$TAP_CLONE/Casks/uttrflow.rb.bak" \
+    && git -C "$TAP_CLONE" add Casks/uttrflow.rb \
+    && { git -C "$TAP_CLONE" diff --cached --quiet \
+         || { git -C "$TAP_CLONE" commit -q -m "Update uttrflow to $VERSION" \
+              && git -C "$TAP_CLONE" push -q; }; }; then
+    echo "  cask at $VERSION ($DMG_SHA)"
+else
+    printf '\n!! COULD NOT BUMP THE CASK in %s. brew install --cask serves the previous\n!! version until Casks/uttrflow.rb is set to %s / %s.\n\n' \
+        "$TAP_REPO" "$VERSION" "$DMG_SHA" >&2
+fi
+
 fi
 
 cat <<EOF
