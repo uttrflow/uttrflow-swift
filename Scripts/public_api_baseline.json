@@ -1965,7 +1965,7 @@
     "UttrflowCore let spelledInitialism": 1,
     "UttrflowCore let spellings": 1,
     "UttrflowCore let spent": 1,
-    "UttrflowCore let spoken": 1,
+    "UttrflowCore let spoken": 2,
     "UttrflowCore let spokenCasing": 1,
     "UttrflowCore let spokenEmoji": 1,
     "UttrflowCore let spokenPunctuation": 1,
@@ -4950,7 +4950,7 @@
     "UttrflowSpeech func snapped": 1,
     "UttrflowSpeech func supports": 1,
     "UttrflowSpeech func tokenCapThreshold": 1,
-    "UttrflowSpeech func transcribe": 7,
+    "UttrflowSpeech func transcribe": 9,
     "UttrflowSpeech func transcription": 1,
     "UttrflowSpeech func undone": 1,
     "UttrflowSpeech func unload": 2,
@@ -6434,5 +6434,5 @@
     "UttrflowUX var withdrawsTrust": 1,
     "UttrflowUX var words": 2
   },
-  "total": 9167
+  "total": 9170
 }
