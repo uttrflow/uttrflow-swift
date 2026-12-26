@@ -1,4 +1,4 @@
-// Pins working ahead and stage overlap on a virtual clock, with scripted recognition and tidy durations.
+// Pins stage overlap after release on a virtual clock, with scripted recognition and tidy durations.
 import Foundation
 import Synchronization
 import Testing
@@ -75,15 +75,13 @@ private enum Take {
         [Float](repeating: 0, count: Int(seconds * Double(rate)))
     }
 
-    /// Two pieces ended by a pause and a third the key-up ends.
+    /// Three phrases with a clear pause after the first two.
     static let threePieces = AudioSamples.canonical(
         tone(1.2) + silence(0.5) + tone(1.2) + silence(0.5) + tone(0.4))
 }
 
 /// Windows short enough for a test recording to have several.
-private let quick = SpeechWindowing(
-    minimumLength: 1, sentencePause: 0.3, comfortableLength: 2, anyPause: 0.2, maximumLength: 5,
-    minimumSpeech: 0.2)
+private let quick = SpeechWindowing(comfortableLength: 1, maximumLength: 2.2, minimumSpeech: 0.2)
 
 private let recognition = Duration.milliseconds(300)
 private let tidy = Duration.milliseconds(200)
@@ -116,7 +114,7 @@ private struct Rig {
         pipeline = DictationPipeline(
             capture: capture, speech: speech, cleaner: cleaner,
             context: FakeContextEngine(context: .fixture()), inserter: FakeTextInserter(), clock: clock,
-            windowing: windowing, earlyPoll: .milliseconds(2))
+            windowing: windowing)
     }
 
     var now: Duration { clock.now.offset }
@@ -144,203 +142,45 @@ private struct Rig {
 
 // MARK: - Tests
 
-@Suite("Dictation pipeline: work ahead and overlap on a virtual clock", .timeLimit(.minutes(1)))
+@Suite("Dictation pipeline: stage overlap on a virtual clock", .timeLimit(.minutes(1)))
 struct DictationPipelineTimelineTests {
-    /// Works ahead through both paused pieces, ending with the second piece's tidy under way.
-    private func workAheadThroughSecondRecognition(_ rig: Rig) async throws {
-        await rig.capture.setCaptured(Take.threePieces)
-        await rig.pipeline.startRecording()
-        try await rig.expectRunning(["recognise 1"])
-        rig.advance(by: recognition)
-        try await rig.expectRunning(["tidy 1", "recognise 2"])
-        #expect(rig.start("recognise 2") == recognition)
-        rig.advance(by: recognition)
-        try await rig.expectRunning(["tidy 2"])
-    }
-
-    @Test("while the key is held, the next recognition runs beside the last piece's tidy")
-    func keyHeldRecognitionOverlapsTheTidy() async throws {
+    @Test("nothing runs while the key is held, then each recognition runs beside the last piece's tidy")
+    func recognitionOverlapsTheTidyAfterRelease() async throws {
         let rig = Rig()
         await rig.capture.setCaptured(Take.threePieces)
         await rig.pipeline.startRecording()
-        try await rig.expectRunning(["recognise 1"])
-        rig.advance(by: recognition)
-        try await rig.expectRunning(["tidy 1", "recognise 2"])
-        await rig.pipeline.cancel()
-        rig.advance(by: recognition + tidy)
-    }
-
-    @Test("while the key is held, tidies stay one at a time, and key-up tidies each piece exactly once")
-    func keyUpDrainsQueuedTidiesExactlyOnce() async throws {
-        let recognitionDuration = Duration.milliseconds(100)
-        let tidyDuration = Duration.milliseconds(250)
-        let audio = AudioSamples.canonical(
-            Take.tone(1.2) + Take.silence(0.5) + Take.tone(1.2) + Take.silence(0.5))
-        let rig = Rig(
-            audio: audio,
-            heard: ScriptedSequence(
-                .success(.fixture(text: "one")),
-                then: [.success(.fixture(text: "two")), .failure(.nothingHeard)]),
-            recognitionDuration: recognitionDuration, tidyDuration: tidyDuration)
-        await rig.capture.setCaptured(audio)
-        await rig.pipeline.startRecording()
-        try await rig.expectRunning(["recognise 1"])
-        rig.advance(by: recognitionDuration)
-        try await rig.expectRunning(["tidy 1", "recognise 2"])
-        rig.advance(by: recognitionDuration)
-        // The second piece is recognised while the first is still being tidied; its tidy waits its turn.
-        try await rig.expectRunning(["tidy 1"])
-        #expect(rig.start("tidy 2") == nil)
-
-        let finishing = Task { await rig.pipeline.finishRecording() }
-        // The silent tail is recognised at key-up, beside the tidy still running.
-        try await rig.expectRunning(["tidy 1", "recognise 3"])
-        rig.advance(by: .milliseconds(150))
-        try await rig.expectRunning(["tidy 2"])
-        #expect(rig.start("tidy 2") == .milliseconds(350))
-        rig.advance(by: tidyDuration)
-        // The silent tail is still recognised after key-up; run the clock until the dictation is inserted.
-        while true {
-            if case .inserted = await rig.pipeline.currentState { break }
-            if Task.isCancelled { throw WaitNeverEnded() }
-            rig.advance(by: .milliseconds(100))
-            try? await Task.sleep(for: .milliseconds(5))
-        }
-        await finishing.value
-
-        #expect(rig.cleaner.requests.map(\.transcription.text) == ["one", "two"])
-    }
-
-    @Test("with the work done ahead, the wait after key-up is the final piece's recognition and tidy only")
-    func waitAfterKeyUpIsTheFinalPiece() async throws {
-        let rig = Rig()
-        try await workAheadThroughSecondRecognition(rig)
-        rig.advance(by: tidy)
+        rig.advance(by: .seconds(5))
         try await rig.expectRunning([])
 
         let keyUp = rig.now
         let finishing = Task { await rig.pipeline.finishRecording() }
-        try await rig.expectRunning(["recognise 3"])
-        #expect(rig.start("recognise 3") == keyUp)
-        rig.advance(by: recognition)
-        try await rig.expectRunning(["tidy 3"])
-        rig.advance(by: tidy)
-        await finishing.value
-
-        #expect(rig.now - keyUp == recognition + tidy, "no earlier piece adds to the wait")
-        #expect(await rig.speech.transcribeCalls.events.count == 3)
-    }
-
-    @Test("a key-up mid-tidy starts the last recognition beside that tidy rather than after it")
-    func keyUpMidTidyDoesNotWaitForIt() async throws {
-        let rig = Rig()
-        try await workAheadThroughSecondRecognition(rig)
-
-        let keyUp = rig.now
-        let finishing = Task { await rig.pipeline.finishRecording() }
-        // Waiting on the early tidy at hand-off would keep the last recognition from starting here.
-        try await rig.expectRunning(["tidy 2", "recognise 3"])
-        #expect(rig.start("recognise 3") == keyUp)
-        rig.advance(by: tidy)
-        try await rig.expectRunning(["recognise 3"])
-        rig.advance(by: recognition - tidy)
-        try await rig.expectRunning(["tidy 3"])
-        rig.advance(by: tidy)
-        await finishing.value
-
-        #expect(rig.now - keyUp == recognition + tidy)
-        #expect(await rig.speech.transcribeCalls.events.count == 3)
-    }
-
-    @Test("a key-up mid-recognition finishes that piece, then tidies it beside the last recognition")
-    func keyUpMidRecognitionOverlapsTheRest() async throws {
-        let rig = Rig()
-        await rig.capture.setCaptured(Take.threePieces)
-        await rig.pipeline.startRecording()
         try await rig.expectRunning(["recognise 1"])
+        #expect(rig.start("recognise 1") == keyUp)
         rig.advance(by: recognition)
-        try await rig.expectRunning(["tidy 1", "recognise 2"])
-
-        let keyUp = rig.now
-        let finishing = Task { await rig.pipeline.finishRecording() }
-        rig.advance(by: recognition)
-        // The drained piece's tidy and the last recognition start together, not one after the other.
-        try await rig.expectRunning(["tidy 2", "recognise 3"])
-        #expect(rig.start("tidy 2") == keyUp + recognition)
-        #expect(rig.start("recognise 3") == keyUp + recognition)
-        rig.advance(by: tidy)
-        try await rig.expectRunning(["recognise 3"])
-        rig.advance(by: recognition - tidy)
-        try await rig.expectRunning(["tidy 3"])
-        rig.advance(by: tidy)
-        await finishing.value
-
-        #expect(rig.now - keyUp == recognition + recognition + tidy)
-        #expect(await rig.speech.transcribeCalls.events.count == 3)
-    }
-
-    @Test("a failed early piece leaves the next one to work ahead and is recognised again at key-up")
-    func failedEarlyPieceKeepsWorkingAhead() async throws {
-        let rig = Rig(
-            heard: ScriptedSequence(
-                .failure(.transcriptionFailed(description: "scripted")),
-                then: [
-                    .success(.fixture(text: "two")), .success(.fixture(text: "one")),
-                    .success(.fixture(text: "three")),
-                ]))
-        await rig.capture.setCaptured(Take.threePieces)
-        await rig.pipeline.startRecording()
-        try await rig.expectRunning(["recognise 1"])
-        rig.advance(by: recognition)
-        // Nothing to tidy, so the second piece is recognised straight after the failure.
-        try await rig.expectRunning(["recognise 2"])
-        #expect(rig.start("recognise 2") == recognition)
-        rig.advance(by: recognition)
-        try await rig.expectRunning(["tidy 1"])
-        rig.advance(by: tidy)
-        try await rig.expectRunning([])
-
-        let keyUp = rig.now
-        let finishing = Task { await rig.pipeline.finishRecording() }
-        // The failed piece is recognised again first.
-        try await rig.expectRunning(["recognise 3"])
-        #expect(rig.start("recognise 3") == keyUp)
-        rig.advance(by: recognition)
-        // The last piece is recognised beside the retried piece's tidy.
-        try await rig.expectRunning(["tidy 2", "recognise 4"])
-        while rig.timeline.run("tidy 3")?.end == nil {
-            if Task.isCancelled { throw WaitNeverEnded() }
-            rig.advance(by: .milliseconds(100))
-            try? await Task.sleep(for: .milliseconds(5))
-        }
-        await finishing.value
-
-        #expect(rig.start("recognise 4") == keyUp + recognition)
-        #expect(await rig.speech.transcribeCalls.events.count == 4)
-    }
-
-    @Test("ninety seconds with no pause is cut at thirty while the key is held")
-    func pauseFreeInputIsCutAtTheWindowLimit() async throws {
-        let audio = AudioSamples.canonical(Take.tone(90))
-        let rig = Rig(audio: audio, windowing: .standard)
-        await rig.capture.setCaptured(audio)
-        await rig.pipeline.startRecording()
-        try await rig.expectRunning(["recognise 1"])
-        rig.advance(by: recognition)
-        // Each later piece is recognised beside the tidy of the one before it.
         for piece in 2...3 {
             try await rig.expectRunning(["tidy \(piece - 1)", "recognise \(piece)"])
-            rig.advance(by: recognition)
+            rig.advance(by: tidy)
+            try await rig.expectRunning(["recognise \(piece)"])
+            rig.advance(by: recognition - tidy)
         }
         try await rig.expectRunning(["tidy 3"])
         rig.advance(by: tidy)
-        let seconds = await rig.speech.transcribeCalls.events.map {
-            Double($0.audio.samples.count) / Double(AudioSamples.canonicalSampleRate)
-        }
-        // The first piece is cut early; every later one runs to the thirty-second limit.
-        #expect(seconds.count == 3)
-        #expect(seconds.allSatisfy { $0 <= 30 })
-        #expect(seconds.dropFirst().allSatisfy { $0 > 29 })
-        await rig.pipeline.cancel()
+        await finishing.value
+
+        #expect(rig.now - keyUp == recognition * 3 + tidy, "only the last tidy adds to the recognitions")
+        #expect(await rig.speech.transcribeCalls.events.count == 3)
+    }
+
+    @Test("ninety seconds with no pause is cut at thirty")
+    func pauseFreeInputIsCutAtTheWindowLimit() async throws {
+        let audio = AudioSamples.canonical(Take.tone(90))
+        let rig = Rig(audio: audio, windowing: .standard, recognitionDuration: .zero, tidyDuration: .zero)
+        await rig.pipeline.startRecording()
+        await rig.pipeline.finishRecording()
+
+        let counts = await rig.speech.transcribeCalls.events.map(\.audio.samples.count)
+        #expect(counts.count >= 3)
+        #expect(counts.allSatisfy { $0 <= 30 * Take.rate })
+        #expect(counts.reduce(0, +) == audio.samples.count)
     }
 }

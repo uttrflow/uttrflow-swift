@@ -25,7 +25,7 @@ public enum GapDistribution {
 
     /// The value `fraction` of the way through `values`, by nearest rank; zero when empty.
     public static func percentile(_ values: [Double], _ fraction: Double) -> Double {
-        FinalPiece.percentile(values, fraction) ?? 0
+        NearestRank.percentile(values, fraction) ?? 0
     }
 
     /// Gap lengths per speaker: the gaps between words and hesitations, and the breaks, in milliseconds.

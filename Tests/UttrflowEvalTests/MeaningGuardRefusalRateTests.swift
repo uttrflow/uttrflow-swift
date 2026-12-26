@@ -11,7 +11,6 @@ struct MeaningGuardRefusalRateTests {
     static let acknowledged: [String: Int] = [
         "fmt-ellipsis-named": 2057,
         "fmt-paragraph-next-line": 5083,
-        "agreement-each-of-have": 5082,
         "restatement-slot-adjacent": 5084,
         "restatement-slot-apart": 5084,
         "hinglish-correction-nahi-nahi": 5084,

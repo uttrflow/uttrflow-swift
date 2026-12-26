@@ -120,9 +120,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
     /// How the recording in progress is going against ``DictationLimit``.
     private var recordingAdvice: DictationAdvice = .keepGoing
     private var silenceSecondsLeft: Int?
-    /// The finished pieces' words while the key is held, drawn under the recording line.
-    private var heardSoFar: String?
-    private var heardTask: Task<Void, Never>?
     /// What the dock has to say to end a recording that is under way right now.
     private var recordingStopGesture: StopGesture = .letGo
 
@@ -749,7 +746,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         return DictationPresenter.dock(
             for: state, advice: recordingAdvice, speechModel: speechModelLoad,
             download: speechReadiness.download, stopGesture: recordingStopGesture,
-            heardSoFar: heardSoFar, waited: waitStarted.map { $0.duration(to: .now) } ?? .zero,
+            waited: waitStarted.map { $0.duration(to: .now) } ?? .zero,
             silenceSecondsLeft: silenceSecondsLeft)
     }
 
@@ -1024,7 +1021,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 
     func applicationWillTerminate(_ notification: Notification) {
         stateTask?.cancel()
-        heardTask?.cancel()
         dismissalTask?.cancel()
         completions?.stop()
         pressureSource.stop()
@@ -1576,13 +1572,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         dock.update(with: dockPresentation(for: lastDictationState))
     }
 
-    /// Redraws the floating button as each piece of a held recording is finished.
-    private func heardSoFarChanged(to words: String?) {
-        guard words != heardSoFar else { return }
-        heardSoFar = words
-        dock.update(with: dockPresentation(for: lastDictationState))
-    }
-
     /// Redraws the menu and the floating button when the gesture that ends a recording has changed.
     private func recordingStopGestureChanged(to gesture: StopGesture) {
         guard gesture != recordingStopGesture else { return }
@@ -1636,11 +1625,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         stateTask = Task { [weak self] in
             for await snapshot in await pipeline.statesWithRevisions() {
                 self?.render(snapshot.state, pipelineRevision: snapshot.revision)
-            }
-        }
-        heardTask = Task { [weak self] in
-            for await words in await pipeline.wordsHeardSoFar() {
-                self?.heardSoFarChanged(to: words)
             }
         }
     }
@@ -2056,21 +2040,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
             sayNoLastTranscript(to: "undo")
             return
         }
+        if undoState(of: record) == .undone {
+            sayNotice("Already undone.", symbolName: "info.circle")
+            refreshMenuBar()
+            return
+        }
         do {
             _ = try await editor.undoLastDictation()
             undoOutcomes[record.id] = .undone
             let days = settings.transcriptRetentionDays
             _ = try? await history.markUndone(record.id, keeping: Retention(days: days, now: Date()))
-            let message = "Undone."
-            actionNotice = MainNotice(message: message, symbolName: "arrow.uturn.backward", tone: .neutral)
-            announce(message, urgently: false)
+            sayNotice("Undone.", symbolName: "arrow.uturn.backward")
         } catch {
             undoOutcomes[record.id] = .refused
             Self.log.notice("undo last dictation refused: \(ErrorLog.failure(error), privacy: .public)")
             await copyLastTranscript()
-            let message = MenuBarUndo.stillHereToCopy
-            actionNotice = MainNotice(message: message, symbolName: "info.circle", tone: .neutral)
-            announce(message, urgently: false)
+            sayNotice(MenuBarUndo.stillHereToCopy, symbolName: "info.circle")
         }
         refreshMenuBar()
     }
@@ -2101,12 +2086,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         DictationTextPresentation(text, secretPhrases: knownSnippets.secretPhrases)
     }
 
+    private func sayNotice(_ message: String, symbolName: String) {
+        actionNotice = MainNotice(message: message, symbolName: symbolName, tone: .neutral)
+        announce(message, urgently: false)
+    }
+
     /// Shown and spoken, so a shortcut with nothing to act on never looks broken.
     private func sayNoLastTranscript(to verb: String) {
         Self.log.notice("\(verb, privacy: .public) last dictation: nothing dictated yet")
-        let message = "There is no dictation to \(verb) yet."
-        actionNotice = MainNotice(message: message, symbolName: "info.circle", tone: .neutral)
-        announce(message, urgently: false)
+        sayNotice("There is no dictation to \(verb) yet.", symbolName: "info.circle")
     }
 
     /// Writes the clipboard on purpose, which is the one shortcut whose whole job that is.
@@ -2810,11 +2798,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         let seconds = secret ? settings.secretClipboardClearSeconds : 0
         let message = SecretClearNotice.appending(
             to: "Copied — click where you want it, then press ⌘V", after: seconds)
-        let notice = MainNotice(
-            message: message,
-            symbolName: "doc.on.clipboard", tone: .neutral)
-        actionNotice = notice
-        announce(notice.message, urgently: false)
+        sayNotice(message, symbolName: "doc.on.clipboard")
         refreshMainWindow()
     }
 

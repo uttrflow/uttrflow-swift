@@ -1,184 +1,93 @@
-# Working ahead while the key is held
+# From key release to words
 
-A dictation does most of its work before the key is released. `DictationPipeline`
-(`Sources/UttrflowPipeline/DictationPipeline.swift`) cuts the recording into pieces at the
-speaker's own pauses, using `SpeechWindowing` (`Sources/UttrflowCore/Support/SpeechWindowing.swift`),
-and recognises, corrects and tidies each piece while the key is still held. Releasing the key
-leaves only the last piece to do, so a two-minute dictation and a ten-second one wait about the
-same. [`pipeline.md`](pipeline.md) covers the stages; [`cleanup-design.md`](cleanup-design.md)
-covers how the pieces are joined.
+A held key only records. When it is released, `DictationPipeline`
+(`Sources/UttrflowPipeline/DictationPipeline.swift`) recognises, corrects and tidies the whole
+recording through one path (`process` in `DictationPipeline+Release.swift`), and a retried recording
+goes through the same one. Nothing is recognised or tidied while the key is down, so no word is
+decided before the words after it exist. [`pipeline.md`](pipeline.md) covers the stages;
+[`cleanup-design.md`](cleanup-design.md) covers how the pieces are joined.
 
-The same only holds while a piece is processed faster than it is spoken. Each dictation records the
-seconds of audio not yet decoded at key-up and the pieces they make (`WorkAheadBacklog`); Diagnostics
-keeps it and `uttrflow-dev bench` prints it as `backlogSeconds` and `backlogPieces` beside the wait.
+## What runs while the key is held
 
-## Why the work can move ahead of the key
+Three things, none of which touches the audio's words (`beginKeyDownWork`):
 
-Measured on an M5 Pro, the shipping turbo Whisper model already loaded, Apple's on-device model
-tidying, synthesised speech cut to exact lengths, median of two runs, with every stage run after
-the key came up (`uttrflow-dev transcribe` and `uttrflow-dev clean`; see the last section). The wait
-is what happens between the key going up and the words being ready.
+- the screen is read once, for the destination, the vocabulary and the language policy;
+- the recogniser is loaded if it was idle, and the dictionary's words are ranked;
+- the tidier is given one warm session ([below](#warming-the-tidier)).
 
-| speech | transcription | tidying | wait |
-|---|---|---|---|
-| 10 s | 0.9 s | 1.05 s | 2.0 s |
-| 30 s | 2.3 s | 2.0 s | 4.3 s |
-| 60 s | 4.0 s | 3.7 s | 7.7 s |
-| 120 s | 7.5 s | 6.7 s | 14.2 s |
-| 180 s | 11.2 s | 9.7 s | 20.9 s |
-| 240 s | 14.5 s | 13.8 s | 28.3 s |
-| 300 s | 18.2 s | 6.0 s, then the raw words | 24.2 s |
+A screen read still under way at key-up is stopped, so a stuck app never holds the words.
 
-Both stages grow with the speech, at about 0.06 s and 0.055 s per spoken second, on top of roughly
-0.3 s and 0.5 s that every dictation pays. Done after the key, the wait is about 12% of what was
-said plus a second, and the recogniser runs at sixteen times real time: it can keep up with a
-speaker with room to spare, and so can the tidier.
+## Where a recording is cut
 
-**The two stages do not compete.** Run at the same moment, a 120-second transcription took 8.47 s
-alone and 8.47 s beside a tidy, and the tidy took 3.79 s alone and 3.90 s beside the transcription.
-One is Neural Engine work and the other is not.
-
-**Cutting the tidying into pieces costs nothing.** Four pieces of a five-minute transcript tidied
-one after another took 16.6 s; the whole takes about 17 s.
-
-**Two things do not help.** WhisperKit's own voice-activity chunking with four concurrent workers
-changes nothing at any length (300 s: 18.5 s against 18.6 s), because the Neural Engine is one
-serial resource, so `chunkingStrategy` is left unset. Four tidying sessions started at once take
-exactly as long as four in a row (16.1 s against 16.6 s); the model serialises them.
-
-**Past about four minutes the tidier loses words.** Given 943 spoken words Apple's model returned
-253; given 755 it returned 747. The meaning guard rejects the short answer, six seconds are spent
-finding that out, and the user gets the raw words: the last row of the table. Pieces never get
-near that length, a retried recording is cut into pieces the same way, so the ordinary path does
-not reach it.
-
-## Where a piece is cut
-
-`DictationPipeline` looks at the audio so far once a second (`earlyPoll`, through
-`AudioCaptureEngine.capturedSoFar(from:)`) and asks `SpeechWindowing.nextCut` whether the piece
-can end. Quiet is judged with the same threshold as the voice-activity trim,
+The recogniser reads thirty seconds at a time. A recording that fits is one window, whatever its
+pauses. A longer one is tiled by `SpeechWindowing.windows`
+(`Sources/UttrflowCore/Support/SpeechWindowing.swift`), and each cut is placed with the audio on both
+sides of it in hand. Quiet is judged with the same threshold as the voice-activity trim,
 `VoiceActivity.threshold(forFloor:)` ([`silence.md`](silence.md)).
 
 | `SpeechWindowing` field | Default | Rule |
 |---|---|---|
-| `minimumLength` | <!-- value:SpeechWindowing.minimumLength -->5 s | audio collected before the window is checked at all |
-| `earlyLength` | <!-- value:SpeechWindowing.earlyLength -->2.5 s | no cut falls before this |
-| `earlyPause` | <!-- value:SpeechWindowing.earlyPause -->1.0 s | a pause this long may end a piece before `minimumLength` |
-| `longPause` | <!-- value:SpeechWindowing.longPause -->1.5 s | a pause that began before `earlyLength` ends a piece there only when it is this long |
-| `sentencePause` | <!-- value:SpeechWindowing.sentencePause -->0.8 s | a pause this long ends a piece once the cut falls past `minimumLength` |
-| `comfortableLength` | <!-- value:SpeechWindowing.comfortableLength -->15 s | past this, the pause that ends a piece shrinks evenly from `sentencePause` toward `anyPause` |
-| `anyPause` | <!-- value:SpeechWindowing.anyPause -->0.4 s | the pause that ends a piece at `maximumLength`, the end of that ramp |
-| `maximumLength` | <!-- value:SpeechWindowing.maximumLength -->30 s | no piece holds more, the recogniser's own window |
-| `minimumSpeech` | <!-- value:SpeechWindowing.minimumSpeech -->0.8 s | speech a piece must hold before a pause may end it |
+| `comfortableLength` | <!-- value:SpeechWindowing.comfortableLength -->15 s | no cut falls sooner than this after its window began |
+| `maximumLength` | <!-- value:SpeechWindowing.maximumLength -->30 s | no window holds more, the recogniser's own window |
+| `minimumSpeech` | <!-- value:SpeechWindowing.minimumSpeech -->0.8 s | no cut leaves a last window with some speech but less than this |
 
-**A person who pauses for a long time says so once.** The Languages tab's "Pauses while you
-speak" row (`PauseLength`, kept in `UserProfile`) adjusts these fields through
-`SpeechWindowing.adjusted(for:)`, and `PauseStopPass` reads the adjusted `sentencePause`, so the
-piece cut and the sentence stop still agree. "Usual" is the table above. "Long" multiplies every
-pause by 2.5 and lets no cut fall before `minimumLength`. "Very long" lets no pause end a piece or
-a sentence; a piece is then cut only at `maximumLength`, and every word waits for the key-up.
+**The cut goes to the middle of the longest quiet run between those two lengths**, the later one when
+two are equal. A run shorter than 120 ms is a stop closure inside a word, not a gap, and is never
+chosen. With no run that long, the cut falls on the quietest 120 ms stretch, which is between two
+words far more often than inside one. A cut at the sample thirty seconds in splits words: "Terraform"
+came back as "Tara. Form", and one "seconds" was heard by both pieces.
 
-**A pause is as long as the speaker made it, wherever the five-second mark falls inside it.**
-Every quiet run is measured from where it truly began and the cut goes to its middle, so a 0.9 s
-breath from 4.6 s to 5.5 s ends the piece at 5.0 s. Measured only from the five-second mark, that
-run would read as 0.5 s, a sentence ending would look like a breath, and the commonest dictation
-length would stay one piece.
+**A word or two is never decoded alone.** Given one function word in seconds of silence, the
+recogniser writes "the" as "Duh!", "a" as "Ah." and "and" as nothing, so a cut that would leave only
+that is passed over. A microphone change always ends a window ([`microphone.md`](microphone.md)), and
+is the one place a fragment can stand alone.
 
-**With no pause at all, a piece is cut at thirty seconds**, which is what the recogniser would do
-to it anyway. The cut falls on the quietest 120 ms stretch after `comfortableLength`, which is
-between two words far more often than inside one. A cut at the sample thirty seconds in splits
-words: "Terraform" came back as "Tara. Form", and one "seconds" was heard by both pieces.
+The "Pauses while you speak" setting (`PauseLength`) does not move a cut. It sets only how long a
+pause must be before `PauseStopPass` ends a sentence there.
 
-**A pause ends a piece only once the piece holds 0.8 s of speech.** After a long pause the silence
-alone passes five seconds, and one word said between two long pauses would become a piece of its
-own; given one function word in seconds of silence, the recogniser writes "the" as "Duh!", "a" as
-"Ah." and "and" as nothing. The word stays with the next phrase instead, and a last window at
-key-up holding only a word or two joins the one before it. A lone word after a piece already
-recognised while recording still goes alone.
+## What happens to the windows
 
-**The longer early pause protects a repeated sentence.** The default recogniser returns one copy
-from a 6.65 s English clip holding two identical sentences separated by 1.1 s of silence, while it
-returns one copy from each half decoded separately. With the early cut, the 13.16 s
-English-to-Hindi bench clip returned both English sentences and the Hindi continuation in three
-fast runs and one real-time run. On the three fast runs, raw WER was 9.8% against 26.8% without the
-early cut, and final WER 16.1% against 38.7%. This is a synthetic-voice measurement, not evidence
-that every repetition is recovered.
-
-## What happens to a piece while the key is held
-
-The moment a piece can be ended it is recognised, put through the dictionary, and tidied. The
-screen is read once, early in the dictation, and the destination, the vocabulary and the language
-policy resolved from that read serve every piece; only the dictionary reads the screen again for
-each piece, as evidence for its corrections. The recognition of the next
-piece runs beside the tidy of the last; one tidy is ever in flight. The timings of work done while
-the key is held are not recorded: the diagnostics page reports what the user waited for, and
-nobody waited for these.
-
-A piece the recogniser refuses while recording does not end working ahead. Its span is remembered
-as unfinished, the audio cursor moves past it, and the next pause is worked on as usual; the
-release pass then does every unfinished span in its own place, so a failure is still reported and
-costs only that piece's words.
-
-## What happens at key-up
-
-**A piece still being recognised is finished, not thrown away, and that wait is measured.** It
-begins after the user lets go, so it is charged to a stage of its own (`PipelineStage.drain`,
-"Finishing the piece already under way"), recorded only when a recognition is in flight, so a
-dictation too short to have worked ahead gains no row.
-
-**A piece still being tidied is not waited on at the hand-off.** The audio after it is windowed and
-recognised straight away, and the leftover tidy joins the release pass's own pipeline of one
-recognition beside one tidy, so the tail's recognition and the earlier piece's tidy overlap instead
-of running in series.
-
-The audio after the last cut is windowed the same way and processed in order: the final piece,
-usually, or every piece for a retried recording. Each piece is still tidied by exactly one call;
-the overlap changes when the model is called, never how many times. Where the release pass has
-several pieces to do, its cost is close to the recognition alone rather than the two stages added
-together. Stage timings from the release pass are added up per stage into one measurement, so a
-dictation done in pieces still reports one figure for transcription and one for tidying.
+The windows are processed in order. Each is recognised and corrected before the next is recognised,
+because its corrected words are what the next is decoded after, and the tidy of one runs beside the
+recognition of the next; one tidy is ever in flight. The two do not compete: a 120-second
+transcription took 8.47 s alone and 8.47 s beside a tidy, and the tidy 3.79 s alone and 3.90 s beside
+the transcription. Stage timings are added up into one measurement per stage.
 
 **A piece that holds speech but decodes to no words** is decoded once more without the vocabulary
-or the lead-in text, by `DecodeBias.none`,
-since a short piece set off by pauses (a greeting, a sign-off) decodes blank now and then. If the
-second decode is blank too, the release pass leaves that piece out, inserts every other piece, and
-counts the gap in the outcome's `missedPieces`. Only when no piece has words, or the whole recording
-was one window, does the dictation fail as untranscribed; a kept recording can then be retried. A
+or the lead-in text, by `DecodeBias.none`. If the second decode is blank too, that piece is left out,
+every other piece is inserted, and the gap is counted in the outcome's `missedPieces`. Only when no
+piece has words does the dictation fail as untranscribed; a kept recording can then be retried. A
 window holding genuine silence is skipped.
+
+**The optional stages share a budget that grows with the recording.** `StageTimeout.tail(of:)` gives
+correction, tidying, the message pass and snippets 30 s together, plus 0.2 s for each second past
+the first window, so a fifteen-minute dictation is tidied to its end rather than for its first
+minutes. A retried copy has no such budget, since nobody is waiting at a caret.
+
+After release the interface shows the working state it already has: "Cleaning up…", then the stage's
+name after ten seconds and the seconds waited after twenty.
 
 ## How the pieces become one text
 
 `PieceJoiner` joins the pieces under the destination's formatter
-([`cleanup-design.md`](cleanup-design.md)). Whether a spoken number, time or address runs across a
-seam is read from the two pieces beside it alone, so `RunningMessage` decides each seam while the
-key is held, as the early loop takes in each finished piece, and key-up decides only the seams
-beside pieces it finished itself, usually the last one's alone.
-Corrections keep their word ranges by being shifted past
+([`cleanup-design.md`](cleanup-design.md)). Corrections keep their word ranges by being shifted past
 the words of the pieces before them, and a correction that crosses a seam is proposed again over
 the joined text. If any piece fell back to the rules, the whole dictation is reported as tidied by
 the rules, because "tidied by Apple's model" would be untrue of some of the words.
 
-**Rolling context.** Every piece after the first is decoded and tidied after one value, its rolling context: the
-previous piece's words as the dictionary corrected them and before the tidier touched them.
-`RollingContext.carried(after:heard:following:)` is the only producer, and it withholds a piece that cannot
-condition the next one: a segment the decoder scored as a repetition loop or as no speech, or a piece that
-repeats six words in a row of the context it was decoded after. The next piece then reads the caret alone. That version exists on every path as soon as a piece
-is recognised and corrected: a piece cut while the key is held, one cut at key-up and one retried
-all read the same text, whereas the tidied words of the piece before exist early but not at
-key-up, where the tidy runs beside the next recognition. So each path corrects a piece before it
-recognises the next, and only the tidy overlaps the next decode. The previous piece is the nearest
-earlier one with words; a piece the early loop could not decode is recognised at key-up, after the
-piece that followed it was already decoded, so that one piece can read an earlier context.
+**Rolling context.** Every piece after the first is decoded and tidied after one value, its rolling
+context: the previous piece's words as the dictionary corrected them and before the tidier touched
+them. `RollingContext.carried(after:heard:following:)` is the only producer, and it withholds a piece
+that cannot condition the next one: a segment the decoder scored as a repetition loop or as no
+speech, or a piece that repeats six words in a row of the context it was decoded after. The next
+piece then reads the caret alone.
 
 The recogniser takes the rolling context as its lead-in (`TranscriptionOptions.precedingText`) in
 place of the text before the caret, which only the first piece reads; see
 [`speech-vocabulary-prompt.md`](speech-vocabulary-prompt.md#the-text-before-the-caret-comes-last).
 The tidier is shown its last sentence behind a "Said just before:" line. It is context only: the
-model copies none of it, and an answer that did adds words the meaning guard refuses.
-The model uses it for commas and capitals at the piece's start; it still places no stop, so
-a sentence that straddles a pause long enough to cut at is still decided at the seam. The joiner ends a piece at a seam as a sentence unless the words either side show
-the sentence carried on. That is the trade the pause lengths above are set to make rare, and it is
-why the early threshold is a sentence-length pause rather than any pause.
+model copies none of it, and an answer that did adds words the meaning guard refuses. The joiner
+ends a piece at a seam as a sentence unless the words either side show the sentence carried on.
 
 Snippets and the blank check run over the joined text, so a trigger cannot be assembled across a
 piece boundary any more than across a sentence.
@@ -200,8 +109,7 @@ listens for, never the script ([`latin-output.md`](latin-output.md)).
 ## What cancelling means
 
 Cancelling leaves no trace: no piece is inserted, and a piece that finishes after the cancel is
-dropped, because every piece checks its dictation's generation before it is kept. Nothing reaches
-the screen before the key is released.
+dropped, because every piece checks its dictation's generation before it is kept.
 
 ## Warming the tidier
 
@@ -213,18 +121,10 @@ A warm session older than a minute (`WarmSupply.staleAfterSeconds`, 60 s) is tre
 for other instructions: key-down makes a fresh one, and a stale one is never handed out.
 
 It is a fresh session per utterance, since one sentence's context must not bleed into the next.
-`WarmSupply` hands its session out once, and the pipeline warms again after each piece tidied while
-the key is still held, so the second and third pieces cost what the first did.
-
-The replacement is made **after** the response returns, not beside it. The model serialises its
-work, so prewarming during a rewrite would move the cost into the wait rather than out of it. The
-instructions come from the destination and are read once per dictation, so there is one key to make
-against and no extra model call: still one call per piece.
-
-Nothing is warmed after the last piece. A session made then would be used only by a dictation
-starting within the minute, and key-down warms for that one anyway; for anyone dictating every few
-minutes it would be a second prewarm per dictation, thrown away as stale. A one-piece dictation
-makes one session, and a dictation of *n* pieces at most *n*.
+`WarmSupply` hands its session out once, to the first piece tidied. Nothing is warmed after that: the
+model serialises its work, so prewarming during a rewrite would add to the wait, and a session made
+after the last piece would be used only by a dictation starting within the minute, which key-down
+warms for anyway. A dictation makes one warm session.
 
 The warm also counts the tokens of the instructions and of the answer shape (`TokenCountMemo`), the
 two parts of the request budget that do not depend on the words, and counts them **before** the
@@ -258,70 +158,65 @@ After a minute idle (2 runs each, indicative only) the prefix was no faster eith
 identical across all three. Reproduce with
 `UTTRFLOW_PREFIX_PROBE=1 swift test --filter SituationPrefixPrewarmProbeTests`.
 
-## What it buys, measured on the real pipeline
+## The wait after release
 
-`uttrflow-dev dictate` plays the same files into the real pipeline at real time, once working ahead
-and once with `--all-at-once`, and reports the wait between the key coming up and the words being
-ready. This synthesised speech never pauses for more than 0.4 s, so nothing can be cut before the
-thirty-second hard cut: the worst case for the design, and the one where it gains least.
+The whole cost now follows the key, so the wait grows with the recording.
 
-| speech | all at once | working ahead |
-|---|---|---|
-| 10 s | 2.19 s | 2.21 s |
-| 30 s | 4.61 s | 4.66 s |
-| 60 s | 7.67 s | 4.52 s |
-| 120 s | 14.67 s | 4.55 s |
-| 300 s | 24.13 s, raw words | 1.55 s, tidied |
+Measured with `uttrflow-dev bench` from key-up to the words, rules only, one run each of synthesised
+speech with thinking pauses, in a virtual machine whose recogniser takes about 5 s for a window:
 
-Under thirty seconds with no pause there is nothing to work ahead on, so the wait is the same. From
-a minute on it is the last piece's cost, whatever the length; the five-minute row is small because
-its last piece happened to be short. All at once, the five-minute file hits the four-minute cliff
-and comes back untidied.
-
-The same passage spoken sentence by sentence with 0.8 s between sentences, closer to a person, who
-breathes:
-
-| speech | all at once | working ahead | with 0.5 s pauses instead |
+| speech | windows | wait, working ahead while held | wait, whole recording after release |
 |---|---|---|---|
-| 10 s | 2.2 s | 2.25 s | |
-| 30 s | 4.6 s | 1.55 s | |
-| 60 s | 9.04 s | 2.31 s | 1.62 s |
-| 120 s | 13.43 s | 3.29 s | 2.94 s |
-| 300 s | 24 s, raw words | 1.49 s, tidied | |
+| 8.5 s | 1 | 5.5 s | 4.6 s |
+| 57 s | 3 | 3.5 s | 16.9 s |
+| 277 s | 12 | 6.5 s | 74.7 s |
+| 801 s | 37 | 6.8 s | 247.5 s |
 
-A ten-second dictation whose first pause comes before the five-second mark is one piece, which is
-why that row does not move; everything longer waits for its last sentence only.
+The virtual machine is slower than any Mac the app runs on, so only the shape carries over: the wait is
+the recogniser's time for every window. The words are as accurate either way, 2.57% word errors working
+ahead and 2.43% after release over the same 2,680 words.
 
-## What a ten-second dictation gains, and what it cannot
+For the shape of it on a real Mac, each stage timed alone on an M5 Pro with the shipping turbo model
+loaded, Apple's on-device model tidying, synthesised speech cut to exact lengths, median of two runs:
 
-Measured with `uttrflow-dev bench` in real-time mode, release build, M5 Pro, 48 GB, macOS 26.5.1,
-the shipping router, no dictionary words, five runs a row for the first two and three for the third,
-medians with the range in brackets, load average 4 to 42 through the runs. "After key-up" is
-recognition that began or was still running when the key came up. Each row compares the clip
-decoded as one piece with the clip cut at its pause.
-
-| clip | pieces | recognition after key-up | wait |
+| speech | transcription | tidying | one after the other |
 |---|---|---|---|
-| 9.58 s, no quiet frame anywhere | 1 → 1 | 0.81 s → 0.89 s | 1.58 s (1.40-1.94) → 1.61 s (1.53-1.65) |
-| 8.59 s, 1.12 s pause from 4.44 s, a sentence end | 1 → 2 | 0.68 s → 0.49 s | 1.35 s (1.35-1.60) → 0.95 s (0.92-0.96) |
-| 9.10 s, 0.90 s breath from 4.60 s, mid-sentence | 1 → 2 | 0.90 s → 0.47 s | 1.57 s (1.36-1.61) → 0.90 s (0.89-0.90) |
+| 10 s | 0.9 s | 1.05 s | 2.0 s |
+| 30 s | 2.3 s | 2.0 s | 4.3 s |
+| 60 s | 4.0 s | 3.7 s | 7.7 s |
+| 120 s | 7.5 s | 6.7 s | 14.2 s |
+| 180 s | 11.2 s | 9.7 s | 20.9 s |
+| 240 s | 14.5 s | 13.8 s | 28.3 s |
+| 300 s | 18.2 s | 6.0 s, then the raw words | 24.2 s |
 
-Both straddling rows recognise and tidy their first piece about 3 s and 1.7 s before the key comes
-up, and the words are the same to the character either way, including the mid-sentence row, whose
-wrong full stop after "design review" is the recogniser punctuating the breath and is there whether
-or not a piece is cut there. Word error rate over the whole bench corpus is the same in every
-category, voice and audio variant; no corpus clip has a pause across the five-second mark, so none
-of them changes piece count either.
+Both stages grow with the speech, at about 0.06 s and 0.055 s per spoken second, on top of roughly
+0.3 s and 0.5 s that every dictation pays.
 
-**Continuous speech cannot be cut at a pause, because there is none.** The first row's loudness has
-no quiet run of even 0.25 s, so no threshold reaches it. What a blind cut at a chosen second would
-buy is measured with `uttrflow-dev transcribe` on the same clip split at 6.5 s, three runs: the
-whole clip is recognised in 0.96 s (0.94-1.09) and the last 3.08 s alone in 0.49 s (0.49-0.66). So
-about 0.47 s of the 1.58 s wait is available, and it costs the word the cut lands in. The head
-comes back as "fix the flaky test proper", lowercase and unpunctuated, and the tail as "than retry
-it three times": "properly" is gone, one word in thirty, the same damage a hard cut does to
-"Terraform" above. `MeaningPreservationGuard` cannot see it, because it judges each piece's rewrite
-against that piece's own words and never sees the seam. A blind cut is therefore not used.
+**Past about four minutes the tidier loses words** when it is given everything at once. Given 943
+spoken words Apple's model returned 253; given 755 it returned 747. The meaning guard rejects the
+short answer and the user gets the raw words: the last row of the table. Pieces never get near that
+length.
+
+**WhisperKit's own voice-activity chunking does not help.** Four concurrent workers change nothing at
+any length (300 s: 18.5 s against 18.6 s), because the Neural Engine is one serial resource, so
+`chunkingStrategy` is left unset. Four tidying sessions started at once take exactly as long as four
+in a row (16.1 s against 16.6 s); the model serialises them.
+
+## Why nothing is worked ahead
+
+Recognising and tidying each phrase while the key was still held kept the wait near two seconds at
+any length (a two-minute dictation waited 2 s instead of 20 s). It is not done, because it decides
+words too early:
+
+- a cut had to be taken at the first pause that looked long enough, before the audio after it
+  existed, so a thinking pause became a piece boundary and the boundary became a full stop;
+- each short piece was decoded and tidied with none of the words that followed it;
+- the held path, the release path and the retry each cut the same recording differently.
+
+Committing the words that two consecutive decodes of an open piece agree on was measured as well, on
+30 s and 120 s of synthetic speech: the wait after release fell to 1 to 2.5 s, but the word error
+rate of the joined text doubled against the whole decode, from repeated words and capitals at cuts
+inside a clause, for three to twelve times the decode work.
 
 ## Trimming the prompt does not pay
 
@@ -335,8 +230,8 @@ Measured with `make bakeoff ARGS="--baselines-only"` as the judge:
 | the three context examples removed | 75% | 88% | 0.66 s | 1.21 s |
 | no examples at all (probe, not the corpus) | fillers survive | | 0.67 s | |
 
-Every trim costs corpus cases, and the largest saving is a tenth of a second on a wait that working
-ahead has already taken out of the user's way. The prompt stays as it is.
+Every trim costs corpus cases, and the largest saving is a tenth of a second a call. The prompt stays
+as it is.
 
 ## Whether the model throttles a burst of pieces
 
@@ -361,7 +256,6 @@ recognised whole. The sweep above used `say -v Samantha` at 16 kHz cut to exact 
 `uttrflow-dev clean` for the tidying-only measurements.
 
 `uttrflow-dev dictate <file>` plays a file into the real pipeline at real time, as if it were being
-spoken, and prints the wait between the key coming up and the words being ready. `--all-at-once`
-runs the same file with every stage after the key, so the two can be compared on one Mac.
-`uttrflow-dev bench` runs a list of clips through the whole pipeline with the recogniser loaded
-once, and `Scripts/dictation_bench.py score` scores its output.
+spoken, and prints the wait between the key coming up and the words being ready. `uttrflow-dev bench`
+runs a list of clips through the whole pipeline with the recogniser loaded once, and
+`Scripts/dictation_bench.py score` scores its output.

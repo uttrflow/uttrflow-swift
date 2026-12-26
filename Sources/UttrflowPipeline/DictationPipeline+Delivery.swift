@@ -6,25 +6,23 @@ import struct Foundation.UUID
 extension DictationPipeline {
     /// Joins the pieces, re-cases them for where the caret is now, inserts or copies them, then counts and learns.
     func deliver(
-        _ message: RunningMessage, from audio: AudioSamples, read appContext: AppContext?,
+        _ pieces: [Piece], from audio: AudioSamples, read appContext: AppContext?,
         recording tally: StageTally, delivery requested: Delivery, for mine: Int
     ) async {
         var delivery = requested
         // Silence is not a fault, but returning quietly to idle would look like a broken app.
-        guard !message.pieces.isEmpty else {
+        guard !pieces.isEmpty else {
             await reportCleaning(for: delivery)
             await fail(Self.silence(missedPieces > 0 ? .speechWithoutWords : .nothingHeard, in: audio))
             return
         }
         let seen = appContext ?? AppContext()
-        // Every piece is done while recording, and the screen it is read against still applies.
-        if state == .transcribing { transition(to: .tidying) }
         let joining =
             dictationContext?.situation
             ?? SituationResolver.resolve(from: seen, overrides: runningOverrides)
         // Inserting a blank would delete the user's selection, so it is refused like silence.
         let joinedPieces = await join(
-            message, going: joining, seeing: seen, vocabulary: rankedWords, recording: tally, for: mine)
+            pieces, going: joining, seeing: seen, vocabulary: rankedWords, recording: tally, for: mine)
         guard !wasCancelled(mine) else { return }
         // After the join, so a seam correction or snippet expansion that gave up is in the account.
         await reportCleaning(for: delivery)
@@ -107,7 +105,7 @@ extension DictationPipeline {
         }
         // An unconfirmed paste is not proof the words reached the user, so nothing is learnt from it yet.
         guard attempt.arrival != .unconfirmed else {
-            early.pendingInsertion = toWrite
+            keyDown.pendingInsertion = toWrite
             return
         }
         let heard = whole.heard.text

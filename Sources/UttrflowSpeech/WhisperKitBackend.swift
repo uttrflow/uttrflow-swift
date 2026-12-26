@@ -166,9 +166,27 @@ public actor WhisperKitBackend: TranscriptionBackend {
         _ samples: [Float], languageHint: LanguageCode?, biasedTowards vocabulary: [String],
         after precedingText: String?
     ) async throws(SpeechEngineError) -> RawTranscript {
+        try await transcribe(
+            samples, languageHint: languageHint, biasedTowards: vocabulary, after: precedingText,
+            spoken: .seconds(Double(samples.count) / Double(AudioSamples.canonicalSampleRate)))
+    }
+
+    public func transcribe(
+        _ samples: [Float], languageHint: LanguageCode?, biasedTowards vocabulary: [String],
+        after precedingText: String?, spoken: Duration
+    ) async throws(SpeechEngineError) -> RawTranscript {
         try await load()
         guard let kit else { throw .modelLoadFailed(description: "the recogniser did not load") }
-        let backend = RetryBackend(kit: kit)
+        // A retry of the tail is judged by the whole piece's speech, which it can only hold less of.
+        let backend = DecodeBackend { samples, languageHint, vocabulary, precedingText in
+            let decoded = try await kit.transcribe(
+                samples, languageHint: languageHint, biasedTowards: vocabulary, after: precedingText,
+                spoken: spoken)
+            return rawTranscript(
+                from: decoded.results, promptPositions: decoded.promptPositions,
+                vocabularyPrompt: decoded.vocabularyPrompt,
+                conditioning: decoded.conditioning, split: decoded.split)
+        }
 
         do {
             let transcript = try await CappedDecodeRetry.transcribeRecoveringEmptyPrompt(
@@ -268,43 +286,6 @@ fileprivate func recognitionTimings(of timings: TranscriptionTimings) -> Recogni
         decodeOverheadSeconds: timings.decodingNonPrediction)
 }
 
-/// Adapts ``LoadedKit`` to ``TranscriptionBackend`` so ``CappedDecodeRetry`` can call it without knowing about WhisperKit.
-private struct RetryBackend: TranscriptionBackend {
-    let kit: LoadedKit
-
-    var minimumDuration: Duration { .zero }
-
-    func load() async throws(SpeechEngineError) {}
-
-    func transcribe(
-        _ samples: [Float], languageHint: LanguageCode?
-    ) async throws(SpeechEngineError) -> RawTranscript {
-        try await transcribe(samples, languageHint: languageHint, biasedTowards: [])
-    }
-
-    func transcribe(
-        _ samples: [Float], languageHint: LanguageCode?, biasedTowards vocabulary: [String]
-    ) async throws(SpeechEngineError) -> RawTranscript {
-        try await transcribe(samples, languageHint: languageHint, biasedTowards: vocabulary, after: nil)
-    }
-
-    func transcribe(
-        _ samples: [Float], languageHint: LanguageCode?, biasedTowards vocabulary: [String],
-        after precedingText: String?
-    ) async throws(SpeechEngineError) -> RawTranscript {
-        do {
-            let decoded = try await kit.transcribe(
-                samples, languageHint: languageHint, biasedTowards: vocabulary, after: precedingText)
-            return rawTranscript(
-                from: decoded.results, promptPositions: decoded.promptPositions,
-                vocabularyPrompt: decoded.vocabularyPrompt,
-                conditioning: decoded.conditioning, split: decoded.split)
-        } catch {
-            throw .recognition(failedWith: error)
-        }
-    }
-}
-
 extension FileSystemSpeechModelStore {
     /// A store that fetches pinned public speech assets without sending local Hugging Face tokens.
     public static func whisperKit(root: URL = FileSystemSpeechModelStore.defaultRoot()) -> Self {
@@ -339,7 +320,7 @@ private final class LoadedKit: @unchecked Sendable {
 
     func transcribe(
         _ samples: [Float], languageHint: LanguageCode?, biasedTowards vocabulary: [String],
-        after precedingText: String?
+        after precedingText: String?, spoken: Duration
     ) async throws -> (
         results: [TranscriptionResult], promptPositions: Int, vocabularyPrompt: [String],
         conditioning: DecodeConditioning, split: RecognitionTimings
@@ -372,7 +353,8 @@ private final class LoadedKit: @unchecked Sendable {
         let held = kit.textDecoder as? LanguageHeldDecoder
         _ = held?.drainSplit()
         let results = try await kit.transcribe(
-            audioArray: samples, decodeOptions: options, callback: Self.loopStop(windowOf: samples.count))
+            audioArray: samples, decodeOptions: options,
+            callback: Self.loopStop(hearing: samples.count, spoken: spoken))
         return (
             results,
             tokenizer.map {
@@ -388,10 +370,10 @@ private final class LoadedKit: @unchecked Sendable {
     }
 
     /// Stops a window's decode once its text is a loop that `RecognitionLoop.undone` would cut anyway.
-    static func loopStop(windowOf sampleCount: Int) -> TranscriptionCallback {
-        let samples = min(sampleCount, Constants.defaultWindowSamples)
-        let audio = Duration.seconds(Double(samples) / Double(AudioSamples.canonicalSampleRate))
-        return { progress in RecognitionLoop.isLooping(progress.text, within: audio) ? false : nil }
+    static func loopStop(hearing sampleCount: Int, spoken: Duration) -> TranscriptionCallback {
+        let speech = RecognitionLoop.speechLength(
+            spoken, within: min(sampleCount, Constants.defaultWindowSamples))
+        return { progress in RecognitionLoop.isLooping(progress.text, within: speech) ? false : nil }
     }
 
     /// The segment seeker for this call, lined up past the prompt that precedes the transcript in the alignment weights.

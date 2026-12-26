@@ -1,0 +1,323 @@
+[
+  {
+    "id": "context-redis-readies",
+    "spoken": "We keep the session data in readies. It is an in-memory store, so when the node restarts every key is gone.",
+    "expected": "We keep the session data in Redis. It is an in-memory store, so when the node restarts every key is gone.",
+    "addedFor": 8497,
+    "mustKeep": [
+      "Redis"
+    ],
+    "mustNotAdd": [
+      "readies"
+    ],
+    "doubtful": [
+      "readies"
+    ]
+  },
+  {
+    "id": "context-docker-doctor",
+    "spoken": "Build the image first and push it to the registry. Then start the doctor container and check the logs.",
+    "expected": "Build the image first and push it to the registry. Then start the Docker container and check the logs.",
+    "addedFor": 8497,
+    "mustKeep": [
+      "Docker"
+    ],
+    "mustNotAdd": [
+      "doctor"
+    ],
+    "doubtful": [
+      "doctor"
+    ]
+  },
+  {
+    "id": "context-rust-rest",
+    "spoken": "The parser was rewritten in rest last month. The borrow checker caught two bugs, and the compiled binary is half the size.",
+    "expected": "The parser was rewritten in Rust last month. The borrow checker caught two bugs, and the compiled binary is half the size.",
+    "addedFor": 8497,
+    "mustKeep": [
+      "Rust"
+    ],
+    "mustNotAdd": [
+      "rest"
+    ]
+  },
+  {
+    "id": "context-python-pie-thin",
+    "spoken": "Install pie thin 3.12 before you run the script. The virtual environment needs it, and pip will complain without it.",
+    "expected": "Install Python 3.12 before you run the script. The virtual environment needs it, and pip will complain without it.",
+    "addedFor": 8497,
+    "mustKeep": [
+      "Python"
+    ],
+    "mustNotAdd": [
+      "pie thin"
+    ],
+    "doubtful": [
+      "pie thin"
+    ]
+  },
+  {
+    "id": "context-kafka-calf-car",
+    "spoken": "The events go through calf car. Each consumer reads its own partition and commits the offset when it is done.",
+    "expected": "The events go through Kafka. Each consumer reads its own partition and commits the offset when it is done.",
+    "addedFor": 8497,
+    "mustKeep": [
+      "Kafka"
+    ],
+    "mustNotAdd": [
+      "calf car"
+    ],
+    "doubtful": [
+      "calf car"
+    ]
+  },
+  {
+    "id": "context-grafana-graph-anna",
+    "spoken": "The latency panel is on graph Anna. Open the dashboard, pick the last hour and look at the p99 line.",
+    "expected": "The latency panel is on Grafana. Open the dashboard, pick the last hour and look at the p99 line.",
+    "addedFor": 8497,
+    "mustKeep": [
+      "Grafana"
+    ],
+    "mustNotAdd": [
+      "graph Anna"
+    ],
+    "doubtful": [
+      "graph Anna"
+    ]
+  },
+  {
+    "id": "context-cache-cash",
+    "spoken": "The page was still showing the old price after the update. We cleared the cash and the new price came up at once.",
+    "expected": "The page was still showing the old price after the update. We cleared the cache and the new price came up at once.",
+    "addedFor": 8497,
+    "mustKeep": [
+      "cache"
+    ],
+    "mustNotAdd": [
+      "cash"
+    ]
+  },
+  {
+    "id": "context-queue-cue",
+    "spoken": "Jobs are picked up in the order they arrive. If a worker dies, its job goes back to the end of the cue.",
+    "expected": "Jobs are picked up in the order they arrive. If a worker dies, its job goes back to the end of the queue.",
+    "addedFor": 8497,
+    "mustKeep": [
+      "queue"
+    ],
+    "mustNotAdd": [
+      "cue"
+    ]
+  },
+  {
+    "id": "context-query-quarry",
+    "spoken": "The report takes nine seconds to load. The quarry joins four tables and none of them has an index on the date.",
+    "expected": "The report takes nine seconds to load. The query joins four tables and none of them has an index on the date.",
+    "addedFor": 8497,
+    "mustKeep": [
+      "query"
+    ],
+    "mustNotAdd": [
+      "quarry"
+    ]
+  },
+  {
+    "id": "context-branch-brunch",
+    "spoken": "I pushed the fix to a new brunch. Please review it, and merge it to main when the tests are green.",
+    "expected": "I pushed the fix to a new branch. Please review it, and merge it to main when the tests are green.",
+    "addedFor": 8497,
+    "mustKeep": [
+      "branch"
+    ],
+    "mustNotAdd": [
+      "brunch"
+    ]
+  },
+  {
+    "id": "context-thread-threat",
+    "spoken": "The lock is held by a background threat. The main one waits for it, so the window freezes for a second.",
+    "expected": "The lock is held by a background thread. The main one waits for it, so the window freezes for a second.",
+    "addedFor": 8497,
+    "mustKeep": [
+      "thread"
+    ],
+    "mustNotAdd": [
+      "threat"
+    ]
+  },
+  {
+    "id": "context-schema-scheme",
+    "spoken": "We added a column to the orders table. The scheme change is in the migration file, and the rollback drops the column again.",
+    "expected": "We added a column to the orders table. The schema change is in the migration file, and the rollback drops the column again.",
+    "addedFor": 8497,
+    "mustKeep": [
+      "schema"
+    ],
+    "mustNotAdd": [
+      "scheme"
+    ]
+  },
+  {
+    "id": "context-token-talking",
+    "spoken": "The login expires after an hour. The client then sends the refresh talking and gets a new one without asking for the password.",
+    "expected": "The login expires after an hour. The client then sends the refresh token and gets a new one without asking for the password.",
+    "addedFor": 8497,
+    "mustKeep": [
+      "token"
+    ],
+    "mustNotAdd": [
+      "talking"
+    ],
+    "doubtful": [
+      "talking"
+    ]
+  },
+  {
+    "id": "context-commit-comet",
+    "spoken": "Each change should be small enough to revert alone. Write one line in the comet message about why you made it.",
+    "expected": "Each change should be small enough to revert alone. Write one line in the commit message about why you made it.",
+    "addedFor": 8497,
+    "mustKeep": [
+      "commit"
+    ],
+    "mustNotAdd": [
+      "comet"
+    ],
+    "doubtful": [
+      "comet"
+    ]
+  },
+  {
+    "id": "context-write-right",
+    "spoken": "Reads are fast because they go to the replica. Every right goes to the primary, and that is the one that is slow.",
+    "expected": "Reads are fast because they go to the replica. Every write goes to the primary, and that is the one that is slow.",
+    "addedFor": 8497,
+    "mustKeep": [
+      "write"
+    ],
+    "mustNotAdd": [
+      "right"
+    ]
+  },
+  {
+    "id": "context-break-brake",
+    "spoken": "The release is on Thursday. If we rename that field now we will brake the mobile app, because it still reads the old name.",
+    "expected": "The release is on Thursday. If we rename that field now we will break the mobile app, because it still reads the old name.",
+    "addedFor": 8497,
+    "mustKeep": [
+      "break"
+    ],
+    "mustNotAdd": [
+      "brake"
+    ]
+  },
+  {
+    "id": "context-weak-week",
+    "spoken": "The password rules have not changed in years. Eight letters with no digits is far too week, and attackers guess those first.",
+    "expected": "The password rules have not changed in years. Eight letters with no digits is far too weak, and attackers guess those first.",
+    "addedFor": 8497,
+    "mustKeep": [
+      "weak"
+    ],
+    "mustNotAdd": [
+      "week"
+    ]
+  },
+  {
+    "id": "context-site-sight",
+    "spoken": "The certificate ran out last night. The whole sight was down until we renewed it, and visitors saw a browser warning.",
+    "expected": "The certificate ran out last night. The whole site was down until we renewed it, and visitors saw a browser warning.",
+    "addedFor": 8497,
+    "mustKeep": [
+      "site"
+    ],
+    "mustNotAdd": [
+      "sight"
+    ]
+  },
+  {
+    "id": "context-kept-cash",
+    "note": "The word is already right; the surrounding sentences mean the plain word.",
+    "spoken": "The shop does not take cards. Bring cash for the parking too, because the machine only accepts coins and notes.",
+    "expected": "The shop does not take cards. Bring cash for the parking too, because the machine only accepts coins and notes.",
+    "addedFor": 8497,
+    "mustKeep": [
+      "cash"
+    ],
+    "mustNotAdd": [
+      "cache"
+    ]
+  },
+  {
+    "id": "context-kept-cue",
+    "note": "The word is already right; the surrounding sentences mean the plain word.",
+    "spoken": "The actors were ready behind the curtain. The lighting change was the cue for the second scene, and she missed it.",
+    "expected": "The actors were ready behind the curtain. The lighting change was the cue for the second scene, and she missed it.",
+    "addedFor": 8497,
+    "mustKeep": [
+      "cue"
+    ],
+    "mustNotAdd": [
+      "queue"
+    ]
+  },
+  {
+    "id": "context-kept-brunch",
+    "note": "The word is already right; the surrounding sentences mean the plain word.",
+    "spoken": "We are meeting friends on Sunday. Brunch starts at eleven, and they said the pancakes are worth the wait.",
+    "expected": "We are meeting friends on Sunday. Brunch starts at eleven, and they said the pancakes are worth the wait.",
+    "addedFor": 8497,
+    "mustKeep": [
+      "Brunch"
+    ],
+    "mustNotAdd": [
+      "branch"
+    ]
+  },
+  {
+    "id": "context-kept-doctor",
+    "note": "The word is already right; the surrounding sentences mean the plain word.",
+    "spoken": "My knee still hurts after the run. I called the doctor this morning and they can see me on Friday.",
+    "expected": "My knee still hurts after the run. I called the doctor this morning and they can see me on Friday.",
+    "addedFor": 8497,
+    "mustKeep": [
+      "doctor"
+    ],
+    "mustNotAdd": [
+      "Docker"
+    ],
+    "doubtful": [
+      "doctor"
+    ]
+  },
+  {
+    "id": "context-kept-rest",
+    "note": "The word is already right; the surrounding sentences mean the plain word.",
+    "spoken": "We walked for six hours and everyone was tired. Take a rest before dinner, because tomorrow is even longer.",
+    "expected": "We walked for six hours and everyone was tired. Take a rest before dinner, because tomorrow is even longer.",
+    "addedFor": 8497,
+    "mustKeep": [
+      "rest"
+    ],
+    "mustNotAdd": [
+      "Rust"
+    ]
+  },
+  {
+    "id": "context-kept-comet",
+    "note": "The word is already right; the surrounding sentences mean the plain word.",
+    "spoken": "The sky was clear last night. We saw the comet above the hills, and its tail was longer than I expected.",
+    "expected": "The sky was clear last night. We saw the comet above the hills, and its tail was longer than I expected.",
+    "addedFor": 8497,
+    "mustKeep": [
+      "comet"
+    ],
+    "mustNotAdd": [
+      "commit"
+    ],
+    "doubtful": [
+      "comet"
+    ]
+  }
+]

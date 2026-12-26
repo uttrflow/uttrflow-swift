@@ -59,7 +59,7 @@ package struct GuidedRead: Sendable, Equatable {
         let gaps = sentenceGaps(heard)
         return GuidedRead(
             wordsPerMinute: rate(heard), medianPause: HomophoneConfidence.median(gaps),
-            longPause: FinalPiece.percentile(gaps, 0.9),
+            longPause: NearestRank.percentile(gaps, 0.9),
             medianConfidence: HomophoneConfidence.median(heard.map(\.confidence)),
             targets: positions.map { read[$0] }, missedTargets: missed.map { read[$0] })
     }

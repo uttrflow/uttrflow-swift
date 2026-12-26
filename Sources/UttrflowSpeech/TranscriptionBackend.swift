@@ -115,6 +115,12 @@ public protocol TranscriptionBackend: Sendable {
         _ samples: [Float], languageHint: LanguageCode?, biasedTowards vocabulary: [String],
         after precedingText: String?
     ) async throws(SpeechEngineError) -> RawTranscript
+
+    /// Recognises samples holding `spoken` of speech amid kept quiet; defaulted to ignore the length.
+    func transcribe(
+        _ samples: [Float], languageHint: LanguageCode?, biasedTowards vocabulary: [String],
+        after precedingText: String?, spoken: Duration
+    ) async throws(SpeechEngineError) -> RawTranscript
 }
 
 extension TranscriptionBackend {
@@ -137,5 +143,14 @@ extension TranscriptionBackend {
         after precedingText: String?
     ) async throws(SpeechEngineError) -> RawTranscript {
         try await transcribe(samples, languageHint: languageHint, biasedTowards: vocabulary)
+    }
+
+    /// Ignores the speech length, which only a recogniser that stops a looping decode early reads.
+    public func transcribe(
+        _ samples: [Float], languageHint: LanguageCode?, biasedTowards vocabulary: [String],
+        after precedingText: String?, spoken: Duration
+    ) async throws(SpeechEngineError) -> RawTranscript {
+        try await transcribe(
+            samples, languageHint: languageHint, biasedTowards: vocabulary, after: precedingText)
     }
 }

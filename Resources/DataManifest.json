@@ -829,6 +829,24 @@
       "source": "https://github.com/unicode-org/cldr/blob/release-46/common/rbnf/en.xml",
       "revision": "release-46",
       "producedBy": "Scripts/cldr_extract.py"
+    },
+    {
+      "path": "Sources/UttrflowEval/Resources/Corpus/Long/long.json",
+      "origin": "authored",
+      "licence": "MIT",
+      "redistribution": true,
+      "note": "invented long dictations, read through LongDictation",
+      "sha256": "34f13ee3c4848fccc4b52c92d30c2971a22407f384603cd33253dbbda299392a",
+      "bytes": 20545
+    },
+    {
+      "path": "Sources/UttrflowEval/Resources/Corpus/homophone.context.json",
+      "origin": "authored",
+      "licence": "MIT",
+      "redistribution": true,
+      "note": "evaluation cases read through CorpusFile",
+      "sha256": "e6b338bd28b76e7544d884121f99a8a598f4ca9da7b36d6947659c0dde76d60f",
+      "bytes": 10585
     }
   ]
 }

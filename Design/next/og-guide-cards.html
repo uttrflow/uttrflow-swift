@@ -1,0 +1,38 @@
+<meta charset="utf-8">
+<title>Guide social cards, 1200x630, ?i=0..4&t=dark|light</title>
+<style>
+@font-face{font-family:"Inter Tight";src:url(../../Sources/Uttrflow/Resources/Fonts/InterTight-Variable.ttf);font-weight:100 900}
+@font-face{font-family:"Instrument Serif";src:url(../../Sources/Uttrflow/Resources/Fonts/InstrumentSerif-Italic.ttf);font-style:italic}
+@font-face{font-family:"Bricolage Grotesque";src:url(../../Sources/Uttrflow/Resources/Fonts/BricolageGrotesque-Variable.ttf);font-weight:200 800}
+/* Tokens: BrandPalette.Redesign, dark appearance */
+:root{--ground:#0B0C10;--card:rgba(255,255,255,.035);--hair:rgba(255,255,255,.08);--strong:#fff;--soft:rgba(255,255,255,.72);--quiet:rgba(255,255,255,.55);
+--dictation:#5FE0D3;--clipboard:#FFB05C;--suggest:#C49BF5;--aurora:#7A3FD1,#4B3FC0,#1F8FB0,#2FE0CF}
+*{box-sizing:border-box;margin:0}
+html,body{background:var(--ground)}
+.card{width:1200px;height:630px;position:relative;overflow:hidden;background:var(--ground);color:var(--strong);padding:72px 80px;display:flex;flex-direction:column;justify-content:space-between;font-family:"Inter Tight",-apple-system,system-ui,sans-serif;--accent:var(--dictation)}
+.light{--ground:#F7F6F2;--card:rgba(0,0,0,.035);--hair:rgba(0,0,0,.12);--strong:#14151A;--soft:rgba(20,21,26,.74);--quiet:rgba(20,21,26,.62);--dictation:#0B7F75;--clipboard:#A85600}
+.light .mark{color:#14151A}.light.card::before{opacity:.16}
+.card.clipboard{--accent:var(--clipboard)}.card.suggest{--accent:var(--suggest)}
+.card::before{content:"";position:absolute;right:-220px;bottom:-260px;width:760px;height:760px;border-radius:50%;background:radial-gradient(circle,var(--accent) 0,transparent 68%);opacity:.22}
+.card::after{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;background:var(--accent)}
+.card>*{position:relative;z-index:1}
+.chip{align-self:flex-start;font:600 24px/1 "Inter Tight";letter-spacing:.02em;color:var(--accent);border:1.5px solid var(--hair);background:var(--card);border-radius:999px;padding:12px 22px}
+h1{font:600 76px/1.08 "Inter Tight";letter-spacing:-.02em;max-width:980px;text-wrap:balance}
+h1 em{font:italic 400 86px/1 "Instrument Serif";color:var(--accent);letter-spacing:0}
+.foot{display:flex;justify-content:space-between;align-items:center;font-size:26px;color:var(--soft)}
+.mark{font:700 40px/1 "Bricolage Grotesque";color:#F2F1EC;letter-spacing:-.01em}
+.url{color:var(--quiet)}
+</style>
+<div class="card" id="c"><span class="chip" id="chip"></span>
+<h1 id="h"></h1>
+<div class="foot"><span class="mark">uttrflow</span><span class="url" id="u"></span></div></div>
+<script>
+const G=[["dictation","Dictation · Guide","Mac dictation not working? <em>Start here</em>","mac-dictation-not-working"],
+["clipboard","Clipboard · Guide","Clipboard history <em>on a Mac</em>","mac-clipboard-history"],
+["dictation","Dictation · Guide","The Mac dictation <em>shortcut</em>","mac-dictation-shortcut"],
+["dictation","Offline · Guide","Offline dictation <em>on a Mac</em>","offline-dictation-mac"],
+["dictation","Offline · Guide","Offline speech to text <em>on a Mac</em>","offline-speech-to-text-mac"]];
+const q=new URLSearchParams(location.search),g=G[+q.get("i")||0],c=document.getElementById("c");
+c.classList.add(g[0]);if(q.get("t")==="light")c.classList.add("light");
+chip.textContent=g[1];h.innerHTML=g[2];u.textContent="uttrflow.com/guides/"+g[3];
+</script>

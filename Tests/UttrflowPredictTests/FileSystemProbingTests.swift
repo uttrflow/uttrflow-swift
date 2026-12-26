@@ -107,7 +107,7 @@ struct SystemFileSystemTests {
         #expect(disk.kind(atPath: "/Volumes/Slow/a") == .unknown)
         #expect(disk.kind(atPath: "/Volumes/Slow/b") == .unknown)
         #expect(boxed.withLock { $0 } == 1)
-        #expect(disk.kind(atPath: "/Users/a") == .directory)
+        #expect(disk.kind(atPath: "/Users/you") == .directory)
         clock.advance(by: SystemFileSystem.slowVolumeLifetimeInSeconds + 1)
         #expect(disk.kind(atPath: "/Volumes/Slow/c") == .unknown)
         #expect(boxed.withLock { $0 } == 2)

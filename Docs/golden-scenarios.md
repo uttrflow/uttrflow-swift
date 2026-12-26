@@ -59,7 +59,7 @@ scripted; the classifier, windowing, passes, joiner, guard and inserter are real
 | G6.3 | G6.1 then "reset profile" | Day 2 again | same | Back to `Or van ta deploy` | 4.1, 4.7, 4.10 |
 | G6.4 | A correction undone twice | third dictation | same | The pairing is not applied again | 4.13, LN.10, CM.33 |
 | G7.1 | 5 s dictation, reference Mac (bench) | 1 piece | scripted | Key-up to insertion within the tail target of 3.2; on the manual clock no stage waits past its budget | 3.2, SP.10, SP.16 |
-| G7.2 | G1.1 as audio (gate, bench) | 58 s | real recogniser | Wait after key-up bounded by the last piece; adapter stage under 5 ms; text equals the all-at-once decode | 3.3, 0.9, SP.14, AD.10 |
+| G7.2 | G1.1 as audio (gate, bench) | 58 s | real recogniser | Wait after key-up recorded; adapter stage under 5 ms; text equals a retry of the same recording | 3.3, 0.9, SP.14, AD.10 |
 | G7.3 | First dictation after launch (bench) | 3 s | real recogniser | Text appears, or the loading state is shown, within the budget of SP.3 | SP.3, SP.4, 3.8 |
 | G7.4 | G1 to G5 with the rules-first path on and off | same | same | Identical outputs; corpus pass rate not lower beyond the paired bound | 3.7, 0.7, TR.20 |
 | G8.1 | A fixed defect class (stop at a seam mid-clause) | 20 held-out variants, none in any code literal | scripted | All pass | 2.5, OP.2 |

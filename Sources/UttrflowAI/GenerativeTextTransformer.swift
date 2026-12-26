@@ -17,6 +17,8 @@ public struct GenerativeTextTransformer: TextTransformationEngine {
     private let doubtful: DoubtfulWords
     /// How fast this model has recently answered, which sizes the next request's allowance.
     private let throughput: ModelThroughput
+    /// The policy the last request was answered under where the place repairs grammar.
+    private let lastGrammar = LastGrammar()
     /// What an answer's time is measured against; injected so a test need not wait out a slow model.
     private let clock: any Clock<Duration>
 
@@ -48,11 +50,11 @@ public struct GenerativeTextTransformer: TextTransformationEngine {
 
     /// Hands the model the instructions for where the words are going, plain text's when that is not known.
     public func warm(for situation: Situation?) async {
-        // The words are not heard yet, so the place's own policy is the one warmed.
+        // The words are not heard yet: where the place repairs, the last request's policy is the best guess.
         let formatter = situation.map(DestinationFormatter.standard(for:)) ?? .standard(for: .plain)
+        let grammar = formatter.grammar == .repair ? lastGrammar.policy ?? .repair : .asSpoken
         await model.warm(
-            instructions: prompts.instructions(
-                for: situation?.destination ?? .plain, grammar: formatter.grammar))
+            instructions: prompts.instructions(for: situation?.destination ?? .plain, grammar: grammar))
     }
 
     /// Reserves the warm slot for the last piece after earlier model requests have consumed theirs.
@@ -123,7 +125,8 @@ public struct GenerativeTextTransformer: TextTransformationEngine {
         let polished = rescued(unwrapped, for: request, prepared).polished
         let script = GuardCheckResult(name: "script", verdict: scriptVerdict(on: polished.text, prepared))
         return (
-            answer, polished.text, [script] + meaningGuard.checkResults(on: guardInput(polished, prepared))
+            answer, polished.text,
+            [script] + meaningGuard.checkResults(on: guardInput(polished, prepared, for: request))
         )
     }
 
@@ -132,14 +135,14 @@ public struct GenerativeTextTransformer: TextTransformationEngine {
         _ unwrapped: String, for request: TransformationRequest, _ prepared: ModelDraft
     ) -> (finishing: CleaningPipeline, polished: Draft, verdict: GuardVerdict) {
         let first = finish(unwrapped, for: request, prepared)
-        let verdict = meaningGuard.verdict(on: guardInput(first.polished, prepared))
+        let verdict = meaningGuard.verdict(on: guardInput(first.polished, prepared, for: request))
         guard prepared.grammar == .repair, !verdict.isAccepted,
             let reverted = SentenceReversion.reverting(unwrapped, to: prepared.draft.text)
         else { return (first.finishing, first.polished, verdict) }
         let second = finish(reverted, for: request, prepared)
         return (
             second.finishing, second.polished,
-            meaningGuard.verdict(on: guardInput(second.polished, prepared))
+            meaningGuard.verdict(on: guardInput(second.polished, prepared, for: request))
         )
     }
 
@@ -172,7 +175,8 @@ public struct GenerativeTextTransformer: TextTransformationEngine {
     private func answer(
         _ request: TransformationRequest, _ prepared: ModelDraft
     ) async throws(TransformationError) -> String {
-        try await model.rewrite(
+        if prepared.formatter.grammar == .repair { lastGrammar.policy = prepared.grammar }
+        return try await model.rewrite(
             prompts.userPrompt(
                 for: request, spoken: prepared.draft.text, doubtful: prepared.readings,
                 preserving: steps.switchedOff),
@@ -205,11 +209,14 @@ public struct GenerativeTextTransformer: TextTransformationEngine {
     }
 
     /// What the meaning guard reads of the finished answer, under the destination's layout, grammar and grants.
-    private func guardInput(_ polished: Draft, _ prepared: ModelDraft) -> GuardInput {
+    private func guardInput(
+        _ polished: Draft, _ prepared: ModelDraft, for request: TransformationRequest
+    ) -> GuardInput {
         GuardInput(
             draft: prepared.draft, rewritten: polished.text, doubtful: prepared.readings,
             echoed: Self.echo(in: polished), layout: prepared.formatter.layout,
-            grammar: prepared.grammar, grants: prepared.pipeline.grants)
+            grammar: prepared.grammar, grants: prepared.pipeline.grants,
+            before: request.precedingPiece ?? "")
     }
 
     /// One account of the passes on both sides of the model, a step that ran on both sides counted once.

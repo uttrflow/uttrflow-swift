@@ -126,3 +126,22 @@ struct GrammarCorrectionTests {
         #expect(GrammarPolicy.holdsNotation("open src/app/main.swift") == true)
     }
 }
+
+@Suite("The warmed policy follows the last request", .bug(id: 8461))
+struct WarmedGrammarTests {
+    @Test("correction off warms the instructions that leave grammar alone after one dictation")
+    func warmsWhatWasLastUsed() async throws {
+        let model = FakeCleanupModel { _ in "The room is booked." }
+        let sut = GenerativeTextTransformer(kind: .foundationModels, model: model)
+        let request = TransformationRequest(
+            transcription: Transcription(text: "the room is booked"),
+            context: AppContext(bundleIdentifier: "com.apple.TextEdit"),
+            profile: UserProfile(correctsEnglish: false))
+
+        _ = try? await sut.transform(request)
+        await sut.warm(for: request.situation)
+
+        let asSpoken = PromptBuilder.standard.instructions(for: .document, grammar: .asSpoken)
+        #expect(model.warmed == [asSpoken])
+    }
+}
