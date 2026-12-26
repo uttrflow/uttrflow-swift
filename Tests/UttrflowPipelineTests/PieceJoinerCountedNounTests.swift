@@ -20,7 +20,7 @@ struct PieceJoinerCountedNounTests {
     @Test(
         "keeps a number and the noun it counts in one phrase",
         arguments: [
-            (["it costs twelve", "dollars"], "It costs 12 dollars."),
+            (["it costs twelve", "dollars"], "It costs $12."),
             (["it is thirty", "degrees"], "It is 30 degrees."),
             (["it weighs fifty", "kilos"], "It weighs 50 kilos."),
             (["it costs twelve dollars and fifty", "cents"], "It costs 12 dollars and 50 cents."),
@@ -34,11 +34,11 @@ struct PieceJoinerCountedNounTests {
     }
 
     @Test(
-        "still ends the sentence after a number that is not followed by what it counts",
+        "keeps the recogniser's stop after a number that is not followed by what it counts",
         arguments: [
-            (["it costs twelve", "we paid it"], "It costs 12. We paid it."),
-            (["she is thirty", "friday we leave"], "She is 30. Friday we leave."),
-            (["the answer is forty two", "then we left"], "The answer is 42. Then we left."),
+            (["It costs twelve.", "We paid it."], "It costs 12. We paid it."),
+            (["She is thirty.", "Friday we leave."], "She is 30. Friday we leave."),
+            (["The answer is forty two.", "Then we left."], "The answer is 42. Then we left."),
         ]
     )
     func numberEndsTheSentence(pieces: [String], expected: String) async {

@@ -377,21 +377,19 @@ idle Mac with repeats, replaces this table; it is the same jobs file with `--rep
 
 ### Whole-text passes after release
 
-After key release the pieces are joined: a pause that cut a spoken number, time or address is
-found by reading the words either side of each seam (`PieceJoiner.unitRunsAcross`), the pieces are
-laid end to end (`PieceJoiner.join`), the message-wide passes run once over the joined text
-(`CleaningPipeline.message`, from `TransformerRouter.finishMessage`), and the Latin check runs over
-the result. None has a deadline.
-`WholeTextCostProbeTests` times each stage over invented 12-word pieces, one per 5 s of speech,
-document destination, as the median of 7 runs of the test thread's CPU time, and prints one
-`WHOLETEXT` line per length. The product
-cuts a piece about every 25 s, so its seams cost a fifth of the seams column.
+After recognition the windows are joined into one text (`PieceJoiner.whole`), which is split where it
+is long (`TextParts`), laid out at its pauses once tidied (`PieceJoiner.laidOut`), finished by the
+message-wide passes (`CleaningPipeline.message`, from `TransformerRouter.finishMessage`) and held to
+Latin letters. None has a deadline. `WholeTextCostProbeTests` times each stage over invented 12-word
+windows, one per 5 s of speech, document destination, as the median of 7 runs of the test thread's CPU
+time, and prints one `WHOLETEXT` line per length. The join, split and layout stages have no figure from
+this hardware yet.
 
-| speech | words | seams ms | join ms | message passes ms | Latin check ms |
-|---|---|---|---|---|---|
-| 30 s | 73 | 44.0 | 8.2 | 5.8 | 0.14 |
-| 120 s | 292 | 248.3 | 33.2 | 22.2 | 0.54 |
-| 300 s | 730 | 677.4 | 81.1 | 54.2 | 1.29 |
+| speech | words | message passes ms | Latin check ms |
+|---|---|---|---|
+| 30 s | 73 | 5.8 | 0.14 |
+| 120 s | 292 | 22.2 | 0.54 |
+| 300 s | 730 | 54.2 | 1.29 |
 
 Measured on Apple M5 Pro, 48 GB, debug test build (`swift test --filter WholeTextCostProbe`), so the
 absolute figures overstate a release build; the growth with length is the finding. Before

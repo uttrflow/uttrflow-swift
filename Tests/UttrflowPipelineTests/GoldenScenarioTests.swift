@@ -187,7 +187,7 @@ enum GoldenScenarios {
             said(notes, "We should ship the build on Friday and then"),
             writes: "We should ship the build on Friday and then"),
         GoldenRow(
-            "G3.4", "an amount cut inside its number is written whole", knownIssue: "#4027",
+            "G3.4", "an amount cut inside its number is written whole",
             scenario(
                 notes,
                 [
@@ -252,7 +252,7 @@ enum GoldenScenarios {
             said(notes, "i paid five dollars for three apples and twelve oranges"),
             writes: "I paid $5 for 3 apples and 12 oranges."),
         GoldenRow(
-            "G5.2", "large amounts and percentages are written as figures", knownIssue: "#4027",
+            "G5.2", "large amounts and percentages are written as figures",
             said(
                 notes,
                 "the budget is two hundred fifty thousand dollars and the fee is two point five percent"),

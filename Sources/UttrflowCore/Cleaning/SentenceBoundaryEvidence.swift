@@ -2,7 +2,7 @@ import NaturalLanguage
 
 /// The lexical-class and phrase evidence that decides whether a stop fell inside a sentence.
 public enum SentenceBoundaryEvidence {
-    /// Whether the words on both sides show that the sentence carried on; `leading` is the sentence's words before `text`, read only to tell a noun "look", and `stopWritten` says the recogniser or a model, not the rules closing a piece, ended `text` with a stop, which a subject before its verb ("My manager. Wants") keeps.
+    /// Whether the words on both sides show that the sentence carried on; `leading` is the sentence's words before `text`, read to tell a noun "look" and a clause a loose phrase belongs to, and `stopWritten` says the recogniser or a model, not the rules closing a piece, ended `text` with a stop, which a subject before its verb ("My manager. Wants") keeps.
     public static func sentenceRunsOn(
         _ text: String, into next: String, after leading: String = "", stopWritten: Bool = false
     ) -> Bool {
@@ -13,12 +13,16 @@ public enum SentenceBoundaryEvidence {
         if let last = previous.last, HindiWords.readsAsHindi(last.core, inSentence: previous.map(\.core)) {
             return false
         }
-        let previousKeys = previous.map(\.key)
-        if endsInNounLook(WordTokens.words(leading, .display).map { WordShape($0).key } + previousKeys) {
-            return false
+        let sentence = WordTokens.words(leading, .display).map(WordShape.init) + previous
+        if endsInNounLook(sentence.map(\.key)) { return false }
+        // An earlier sentence may be the one the condition belongs to, so only a condition said alone runs on.
+        if text.last == ".", lastSentence(of: previous).count == previous.count,
+            opensDependentFragment(previous)
+        {
+            return true
         }
-        if text.last == ".", subordinators.contains(previous[0].key) { return true }
         if opensOnPostmodifier(following) || opensDependentFragment(following) || endsInOpenFragment(previous)
+            || opensLoosePhrase(following, after: sentence) || awaitsNoun(sentence, following)
         {
             return true
         }
@@ -102,7 +106,8 @@ public enum SentenceBoundaryEvidence {
         guard following.count > 1,
             determiners.contains(following[1].key) || following[1].core.first?.isUppercase == true
         else { return false }
-        if neverFronted.contains(following[0].key) { return true }
+        // "by the time we arrived it had left": a second subject with its verb is a sentence the phrase only opens.
+        if neverFronted.contains(following[0].key) { return !holdsTwoClauses(following) }
         return seamPrepositions.contains(following[0].key) && isVerbless(following, after: previous)
     }
 
@@ -155,8 +160,14 @@ public enum SentenceBoundaryEvidence {
         return false
     }
 
+    /// Whether the words up to the next stop hold two subjects with their verbs.
+    private static func holdsTwoClauses(_ following: [WordShape]) -> Bool {
+        let clauseEnd = following.firstIndex(where: \.endsSentence).map { $0 + 1 } ?? following.count
+        return subjectVerbPairs(LexicalClass.tags(ofWords: following.prefix(clauseEnd).map(\.core))) > 1
+    }
+
     /// How many subject-then-verb runs the tags hold: one for a lone subordinate clause, two once a main clause follows.
-    private static func subjectVerbPairs(_ tags: [NLTag?]) -> Int {
+    static func subjectVerbPairs(_ tags: [NLTag?]) -> Int {
         var pairs = 0
         var sawSubject = false
         for tag in tags {
@@ -174,6 +185,32 @@ public enum SentenceBoundaryEvidence {
     private static func opensOnPostmodifier(_ following: [WordShape]) -> Bool {
         guard following.count > 1, following[0].key == "of" else { return false }
         return following[1].key != "course"
+    }
+
+    /// "the bell rings. for the last lap", "we meet. on friday unless it snows": a phrase with no clause of its own, after words that have one.
+    private static func opensLoosePhrase(_ following: [WordShape], after previous: [WordShape]) -> Bool {
+        let clauseEnd = following.firstIndex(where: \.endsSentence).map { $0 + 1 } ?? following.count
+        let fragment = Array(following.prefix(clauseEnd))
+        guard fragment.count > 2, loosePhraseOpeners.contains(fragment[0].key),
+            fragment.last?.suffix.contains("?") != true, !fragment.dropLast().contains(where: \.endsClause)
+        else { return false }
+        let head = lastSentence(of: previous)
+        let tags = LexicalClass.tags(ofWords: (head + fragment).map(\.core))
+        guard tags.prefix(head.count).contains(.verb) else { return false }
+        // "lock the shed. before the storm comes": the opener's own clause and no other; "before the storm we" opens a new one.
+        if ClauseEvidence.isOneClause(Array(fragment.dropFirst())) { return true }
+        let condition = fragment.firstIndex { subordinators.contains($0.key) } ?? fragment.count
+        return !tags.dropFirst(head.count).prefix(condition).contains(.verb)
+            && (condition == fragment.count || opensDependentFragment(Array(fragment[condition...])))
+    }
+
+    /// "it has an open. window": "a" or "an" with only its adjective leaves the noun to the next words.
+    private static func awaitsNoun(_ previous: [WordShape], _ following: [WordShape]) -> Bool {
+        guard let article = previous.dropLast().last?.key, article == "a" || article == "an" else {
+            return false
+        }
+        let tags = LexicalClass.tags(ofWords: (previous + following).map(\.core))
+        return tags[previous.count - 1] == .adjective && tags[previous.count] == .noun
     }
 
     /// Whether the words up to the next stop hold no verb, read in context with the words before them.
@@ -337,6 +374,7 @@ public enum SentenceBoundaryEvidence {
         ["could", "finish"], ["pick", "up"], ["look"], ["covers"],
     ]
     private static let subordinators = FunctionWords.subordinators
+    private static let loosePhraseOpeners = FunctionWords.loosePhraseOpeners
     /// The most words a lone subordinate fragment holds, its opener included; a longer clause has a main clause the tags missed.
     private static let longestFragmentWords = 9
     /// The classes of a head a relative clause's object gap refers back to: "the town we moved from".

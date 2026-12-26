@@ -7,7 +7,7 @@ import Testing
 @testable import UttrflowPipeline
 @testable import UttrflowTestSupport
 
-@Suite("Tracing a dictation's pieces and their join")
+@Suite("Tracing a dictation's pieces and the text they are tidied as")
 struct PieceTraceTests {
     private static let entry = DictionaryEntry(
         word: "Uttrflow", pronunciation: "utter flow", origin: .added, firstSeen: .distantPast)
@@ -33,8 +33,10 @@ struct PieceTraceTests {
             text: text, segments: [TranscriptionSegment(text: text, start: .zero, end: .zero, words: words)])
     }
 
-    @Test("a replayed seam cut shows the stop the join writes, which neither piece nor the whole has")
-    func seamStop() async {
+    @Test(
+        "a replayed cut shows each piece as heard, then the one text they are tidied as, with no stop at the cut"
+    )
+    func cutIsNoStop() async {
         let pieces = [Transcription(text: "the team"), Transcription(text: "actually shipped the release")]
         let trace = await pipeline().trace(pieces, seeing: AppContext())
         let whole = await pipeline().clean(
@@ -42,28 +44,28 @@ struct PieceTraceTests {
 
         #expect(
             trace.lines == [
-                "piece 1    the team", "tidied by  rules", "tidied     the team",
-                "piece 2    actually shipped the release", "tidied by  rules",
-                "tidied     actually shipped the release",
-                "joined     the team. actually shipped the release",
-                "message    The team. Actually shipped the release.",
-                "result     The team. Actually shipped the release.",
+                "piece 1    the team", "piece 2    actually shipped the release",
+                "whole      the team actually shipped the release", "tidied by  rules",
+                "tidied     the team actually shipped the release",
+                "laid out   the team actually shipped the release",
+                "message    The team actually shipped the release.",
+                "result     The team actually shipped the release.",
             ])
         #expect(trace.text == (await pipeline().clean(pieces, seeing: AppContext())).text)
-        #expect(whole.text == "The team actually shipped the release.")
+        #expect(trace.text == whole.text)
     }
 
-    @Test("a number cut by a pause is shown tidied again as one piece before the join")
-    func rejoinedUnit() async {
+    @Test("a number cut by a pause is tidied whole")
+    func numberAcrossACut() async {
         let trace = await pipeline().trace(
             [Transcription(text: "four hundred"), Transcription(text: "and twenty dollars")],
             seeing: AppContext())
 
-        #expect(trace.lines.contains("rejoined   420 dollars"))
-        #expect(trace.lines.contains("tidied     400"))
+        #expect(trace.lines.contains("whole      four hundred and twenty dollars"))
+        #expect(trace.lines.contains("tidied     $420"))
     }
 
-    @Test("a dictionary word split by a pause is shown corrected at the seam, after the join")
+    @Test("a dictionary word split by a pause is shown corrected in the whole, before it is tidied")
     func correctedAtSeam() async {
         let trace = await pipeline(knowing: [Self.entry]).trace(
             [
@@ -71,9 +73,8 @@ struct PieceTraceTests {
                 scored("?flow is that nothing leaves the Mac"),
             ], seeing: AppContext())
 
-        let atSeams = trace.lines.first { $0.hasPrefix("at seams") }
-        #expect(atSeams?.contains("point of Uttrflow is") == true)
-        #expect(trace.lines.first { $0.hasPrefix("joined") }?.contains("Uttrflow is") == false)
+        #expect(trace.lines.first { $0.hasPrefix("whole") }?.contains("point of Uttrflow is") == true)
+        #expect(trace.pieces.allSatisfy { !$0.corrected.text.contains("of Uttrflow") })
     }
 
     @Test("a word the dictionary moves inside a piece is shown before that piece is tidied")

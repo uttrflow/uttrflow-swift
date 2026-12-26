@@ -41,38 +41,41 @@ struct AbbreviationSeamTests {
         #expect(joined == expected)
     }
 
+    /// The words two windows are tidied as in one destination.
+    private func whole(_ pieces: [String], _ destination: Destination) -> String {
+        PieceJoiner.whole(
+            pieces.map {
+                HeardWindow(heard: Transcription(text: $0), corrected: .unchanged($0), span: .zero..<(.zero))
+            }, under: .standard(for: destination),
+            going: Situation(app: .unknown, insertion: .unknown, destination: destination)
+        ).spoken.text
+    }
+
     @Test("a continuation preserves a lead-in's own dot", arguments: ["e.g.", "i.e."])
     func leadInOwnership(abbreviation: String) {
-        let pieces = ["Several markers \(abbreviation)", "Ferritin and albumin were measured."]
-        let output = PieceJoiner.seamed(pieces, under: .standard(for: .document))
-        #expect(output == pieces)
+        #expect(
+            whole(["Several markers \(abbreviation)", "Ferritin and albumin were measured."], .document)
+                .hasPrefix("Several markers \(abbreviation) "))
     }
 
     @Test(
         "a destination without sentence stops preserves every registered abbreviation-owned dot",
         arguments: Abbreviations.table.rows.filter { !$0.alsoAWord && $0.symbol == nil }.map { $0.id + "." })
     func noTerminalStopOwnership(abbreviation: String) {
-        let formatter = DestinationFormatter.standard(for: .codeEditor)
-        let pieces = ["Read \(abbreviation)", "More text"]
-        let output = PieceJoiner.seamed(pieces, under: formatter)
-        #expect(output[0] == pieces[0])
+        #expect(whole(["Read \(abbreviation)", "More text"], .codeEditor).hasPrefix("Read \(abbreviation) "))
     }
 
     @Test(
         "short technical filenames keep their existing sentence-stop removal",
         arguments: ["a.py", "ab.py", "xy.js", "ui.ts"])
     func technicalFileStops(file: String) {
-        let pieces = ["Open \(file).", "More text"]
-        #expect(PieceJoiner.seamed(pieces, under: .standard(for: .codeEditor))[0] == "Open \(file)")
+        #expect(whole(["Open \(file).", "More text"], .codeEditor).hasPrefix("Open \(file) "))
     }
 
     @Test("ordinary sentence stops still disappear when a continuation needs no stop")
     func ordinaryStop() {
         #expect(
-            PieceJoiner.seamed(["We moved the review to.", "Thursday."], under: .standard(for: .document))
-                == ["We moved the review to", "Thursday."])
-        #expect(
-            PieceJoiner.seamed(["Read the file.", "More text"], under: .standard(for: .codeEditor))[0]
-                == "Read the file")
+            whole(["We moved the review to.", "Thursday."], .document) == "We moved the review to Thursday.")
+        #expect(whole(["Read the file.", "More text"], .codeEditor).hasPrefix("Read the file "))
     }
 }
