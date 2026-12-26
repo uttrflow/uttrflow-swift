@@ -273,8 +273,9 @@ which is open.
 
 ## Build it with us
 
-Every merged pull request puts you on the wall below. You need no account, API key or server
-of ours, so a clone builds and runs complete.
+Every merged pull request puts you on the wall below. Building from source needs no
+account, API key or server of ours, so a clone builds and runs complete. (The released app
+asks you to sign in once; see [Privacy](#privacy).)
 
 ```bash
 git clone \
