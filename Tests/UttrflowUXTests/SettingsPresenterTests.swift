@@ -489,7 +489,7 @@ struct SettingsLanguagesPaneTests {
             capabilities.readyTransformers = [.rules]
             capabilities.foundationModelAvailability = .unavailable(reason: reason)
             return SettingsPresenter.pane(
-                for: .languages, settings: .default, capabilities: capabilities)
+                for: .dictation, settings: .default, capabilities: capabilities)
         }
 
         let switchedOff = pane(.appleIntelligenceDisabled)
@@ -641,7 +641,7 @@ struct SettingsPrivacyPaneTests {
             for: .privacy, settings: .default, capabilities: .everything, personalisation: personalisation)
         let rows = pane.groups.first { $0.id == "retention" }?.rows.map(\.id) ?? []
         let expected = [
-            "transcripts", "clipboardRetention", "clipboardLimits", "storage.dictationHistory",
+            "deletesOldDictations", "clipboardRetention", "clipboardLimits", "storage.dictationHistory",
         ]
         #expect(Array(rows.prefix(4)) == expected)
         let size = { (bytes: Int64) in SettingsControl.status(bytes.formatted(.byteCount(style: .file))) }

@@ -27,7 +27,7 @@ extension SettingsPresenter {
             icon: .symbol("globe", .info))
     }
 
-    /// The Apple Intelligence cause and its recovery, shown beside the tidying level when it is unavailable.
+    /// The Apple Intelligence cause and its recovery, shown on Dictation when it is unavailable.
     static func foundationModelAvailabilityRow(_ capabilities: SettingsCapabilities) -> SettingsRow? {
         guard case .unavailable(let reason) = capabilities.foundationModelAvailability else { return nil }
         let label: String
