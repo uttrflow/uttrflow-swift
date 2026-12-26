@@ -5,6 +5,17 @@ short.
 
 Try it first: [download Uttrflow](https://github.com/uttrflow/releases/releases/latest/download/Uttrflow.dmg).
 
+## I want to...
+
+| I want to | Go to |
+|---|---|
+| fix a typo or a doc line | open a pull request directly |
+| fix a bug | find or open the issue, then open a pull request |
+| add a feature | start a [Discussion](https://github.com/uttrflow/uttrflow-swift/discussions) first |
+| report a wrongly heard word | use the "Dictation error" issue form |
+| find something small to start with | open issues labelled `good first issue` |
+| take an issue | comment "I'll take this" on it (see below) |
+
 ## You do not need anything of ours to work on this
 
 **No account, no API key, no access to any server of ours.** The only screen that needs a network is sign-in, and it offers **"continue on this Mac"** beside the providers.
@@ -218,8 +229,8 @@ Once your pull request is merged, your GitHub handle is added to the contributor
 
 ![Issue labels: good first issue, help wanted, claimed](Docs/media/issue-labels.svg)
 
-**Say on the issue that you are taking it, and it is yours.** One comment is enough — no
-form, and you do not need to wait for an answer before you start.
+**Comment "I'll take this" on the issue and start. No approval needed, and it is yours.**
+You do not need to wait for an answer.
 
 What the claim buys you is specific, because a vaguer promise would be worth nothing:
 
