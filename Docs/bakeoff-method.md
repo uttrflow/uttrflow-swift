@@ -29,7 +29,7 @@ the macOS build, chip and memory, and whether context was withheld. Results are 
 
 | flag | what it does |
 |---|---|
-| `--models a,b` | only these local candidates (`gemma3Small`, `qwen35Small`, `llama32`, `qwen3`, `ministral3`, `gemma3`, `qwen35`, `gemma4`, or a repository name) |
+| `--models a,b` | only these local candidates (`gemma3Small`, `qwen35Small`, `llama32`, `granite41`, `qwen3`, `ministral3`, `gemma3`, `qwen35`, `gemma4`, or a repository name) |
 | `--baselines-only` | rules, Apple's model and the shipping router, no local models |
 | `--summarise` | prints what is already stored and stops |
 | `--verbose` | prints every failed case, not only the summary |
