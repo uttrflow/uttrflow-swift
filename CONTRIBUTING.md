@@ -129,6 +129,22 @@ The quickstart gets you building. These steps take one small change the rest of 
 
 Stuck? Comment on the issue or the PR with the command and what it printed.
 
+## Where to ask for help
+
+| You want to | Go to |
+|---|---|
+| ask how something works, or whether an idea fits | [Discussions](https://github.com/uttrflow/uttrflow-swift/discussions) |
+| ask about the issue you claimed | a comment on that issue |
+| report a bug or a wrong dictation | an issue, using the template |
+| report a security problem | [`SECURITY.md`](SECURITY.md), privately |
+
+## How you are credited
+
+Once your pull request is merged, your avatar joins the contributors wall in
+[`README.md`](README.md#build-it-with-us), which GitHub builds from the contributor graph, and the
+next release's [`CHANGELOG.md`](CHANGELOG.md) entry for your change names you by your GitHub
+handle. Docs, tests and bug reproductions are credited the same way as code.
+
 ## Where is the code
 
 ![Map of the Uttrflow Swift modules under Sources/, in three lanes. Dictation: Audio, Speech, AI, Pipeline, Dictionary, Context, Input. Clipboard: Clipboard, History. AI suggestions: Predict, PredictStore, PredictCapture, LocalModel. Shared by every lane: Core, Settings, Permissions, Account, Diagnostics, UX. Sources/Uttrflow is the app target that wires them together.](Docs/media/where-is-the-code.svg)
