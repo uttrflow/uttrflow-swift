@@ -192,6 +192,15 @@ public actor MLXCandidateScorer: CandidateScoring, PassShowing, AlternativePassS
     /// What the last pass read, or nothing while a pass holds it and until a pass has read something.
     var kept: KeptPrefix<[KVCache]>?
 
+    /// The clean-up prompt last read, kept so the next piece of a dictation pays only for its own words.
+    var tidyOpening: TidyOpening?
+
+    /// A clean-up prompt and the model's state after reading it, which holds none of the words dictated.
+    struct TidyOpening {
+        let prompt: ModelPrompt
+        let read: WarmInstructions
+    }
+
     /// How many of `all`'s opening tokens the kept cache holds once the rest is trimmed off it, or nothing when it shares too little or cannot be trimmed.
     private static func trimmed(_ kept: KeptPrefix<[KVCache]>, to all: [Int], beating warmed: Int) -> Int? {
         // Every layer's cache has to have counted the same tokens for one trim to leave them all at the shared prefix.
@@ -203,51 +212,63 @@ public actor MLXCandidateScorer: CandidateScoring, PassShowing, AlternativePassS
         return shared
     }
 
-    /// Reads the instructions into a cache once, taking their exact tokens as the run two different messages share.
+    /// The suggestions' instructions read once, or nothing when they cannot be read ahead.
     private func warmInstructions() async -> WarmInstructions? {
         guard let container else { return nil }
-        let prefix: [Int]
-        do {
-            prefix = try await container.perform { context in
-                try Task.checkCancellation()
-                let first = try await Self.promptTokens(for: "alpha", context: context)
-                let second = try await Self.promptTokens(for: "omega bravo charlie", context: context)
-                let shared = zip(first, second).prefix { $0 == $1 }.count
-                return Array(first.prefix(shared))
-            }
-        } catch {
-            return nil
+        return try? await Self.readOpening(of: Self.suggestionsPrompt, in: container)
+    }
+
+    /// The suggestions' instructions as a prompt, which has no worked examples apart from them.
+    private static let suggestionsPrompt = ModelPrompt(rules: instructions, examples: [])
+
+    /// Reads a prompt's rules and examples into a cache, taking their exact tokens as the run two different messages share.
+    private static func readOpening(
+        of prompt: ModelPrompt, in container: ModelContainer
+    ) async throws -> WarmInstructions? {
+        let prefix: [Int] = try await container.perform { context in
+            try Task.checkCancellation()
+            let first = try await promptTokens(for: "alpha", after: prompt, context: context)
+            let second = try await promptTokens(for: "omega bravo charlie", after: prompt, context: context)
+            let shared = zip(first, second).prefix { $0 == $1 }.count
+            return Array(first.prefix(shared))
         }
         guard !prefix.isEmpty else { return nil }
-        let cache = ModelCacheTransfer()
-        do {
-            let chunks = stride(
-                from: 0, to: prefix.count, by: CancellableModelChunks.tokenLimit
-            ).map { $0 }
-            try await CancellableModelChunks.run(chunks, chunkSize: 1) { unit in
-                let start = unit.first ?? 0
-                let end = min(start + CancellableModelChunks.tokenLimit, prefix.count)
-                let tokens = Array(prefix[start..<end])
-                try await container.perform { context in
-                    try Task.checkCancellation()
-                    let layers = cache.layers ?? context.model.newCache(parameters: nil)
-                    let input = MLXArray(tokens.map(Int32.init)).expandedDimensions(axis: 0)
-                    let output = context.model(LMInput.Text(tokens: input), cache: layers, state: nil)
-                    eval(output.logits)
-                    eval(layers)
-                    cache.layers = layers
-                }
+        let transfer = ModelCacheTransfer()
+        try await read(prefix, into: transfer, warm: nil, in: container)
+        return transfer.layers.map { WarmInstructions(tokens: prefix, cache: $0) }
+    }
+
+    /// Reads `tokens` in bounded chunks into `transfer`, which opens as a copy of `warm` where one is given.
+    private static func read(
+        _ tokens: [Int], into transfer: ModelCacheTransfer, warm: WarmInstructions?,
+        in container: ModelContainer
+    ) async throws {
+        try await CancellableModelChunks.run(tokens) { chunk in
+            let ids = chunk.map(Int32.init)
+            try await container.perform { context in
+                try Task.checkCancellation()
+                let layers = transfer.obtain(
+                    from: warm == nil ? .empty : .warm, kept: nil, warm: warm?.cache, model: context.model)
+                let input = MLXArray(ids).expandedDimensions(axis: 0)
+                let output = context.model(LMInput.Text(tokens: input), cache: layers, state: nil)
+                eval(output.logits)
+                eval(layers)
             }
-        } catch {
-            return nil
         }
-        guard let layers = cache.layers else { return nil }
-        return WarmInstructions(tokens: prefix, cache: layers)
     }
 
     /// The whole prompt as the model reads it, instructions and chat template included.
     private static func promptTokens(for message: String, context: ModelContext) async throws -> [Int] {
-        let ask = UserInput(chat: [.system(instructions), .user(message)], additionalContext: answerAtOnce)
+        try await promptTokens(for: message, after: suggestionsPrompt, context: context)
+    }
+
+    /// `message` after a prompt's rules as the system turn and its examples as earlier exchanges, tokenised whole.
+    private static func promptTokens(
+        for message: String, after prompt: ModelPrompt, context: ModelContext
+    ) async throws -> [Int] {
+        let examples = prompt.examples.flatMap { [Chat.Message.user($0.question), .assistant($0.cleaned)] }
+        let ask = UserInput(
+            chat: [.system(prompt.rules)] + examples + [.user(message)], additionalContext: answerAtOnce)
         let input = try await context.processor.prepare(input: ask)
         precondition(input.text.tokens.ndim == 1, "the processor hands over one flat run of tokens")
         return input.text.tokens.asArray(Int32.self).map(Int.init)
@@ -391,11 +412,9 @@ public actor MLXCandidateScorer: CandidateScoring, PassShowing, AlternativePassS
                 {
                     remaining = Array(all[shared...])
                     cacheSource = .kept
-                } else if let warm, all.count > warm.tokens.count,
-                    Array(all[..<warm.tokens.count]) == warm.tokens
-                {
+                } else if let warm, let unread = Self.unread(of: all, after: warm.tokens) {
                     // When the prompt opens exactly as the warm cache read it, the pass pays only for the tokens past that.
-                    remaining = Array(all[warm.tokens.count...])
+                    remaining = unread
                     cacheSource = .warm
                 }
                 return PromptChunkInput(
@@ -655,29 +674,69 @@ extension WeightLoading<ModelContainer> {
 }
 
 extension MLXCandidateScorer {
-    /// Answers `text` after the system turn and the examples in a fresh session, so one utterance cannot bleed into the next.
+    /// Answers `text` after the prompt's rules and examples from a copy of their reading, so one utterance cannot bleed into the next.
     func tidy(
-        _ text: String, system: String, examples: [WorkedExample], kind: TransformerKind
+        _ text: String, prompt: ModelPrompt, kind: TransformerKind
     ) async throws(TransformationError) -> String {
         guard let container else { throw .transformFailed(kind: kind, failure: .notReady) }
         beginPass()
         defer { endPass() }
         do {
-            return try await Self.answer(text, system: system, examples: examples, in: container)
+            let opening = try await opening(for: prompt, in: container)
+            return try await Self.answer(text, prompt: prompt, opening: opening, in: container)
         } catch {
             throw .transformFailed(kind: kind, failure: .of(error))
         }
     }
 
-    /// Runs the session off the actor, which owns no part of it.
+    /// The prompt as already read, read now when the last clean-up used another one.
+    private func opening(
+        for prompt: ModelPrompt, in container: ModelContainer
+    ) async throws -> WarmInstructions? {
+        if let tidyOpening, tidyOpening.prompt == prompt { return tidyOpening.read }
+        let generation = forgetGeneration
+        guard let read = try await Self.readOpening(of: prompt, in: container) else { return nil }
+        // A release or a reset that landed during the reading leaves nothing of it behind.
+        if self.container != nil, generation == forgetGeneration {
+            tidyOpening = TidyOpening(prompt: prompt, read: read)
+        }
+        return read
+    }
+
+    /// Reads the words past `opening`, then decodes the reply off the actor, which owns no part of it.
     private nonisolated static func answer(
-        _ text: String, system: String, examples: [WorkedExample], in container: ModelContainer
+        _ text: String, prompt: ModelPrompt, opening: WarmInstructions?, in container: ModelContainer
     ) async throws -> String {
-        let turns = examples.flatMap { [Chat.Message.user($0.question), .assistant($0.cleaned)] }
-        let session = ChatSession(
-            container, history: [.system(system)] + turns,
-            generateParameters: GenerateParameters(maxTokens: tidyBudget(for: text), temperature: 0),
-            additionalContext: answerAtOnce)
-        return try await session.respond(to: text)
+        let all = try await container.perform { context in
+            try await promptTokens(for: text, after: prompt, context: context)
+        }
+        let unread = opening.flatMap { Self.unread(of: all, after: $0.tokens) }
+        let warm = unread == nil ? nil : opening
+        let remaining = unread ?? all
+        guard let last = remaining.last else { return "" }
+        let transfer = ModelCacheTransfer()
+        try await read(Array(remaining.dropLast()), into: transfer, warm: warm, in: container)
+        let parameters = GenerateParameters(maxTokens: tidyBudget(for: text), temperature: 0)
+        let (stream, generation) = try await container.perform { context in
+            try Task.checkCancellation()
+            let iterator = try TokenIterator(
+                input: LMInput(text: LMInput.Text(tokens: MLXArray([Int32(last)]))), model: context.model,
+                cache: transfer.obtain(
+                    from: warm == nil ? .empty : .warm, kept: nil, warm: warm?.cache, model: context.model),
+                parameters: parameters)
+            return generateTask(
+                promptTokenCount: remaining.count, modelConfiguration: context.configuration,
+                tokenizer: context.tokenizer, iterator: iterator)
+        }
+        var reply = ""
+        for await part in stream {
+            if Task.isCancelled { break }
+            if case .chunk(let chunk) = part { reply += chunk }
+        }
+        // The decode stops before the pass ends, so a release never empties weights a step is still reading.
+        generation.cancel()
+        await generation.value
+        try Task.checkCancellation()
+        return reply
     }
 }

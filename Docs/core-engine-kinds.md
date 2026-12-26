@@ -43,6 +43,9 @@ whether or not suggestions are on:
   is the one that misses the model.
 - **No download.** It only loads a copy that `CachedSnapshot` finds whole on disk. The one step
   that installs the model is still turning AI suggestions on.
+- **One reading of the prompt.** The rules and worked examples are read once and kept, and each piece
+  starts from a copy of that reading, so it pays only for its own words. Another destination's prompt
+  replaces it, and a release or a reset drops it. Nothing dictated is in it.
 - **Memory.** A Mac with 16 GB or more loads the weights for dictation and releases them after
   `IdleRelease.roomy` (10 minutes) without a use. A smaller Mac never loads them for dictation, and
   uses them only while suggestions already holds them. Under memory pressure the weights go, and no

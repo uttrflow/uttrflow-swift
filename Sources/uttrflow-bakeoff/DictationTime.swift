@@ -57,7 +57,8 @@ struct DictationTime: AsyncParsableCommand {
             engines: [local, RuleBasedTransformer()], preference: [.localModel, .rules],
             rulesAlone: .shortReplies)
         let scorer = LongDictationScorer(cleaner: router) { WordForms.sameForm($0, $1) }
-        print("\n" + LongDictationReport.texts(await scorer.scoreTexts(), context: await scorer.judgeContext()))
+        print(
+            "\n" + LongDictationReport.texts(await scorer.scoreTexts(), context: await scorer.judgeContext()))
     }
 }
 
