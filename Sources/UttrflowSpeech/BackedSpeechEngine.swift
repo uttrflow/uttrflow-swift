@@ -150,7 +150,7 @@ public actor BackedSpeechEngine: SpeechEngine {
         let raw = try await backend.transcribe(
             Self.padded(speech.audio, to: backend.minimumDuration),
             languageHint: options.languageHint, biasedTowards: options.vocabulary,
-            after: options.precedingText)
+            after: options.precedingText, spoken: speech.spoken)
         touched()
         // The original duration, not the trimmed one: it is what the user spoke for.
         let heard = PauseSnapping.snapped(
