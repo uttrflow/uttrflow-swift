@@ -8,13 +8,6 @@ import Testing
 @testable import UttrflowPipeline
 import UttrflowTestSupport
 
-/// Yields until `condition` holds; the suite's time limit ends a wait that never does.
-private func eventually(_ condition: () async -> Bool) async throws {
-    while await !condition() {
-        try Task.checkCancellation()
-        await Task.yield()
-    }
-}
 
 /// A recogniser whose words depend only on the audio and the lead-in, so a different window or context reads differently.
 private actor AudioReadingEngine: SpeechEngine {
