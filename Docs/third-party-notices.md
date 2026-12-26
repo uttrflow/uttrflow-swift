@@ -19,7 +19,7 @@ Versions are those pinned in `Package.resolved`.
 | EventSource | 1.5.1 | MIT | streaming responses | https://github.com/mattt/EventSource |
 | yyjson | 0.12.0 | MIT | JSON parsing | https://github.com/ibireme/yyjson |
 | Sparkle | 2.9.6 | MIT (bundles BSD-2-Clause and MIT-style components) | signed updates | https://github.com/sparkle-project/Sparkle |
-| sentry-cocoa | 9.36.1 | MIT | opt-in crash reports, off by default | https://github.com/getsentry/sentry-cocoa |
+| sentry-cocoa | 9.37.1 | MIT | opt-in crash reports, off by default | https://github.com/getsentry/sentry-cocoa |
 | swift-crypto | 4.5.1 | Apache-2.0 | cryptography | https://github.com/apple/swift-crypto |
 | swift-asn1 | 1.7.1 | Apache-2.0 | ASN.1 parsing | https://github.com/apple/swift-asn1 |
 | swift-collections | 1.6.0 | Apache-2.0 | data structures | https://github.com/apple/swift-collections |

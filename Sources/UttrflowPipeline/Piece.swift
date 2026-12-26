@@ -1,7 +1,7 @@
 import UttrflowAI
 import UttrflowCore
 
-/// One piece of the recording, through every stage that runs before the words are joined.
+/// One stretch of a dictation's words, as heard, as corrected and as tidied.
 struct Piece: Sendable {
     let heard: Transcription
     let corrected: CorrectedTranscript

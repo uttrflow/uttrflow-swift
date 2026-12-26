@@ -60,35 +60,26 @@ struct MultiPieceCorpusTests {
     @Test(
         "a bullet list said with pauses is written as the same words said in one piece",
         arguments: cases.filter { $0.destination == .plain })
-    func bulletListAsOnePiece(_ testCase: MultiPieceCase) async throws {
+    func bulletListAsOnePiece(_ testCase: MultiPieceCase) async {
         let whole = MultiPieceCase(
             id: testCase.id, pieces: [testCase.pieces.joined(separator: " ")], context: testCase.context,
             destination: testCase.destination, expected: testCase.expected)
-        #expect(try await dictate(testCase) == dictate(whole))
+        #expect(await dictate(testCase) == dictate(whole))
     }
 
     @Test("each case comes out as the whole message it is", arguments: cases)
-    func joinedMessage(_ testCase: MultiPieceCase) async throws {
-        #expect(try await dictate(testCase) == testCase.expected)
+    func joinedMessage(_ testCase: MultiPieceCase) async {
+        #expect(await dictate(testCase) == testCase.expected)
     }
 
-    /// Cleans each piece at piece scope, joins them, and finishes the message once, as the pipeline does.
-    private func dictate(_ testCase: MultiPieceCase) async throws -> String {
-        let situation = Situation(
-            app: testCase.context, insertion: testCase.context.insertionPoint,
-            destination: testCase.destination)
-        let formatter = DestinationFormatter.standard(for: situation)
-        var pieces: [Piece] = []
-        for part in testCase.pieces {
-            let heard = Transcription(
-                text: part, detectedLanguage: DetectedLanguage(code: .english, confidence: 1))
-            let cleaned = try await router.clean(
-                TransformationRequest(transcription: heard, situation: situation, scope: .piece))
-            pieces.append(Piece(heard: heard, corrected: .unchanged(part), cleaned: cleaned))
+    /// Writes the pieces as a dictation of them does.
+    private func dictate(_ testCase: MultiPieceCase) async -> String? {
+        let pipeline = DictationPipeline(
+            capture: FakeAudioCaptureEngine(), speech: FakeSpeechEngine(), cleaner: router,
+            context: FakeContextEngine(), inserter: FakeTextInserter())
+        let heard = testCase.pieces.map {
+            Transcription(text: $0, detectedLanguage: DetectedLanguage(code: .english, confidence: 1))
         }
-        let joined = PieceJoiner.join(pieces, under: formatter)
-        return await router.finishMessage(
-            joined.cleaned.text,
-            for: TransformationRequest(transcription: joined.heard, situation: situation))
+        return await pipeline.clean(heard, seeing: testCase.context).text
     }
 }

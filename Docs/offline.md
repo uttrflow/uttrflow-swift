@@ -262,7 +262,10 @@ See [startup.md](startup.md).
 ## The suggestion model
 
 `MLXCandidateScorer.prepare()` loads the suggestion model whenever AI suggestions is turned on
-or the weights are loaded again. It goes through
+or the weights are loaded again. A dictation loads them too, with suggestions on or off, but only
+through `reload()`, which reads a copy already whole on disk and never downloads
+([`core-engine-kinds.md`](core-engine-kinds.md#when-a-dictation-loads-the-local-model)).
+`prepare()` goes through
 `LocalModel.weightsDirectory(cache:downloader:onProgress:)`, which reads the local Hugging Face
 cache first. Loading straight through the hub client is avoided because it asks the model host for
 the repository's file list before it looks in the cache, so every load on an online Mac would

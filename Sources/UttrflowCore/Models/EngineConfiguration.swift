@@ -12,7 +12,7 @@ public struct EngineConfiguration: Sendable, Equatable, Codable {
         self.transformerPreference = transformerPreference
     }
 
-    /// What ships: Whisper for speech, Apple's model where capable, rules as floor; `.localModel` is filtered out of the preference.
+    /// What ships: Whisper for speech; the local model where it is installed and fits, Apple's model where capable, rules as floor.
     public static let `default` = EngineConfiguration(
         speech: .whisperKit,
         transformerPreference: [.localModel, .foundationModels, .rules]

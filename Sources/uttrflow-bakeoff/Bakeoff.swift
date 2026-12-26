@@ -300,7 +300,7 @@ struct Bakeoff: AsyncParsableCommand {
         }
         return try names.map { name in
             guard let model = LocalModel.named(name) else {
-                let validNames = ["gemma3Small", "llama32", "qwen3", "ministral3", "gemma3"]
+                let validNames = LocalModel.catalogueNames
                 throw CleanExit.message(
                     "Unknown model '\(name)'. Choose a catalogue name (\(validNames.joined(separator: ", "))), a repository identifier, or a repository short name."
                 )
