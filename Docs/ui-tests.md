@@ -63,6 +63,11 @@ and makes the login item inert. `AppUnderTest.terminate(_:)` waits up to 20 seco
 then removes the defaults suite and the folder. A UI run therefore neither reads nor writes the
 installed app's state and does not contend for its locks.
 
+With `UTTRFLOW_SEED_FIXTURE=<path to JSON>` also set, the launch first writes that file's dictations, clips and
+snippets through the stores' own APIs (`Sources/Uttrflow/SeedFixture.swift`), so History, Clipboard and Snippets
+open filled on a build with no microphone. Without the container variable it is ignored. The invented example is
+`Tests/Fixtures/seed-demo.json`; entries carry `minutesAgo`, so they read as recent.
+
 Selectors are the titles the presenters produce. When a pane is renamed this suite is where it
 is felt, which is the cost of testing what the user sees rather than what the code returns.
 

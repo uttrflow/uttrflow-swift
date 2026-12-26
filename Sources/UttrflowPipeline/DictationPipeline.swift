@@ -39,25 +39,18 @@ public actor DictationPipeline {
     let clipboard: any TextInserting
     let clock: any Clock<Duration>
     private var profile: UserProfile
-    /// How a recording is cut into pieces the recogniser and tidier take one at a time.
-    private let windowing: SpeechWindowing
-    /// How often the recording is looked at for a piece to work on while the key is held.
-    let earlyPoll: Duration
-    /// Paces that look on its own clock, so a test driving the stage clock wakes only stages.
-    let pollClock: any Clock<Duration>
+    /// How a finished recording is cut into pieces the recogniser can hold.
+    let windowing: SpeechWindowing
 
     var state: DictationState = .idle
     nonisolated let observers = RevisionedStateObservers()
-    /// The finished pieces' words while the key is held, shown in the panel and never typed into the field.
-    private var heardSoFar: String?
-    private let heardObservers = StateObservers<String?>()
 
     /// Counts dictations, so a cancel can name the one it abandoned.
     var generation = 0
-    /// How long the optional stages after key-up may take together.
-    let tailAllowance: Duration
-    /// What the optional stages of the dictation that began at `generation` have used of `tailAllowance`, from key-up.
-    var tail: (generation: Int, spent: Duration)?
+    /// How long the optional stages after key-up may take together, in place of `StageTimeout.tail(of:)`.
+    let tailAllowance: Duration?
+    /// What the optional stages of the dictation that began at `generation` may take from key-up, and have taken.
+    var tail: (generation: Int, allowance: Duration, spent: Duration)?
     private var cancelledGeneration: Int?
 
     /// Held across every await before the state shows a dictation's next step, so no second entry slips in.
@@ -106,14 +99,14 @@ public actor DictationPipeline {
     /// The formatter destination read for that recording, retained even if app rules later change.
     var recordingFieldKind: Destination?
 
-    /// What the early loop holds while the key is down, handed to the release pass in one step.
-    var early = EarlyWork()
+    /// What key-down starts, taken over by the release pass.
+    var keyDown = KeyDownWork()
     /// The last learning and counting queued behind a dictation's insertion; the next queues after it.
     var postInsertion: Task<Void, Never>?
     /// What reading the screen has cost the dictation under way, and its latest reading.
     var screenReads = DictationScreenReads()
     /// How many early screen reads have come back and been kept or dropped, so a test can wait for the last one.
-    var earlyReadsSettled: Int { early.readsSettled }
+    var earlyReadsSettled: Int { keyDown.readsSettled }
     /// Ranked once per dictation, against the screen it began on, and given to every piece.
     var dictationWords: [String]?
     /// Pieces of this dictation that held speech and decoded to no words twice, left out of what is inserted.
@@ -132,17 +125,7 @@ public actor DictationPipeline {
     }
 
     /// What the clean-up steps did to each piece of the dictation under way, reported as one when it ends.
-    var cleaningRecords: [KeptRecord] = []
-    /// Early spans the release join dropped, whose records are not part of the dictation's account.
-    var droppedSpans: Set<UUID> = []
-    /// The early span the running task tidies, so its record can be withdrawn if the span is dropped.
-    @TaskLocal static var tidiedSpan: UUID?
-
-    /// One piece's cleaning record and the early span it came from, if any.
-    struct KeptRecord {
-        let span: UUID?
-        let record: CleaningRecord
-    }
+    var cleaningRecords: [CleaningRecord] = []
     /// Runs what is said while the command key is held, in place of inserting it.
     let commands: EditCommandRegistry
     /// Where the next recording goes, set by the key that opens it and spent when it opens.
@@ -171,8 +154,6 @@ public actor DictationPipeline {
         clock: any Clock<Duration> = ContinuousClock(),
         profile: UserProfile = .default,
         windowing: SpeechWindowing = .standard,
-        earlyPoll: Duration = .seconds(1),
-        pollClock: any Clock<Duration> = ContinuousClock(),
         speechLoadLimit: Duration = StageTimeout.speechModelLoad,
         tailAllowance: Duration? = nil,
         commands: EditCommandRegistry = EditCommandRegistry(),
@@ -199,10 +180,8 @@ public actor DictationPipeline {
         self.clock = clock
         self.profile = profile
         self.windowing = windowing
-        self.earlyPoll = earlyPoll
-        self.pollClock = pollClock
         self.speechLoadLimit = speechLoadLimit
-        self.tailAllowance = tailAllowance ?? StageTimeout.tail
+        self.tailAllowance = tailAllowance
         self.commands = commands
     }
 
@@ -244,9 +223,6 @@ public actor DictationPipeline {
     /// The languages this dictation is being listened for and tidied in, for the same reason.
     var runningProfile: UserProfile { inUse?.profile ?? profile }
 
-    /// Where this dictation's pieces are cut, for how long the person it is running for pauses.
-    var runningWindowing: SpeechWindowing { windowing.adjusted(for: runningProfile.pauses) }
-
     /// The dictionary held at the start of this dictation; a word added meanwhile waits for the next.
     var runningCorrector: any WordCorrecting { dictationContext?.corrector ?? corrector }
 
@@ -285,15 +261,10 @@ public actor DictationPipeline {
         observers.states(startingWith: state)
     }
 
-    /// The finished pieces' words while the key is held; absent at rest, after a cancel and for a secure field.
-    public func wordsHeardSoFar() -> AsyncStream<String?> {
-        heardObservers.makeStream(startingWith: heardSoFar)
-    }
-
     // MARK: The sequence
 
     /// Whether a new dictation can begin, counting one that holds the turn before its state has moved.
-    var isBusy: Bool { hasTurn || state.isBusy || early.decodesInFlight > 0 }
+    var isBusy: Bool { hasTurn || state.isBusy }
 
     /// Clears what one attempt learnt about its words, so the next asks afresh.
     func forgetTheLastAttempt() {
@@ -308,16 +279,15 @@ public actor DictationPipeline {
 
     /// Abandons the dictation at any stage, inserting nothing; audio already claimed is kept so the speech can be retried.
     public func cancel() async {
-        early.pendingCapture?.cancel()
-        early.pendingCapture = nil
-        early.pendingCaptureElapsed = nil
+        keyDown.pendingCapture?.cancel()
+        keyDown.pendingCapture = nil
+        keyDown.pendingCaptureElapsed = nil
         nextRoute = .dictation
         cancelledGeneration = generation
-        // Read before the early loop is dropped, since a kept recording is labelled with this screen.
-        let seen = early.context ?? dictationContext?.app
+        // Read before the key-down work is dropped, since a kept recording is labelled with this screen.
+        let seen = keyDown.context ?? dictationContext?.app
         let listenedFor = state == .recording && !hasTurn ? stopwatch?() : nil
-        early.cancel()
-        show(heard: nil)
+        keyDown.cancel()
         guard let listenedFor, listenedFor >= Self.restoreThreshold else {
             // A slip or a short take is cancelled silently, as a restart rather than a loss.
             await capture.cancel()
@@ -381,39 +351,22 @@ public actor DictationPipeline {
 
     /// Everything the pieces and the whole message account for so far, whether or not a page is told.
     func cleaningAccount(including whole: CleaningRecord?) -> CleaningRecord {
-        CleaningRecord.merging(cleaningRecords.map(\.record) + [whole].compactMap(\.self))
+        CleaningRecord.merging(cleaningRecords + [whole].compactMap(\.self))
     }
 
     /// Hands the dictation's account to its page when anything was tidied or skipped; never a secure field.
     func reportCleaning(for delivery: Delivery) async {
         if !cleaningRecords.isEmpty, !destinationIsSecure, delivery != .command {
-            var record = CleaningRecord.merging(cleaningRecords.map(\.record))
+            var record = CleaningRecord.merging(cleaningRecords)
             record.dictionaryRevision = dictationContext?.corrector.revision
             await cleaningRecorder.record(record)
         }
     }
 
-    /// Stops a span the release join re-decodes, and takes its record out of the dictation's account.
-    func withdraw(_ span: Span) async {
-        let id: UUID?
-        switch span {
-        case .done(_, let span): id = span
-        case .tidying(let running):
-            id = running.span
-            running.task.cancel()
-            _ = await running.task.value
-        case .pending: id = nil
-        }
-        guard let id else { return }
-        droppedSpans.insert(id)
-        cleaningRecords.removeAll { $0.span == id }
-    }
-
     /// Keeps a piece's cleaning record for the dictation's account, unless that dictation has ended.
     func keep(_ cleaning: CleaningRecord, for mine: Int) {
-        let span = Self.tidiedSpan
-        guard isStillRunning(mine), !(span.map(droppedSpans.contains) ?? false) else { return }
-        cleaningRecords.append(KeptRecord(span: span, record: cleaning))
+        guard isStillRunning(mine) else { return }
+        cleaningRecords.append(cleaning)
     }
 
     /// Whether the dictation that started at `mine` is still the one under way.
@@ -470,19 +423,6 @@ public actor DictationPipeline {
         return true
     }
 
-    /// Adds a finished piece to what the panel shows, unless the field hides what is typed.
-    func showFinished(_ piece: Piece) {
-        let words = TextTidy.collapseWhitespace(piece.cleaned.text)
-        guard !destinationIsSecure, !words.isEmpty else { return }
-        show(heard: heardSoFar.map { "\($0) \(words)" } ?? words)
-    }
-
-    func show(heard words: String?) {
-        guard words != heardSoFar else { return }
-        heardSoFar = words
-        heardObservers.send(words)
-    }
-
     func transition(to next: DictationState) {
         state = next
         observers.send(next, generation: generation)
@@ -492,4 +432,13 @@ public actor DictationPipeline {
 extension StageTimeout {
     /// Everything optional after key-up together (correction, tidying, the message pass, snippets): the slowest of their limits, so the stages share it rather than add up.
     static let tail = transformation
+
+    /// What each second of audio past one recogniser window adds to the tail: about three times the clean-up measured in `Docs/performance-dictation.md`.
+    static let tailPerAudioSecond = Duration.milliseconds(200)
+
+    /// The tail for `audio` of that length, so a long dictation is tidied to its end.
+    static func tail(of audio: Duration) -> Duration {
+        let past = audio / .seconds(1) - SpeechWindowing.standard.maximumLength
+        return tail + tailPerAudioSecond * max(0, past)
+    }
 }

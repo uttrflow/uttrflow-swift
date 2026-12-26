@@ -35,8 +35,7 @@ typed it. Never a rewrite.**
             └────────────────────────┴──────────────┬──────────┘
                                                     ▼
                                       one language-model call
-                                      (the only slow step,
-                                       hidden by working ahead)
+                                      (the only slow step)
                                                     │
                                                     ▼
                                MeaningPreservationGuard(draft, output, layout)
@@ -393,7 +392,7 @@ result on its own, because the passes did the Tier 1 work.
 
 ## 7. Join-level layout
 
-The pieces cut while the key is held (`Docs/early-transcription.md`) are each cleaned
+The pieces a long recording is cut into (`Docs/early-transcription.md`) are each cleaned
 alone. Some cleanings only make sense over the whole:
 
 - **Lists** from sequence words ("first… second… third", "one… two…") across pieces:
@@ -405,9 +404,8 @@ alone. Some cleanings only make sense over the whole:
   piece's trailing stop before asking `Restatement.discardedStart` and restores it if nothing
   matched, so the callee keeps its sentence-end rule and the stop the cut introduced is
   removed by the code that created it.
-- **The seam's stop.** A piece ends at a pause of <!-- value:SpeechWindowing.sentencePause -->0.8 s; past
-  <!-- value:SpeechWindowing.comfortableLength -->15 s the pause needed shrinks evenly to
-  <!-- value:SpeechWindowing.anyPause -->0.4 s at <!-- value:SpeechWindowing.maximumLength -->30 s (`SpeechWindowing`), which reads as a sentence ending, so a seam
+- **The seam's stop.** A piece ends at the longest pause between
+  <!-- value:SpeechWindowing.comfortableLength -->15 s and <!-- value:SpeechWindowing.maximumLength -->30 s (`SpeechWindowing`), which reads as a sentence ending, so a seam
   ends as a sentence the way the place ends one: a full stop unless the place's stop policy
   is `.never`, in which case a sentence stop the recogniser wrote comes off. A final dot owned
   by a bundled abbreviation stays as part of its word under either policy; the seam reads that
@@ -470,9 +468,8 @@ would redo it for every run, and a noisy recognition with many doubted runs woul
 most. The default implementation asks one run at a time, which is right for a source whose
 index does not depend on the screen.
 
-Working ahead hides the model call for every piece but the last, so the wait after the key
-comes up is the last piece's cost. Nothing on that path is longer than the situation read,
-which runs while the user is still speaking. **Rule: one model call per piece, never a
+Every model call follows the key's release, each beside the recognition of the next piece. The
+situation read runs while the user is still speaking. **Rule: one model call per piece, never a
 second model, never a second round trip.** A cleaning that cannot be done in a pass or in
 that one call is not done.
 

@@ -78,7 +78,7 @@ struct SecretFalsePositiveTests {
             hash64,
             "sha256:\(hash64)",
             "\(hash40) Fix the panel layout",
-            "pwd: /Users/dev/Desktop",
+            "pwd: /Users/you/Desktop",
         ] as [String])
     func publicMaterial(_ text: String) {
         #expect(!SecretShapes.matches(text), "\(text)")

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 220" width="720" height="220" role="img" aria-labelledby="t d" font-family="-apple-system, Helvetica, Arial, sans-serif">
+<title id="t">Built by 27 people</title>
+<desc id="d">Avatar wall of everyone with a merged pull request, with their count and a link to join.</desc>
+<style>
+.bg{fill:#fff;stroke:#d1d9e0}.h{font-size:17px;font-weight:700;fill:#1f2328}.s{font-size:13px;fill:#59636e}.l{font-size:11px;fill:#59636e;text-anchor:middle}
+.a{stroke:#d1d9e0;stroke-width:1}
+@media (prefers-color-scheme:dark){.bg{fill:#0d1117;stroke:#3d444d}.h{fill:#f0f6fc}.s,.l{fill:#9198a1}.a{stroke:#3d444d}}
+</style>
+<rect class="bg" x="0.5" y="0.5" width="719" height="219" rx="10"/>
+<text class="h" x="20" y="36">Built by 27 people</text>
+<text class="s" x="20" y="56">Everyone with a merged pull request, newest first.</text>
+<g id="row">
+<circle class="a" cx="36.0" cy="94" r="16" fill="#8250df"/><circle class="a" cx="79.2" cy="94" r="16" fill="#1a7f37"/><circle class="a" cx="122.4" cy="94" r="16" fill="#bc4c00"/><circle class="a" cx="165.6" cy="94" r="16" fill="#0969da"/><circle class="a" cx="208.8" cy="94" r="16" fill="#bf3989"/><circle class="a" cx="252.0" cy="94" r="16" fill="#1b7c83"/><circle class="a" cx="295.2" cy="94" r="16" fill="#9a6700"/><circle class="a" cx="338.4" cy="94" r="16" fill="#6e7781"/><circle class="a" cx="381.6" cy="94" r="16" fill="#8250df"/><circle class="a" cx="424.8" cy="94" r="16" fill="#1a7f37"/><circle class="a" cx="468.0" cy="94" r="16" fill="#bc4c00"/><circle class="a" cx="511.2" cy="94" r="16" fill="#0969da"/><circle class="a" cx="554.4" cy="94" r="16" fill="#bf3989"/><circle class="a" cx="597.6" cy="94" r="16" fill="#1b7c83"/><circle class="a" cx="640.8" cy="94" r="16" fill="#9a6700"/><circle class="a" cx="684.0" cy="94" r="16" fill="#6e7781"/>
+</g>
+<defs><g id="row2"><circle class="a" cx="36.0" cy="94" r="16" fill="#8250df"/><circle class="a" cx="79.2" cy="94" r="16" fill="#1a7f37"/><circle class="a" cx="122.4" cy="94" r="16" fill="#bc4c00"/><circle class="a" cx="165.6" cy="94" r="16" fill="#0969da"/><circle class="a" cx="208.8" cy="94" r="16" fill="#bf3989"/><circle class="a" cx="252.0" cy="94" r="16" fill="#1b7c83"/><circle class="a" cx="295.2" cy="94" r="16" fill="#9a6700"/><circle class="a" cx="338.4" cy="94" r="16" fill="#6e7781"/><circle class="a" cx="381.6" cy="94" r="16" fill="#8250df"/><circle class="a" cx="424.8" cy="94" r="16" fill="#1a7f37"/><circle class="a" cx="468.0" cy="94" r="16" fill="#bc4c00"/></g></defs>
+<g transform="translate(0,44)"><use href="#row2"/></g>
+<text class="s" x="20" y="198">Your first merged pull request adds you here. See CONTRIBUTING.md.</text>
+</svg>

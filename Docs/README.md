@@ -21,6 +21,8 @@ How the modules fit, from the targets in `Package.swift`:
 
 ## Names
 
+A short definition of each term is in the [glossary](glossary.md).
+
 Two features go by more than one name. This is the map from what people read in the app to what
 the code and these pages call it.
 
@@ -55,7 +57,7 @@ the code and these pages call it.
 | [vocabulary-prompt-hindi.md](vocabulary-prompt-hindi.md) | The vocabulary prompt measured on Hindi speech under each language hint |
 | [speech-phrase-bias.md](speech-phrase-bias.md) | Helping a begun dictionary word finish at decode time |
 | [speech-model-install.md](speech-model-install.md) | Installing a speech model, one component at a time |
-| [early-transcription.md](early-transcription.md) | Working ahead while the key is held |
+| [early-transcription.md](early-transcription.md) | From key release to words: windows, order, rolling context and the wait |
 | [repair-cost.md](repair-cost.md) | What a mistake costs to repair, route by route |
 | [pipeline-changes.md](pipeline-changes.md) | What the pipeline changes about a dictation, and how it stays honest |
 | [module-decisions.md](module-decisions.md) | Whether the pipeline actor and the meaning guard are rewritten, decomposed or kept, from merged history |
@@ -85,10 +87,10 @@ the code and these pages call it.
 | [digit-strings.md](digit-strings.md) | Digit strings and codes, exact on the recogniser text and after the rules |
 | [lexical-class.md](lexical-class.md) | Reading a word's class, and how far the tagger holds on bare recogniser text |
 | [cleanup-design.md](cleanup-design.md) | Clean-up: the low-level design |
+| [formatting-parity.md](formatting-parity.md) | Formatting parity: rules path against model path, generated |
 | [dictation-trace.md](dictation-trace.md) | Explaining one dictation, stage by stage |
 | [golden-scenarios.md](golden-scenarios.md) | The owner's requirements as end-to-end scenarios, one test per row |
 | [piece-seams.md](piece-seams.md) | Cleaning pieces then joining them, measured against cleaning the whole |
-| [tail-commit.md](tail-commit.md) | Committing the open tail while the key is held: the pause rule against agreement commit |
 | [adapters.md](adapters.md) | Format adapters: one registry that grows out of the destination formatter |
 | [latin-output.md](latin-output.md) | Latin letters only |
 | [adding-a-language.md](adding-a-language.md) | What adding a language requires, and where each language is keyed |
@@ -107,6 +109,7 @@ the code and these pages call it.
 | [ai-context-line.md](ai-context-line.md) | The context line, measured |
 | [ai-correction-thresholds.md](ai-correction-thresholds.md) | Word correction: the numbers and why they are what they are |
 | [app-dictionary.md](app-dictionary.md) | Personal dictionary: phonetics and learning |
+| [number-grammar.md](number-grammar.md) | Number reading scored by semiotic class, generated from the corpus |
 | [learning-simulator.md](learning-simulator.md) | Measuring whether learning helps, in simulation, before it ships |
 | [ordinary-words.md](ordinary-words.md) | What counts as an ordinary word: three definitions scored |
 | [app-dictionary-store.md](app-dictionary-store.md) | The personal dictionary store |
@@ -168,6 +171,8 @@ the code and these pages call it.
 | Page | What it covers |
 |---|---|
 | [offline.md](offline.md) | Dictating with no network |
+| [never-sent.md](never-sent.md) | What never leaves your Mac, and the check behind each line |
+| [privacy.md](privacy.md) | Privacy: what stays on the Mac, and the few things that do not |
 | [network-transport.md](network-transport.md) | Where requests are counted and how failed requests remain visible |
 | [logging.md](logging.md) | What the unified log may carry |
 | [diagnostics-export.md](diagnostics-export.md) | What "Copy diagnostics" may carry |
@@ -229,6 +234,7 @@ the code and these pages call it.
 
 | Page | What it covers |
 |---|---|
+| [architecture.md](architecture.md) | The modules, the engines and the two build paths |
 | [development-build.md](development-build.md) | The development build |
 | [soak.md](soak.md) | Watching the heap over hours |
 | [ui-tests.md](ui-tests.md) | Driving the real app |
@@ -244,6 +250,7 @@ the code and these pages call it.
 | [agents/code-quality.md](agents/code-quality.md) | Code quality |
 | [agents/product.md](agents/product.md) | Product rules |
 | [agents/workflow.md](agents/workflow.md) | Workflow: from branch to merged pull request |
+| [review-replies.md](review-replies.md) | Review replies for first pull requests |
 | [agents/public-boundary.md](agents/public-boundary.md) | What must never reach a tracked file |
 | [disclosure-gate.md](disclosure-gate.md) | The disclosure gate |
 | [tooling-traps.md](tooling-traps.md) | Tooling traps |

@@ -13,6 +13,8 @@ holds the contribution contract around them.
    baselines and `Docs/` (`git diff --shortstat origin/main`). A larger change is split into a
    series that each pass `make verify`.
 
+Reviewing a pull request from someone outside the project: [reviewing-outside-prs.md](reviewing-outside-prs.md).
+
 ## Plans and future work
 
 A plan, a task list, a hand-off note or any other working artefact of a session is local to

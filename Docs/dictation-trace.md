@@ -57,8 +57,7 @@ personal dictionary. `PieceTrace` lays out what each stage made of the words:
 
 A seam defect shows as the first line where the joined text differs from what the pieces
 said; `PieceTraceTests` replays a recorded seam cut (`Docs/piece-seams.md`) this way. The
-pieces are recognised one by one after the clip ends, so a piece can be heard differently
-from a live dictation, which recognises while the key is held.
+pieces are cut and recognised as a live dictation's are after release.
 
 ## Where the words go
 
