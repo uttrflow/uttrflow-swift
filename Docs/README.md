@@ -217,6 +217,7 @@ the code and these pages call it.
 | [segments.md](segments.md) | What each kind of speaker needs, and which corpus slice measures it |
 | [measure-a-change.md](measure-a-change.md) | Measuring a change |
 | [ci-tiers.md](ci-tiers.md) | Which gate runs per pull request, nightly and before a release |
+| [ci-faq.md](ci-faq.md) | What CI runs on a fork's pull request, why it may wait, how to run it again |
 | [measuring-accuracy.md](measuring-accuracy.md) | Measuring speech accuracy |
 | [core-word-error-rate.md](core-word-error-rate.md) | Word error rate |
 | [eval-methodology.md](eval-methodology.md) | How `uttrflow-eval transcribe` measures a recogniser |
