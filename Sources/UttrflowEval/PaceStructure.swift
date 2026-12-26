@@ -18,7 +18,7 @@ public struct PaceStructure: Sendable, Equatable {
         cuts = windows.dropLast().map { Double($0.upperBound) / rate }
         speechSeconds =
             AudioSamples(samples: samples, sampleRate: sampleRate)?.speechOnly()
-            .map { $0.audio.duration.inSeconds } ?? 0
+            .map { $0.spoken.inSeconds } ?? 0
     }
 
     /// How many cuts fall strictly inside one of `words`, each a start and end in seconds.

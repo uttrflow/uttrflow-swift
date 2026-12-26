@@ -48,11 +48,11 @@ struct PieceJoinerLoneSubjectTests {
     }
 
     @Test(
-        "keeps the stop where the next piece asks or opens on a base verb that ends in ing",
+        "keeps the recogniser's stop where the next piece asks or opens on a base verb that ends in ing",
         arguments: [
-            (["please", "do you have it"], "Please. Do you have it?"),
-            (["we sing", "bring the cake"], "We sing. Bring the cake."),
-            (["he keeps", "zorbing the yard"], "He keeps. Zorbing the yard."),
+            (["Please.", "Do you have it?"], "Please. Do you have it?"),
+            (["We sing.", "Bring the cake."], "We sing. Bring the cake."),
+            (["He keeps.", "Zorbing the yard."], "He keeps. Zorbing the yard."),
         ]
     )
     func keepsStopBeforeQuestionOrBaseVerb(pieces: [String], expected: String) async {

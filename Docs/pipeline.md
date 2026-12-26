@@ -1,5 +1,7 @@
 # The dictation pipeline
 
+![The dictation pipeline: capture, transcribe, correct, tidy, join, expand, insert, count and learn, with the module for each stage.](media/dictation-pipeline.svg)
+
 `DictationPipeline` (`Sources/UttrflowPipeline/DictationPipeline.swift`) is one actor that runs a
 dictation from the microphone opening to the words landing in the focused field. It talks to
 every part of the product through protocols only (`AudioCaptureEngine`, `SpeechEngine`,
@@ -31,28 +33,28 @@ capture → transcribe → correct → tidy → join → expand → insert → c
 | capture | drain and convert the microphone buffer | `.capture` | `quick`, 15 s |
 | transcribe | the recogniser, per piece | `.transcription` | `transcription(of:)`, 120 s plus 1 s per second of the piece |
 | correct | the personal dictionary, per piece | `.correction` | `quick`, 15 s |
-| tidy | the clean-up engines, per piece | `.transformation` | `transformation`, 30 s |
-| expand | snippets, over the joined text | `.expansion` | `quick`, 15 s |
+| tidy | the clean-up engines, over the whole text, in parts where it is long | `.transformation` | `transformation`, 30 s |
+| expand | snippets, over the finished text | `.expansion` | `quick`, 15 s |
 | insert | the text inserter, or the clipboard for a retry | `.insertion` | `quick`, 15 s |
 
 `.microphoneOpen` and `.keyDownToAudio` are measured too. Every stage from transcribe on runs after
-the key is released, on one path that a retry shares. Transcribe, correct and tidy run per piece of
+the key is released, on one path that a retry shares. Transcribe and correct run per window of
 a recording longer than the recogniser's window; see
-[`early-transcription.md`](early-transcription.md). Everything from the join on sees the pieces
-as one text.
+[`early-transcription.md`](early-transcription.md). Everything from the tidy on sees the
+dictation as one text.
 
 - **Correction before tidying.** A correction is argued from the sentence as it was *heard*.
   Word ranges into what the recogniser said stop meaning anything the moment the tidier drops a
   filler, and the evidence the engine weighs (this word said clearly elsewhere in the same
   breath) is evidence about the utterance, not about the prose it is about to become. A second
-  correction pass runs over the joined text and keeps only proposals that cross a piece
-  boundary (`correctAcrossSeams`).
+  correction pass runs over the whole text, still before the tidy, and keeps only proposals that
+  cross a window's edge (`correctAcrossSeams`).
 - **Tidying removes and formats, never composes.** What the tidier may and may not do to the
   words is catalogued in [`cleanup.md`](cleanup.md); the guard beneath it refuses a rewrite that
   drops or invents.
-- **Joining lays out the seams.** `PieceJoiner` joins the pieces under the destination's
-  formatter; [`cleanup-design.md`](cleanup-design.md) covers what a seam can show. The cleaner's
-  message-level passes (`finishMessage`) then run once over the joined text, and
+- **A pause lays out, and never ends a sentence.** `PieceJoiner` opens lists and paragraphs where the
+  speaker paused; [`cleanup-design.md`](cleanup-design.md) covers what a pause can show. The cleaner's
+  message-level passes (`finishMessage`) then run once over the text, and
   `LatinScript.enforced` holds the result to Latin letters ([`latin-output.md`](latin-output.md)).
 - **Snippets after tidying.** The matcher tolerates the punctuation the tidier adds (a comma
   inside a trigger is a speaker pausing mid-phrase) and refuses a trigger assembled across a full

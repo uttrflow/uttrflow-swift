@@ -94,6 +94,7 @@ word-split-audit: ## Prove no file gained text split into words by a hand-writte
 python-imports-audit: ## Refuse a Scripts/ Python import that is not standard library, a repository module, or pinned with a hash. Needs no build.
 	@python3 Scripts/python_imports_audit.py
 	@python3 Scripts/python_imports_audit_test.py
+	@python3 Scripts/generate_contributors_test.py
 
 .PHONY: match-report
 match-report: ## List the word matches still decided by shape, with the line.
@@ -279,6 +280,11 @@ design-audit: ## Prove colours, typefaces and contrast follow Docs/agents/design
 	printf '\ndesign-audit: every design check passed\n'
 
 .PHONY: docs-audit
+.PHONY: link-audit
+link-audit: ## Fail on a dead http(s) link in README.md or CONTRIBUTING.md. Needs network; not part of verify.
+	@python3 Scripts/link_audit.py --self-test
+	@python3 Scripts/link_audit.py
+
 docs-audit: ## Prove the documentation still describes this tree, including that CLAUDE.md delegates to AGENTS.md. Needs no build.
 	@python3 Scripts/rule_file_duplicate_audit.py --self-test
 	@python3 Scripts/rule_file_duplicate_audit.py
@@ -464,7 +470,7 @@ bench: ## Run the scale and timing checks: the energy budget, the scaling suites
 else
 unexport VERIFY_INNER
 verify: formatting-gap-ratchet-test eval-scope-test quality-grid-scorecard-test predict-scorecard-test pii-audit pii-audit-test pii-audit-test snapshot-fixture-audit data-manifest verify-assets audio-audit root-audit disclosure-audit issue-template-audit test-name-audit docs-audit design-audit comment-audit corpus-edit-audit match-audit closed-list-audit duplicate-table-audit word-split-audit accessibility-controls layering-audit public-api-audit string-audit type-name-audit python-imports-audit ratchet-test mutation-probe-test range-test hits-test hook-test pre-push-test pre-push-lock-test update-feed-test entitlement-gate-test issue-template-test dependabot-labels-test dependency-pin-test flake-audit uitest-arguments eval-arguments bench-test uitest-result-path developer-dir-test log-audit store-permissions pasteboard-audit context-reach-audit bundle-requirement-test bundle-test release-tag-test release-notes-test release-quality-test provider-mark-test release-order-test notarise-dmg-test e2e-predict-cleanup-test publish-resume-test publish-cleanup-test offline-audit-tokenizer-test exclusion-audit size-budget lint build coverage offline-audit
-eval: seam-audit eval-tests rules-scorecard quality-grid-scorecard
+eval: seam-audit eval-tests rules-scorecard quality-grid-scorecard long-dictation-scorecard
 bench: perf-budget offline-test soak-test bench-tests
 
 # Inside a lane every Swift step shares one coverage-instrumented build: `build` compiles the
@@ -473,8 +479,8 @@ VERIFY_SWIFT_FLAGS := --build-tests --enable-code-coverage
 COVERAGE_ARGS = --skip-build --skip '$(EVAL_SUITES)|$(BENCH_SUITES)'
 UTTRFLOW_DEV = .build/debug/uttrflow-dev
 SHELL := Scripts/verify_shell.sh
-coverage seam-audit offline-audit eval-arguments eval-tests rules-scorecard quality-grid-scorecard bench-tests: build
-seam-audit eval-arguments rules-scorecard bench-tests: export LLVM_PROFILE_FILE := $(CURDIR)/.build/verify-profraw/%p.profraw
+coverage seam-audit offline-audit eval-arguments eval-tests rules-scorecard quality-grid-scorecard long-dictation-scorecard bench-tests: build
+seam-audit eval-arguments rules-scorecard long-dictation-scorecard bench-tests: export LLVM_PROFILE_FILE := $(CURDIR)/.build/verify-profraw/%p.profraw
 endif
 
 # The tests each lane owns, as `swift test` filters; `verify` runs every other test.
@@ -518,6 +524,10 @@ quality-grid-scorecard: eval-tests ## Compare all six quality grids with the rec
 	cp .build/swift-test-output.log $(QUALITY_GRID_LOG)
 	@git show $(EVAL_BASE):Scripts/quality_grid_baseline.json > .build/quality-grid-base.json 2>/dev/null || rm -f .build/quality-grid-base.json
 	python3 Scripts/quality_grid_scorecard.py --base .build/quality-grid-base.json --measured $(QUALITY_GRID_LOG)
+
+.PHONY: long-dictation-scorecard
+long-dictation-scorecard: ## Score the rules over the long dictations' transcripts and the context cases, against the recorded run.
+	.build/debug/uttrflow-eval long-dictation --cleaner rules --baseline Scripts/long_dictation_baseline.json --fail-on-regression
 
 .PHONY: rules-scorecard-update
 rules-scorecard-update: ## Record the rules scorecard as Scripts/rules_scorecard.json, after `make rules-scorecard`.

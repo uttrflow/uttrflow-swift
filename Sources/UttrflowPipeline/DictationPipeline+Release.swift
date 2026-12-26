@@ -31,14 +31,13 @@ extension DictationPipeline {
             return
         case .heard(let pieces):
             guard !wasCancelled(mine) else { return }
-            await tally.report(to: metrics)
             await deliver(pieces, from: audio, read: seeing, recording: tally, delivery: delivery, for: mine)
         }
     }
 
     /// How recognising a dictation ended; an exit that is not one of these does not compile.
     enum Recognition {
-        case heard([Piece])
+        case heard([HeardWindow])
         case failed(DictationFailure)
         case abandoned
     }

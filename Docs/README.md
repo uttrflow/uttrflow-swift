@@ -9,11 +9,15 @@ Nothing here is a tutorial. If you want to run the app, the [README](../README.m
 place to start; if you want to change it, [CONTRIBUTING](../CONTRIBUTING.md) and
 [AGENTS.md](../AGENTS.md) are the working rules.
 
+Want to change something small first? [where-to-start.md](where-to-start.md) lists five places to begin.
+
 ## New here? Read these three
 
 1. [The dictation pipeline](pipeline.md) — the path a held key takes to words on screen.
 2. [Putting the words on screen, and the traps in doing it](insertion.md) — where macOS fights back.
 3. [Dictating with no network](offline.md) — the promise the architecture exists to keep.
+
+Opening a pull request: [what a reviewer checks](pr-review-checklist.md).
 
 How the modules fit, from the targets in `Package.swift`:
 
@@ -90,7 +94,7 @@ the code and these pages call it.
 | [formatting-parity.md](formatting-parity.md) | Formatting parity: rules path against model path, generated |
 | [dictation-trace.md](dictation-trace.md) | Explaining one dictation, stage by stage |
 | [golden-scenarios.md](golden-scenarios.md) | The owner's requirements as end-to-end scenarios, one test per row |
-| [piece-seams.md](piece-seams.md) | Cleaning pieces then joining them, measured against cleaning the whole |
+| [piece-seams.md](piece-seams.md) | A dictation recognised in pieces, measured against the same words in one |
 | [adapters.md](adapters.md) | Format adapters: one registry that grows out of the destination formatter |
 | [latin-output.md](latin-output.md) | Latin letters only |
 | [adding-a-language.md](adding-a-language.md) | What adding a language requires, and where each language is keyed |
@@ -101,6 +105,7 @@ the code and these pages call it.
 | [number-word-coverage.md](number-word-coverage.md) | The pinned CLDR spell-out extract and what the hand number tables miss against it |
 | [learned-parameters.md](learned-parameters.md) | Fitted-parameter files: the one reader and writer, and the refusals that keep a layer dark |
 | [lexicon.md](lexicon.md) | Adding a technical term: the entry, what is rejected, the check |
+| [third-party-notices.md](third-party-notices.md) | Every linked package and downloaded model, its licence, and whether it fits MIT |
 | [data-manifest.md](data-manifest.md) | Origin, licence and digest of every bundled resource file, and the check |
 | [ngram-sources.md](ngram-sources.md) | Pinned sources for the shipped n-gram table and pronunciation lexicon, the licence allowlist, and the check |
 | [pronunciation-lexicon.md](pronunciation-lexicon.md) | The bundled pronunciation lexicon: how it is trimmed from the pinned dictionary, its size and load time |
@@ -202,6 +207,7 @@ the code and these pages call it.
 | [core-settings-launch-at-login.md](core-settings-launch-at-login.md) | Launch at login |
 | [core-engine-kinds.md](core-engine-kinds.md) | Which transformer kinds a build contains |
 | [settings-decoding.md](settings-decoding.md) | Settings: why decoding is forgiving, field by field |
+| [troubleshooting-permissions.md](troubleshooting-permissions.md) | Microphone and Accessibility: where to turn each on, and what each denial looks like |
 
 ## Measuring it
 
@@ -211,6 +217,7 @@ the code and these pages call it.
 | [segments.md](segments.md) | What each kind of speaker needs, and which corpus slice measures it |
 | [measure-a-change.md](measure-a-change.md) | Measuring a change |
 | [ci-tiers.md](ci-tiers.md) | Which gate runs per pull request, nightly and before a release |
+| [ci-faq.md](ci-faq.md) | What CI runs on a fork's pull request, why it may wait, how to run it again |
 | [measuring-accuracy.md](measuring-accuracy.md) | Measuring speech accuracy |
 | [core-word-error-rate.md](core-word-error-rate.md) | Word error rate |
 | [eval-methodology.md](eval-methodology.md) | How `uttrflow-eval transcribe` measures a recogniser |
@@ -253,8 +260,10 @@ the code and these pages call it.
 | [review-replies.md](review-replies.md) | Review replies for first pull requests |
 | [agents/public-boundary.md](agents/public-boundary.md) | What must never reach a tracked file |
 | [disclosure-gate.md](disclosure-gate.md) | The disclosure gate |
+| [reviewing-a-first-pull-request.md](reviewing-a-first-pull-request.md) | What a reviewer checks, fixes and writes on a first pull request |
 | [tooling-traps.md](tooling-traps.md) | Tooling traps |
 | [good-first-issue.md](good-first-issue.md) | Writing a task a newcomer can finish in about 30 minutes |
+| [contributors.md](contributors.md) | How `Docs/contributors.json` and the README contributors block are generated |
 | [python-scripts.md](python-scripts.md) | Python scripts and their imports |
 | [graphflow.md](graphflow.md) | Graphflow in this repository |
 
