@@ -1,21 +1,41 @@
 # From key release to words
 
-A held key only records. When it is released, `DictationPipeline`
+When the key is released, `DictationPipeline`
 (`Sources/UttrflowPipeline/DictationPipeline.swift`) recognises, corrects and tidies the whole
 recording through one path (`process` in `DictationPipeline+Release.swift`), and a retried recording
-goes through the same one. Nothing is recognised or tidied while the key is down, so no word is
-decided before the words after it exist. [`pipeline.md`](pipeline.md) covers the stages;
+goes through the same one. While the key is held, that path is given a head start on the parts of
+the recording that nothing said later can change. Nothing is shown before the release. [`pipeline.md`](pipeline.md) covers the stages;
 [`cleanup-design.md`](cleanup-design.md) covers how the pieces are joined.
 
 ## What runs while the key is held
 
-Three things, none of which touches the audio's words (`beginKeyDownWork`):
+Three things that do not touch the audio's words (`beginKeyDownWork`):
 
 - the screen is read once, for the destination, the vocabulary and the language policy;
 - the recogniser is loaded if it was idle, and the dictionary's words are ranked;
 - the tidier is given one warm session ([below](#warming-the-tidier)).
 
 A screen read still under way at key-up is stopped, so a stuck app never holds the words.
+
+After the screen read, `DictationPipeline+HeldWork.swift` works on the audio that is finished:
+
+- **A window is recognised once its cut is settled.** `SpeechWindowing.settledWindow` answers a window
+  only when 0.8 s of speech (`minimumSpeech`) follows the last place its cut could fall, or when the
+  microphone has changed. A cut reads the thirty seconds from its window's start, and the only rule
+  that looks past them is the one that keeps a short last word with its neighbours; that much speech
+  puts it out of reach. `SettledWindowTests` compares settled windows with the finished recording's
+  over random recordings. A full window alone is not enough: with half a second said after a pause,
+  the finished cut moves to before that pause.
+- **A part of the text is tidied once its end is settled** (`TextParts.finished`). The tidier is asked
+  by the request the release would make, and the answer is used only if the release makes exactly
+  that request. A correction across a window edge, or words that turn out to be a query or a command,
+  make a different one, and that part is tidied after the release.
+
+Until thirty seconds have been said the loop only sleeps, so a short dictation costs nothing more.
+
+**The release decides.** It cuts the finished recording itself and takes the held windows only when
+they are its own first windows; otherwise all of them are recognised again. A decode under way at
+key-up is waited for. One that failed earlier is tried again. A retry has no held work.
 
 ## Where a recording is cut
 
@@ -49,9 +69,10 @@ apart ("full stop") is read as the mark. No pause ends a sentence by itself.
 ## What happens to the windows
 
 The windows are processed in order. Each is recognised and corrected before the next is recognised,
-because its corrected words are what the next is decoded after. Tidying starts once the last window
-is recognised, since it reads the whole text; the wait is recognition and then tidying, one after the
-other. Stage timings are added up into one measurement per stage.
+because its corrected words are what the next is decoded after. The text is put together once the last
+window is recognised; the wait is recognition and then tidying of what the held key left, one after
+the other. Stage timings are added up into one measurement per stage, and count only the time after
+release.
 
 **A piece that holds speech but decodes to no words** is decoded once more without the vocabulary
 or the lead-in text, by `DecodeBias.none`. If the second decode is blank too, that piece is left out,
@@ -108,7 +129,8 @@ listens for, never the script ([`latin-output.md`](latin-output.md)).
 ## What cancelling means
 
 Cancelling leaves no trace: no piece is inserted, and a piece that finishes after the cancel is
-dropped, because every piece checks its dictation's generation before it is kept.
+dropped, because every piece checks its dictation's generation before it is kept. What was recognised
+and tidied while the key was held is in memory only, and is dropped with it (`HeldWork.cancel`).
 
 ## Warming the tidier
 
@@ -120,10 +142,10 @@ A warm session older than a minute (`WarmSupply.staleAfterSeconds`, 60 s) is tre
 for other instructions: key-down makes a fresh one, and a stale one is never handed out.
 
 It is a fresh session per utterance, since one sentence's context must not bleed into the next.
-`WarmSupply` hands its session out once, to the first piece tidied. Nothing is warmed after that: the
-model serialises its work, so prewarming during a rewrite would add to the wait, and a session made
-after the last piece would be used only by a dictation starting within the minute, which key-down
-warms for anyway. A dictation makes one warm session.
+`WarmSupply` hands its session out once, to the first piece tidied. A part tidied while the key is held
+spends it, so another is made straight after, for the part the release will ask for. Nothing is
+warmed that way after the release: the model serialises its work, so prewarming during a rewrite
+would add to the wait.
 
 The warm also counts the tokens of the instructions and of the answer shape (`TokenCountMemo`), the
 two parts of the request budget that do not depend on the words, and counts them **before** the
@@ -159,9 +181,12 @@ identical across all three. Reproduce with
 
 ## The wait after release
 
-The whole cost now follows the key, so the wait grows with the recording.
+The wait is for the last window, up to about thirty seconds of audio, and for the words no part tidied
+early holds. It does not grow with the recording past that.
 
-Measured with `uttrflow-dev bench` from key-up to the words, rules only, one run each of synthesised
+@@NEW@@
+
+Before the head start, the whole cost followed the key and the wait grew with the recording. Measured with `uttrflow-dev bench` from key-up to the words, rules only, one run each of synthesised
 speech with thinking pauses, in a virtual machine whose recogniser takes about 5 s for a window:
 
 | speech | windows | wait, working ahead while held | wait, whole recording after release |
@@ -201,11 +226,10 @@ any length (300 s: 18.5 s against 18.6 s), because the Neural Engine is one seri
 `chunkingStrategy` is left unset. Four tidying sessions started at once take exactly as long as four
 in a row (16.1 s against 16.6 s); the model serialises them.
 
-## Why nothing is worked ahead
+## Why only settled windows are worked ahead
 
-Recognising and tidying each phrase while the key was still held kept the wait near two seconds at
-any length (a two-minute dictation waited 2 s instead of 20 s). It is not done, because it decides
-words too early:
+Recognising and tidying each phrase as it is said keeps the wait near two seconds at any length. It
+is not done, because it decides words too early:
 
 - a cut had to be taken at the first pause that looked long enough, before the audio after it
   existed, so a thinking pause became a piece boundary and the boundary became a full stop;

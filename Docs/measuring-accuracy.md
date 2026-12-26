@@ -182,8 +182,8 @@ uttrflow-eval record --passages long --corpus-path <folder> --cohort <reader>-lo
 uttrflow-eval long-dictation --corpus-path <folder>
 ```
 
-Each recording is handed to the whole pipeline at once: a held key only records, so its windows and
-words are those of a live dictation. The dictionary is empty and nothing is on screen. `--cleaner rules`
+Each recording is handed to the whole pipeline at once. Its windows and words are those of
+a live dictation, because what is worked on while a key is held matches the work after release. The dictionary is empty and nothing is on screen. `--cleaner rules`
 scores the rules alone, and `--list` prints the final text with its wrong terms, words that do not belong
 and false stops. To compare two builds over one folder, run the first with `--baseline <file>
 --save-baseline`, which overwrites the file, and the second with `--baseline <file>`; adding

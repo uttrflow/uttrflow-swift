@@ -405,9 +405,11 @@ edge or a pause does to the words is settled before any of them is tidied:
   word is a name. A dot an abbreviation owns stays (`Abbreviations.ownsRegisteredStop`). A question or
   exclamation mark always stays.
 - **Splitting a long text.** `TextParts.ranges` cuts a text of more than `TextParts.longest` words
-  into parts, each within that limit, at the sentence end nearest an even share; with none in reach,
-  at a comma, then before a clause ("and we", "because it"), then at the share itself. No pause is
-  read. Past that length the on-device model outlasts its time or drops words
+  into parts, each within that limit, at the first sentence end after half of it; with none in reach,
+  at a comma, then before a clause ("and we", "because it"), then at the limit itself. The first is
+  taken because words said later cannot change which one it is, so a part can be tidied while the key
+  is held ([`early-transcription.md`](early-transcription.md#what-runs-while-the-key-is-held)). No
+  pause is read. Past that length the on-device model outlasts its time or drops words
   (`Docs/context-budget.md`). Parts are tidied in order, each shown the words of the part before it
   as context, and each answer is held to its own part by the meaning guard, so a part that is refused
   or times out falls back to the rules alone.
@@ -461,7 +463,7 @@ would redo it for every run, and a noisy recognition with many doubted runs woul
 most. The default implementation asks one run at a time, which is right for a source whose
 index does not depend on the screen.
 
-Every model call follows the key's release, each beside the recognition of the next piece. The
+A model call is made as soon as its words are settled, while the key is held or after its release. The
 situation read runs while the user is still speaking. **Rule: one model call per piece, never a
 second model, never a second round trip.** A cleaning that cannot be done in a pass or in
 that one call is not done.

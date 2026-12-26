@@ -32,7 +32,7 @@ public struct SpeechWindowing: Sendable, Equatable {
     }
 
     /// The first window of audio still being recorded, once nothing said later can move its cut; nil until then.
-    public func settledWindow(in samples: [Float], sampleRate: Int, boundaries: [Int] = []) -> Range<Int>? {
+    package func settledWindow(in samples: [Float], sampleRate: Int, boundaries: [Int] = []) -> Range<Int>? {
         guard sampleRate > 0 else { return nil }
         // A stretch the microphone has left is complete, so its cuts are already the final ones.
         if let edge = boundaries.filter({ $0 > 0 && $0 < samples.count }).min() {
