@@ -144,8 +144,8 @@ private struct Rig {
 
 @Suite("Dictation pipeline: stage overlap on a virtual clock", .timeLimit(.minutes(1)))
 struct DictationPipelineTimelineTests {
-    @Test("nothing runs while the key is held, then each recognition runs beside the last piece's tidy")
-    func recognitionOverlapsTheTidyAfterRelease() async throws {
+    @Test("nothing runs while the key is held, then every window is recognised before the whole is tidied")
+    func recognitionsThenOneTidyAfterRelease() async throws {
         let rig = Rig()
         await rig.capture.setCaptured(Take.threePieces)
         await rig.pipeline.startRecording()
@@ -154,20 +154,16 @@ struct DictationPipelineTimelineTests {
 
         let keyUp = rig.now
         let finishing = Task { await rig.pipeline.finishRecording() }
-        try await rig.expectRunning(["recognise 1"])
-        #expect(rig.start("recognise 1") == keyUp)
-        rig.advance(by: recognition)
-        for piece in 2...3 {
-            try await rig.expectRunning(["tidy \(piece - 1)", "recognise \(piece)"])
-            rig.advance(by: tidy)
-            try await rig.expectRunning(["recognise \(piece)"])
-            rig.advance(by: recognition - tidy)
+        for window in 1...3 {
+            try await rig.expectRunning(["recognise \(window)"])
+            #expect(rig.start("recognise \(window)") == keyUp + recognition * (window - 1))
+            rig.advance(by: recognition)
         }
-        try await rig.expectRunning(["tidy 3"])
+        try await rig.expectRunning(["tidy 1"])
         rig.advance(by: tidy)
         await finishing.value
 
-        #expect(rig.now - keyUp == recognition * 3 + tidy, "only the last tidy adds to the recognitions")
+        #expect(rig.now - keyUp == recognition * 3 + tidy, "one tidy follows the recognitions")
         #expect(await rig.speech.transcribeCalls.events.count == 3)
     }
 

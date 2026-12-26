@@ -34,11 +34,11 @@ struct PieceJoinerCountedNounTests {
     }
 
     @Test(
-        "still ends the sentence after a number that is not followed by what it counts",
+        "keeps the recogniser's stop after a number that is not followed by what it counts",
         arguments: [
-            (["it costs twelve", "we paid it"], "It costs 12. We paid it."),
-            (["she is thirty", "friday we leave"], "She is 30. Friday we leave."),
-            (["the answer is forty two", "then we left"], "The answer is 42. Then we left."),
+            (["It costs twelve.", "We paid it."], "It costs 12. We paid it."),
+            (["She is thirty.", "Friday we leave."], "She is 30. Friday we leave."),
+            (["The answer is forty two.", "Then we left."], "The answer is 42. Then we left."),
         ]
     )
     func numberEndsTheSentence(pieces: [String], expected: String) async {

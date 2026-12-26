@@ -188,7 +188,7 @@ destination — so `apply` sees only the draft. The passes, in the order they ru
 | `ContractionsPass` | dont → don't | word list | piece |
 | `SpelledInitialismPass` | a p i → API | adjacent letter names | piece, and again after the model |
 | `SpacingPass` | no space before `, . ? ! : ;`, one after; collapse runs | none | piece |
-| `PauseStopPass` | a full stop where the speaker paused a piece boundary's length inside one piece | recogniser word timing, then `SentenceBoundaryEvidence`; prose destinations only | piece |
+| `PauseStopPass` | a full stop at a sentence-length pause between two whole clauses; a comma after "sorry", "thanks" or "done" said with a pause after it | `ClauseEvidence` on the words both sides, and the recogniser's word timing; prose destinations only | piece |
 | `SentenceBoundaryPass` | takes back a stop where the sentence runs on | `SentenceBoundaryEvidence` | message |
 | `FirstWordPass` | capitalise, or lower-case after a mid-sentence caret | `sentenceState` + `FirstWordPolicy` | message |
 | `TerminalStopPass` | add or withhold the final mark | `TerminalStopPolicy`, `LayoutPolicy` | message |
@@ -390,65 +390,55 @@ that span's own heard text or one of that span's own readings; the details are i
 A refusal falls back to the rules' answer — the draft after the passes, which is a good
 result on its own, because the passes did the Tier 1 work.
 
-## 7. Join-level layout
+## 7. One text, laid out where the speaker paused
 
-The pieces a long recording is cut into (`Docs/early-transcription.md`) are each cleaned
-alone. Some cleanings only make sense over the whole:
+A dictation is tidied as one text. The recogniser hears it in windows of at most
+<!-- value:SpeechWindowing.maximumLength -->30 s (`Docs/early-transcription.md`), and what a window
+edge or a pause does to the words is settled before any of them is tidied:
 
-- **Lists** from sequence words ("first… second… third", "one… two…") across pieces:
-  two or more items, each a clause, become a list if the formatter's layout allows it.
-- **Paragraphs**: a piece boundary is a pause the speaker made; when the next piece
-  opens with a topic word ("second thing", "also", "next", "okay so") and the formatter
-  allows paragraphs, the join is a blank line rather than a space.
-- **Restatement corrections** that straddle a boundary. `PieceJoiner` strips the previous
-  piece's trailing stop before asking `Restatement.discardedStart` and restores it if nothing
-  matched, so the callee keeps its sentence-end rule and the stop the cut introduced is
-  removed by the code that created it.
-- **The seam's stop.** A piece ends at the longest pause between
-  <!-- value:SpeechWindowing.comfortableLength -->15 s and <!-- value:SpeechWindowing.maximumLength -->30 s (`SpeechWindowing`), which reads as a sentence ending, so a seam
-  ends as a sentence the way the place ends one: a full stop unless the place's stop policy
-  is `.never`, in which case a sentence stop the recogniser wrote comes off. A final dot owned
-  by a bundled abbreviation stays as part of its word under either policy; the seam reads that
-  ownership through `Abbreviations.ownsRegisteredStop`, without treating dotted file names as
-  abbreviations. A pause is not always a
-  sentence end, so a seam takes no stop where a list item or a code line ends the piece, or
-  where the words on either side of the cut show the sentence ran through it: the piece ends
-  on a word no sentence ends on ("we moved the review to"), or the next piece opens on a
-  preposition a speaker never fronts followed by a name or a determiner ("to Thursday"). A
-  seam with no evidence either way keeps its stop, unless the seam's timed pause is shorter than
-  the speaker's sentence pause (`PauseStopPass.sentencePause(for:)`): a cut made at the shortened
-  pause past <!-- value:SpeechWindowing.comfortableLength -->15 s is the window's length, not a sentence end, so the seam runs on and the message stage
-  decides. A seam with no timing, or whose stop a model wrote, is not shortened.
-- **Spoken groups across a seam.** A digit group or a run of capital letters on both sides of
-  the cut, at most `PieceJoiner.longestSpokenGroup` long, is one number or code said in groups
-  ("555" | "0142", "AB" | "123"), and the groups are joined with a space. Where the evidence says
-  the sentence ran through, a full stop the recogniser wrote at the cut comes off too; a question
-  or exclamation mark stays, and the group row abstains on it. The cost is a sentence that ends
-  on a number before one that opens on a number ("It costs 12." | "13 people came."), which it
-  joins; the measurement is in `PieceJoinerTests`.
+- **Joining the windows.** `PieceJoiner.whole` makes one transcript of the windows, timed on the
+  recording's clock, with each correction's word range moved past the words before it. A window edge
+  writes no mark. A full stop the recogniser heard there stays unless the words either side show the
+  sentence ran through it (`SentenceBoundaryEvidence.sentenceRunsOn`, a number, time or address said
+  across it, or a digit group on both sides, "555" | "0142"); it comes off everywhere in a place whose
+  stop policy is `.never`. Where no sentence ended, the next window's capital is lowered unless the
+  word is a name. A dot an abbreviation owns stays (`Abbreviations.ownsRegisteredStop`). A question or
+  exclamation mark always stays.
+- **Splitting a long text.** `TextParts.ranges` cuts a text of more than `TextParts.longest` words
+  into parts, each within that limit, at the sentence end nearest an even share; with none in reach,
+  at a comma, then before a clause ("and we", "because it"), then at the share itself. No pause is
+  read. Past that length the on-device model outlasts its time or drops words
+  (`Docs/context-budget.md`). Parts are tidied in order, each shown the words of the part before it
+  as context, and each answer is held to its own part by the meaning guard, so a part that is refused
+  or times out falls back to the rules alone.
+- **Finding the pauses again.** `PausedPlaces` lists the words a pause of
+  `PauseLength.sentencePause` or a window edge comes before, and finds each in the tidied text by
+  aligning the words. A pause before a word the tidier removed, or inside a list it laid out, is
+  dropped.
 
-- **Years and units across a seam.** A century half said before a second half that is no round
-  ten ("nineteen" | "ninety nine", "twenty" | "twenty six") is one year, so the seam re-cleans the
-  joined words; a round ten ("twenty" | "thirty") stays two numbers. A numeral that ends a piece
-  before a currency or unit word that opens the next ("ten" | "dollars", `NumberFormsPass.seamUnits`)
-  is one quantity, so the seam takes no stop and the word stays lower case.
-- **A closing mark name ends its piece.** A piece that ends on a spoken "full stop", "period",
-  "question mark" or "exclamation mark" is closed by it: no number, time or address runs on from
-  it into the next piece, so the seam does not tidy the two again as one. Read together the
-  mid-sentence name would turn back into the word ("ship it period" | "we leave tomorrow" would
-  say "period"), and a name that ends a piece is the mark the pause set apart.
+`PieceJoiner.laidOut` then lays the text out at those places. A pause can show:
+
+- **Lists** from sequence words ("first… second… third", "one… two…"): two or more items, each a
+  clause, become a list if the formatter's layout allows it.
+- **Paragraphs**: where a sentence ends at the pause and the next opens with a topic word ("second
+  thing", "also", "next", "okay so"), or the pause is well past the speaker's usual one, and the
+  formatter allows paragraphs. A pause inside a sentence never opens one, even behind a stop the
+  recogniser wrote there: `CleaningPipeline.sentenceBoundaries` takes that stop back first.
+- **Restatement corrections** the speaker paused before. The stop before the pause is set aside while
+  `Restatement.discardedStart` is asked, and restored if nothing matched.
+- **Layout commands** said apart, "new line" or "bullet point" with a pause around them.
+
+This step never writes a full stop.
 
 Some passes are only correct over the whole message, and their scope is in the type.
-`CleaningPipeline.piece(numbers:digits:…)` is what a piece gets — it takes no
+`CleaningPipeline.piece(numbers:digits:…)` is what a part gets: it takes no
 `FirstWordPolicy` and no `TerminalStopPolicy`, so it cannot decide the first word or the
-final stop — and a `TransformationRequest` says `scope: .piece` to ask for it. After the
-join, `TranscriptCleaning.finishMessage` runs `CleaningPipeline.message(for:situation:heard:)`
-(`SentenceBoundaryPass`, `FirstWordPass`, `TerminalStopPass`) once over the joined text. That
+final stop, and a `TransformationRequest` says `scope: .piece` to ask for it. Once the text is
+laid out, `TranscriptCleaning.finishMessage` runs `CleaningPipeline.message(for:situation:heard:)`
+(`SentenceBoundaryPass`, `FirstWordPass`, `TerminalStopPass`) once over it. That
 is where the caret's lower-case start is applied to the message's first word only, and where
-`.offForShortMessages` counts the message's sentences rather than a piece's. The model is
-still called once per piece; the message stage is deterministic and calls nothing.
-
-`PieceJoiner` is one pure function over `[Draft]` and a formatter, tested on its own.
+`.offForShortMessages` counts the message's sentences rather than a part's. The model is
+called once per part; the message stage is deterministic and calls nothing.
 
 ## 8. Latency: where the time goes and what runs beside what
 
