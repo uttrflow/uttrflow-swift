@@ -7,9 +7,6 @@ public import UttrflowPredict
 
 /// Tidies dictation with the model suggestions share, loading it from disk when a dictation starts. See `Docs/core-engine-kinds.md`.
 public final class DictationTidyModel<Model: ReleasableModel & CleanupModel>: CleanupModel {
-    /// How long after a load began clean-up still waits for it, about twice the slowest load in `Docs/performance-suggestions.md`.
-    static var loadLimit: Duration { .seconds(8) }
-
     /// The languages left to the next engine, where the rules beat this model. See `Docs/bakeoff.md`.
     static var withheld: Set<LanguageCode> { [.hindi] }
 
@@ -32,11 +29,11 @@ public final class DictationTidyModel<Model: ReleasableModel & CleanupModel>: Cl
     /// Whether a dictation may load the weights itself now.
     private var mayLoad: Bool { hasRoom && !isSetAside.withLock { $0 } }
 
-    /// Waits for the weights within the limit, starting their load when nothing has; never a download.
+    /// Whether the weights are loaded now; it starts their load when nothing has, and never waits for it or downloads.
     public func availability(for language: LanguageCode?) async -> TransformerAvailability {
         if let language, Self.withheld.contains(language) { return .unsupportedLanguage(language) }
         if mayLoad { await holder.loadForDictation() }
-        guard await holder.isLoaded(within: Self.loadLimit) else {
+        guard await holder.isLoaded else {
             return .unavailable(reason: .other("the local model is not loaded"))
         }
         return await holder.model.availability(for: language)
