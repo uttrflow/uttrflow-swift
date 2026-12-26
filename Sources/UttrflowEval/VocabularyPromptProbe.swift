@@ -64,15 +64,16 @@ package struct VocabularyPromptRow: Sendable, Equatable {
 
     /// How many of the item's names the transcript holds, in either script.
     package var namesHeard: Int {
-        let words = Set(TailCommit.scoredWords(transcript))
+        let words = Set(WordScoring.scoredWords(transcript))
         return zip(item.names, item.romanisedNames).count { devanagari, latin in
-            words.contains(TailCommit.normalized(devanagari)) || words.contains(TailCommit.normalized(latin))
+            words.contains(WordScoring.normalized(devanagari))
+                || words.contains(WordScoring.normalized(latin))
         }
     }
 
     /// The word errors against the Devanagari sentence.
     package var wordErrors: WordErrorRate {
-        TailCommit.wordErrorRate(hypothesis: transcript, reference: item.sentence)
+        WordScoring.wordErrorRate(hypothesis: transcript, reference: item.sentence)
     }
 
     /// One line: id, hint, prompt and transcript, with a backslash, tab, carriage return or newline in the transcript written as two backslashes, `\t`, `\r` or `\n`, so the line reads back to the transcript.
