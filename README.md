@@ -118,6 +118,13 @@ Apple Silicon Mac, macOS 26 or later.
 brew install --cask uttrflow/tap/uttrflow
 ```
 
+Then run this once, after either install, because Uttrflow is not yet notarised by Apple and macOS
+refuses the first launch without it:
+
+```bash
+xattr -dr com.apple.quarantine /Applications/Uttrflow.app
+```
+
 Or download [`Uttrflow.dmg`](https://github.com/uttrflow/releases/releases/latest/download/Uttrflow.dmg)
 and drag it to Applications. Either way the app updates itself from then on.
 [uttrflow.com/download](https://uttrflow.com/download) names the current version and its size.
