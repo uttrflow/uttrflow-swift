@@ -30,6 +30,19 @@ first `swift test --filter` starts running at once. On a cold clone, an earlier 
 built only the app took 9 min 16 s, and the first test run then spent 9 min 29 s building the
 test targets before running (Apple Silicon, Xcode 26.6). Rebuilds after that take seconds.
 
+**Python tasks** (a `Scripts/*_test.py` or audit script) need only `python3`: no Xcode, no build.
+Run your test directly, then the Makefile target for the script's audit, and add your test to
+that target in the `Makefile` as the issue says:
+
+```bash
+python3 Scripts/<name>_test.py     # about 0.2 s
+make <name>-audit                  # for example make type-name-audit, about 0.3 s
+```
+
+Measured 2026-12-24 on an Apple Silicon Mac with Python 3.14: `type_name_audit_test.py` took
+0.2 s, `make type-name-audit` 0.3 s and `make python-imports-audit` 1.4 s. Run the full gate
+below once before you push.
+
 Before you push, run the full gate once:
 
 ```bash
