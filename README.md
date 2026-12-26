@@ -66,7 +66,7 @@ It needs an Apple silicon Mac (M1 or later) running macOS 26 or later. Install w
 
 <p align="center">
   <img src="Docs/media/readme-clipboard.png" width="720"
-       alt="The clipboard panel open over a terminal, searching for pg. Kind filters sit above clips for SQL, a link, a masked secret with the alias pg-prod, a shell command, a colour and a file path.">
+       alt="The clipboard panel open over a terminal, searching for pg. Filter chips read All, Text, Links, Code and Images. Below them are six clips: a SQL query, a postgres link, a masked secret with the alias pg-prod, a shell command, a colour and a file path. A strip of keycaps under the panel shows ⇧, ⌘, V, ↓, ⏎ and esc, followed by the word open.">
 </p>
 
 <p align="center"><sub>Search the clipboard from any app; secrets stay masked.</sub></p>
