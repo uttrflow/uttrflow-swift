@@ -169,7 +169,7 @@ struct ConfirmationBackdrop: NSViewRepresentable {
 }
 
 /// Installs the native material only after SwiftUI attaches the sheet to its live window.
-private final class ConfirmationBackdropHost: NSView {
+final class ConfirmationBackdropHost: NSView {
     private var effect: NSVisualEffectView?
 
     override func viewDidMoveToWindow() {
