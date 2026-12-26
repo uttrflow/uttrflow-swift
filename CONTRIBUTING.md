@@ -214,6 +214,8 @@ on the issue, and it will be treated as one.
 
 ## What the code review is looking for
 
+The full checklist, with the command for each line, is [`Docs/pr-review-checklist.md`](Docs/pr-review-checklist.md).
+
 The rules are in [`AGENTS.md`](AGENTS.md) and the files it links, for people and agents alike.
 The ones a first pull request most often misses:
 
