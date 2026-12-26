@@ -119,8 +119,15 @@ extension DictationPipeline {
         else { return nil }
         // A finished answer is taken however late it is; one still being written is waited for like any other.
         let left = max(.milliseconds(100), modelDeadline?.remaining ?? StageTimeout.transformation)
-        let answer = await metrics.measuring(.transformation, clock: clock, generation: mine) {
+        let waited: TransformationResult?? = await metrics.measuring(
+            .transformation, clock: clock, generation: mine
+        ) {
             await withDeadline(left, clock: clock) { await asked.answer.value }
+        }
+        guard let answer = waited else {
+            // The parts are tidied in order, so none after this one can be ready either.
+            if isStillRunning(mine) { heldWork.dropAnswers(except: []) }
+            return nil
         }
         if let cleaning = answer?.cleaning { keep(cleaning, for: mine) }
         return answer

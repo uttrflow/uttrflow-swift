@@ -30,11 +30,11 @@ enum TextParts {
         return ranges
     }
 
-    /// The parts a text still being spoken has finished: those ending at a sentence end that ``ranges(of:)`` keeps once it is longer.
+    /// The parts a text still being spoken has finished: those ``ranges(of:)`` already cuts at a sentence end, which it keeps however long the text grows.
     static func finished(in words: [String]) -> [Range<Int>] {
         var ranges: [Range<Int>] = []
         var start = 0
-        while words.count - start >= shortest + remainder,
+        while words.count - start > longest,
             let end = sentenceEnd(in: words, among: openings(in: words, from: start))
         {
             ranges.append(start..<end)

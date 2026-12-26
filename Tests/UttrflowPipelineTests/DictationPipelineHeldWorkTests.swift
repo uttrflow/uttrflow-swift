@@ -8,7 +8,6 @@ import Testing
 @testable import UttrflowPipeline
 import UttrflowTestSupport
 
-
 /// A recogniser whose words depend only on the audio and the lead-in, so a different window or context reads differently.
 private actor AudioReadingEngine: SpeechEngine {
     let kind = SpeechEngineKind.whisperKit
