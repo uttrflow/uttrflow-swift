@@ -100,9 +100,9 @@ finds a mistake rather than repairing it.
 ## Net speed
 
 The same script prices a 100-word dictation with its expected errors repaired, with a 95% band from
-a Poisson count of the errors. The two settings are the two decode paths the pipeline has:
-**Faster** works ahead while the key is held and joins the pieces; **Most accurate** decodes the
-whole recording at key-up, which is also what Retry does.
+a Poisson count of the errors. The two settings are two decode paths:
+**Faster** recognised pieces while the key was held, which the product no longer does; **Most
+accurate** decodes the whole recording at key-up, which every dictation and Retry now do.
 
 Reduced run, one machine under heavy load (load average 110 to 250), shipping recogniser and
 cleaner, clean audio, the `dur30`, `dur60` and `tc-everyday` clips of `Scripts/dictation_bench.py`:

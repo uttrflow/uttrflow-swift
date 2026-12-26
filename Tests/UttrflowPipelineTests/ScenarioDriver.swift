@@ -57,8 +57,6 @@ struct Scenario: Sendable {
     var metrics: any MetricsRecording = NoOpMetricsRecorder()
     /// The clock the pipeline times its stages on; each decode moves it on by the piece's decode time.
     var clock: ManualClock?
-    /// How often the pipeline looks for a finished piece while the key is held.
-    var earlyPoll: Duration = .milliseconds(2)
     /// What the field answers each insertion with, by default that it took the words.
     var insertions = ScriptedSequence<InsertionAttempt, TextInsertionError>(
         .success(InsertionAttempt(.accessibility)))
@@ -126,12 +124,14 @@ struct ScenarioRun: Sendable {
 
 /// Runs a scripted dictation through the real pipeline: windowing, recognition order, cleaning, join and insertion.
 enum ScenarioDriver {
-    /// Windows short enough for a test recording to have several.
-    static let windows = SpeechWindowing(
-        minimumLength: 1, sentencePause: 0.3, comfortableLength: 2, anyPause: 0.2, maximumLength: 5,
-        minimumSpeech: 0.2)
+    /// How long each piece speaks for, in seconds; longer than any scripted pause, so each window holds one piece.
+    private static let pieceLength = 3.0
 
-    /// Each piece as 1.2 s of speech, after its pause, so the real windowing cuts one window per piece.
+    /// Windows that hold one piece and up to one scripted pause, so each cut falls in the pause after its piece.
+    static let windows = SpeechWindowing(
+        comfortableLength: pieceLength - 0.5, maximumLength: pieceLength * 2, minimumSpeech: 0.2)
+
+    /// Each piece as speech after its pause, so the real windowing cuts one window per piece.
     static func take(_ pieces: [ScriptedPiece]) -> AudioSamples {
         let rate = Double(AudioSamples.canonicalSampleRate)
         var samples: [Float] = []
@@ -139,7 +139,7 @@ enum ScenarioDriver {
             if index > 0 {
                 samples += [Float](repeating: 0, count: Int(piece.pauseBefore * rate))
             }
-            samples += (0..<Int(1.2 * rate)).map { 0.3 * Float(sin(Double($0) * 0.07)) }
+            samples += (0..<Int(pieceLength * rate)).map { 0.3 * Float(sin(Double($0) * 0.07)) }
         }
         return AudioSamples.canonical(samples)
     }
@@ -172,7 +172,7 @@ enum ScenarioDriver {
             cleaningRecorder: scenario.cleaningRecorder,
             destinationOverrides: scenario.destinationOverrides, recordings: scenario.recordings,
             clock: scenario.clock ?? ContinuousClock(), profile: scenario.profile,
-            windowing: windows, earlyPoll: scenario.earlyPoll)
+            windowing: windows)
         return ScenarioSession(
             pipeline: pipeline, speech: speech, inserter: inserter, context: scenario.context)
     }
