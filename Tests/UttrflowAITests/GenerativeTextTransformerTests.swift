@@ -50,7 +50,9 @@ struct GenerativeTextTransformerTests {
 
         _ = try await sut.transform(request("the room is booked do you need a projector"))
 
-        #expect(model.calls.first?.instructions == PromptBuilder.standard.instructions(for: .plain))
+        #expect(
+            model.calls.first?.instructions
+                == PromptBuilder.standard.instructions(for: .plain, grammar: .repair))
         #expect(model.calls.first?.text == "Spoken: \"the room is booked do you need a projector\"")
         #expect(model.calls.first?.kind == .foundationModels)
     }
@@ -65,26 +67,10 @@ struct GenerativeTextTransformerTests {
         #expect(try await sut.transform(request).text == "lowercase query")
     }
 
-    /// A destination that sends the words as spoken has no slip for the model to repair, so the rules settle it.
+    /// A draft that owes only its capital and stop may still hold a grammar slip, so the model is asked.
     @Test(
-        "leaves to the rules an English draft that owes only its capital and stop where no grammar is repaired",
-        arguments: [
-            "she is a nurse today", "sales actually grew last quarter",
-            "call me on nine eight seven six five four three two one zero",
-            "version two point four point one",
-        ])
-    func skipsSettledDraft(text: String) async throws {
-        let model = FakeCleanupModel { _ in "Changed by the model." }
-        let sut = GenerativeTextTransformer(kind: .foundationModels, model: model)
-        let result = try await sut.transform(request(text, destination: .messaging))
-        #expect(model.calls.isEmpty)
-        #expect(result.producedBy == .rules)
-    }
-
-    /// A grammar slip is such a draft too, so a place that repairs grammar asks the model rather than ship it as spoken.
-    @Test(
-        "asks the model about a settled draft where the destination repairs grammar",
-        arguments: [Destination.document, .email])
+        "asks the model about a settled draft wherever sentences are dictated",
+        arguments: [Destination.document, .email, .messaging, .plain])
     func asksModelWhereGrammarIsRepaired(destination: Destination) async throws {
         let model = FakeCleanupModel { _ in "An hour ago." }
         let sut = GenerativeTextTransformer(kind: .foundationModels, model: model)

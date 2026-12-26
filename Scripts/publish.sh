@@ -250,9 +250,39 @@ else
     SOAK=no
 fi
 
+IMAGE_SHA256="$(shasum -a 256 "$IMAGE" | cut -d' ' -f1)"
+VERIFY_NOTES="$(cat <<EOF
+SHA-256 of \`$ASSET\`:
+
+\`\`\`
+$IMAGE_SHA256
+\`\`\`
+
+Check your download:
+
+\`\`\`
+shasum -a 256 ~/Downloads/$ASSET
+\`\`\`
+EOF
+)"
+
 if [[ "$NOTARISED" == "yes" ]]; then
     GATEKEEPER="notarised"
-    NOTES="Notarised by Apple. Opens with a double-click on macOS 26 or later."
+    NOTES="$(cat <<EOF
+Notarised by Apple. Opens with a double-click on macOS 26 or later.
+
+$VERIFY_NOTES
+
+Notarisation, after copying the app to Applications:
+
+\`\`\`
+spctl -a -t exec -vv /Applications/Uttrflow.app
+xcrun stapler validate /Applications/Uttrflow.app
+\`\`\`
+
+The first should end in \`accepted\` with \`source=Notarized Developer ID\`; the second in \`The validate action worked!\`.
+EOF
+)"
 else
     GATEKEEPER="unsigned"
     NOTES="$(cat <<EOF
@@ -268,6 +298,11 @@ xattr -dr com.apple.quarantine /Applications/Uttrflow.app
 Homebrew quarantines what it installs and has no flag to skip it, so this is needed
 after \`brew install --cask uttrflow/tap/uttrflow\` too. Copying the app with scp,
 rsync or a USB stick sets no quarantine and needs none of this.
+
+$VERIFY_NOTES
+
+This build is not notarised, so \`spctl\` will say \`rejected\` until it is. The checksum
+above is what proves the download is the file that was published.
 EOF
 )"
 fi

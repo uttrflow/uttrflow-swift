@@ -92,7 +92,6 @@ struct DiagnosticsLatencyTests {
         #expect(
             page.latency?.stages.map(\.title) == [
                 "Opening the microphone", "Shortcut to first audio", "Recording",
-                "Finishing the piece already under way",
                 "Transcribing", "Checking the dictionary", "Clean-up", "Expanding snippets",
                 "Inserting",
             ])
@@ -112,14 +111,13 @@ struct DiagnosticsLatencyTests {
         #expect(
             page.latency?.unmeasured.map(\.title) == [
                 "Opening the microphone", "Shortcut to first audio", "Recording",
-                "Finishing the piece already under way",
                 "Clean-up", "Expanding snippets", "Inserting",
             ])
         #expect(page.latency?.unmeasured.allSatisfy { $0.detail == "Never run" } == true)
         #expect(page.latency?.unmeasured.allSatisfy { $0.state == .unknown } == true)
     }
 
-    /// A sum of two stages out of nine is a floor, and the headline is where a reader takes the number.
+    /// A sum of two stages out of eight is a floor, and the headline is where a reader takes the number.
     @Test("a total missing a stage says it is a floor rather than a time")
     func incompleteTotalSaysSo() {
         let page = DiagnosticsFixture.page(measurements: [
@@ -128,7 +126,7 @@ struct DiagnosticsLatencyTests {
         ])
 
         #expect(page.latency?.headline == "at least 2.00s")
-        #expect(page.latency?.caption.hasSuffix("without 7 stages nothing has ever timed") == true)
+        #expect(page.latency?.caption.hasSuffix("without 6 stages nothing has ever timed") == true)
     }
 
     /// "at least" on a complete journey would be its own small lie.
@@ -136,7 +134,7 @@ struct DiagnosticsLatencyTests {
     func completeTotalIsPlain() {
         let page = DiagnosticsFixture.page(measurements: Self.wholeJourney)
 
-        #expect(page.latency?.headline == "9.00s")
+        #expect(page.latency?.headline == "8.00s")
         #expect(page.latency?.caption == "each stage's typical time, added together, over 1 dictation")
     }
 
@@ -170,11 +168,11 @@ struct DiagnosticsLatencyTests {
             DiagnosticsFixture.timing(.insertion, 0.04),
         ])
 
-        #expect(page.latency?.headline == "at least 2.62s", "six of the nine stages are missing")
+        #expect(page.latency?.headline == "at least 2.62s", "five of the eight stages are missing")
         #expect(
             page.latency?.caption == """
                 each stage's typical time, added together, over 1 dictation, without \
-                6 stages nothing has ever timed
+                5 stages nothing has ever timed
                 """)
     }
 
@@ -872,5 +870,28 @@ struct DiagnosticsLearnedStateTests {
         #expect(row?.detail.contains("rebuilt from History") == true)
         let usable = DiagnosticsPresenter.page(for: DiagnosticsSnapshot(), locale: DiagnosticsFixture.locale)
         #expect(!usable.storage.contains { $0.title == "Learned state" })
+    }
+}
+
+@Suite("Counts of one in the Diagnostics counters")
+struct DiagnosticsSingularTests {
+    @Test("one decoded piece is a piece")
+    func piecesSingular() {
+        let rows = DiagnosticsPresenter.decodingRows(
+            for: [.none], segments: [], locale: DiagnosticsFixture.locale)
+        let row = rows.first { $0.title == "Pieces needing more than one decode" }
+        #expect(row?.detail == "0 of 1 piece")
+    }
+
+    @Test("one segment is a segment")
+    func segmentsSingular() {
+        let segments = [
+            SegmentReliability(
+                temperature: 0, averageLogProbability: -0.4, noSpeechProbability: 0.1,
+                compressionRatio: 1.2)
+        ]
+        let rows = DiagnosticsPresenter.segmentRows(for: segments, locale: DiagnosticsFixture.locale)
+        let row = rows.first { $0.title == "Segments kept from a hotter decode" }
+        #expect(row?.detail == "0 of 1 segment")
     }
 }

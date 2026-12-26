@@ -268,9 +268,40 @@ struct IsolatedSpeechTests {
         let audio = AudioSamples.canonical(Signal.silence(4) + Signal.speech(3) + Signal.silence(4))
         let speech = try #require(audio.speechOnly())
 
-        #expect(speech.start > .seconds(3.5))
-        #expect(speech.start <= .seconds(4))
+        #expect(speech.start == .seconds(2))
         #expect(speech.audio.duration < audio.duration)
+    }
+
+    @Test("keeps an ending that trails off in bursts too short and too far apart to be found as speech")
+    func keepsAQuietEnding() throws {
+        let burst = Signal.speech(0.06, level: 0.3)
+        let trailingOff = Signal.silence(0.4) + burst + Signal.silence(0.4) + burst
+        let audio = AudioSamples.canonical(Signal.speech(3) + trailingOff + Signal.silence(5))
+        let speech = try #require(audio.speechOnly())
+
+        let ending = Signal.speech(3).count + trailingOff.count
+        #expect(speech.audio.samples.count >= ending)
+        #expect(speech.audio.samples.count < audio.samples.count)
+    }
+
+    @Test("keeps an opening that starts in bursts too short and too far apart to be found as speech")
+    func keepsAQuietOpening() throws {
+        let burst = Signal.speech(0.06, level: 0.3)
+        let audio = AudioSamples.canonical(
+            Signal.silence(5) + burst + Signal.silence(0.4) + burst + Signal.silence(0.4) + Signal.speech(3))
+        let speech = try #require(audio.speechOnly())
+
+        #expect(speech.start > .zero)
+        #expect(speech.start <= .seconds(5))
+    }
+
+    @Test("counts the speech found, not the quiet kept around it")
+    func spokenDurationLeavesOutTheQuiet() throws {
+        let audio = AudioSamples.canonical(Signal.silence(4) + Signal.speech(3) + Signal.silence(4))
+        let speech = try #require(audio.speechOnly())
+
+        #expect(speech.spoken == .seconds(3.4))
+        #expect(speech.audio.duration == .seconds(7))
     }
 
     @Test("answers nothing for a recording with no speech in it")

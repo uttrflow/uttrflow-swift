@@ -14,8 +14,8 @@ struct WarmingTests {
 
         await sut.warm(for: Situation(app: .unknown, insertion: .unknown, destination: .messaging))
 
-        #expect(model.warmed == [PromptBuilder.standard.instructions(for: .messaging)])
-        #expect(model.warmed != [PromptBuilder.standard.instructions(for: .plain)])
+        #expect(model.warmed == [PromptBuilder.standard.instructions(for: .messaging, grammar: .repair)])
+        #expect(model.warmed != [PromptBuilder.standard.instructions(for: .plain, grammar: .repair)])
     }
 
     @Test("with nowhere known, the generative transformer warms for plain text")
@@ -25,7 +25,7 @@ struct WarmingTests {
 
         await sut.warm(for: nil)
 
-        #expect(model.warmed == [PromptBuilder.standard.instructions(for: .plain)])
+        #expect(model.warmed == [PromptBuilder.standard.instructions(for: .plain, grammar: .repair)])
     }
 
     @Test("the router warms every engine on its route for the same place, and none off it")

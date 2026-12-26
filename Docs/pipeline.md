@@ -1,5 +1,7 @@
 # The dictation pipeline
 
+![The dictation pipeline: capture, transcribe, correct, tidy, join, expand, insert, count and learn, with the module for each stage.](media/dictation-pipeline.svg)
+
 `DictationPipeline` (`Sources/UttrflowPipeline/DictationPipeline.swift`) is one actor that runs a
 dictation from the microphone opening to the words landing in the focused field. It talks to
 every part of the product through protocols only (`AudioCaptureEngine`, `SpeechEngine`,
@@ -35,8 +37,9 @@ capture → transcribe → correct → tidy → join → expand → insert → c
 | expand | snippets, over the joined text | `.expansion` | `quick`, 15 s |
 | insert | the text inserter, or the clipboard for a retry | `.insertion` | `quick`, 15 s |
 
-`.microphoneOpen`, `.keyDownToAudio` and `.drain` are measured too. Transcribe, correct and tidy
-run per piece of the recording, and most pieces are done before the key is released; see
+`.microphoneOpen` and `.keyDownToAudio` are measured too. Every stage from transcribe on runs after
+the key is released, on one path that a retry shares. Transcribe, correct and tidy run per piece of
+a recording longer than the recogniser's window; see
 [`early-transcription.md`](early-transcription.md). Everything from the join on sees the pieces
 as one text.
 

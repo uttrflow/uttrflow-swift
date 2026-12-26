@@ -15,7 +15,7 @@ Calendar versioning, in `Resources/Uttrflow-Info.plist`, edited by hand:
 
 | Key | Example | What it is |
 | --- | --- | --- |
-| `CFBundleShortVersionString` | `26.1115.0` | The version people see: `YY.MMDD.REVISION`, two-digit year, month and day, then the release number that day from 0. |
+| `CFBundleShortVersionString` | `26.1214.0` | The version people see: `YY.MMDD.REVISION`, two-digit year, month and day, then the release number that day from 0. |
 | `CFBundleVersion` | `10` | The build counter. Goes up by one every release; the updater compares this, not the date. |
 
 Bump both in the commit that cuts the release. The tag is `v` and the version, `v26.0926.0`;
@@ -57,6 +57,10 @@ entitlements, says so, and `bundle.sh` check 4c refuses a distribution build tha
 What it rehearses is the microphone trap: a hardened build without the audio-input
 entitlement does not prompt and does not error, and every sample is exactly 0.0, invisibly on
 any Mac that already granted this bundle identifier. `Docs/packaging.md` has the measurement.
+
+### Verifying a download
+
+The release notes `publish.sh` writes carry the SHA-256 of `Uttrflow.dmg` and the `shasum -a 256` command to check it. A notarised build's notes add `spctl` and `xcrun stapler validate`; an unsigned build's notes say `spctl` will reject it.
 
 ### Gatekeeper and an unsigned download
 

@@ -55,9 +55,9 @@
 	<key>SUScheduledCheckInterval</key>
 	<integer>21600</integer>
 	<key>CFBundleShortVersionString</key>
-	<string>26.1115.0</string>
+	<string>26.1214.0</string>
 	<key>CFBundleVersion</key>
-	<string>14</string>
+	<string>15</string>
 	<key>LSMinimumSystemVersion</key>
 	<string>26.0</string>
 	<key>LSUIElement</key>

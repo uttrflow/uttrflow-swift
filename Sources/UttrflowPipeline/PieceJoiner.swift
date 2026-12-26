@@ -8,13 +8,13 @@ enum PieceJoiner {
     /// The finished transcript before seam stops are restored, with the affected seam positions retained.
     static func snippetInput(
         _ pieces: [Piece], under formatter: DestinationFormatter, grouping: DigitGrouping? = nil,
-        using text: String
+        using text: String, pauseLength: PauseLength = .usual
     ) -> SeamSnippetInput {
         guard pieces.count > 1 else { return SeamSnippetInput(text: text, removableStops: [], source: text) }
         let texts = pieces.map(\.cleaned.text)
         let seamed = seamed(
             texts, heard: pieces.map(\.heard.text), tidiedBy: pieces.map(\.cleaned.producedBy),
-            under: formatter, grouping: grouping)
+            under: formatter, grouping: grouping, pauses: pausesBefore(pieces), pauseLength: pauseLength)
         var removableStops: [Int] = []
         var original = ""
         for index in pieces.indices {
@@ -35,10 +35,18 @@ enum PieceJoiner {
         return SeamSnippetInput(text: text, removableStops: exact ? removableStops : [], source: text)
     }
 
+    /// The pause before each piece: the quiet closing the piece before it plus the quiet opening it.
+    private static func pausesBefore(_ pieces: [Piece]) -> [Duration] {
+        pieces.indices.map { index in
+            index == 0
+                ? Duration.zero : pieces[index - 1].heard.trailingSilence + pieces[index].heard.leadingSilence
+        }
+    }
+
     /// Every piece as one, with the corrections' word ranges moved to where their piece begins.
     static func join(
         _ pieces: [Piece], under formatter: DestinationFormatter, grouping: DigitGrouping? = nil,
-        steps: CleaningSteps = .default
+        steps: CleaningSteps = .default, pauseLength: PauseLength = .usual
     ) -> Piece {
         guard pieces.count > 1, let first = pieces.first else {
             return pieces.first
@@ -68,11 +76,7 @@ enum PieceJoiner {
             audioDuration: pieces.reduce(.zero) { $0 + $1.heard.audioDuration },
             leadingSilence: first.heard.leadingSilence,
             trailingSilence: pieces.last?.heard.trailingSilence ?? .zero)
-        // The quiet closing a piece plus the quiet opening the next is the pause between them.
-        let pauses = pieces.indices.map { index in
-            index == 0
-                ? Duration.zero : pieces[index - 1].heard.trailingSilence + pieces[index].heard.leadingSilence
-        }
+        let pauses = pausesBefore(pieces)
         return Piece(
             heard: heard,
             corrected: CorrectedTranscript(
@@ -81,7 +85,8 @@ enum PieceJoiner {
                 text: laidOut(
                     seamed(
                         pieces.map(\.cleaned.text), heard: heardText,
-                        tidiedBy: pieces.map(\.cleaned.producedBy), under: formatter, grouping: grouping),
+                        tidiedBy: pieces.map(\.cleaned.producedBy), under: formatter, grouping: grouping,
+                        pauses: pauses, pauseLength: pauseLength),
                     under: formatter, steps: steps, pauses: pauses),
                 producedBy: producedBy, entriesTaken: pieces.flatMap(\.cleaned.entriesTaken)))
     }
@@ -89,7 +94,8 @@ enum PieceJoiner {
     /// Every piece but the last ended as a sentence the way the place ends one; the message's own stop is the cleaner's.
     static func seamed(
         _ pieces: [String], heard: [String] = [], tidiedBy tidiers: [TransformerKind] = [],
-        under formatter: DestinationFormatter, grouping: DigitGrouping? = nil
+        under formatter: DestinationFormatter, grouping: DigitGrouping? = nil,
+        pauses: [Duration] = [], pauseLength: PauseLength = .usual
     ) -> [String] {
         // An amount joined across a seam takes the person's grouping where given, else the place's.
         let joined = layingOutBulletsAcrossSeams(
@@ -106,7 +112,15 @@ enum PieceJoiner {
                 || (tidiers.count == joined.count && tidiers[worded[position]] != .rules)
         }
         var seamed = joined
-        let ended = seamedWorded(worded.map { joined[$0] }, heard: heard, judged: judged, under: formatter)
+        // A seam timed shorter than the pause that ends a sentence was cut for the window's length, not for a sentence end.
+        let sentencePause = PauseStopPass.sentencePause(for: pauseLength)
+        let short = worded.indices.dropLast().map { position in
+            guard pauses.count == joined.count else { return false }
+            let seam = pauses[(worded[position] + 1)...worded[position + 1]].reduce(Duration.zero, +)
+            return seam > .zero && seam < sentencePause
+        }
+        let ended = seamedWorded(
+            worded.map { joined[$0] }, heard: heard, judged: judged, cutShort: short, under: formatter)
         for (position, text) in ended.enumerated() {
             seamed[worded[position]] = text
         }
@@ -115,11 +129,13 @@ enum PieceJoiner {
 
     /// Seams pieces that all have words; each seam is judged once, and that verdict both ends the piece before it and opens the one after.
     private static func seamedWorded(
-        _ pieces: [String], heard: [String], judged: [Bool], under formatter: DestinationFormatter
+        _ pieces: [String], heard: [String], judged: [Bool], cutShort: [Bool],
+        under formatter: DestinationFormatter
     ) -> [String] {
         let runsOn = pieces.indices.dropLast().map { index in
             opensEmailWithGreeting(pieces[index], at: index, under: formatter)
                 || sentenceRunsOn(pieces[index], into: pieces[index + 1], stopWritten: judged[index])
+                || (cutShort[index] && !judged[index])
                 || groupRunsAcross(
                     pieces[index], into: pieces[index + 1],
                     previousWasHeardEndingOnScale: heardScaleEnding(heard, at: index))

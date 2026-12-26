@@ -70,7 +70,7 @@ struct AppKindClassificationTests {
         let situation = SituationResolver.resolve(from: app)
         let formatter = DestinationFormatter.standard(for: situation.destination)
         #expect(formatter.terminalStop == .never)
-        #expect(formatter.grammar == .asSpoken)
+        #expect(formatter.grammar == .repair)
         #expect(formatter.layout.contains(.preserveNewlines))
     }
 

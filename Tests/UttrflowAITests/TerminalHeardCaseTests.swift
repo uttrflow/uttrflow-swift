@@ -40,7 +40,7 @@ struct TerminalHeardCaseTests {
         #expect(formatter.firstWord == .asSpoken)
         #expect(formatter.terminalStop == .never)
         #expect(formatter.layout.contains(.singleLine))
-        #expect(formatter.grammar == .asSpoken)
+        #expect(formatter.grammar == .repair)
     }
 
     /// The exact cases the issue lists: every lower-case command stays lower-case.

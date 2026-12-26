@@ -62,3 +62,27 @@ numbered-list-with-copula-document@5 the piece joiner writes a stop or capital a
 numbered-list-with-copula-document@6 the piece joiner writes a stop or capital at this cut, as it does at the cuts the baseline lists
 numbered-list-with-copula-document@8 the cut parts "number" or its number from "is", so the stop the joiner writes there keeps the words
 numbered-list-with-copula-document@14 the cut parts "number" or its number from "is", so the stop the joiner writes there keeps the words
+broken-chat-past-tense@1 the piece joiner writes a stop or capital at this cut, as it does at the cuts the baseline lists
+broken-chat-past-tense@10 the piece joiner writes a stop or capital at this cut, as it does at the cuts the baseline lists
+broken-chat-past-tense@11 the piece joiner writes a stop or capital at this cut, as it does at the cuts the baseline lists
+broken-chat-past-tense@13 the piece joiner writes a stop or capital at this cut, as it does at the cuts the baseline lists
+broken-chat-past-tense@15 the piece joiner writes a stop or capital at this cut, as it does at the cuts the baseline lists
+broken-chat-past-tense@16 the piece joiner writes a stop or capital at this cut, as it does at the cuts the baseline lists
+broken-chat-past-tense@2 the piece joiner writes a stop or capital at this cut, as it does at the cuts the baseline lists
+broken-chat-past-tense@3 the piece joiner writes a stop or capital at this cut, as it does at the cuts the baseline lists
+broken-chat-past-tense@8 the piece joiner writes a stop or capital at this cut, as it does at the cuts the baseline lists
+broken-chat-past-tense@9 the piece joiner writes a stop or capital at this cut, as it does at the cuts the baseline lists
+broken-plain-article@3 the piece joiner writes a stop or capital at this cut, as it does at the cuts the baseline lists
+broken-plain-article@4 the piece joiner writes a stop or capital at this cut, as it does at the cuts the baseline lists
+broken-plain-article@5 the piece joiner writes a stop or capital at this cut, as it does at the cuts the baseline lists
+broken-plain-filler-like@11 the piece joiner writes a stop or capital at this cut, as it does at the cuts the baseline lists
+broken-plain-filler-like@13 the piece joiner writes a stop or capital at this cut, as it does at the cuts the baseline lists
+broken-plain-filler-like@14 the piece joiner writes a stop or capital at this cut, as it does at the cuts the baseline lists
+broken-plain-filler-like@7 the piece joiner writes a stop or capital at this cut, as it does at the cuts the baseline lists
+broken-plain-run-on@12 the piece joiner writes a stop or capital at this cut, as it does at the cuts the baseline lists
+broken-plain-run-on@15 the piece joiner writes a stop or capital at this cut, as it does at the cuts the baseline lists
+broken-plain-run-on@2 the piece joiner writes a stop or capital at this cut, as it does at the cuts the baseline lists
+broken-plain-run-on@4 the piece joiner writes a stop or capital at this cut, as it does at the cuts the baseline lists
+broken-plain-run-on@6 the piece joiner writes a stop or capital at this cut, as it does at the cuts the baseline lists
+broken-plain-run-on@8 the piece joiner writes a stop or capital at this cut, as it does at the cuts the baseline lists
+broken-plain-run-on@9 the piece joiner writes a stop or capital at this cut, as it does at the cuts the baseline lists

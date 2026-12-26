@@ -35,12 +35,13 @@ extension MeaningPreservationGuard {
         let romanisedHindiContext = hasRomanisedHindiContext(keptTokens + rewrittenTokens + echoTokens)
         // A number spoken over several words answers to the one numeral the rewrite wrote for it.
         let composed = composedNumbers(keptTokens, in: Set(written.map(\.matching)))
+        let repairs = policy == .repair
         let removable = removableSpeechArtifacts(in: alignment)
+            .union(repairs ? spokenHabits(in: keptTokens) : [])
         // A symbol named aloud and written as its mark, or a list prefix given way to its label, is accounted for.
         let marked = writtenAsMarks(
             keptTokens, saying: alignment.keptText, in: echoed + "\n" + alignment.rewrittenText)
-        // A destination that repairs grammar lets a kept word change its form; one that keeps it as spoken refused that above.
-        let repairs = policy == .repair
+        // A correction lets a kept word change its form; under words kept as spoken it is refused above.
         let carried = keptTokens.indices.filter { index in
             let token = keptTokens[index]
             return token.isPlain
@@ -100,8 +101,10 @@ extension MeaningPreservationGuard {
         }
         // A word put back where a pass took it without the grant to is the speaker's, not the model's.
         return inventionVerdict(
-            alignment, echo: echoTokens + restored, allowing: doubtful,
-            allowingRomanisedHindiSpellings: romanisedHindiContext, allowingFormRepairs: repairs)
+            alignment, echo: echoTokens + restored,
+            under: InventionAllowance(
+                doubtful: doubtful, excused: repairs ? restoredSubjects(in: alignment) : [],
+                romanisedHindi: romanisedHindiContext, formRepairs: repairs))
     }
 
     /// The grammar check of a rewrite that writes the kept words in their order: only its case and sentence-end parts can refuse one.
@@ -249,102 +252,6 @@ extension MeaningPreservationGuard {
             }
         }
         return .accepted
-    }
-
-    /// Refuses a content word the model brought in, an addition being the same fault as a loss read the other way.
-    static func inventionVerdict(
-        kept: [GrammarToken], rewritten: [GrammarToken], echo: [GrammarToken],
-        allowing doubtful: [DoubtfulSpan]
-    ) -> GuardVerdict {
-        inventionVerdict(
-            RewriteAlignment(
-                kept: kept.map(\.text).joined(separator: " "),
-                rewritten: rewritten.map(\.text).joined(separator: " ")),
-            echo: echo, allowing: doubtful)
-    }
-
-    /// Refuses a content or meaning-bearing word with no origin in the same aligned run or an offered reading for it.
-    static func inventionVerdict(
-        _ alignment: RewriteAlignment, echo: [GrammarToken], allowing doubtful: [DoubtfulSpan],
-        allowingRomanisedHindiSpellings: Bool? = nil, allowingFormRepairs: Bool = false
-    ) -> GuardVerdict {
-        // A draft the checks cannot read romanises into words with no counterpart here, so the base checks keep it.
-        guard alignment.kept.allSatisfy(\.isPlain) else { return .accepted }
-        let romanisedHindiContext =
-            allowingRomanisedHindiSpellings
-            ?? hasRomanisedHindiContext(alignment.kept + alignment.rewritten + echo)
-        let origins = (alignment.kept + echo).filter(\.isPlain)
-        let originIndex = WordOccurrenceIndex(origins)
-        // A handle, tag or path closing up words said apart uses them up and stands for them once.
-        let closedUp = closedUpIntoNotation(alignment.kept, in: alignment.rewrittenText)
-        var usedOrigins = closedUp.kept
-        var notations = closedUp.written
-        // Each offered run's chosen reading and the words of it written so far: "I scream" covers two.
-        var usedReadings: [Int: (candidate: String, parts: Set<Int>)] = [:]
-        for index in alignment.rewritten.indices
-        where alignment.rewritten[index].isPlain
-            && (isContent(alignment.rewritten[index])
-                || FunctionWords.isMeaningBearing(alignment.rewritten[index].lookup))
-        {
-            let token = alignment.rewritten[index]
-            if let notation = notations.firstIndex(of: DoubtfulSpan.closedUp(token.matching)) {
-                notations.remove(at: notation)
-                continue
-            }
-            if let origins = originIndex.matchingOrigins(
-                token, allowingRomanisedHindiSpellings: romanisedHindiContext,
-                allowingFormRepairs: allowingFormRepairs, excluding: usedOrigins)
-            {
-                usedOrigins.formUnion(origins)
-                continue
-            }
-            // An item number laid out where the speaker said its ordinal: "first book the hall" as "1. Book the hall".
-            if let ordinal = origins.indices.first(where: { origin in
-                !usedOrigins.contains(origin)
-                    && NumberFormsPass.ordinalUnits[origins[origin].matching].map(String.init)
-                        == token.matching
-            }), let place = Int(token.matching),
-                opensListItem(place, bulleted: false, in: alignment.rewrittenText)
-            {
-                usedOrigins.insert(ordinal)
-                continue
-            }
-            var reading: (span: Int, candidate: String, part: Int)?
-            for (spanIndex, span) in doubtful.enumerated() where reading == nil {
-                let used = usedReadings[spanIndex]
-                let overlaps = alignment.keptRuns(spelled: DoubtfulSpan.closedUp(span.heard)).enumerated()
-                    .filter { span.isDoubted(at: $0.offset) }.map(\.element).contains { source in
-                        alignment.changes.contains { change in
-                            change.kept.overlaps(source) && change.rewritten.contains(index)
-                        }
-                    }
-                guard overlaps else { continue }
-                // Once a run's reading is chosen, its later words come from that same reading.
-                let candidates = span.candidates.map(\.spelling).filter { candidate in
-                    used.map { $0.candidate == candidate } ?? true
-                }
-                for candidate in candidates {
-                    if let part = unusedPart(of: candidate, writing: token, besides: used?.parts ?? []) {
-                        reading = (spanIndex, candidate, part)
-                        break
-                    }
-                }
-            }
-            if let reading {
-                usedReadings[reading.span, default: (reading.candidate, [])].parts.insert(reading.part)
-            } else {
-                return .rejected(reason: "the rewrite invented '\(token.text)'", kind: .inventedWord)
-            }
-        }
-        return .accepted
-    }
-
-    /// The place of the offered spelling's word this token writes, each word answering once, never a substring.
-    private static func unusedPart(
-        of candidate: String, writing token: GrammarToken, besides used: Set<Int>
-    ) -> Int? {
-        let parts = grammarTokens(candidate)
-        return parts.indices.first { !used.contains($0) && survives(parts[$0].matching, as: token) }
     }
 
     /// Counts changed function words inside aligned runs, so a swap cannot cancel against another sentence.

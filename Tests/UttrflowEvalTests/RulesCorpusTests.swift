@@ -168,6 +168,20 @@ struct RulesCorpusTests {
         ("message-dialect-i-seen", "I seen it yesterday"),
         ("message-dialect-they-was", "They was at the shop"),
         ("message-dialect-we-was", "We was just talking about you"),
+        (
+            "broken-chat-past-tense",
+            "Yesterday I go to office and my manager he told me the report is not send yet"
+        ),
+        (
+            "broken-plain-run-on",
+            "The new design has to be very simple should follow the old layout and so on."
+        ),
+        (
+            "broken-plain-filler-like",
+            "The colour of the buttons is like very dull and we should be changing it."
+        ),
+        ("broken-terminal-prose", "can you fixes the failing test and telling me why it was broke"),
+        ("broken-plain-article", "We should use new server to kind of handle the load."),
     ]
 
     @Test("leaves every grammar case's words alone, slips and dialect alike", arguments: leftAlone)
@@ -178,7 +192,7 @@ struct RulesCorpusTests {
 
     @Test("covers every grammar case in the leave-alone list, so a new slip cannot skip the floor")
     func grammarCasesAreAllHeld() {
-        #expect(EvaluationCorpus.cases(in: .grammar).count == 34)
+        #expect(Set(EvaluationCorpus.cases(in: .grammar).map(\.id)) == Set(Self.leftAlone.map(\.id)))
     }
 
     @Test("writes every second-language case as spoken, with no article, preposition or tense repaired")

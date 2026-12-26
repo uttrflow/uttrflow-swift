@@ -62,8 +62,7 @@ microphone permission the same way ([`audio-capture.md`](audio-capture.md)).
 
 A gap is kept, not refused. The audio from before the change and the audio from after it sit next
 to each other with the missing seconds gone, so the change is recorded as a discontinuity: a sample
-offset in `AudioSamples.discontinuities`. `SpeechWindowing` always ends a piece there (at a pause
-just before it when there is one), never joins a short tail back across it, and the pieces either
+offset in `AudioSamples.discontinuities`. `SpeechWindowing` always ends a piece there, never joins a short tail back across it, and the pieces either
 side are recognised apart and joined at the seam as pieces cut at a pause are. No word is invented
 across the hole and none is dropped.
 
@@ -75,7 +74,7 @@ A device that never comes back is refused rather than handed over: audio
 captured *before* the change survives, so a recording that ends this way can still contain
 speech, and half a sentence reads as a whole one. The refusal is `.engineFailed`, and the WAV
 is finished before the refusal, so `DictationPipeline` claims that recording and the notice offers
-`.retryFromRecording` (the Dictation page's Retry, which delivers to the clipboard) and never
+`.retryFromRecording` (the History page's Retry, which delivers to the clipboard) and never
 `.retry`, which would open the microphone for a new dictation in place of the kept one. See
 [`recordings.md`](recordings.md).
 

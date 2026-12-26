@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 300" width="720" height="300" role="img" aria-labelledby="t d" font-family="-apple-system, Helvetica, Arial, sans-serif">
+<title id="t">Good first issue card</title>
+<desc id="d">Example starter task: about 30 minutes, one file to change, one test to add, steps 1 to 3, and how to claim it.</desc>
+<style>
+.bg{fill:#fff;stroke:#d1d9e0}.h{font-size:17px;font-weight:700;fill:#1f2328}.s{font-size:13px;fill:#59636e}.b{font-size:13px;fill:#1f2328}
+.m{font-size:12.5px;font-family:Menlo,Consolas,monospace;fill:#1f2328}.chip{fill:#128077}.chipt{font-size:11.5px;font-weight:600;fill:#fff}
+.k{fill:#f6f8fa;stroke:#d1d9e0}.ln{stroke:#d1d9e0}
+@media (prefers-color-scheme:dark){.bg{fill:#0d1117;stroke:#3d444d}.h,.b,.m{fill:#f0f6fc}.s{fill:#9198a1}.k{fill:#151b23;stroke:#3d444d}.ln{stroke:#3d444d}}
+</style>
+<rect class="bg" x="0.5" y="0.5" width="719" height="299" rx="10"/>
+<rect class="chip" x="20" y="20" width="108" height="22" rx="11"/><text class="chipt" x="34" y="35">good first issue</text>
+<text class="s" x="140" y="35">about 30 minutes · 1 file · 1 test</text>
+<text class="h" x="20" y="72">Show the shortcut hint in the empty clipboard state</text>
+<line class="ln" x1="20" y1="86" x2="700" y2="86"/>
+<text class="s" x="20" y="108">CHANGE</text>
+<rect class="k" x="20" y="116" width="330" height="26" rx="6"/><text class="m" x="30" y="133">Sources/UttrflowUX/ClipboardEmpty.swift</text>
+<text class="s" x="370" y="108">TEST</text>
+<rect class="k" x="370" y="116" width="330" height="26" rx="6"/><text class="m" x="380" y="133">swift test --filter ClipboardEmpty</text>
+<text class="s" x="20" y="170">STEPS</text>
+<text class="b" x="20" y="192">1  make bootstrap, then open the file above</text>
+<text class="b" x="20" y="214">2  Add the line named in the issue; add one case to the test</text>
+<text class="b" x="20" y="236">3  make verify, then open the pull request</text>
+<line class="ln" x1="20" y1="254" x2="700" y2="254"/>
+<text class="s" x="20" y="278">Comment "I'll take this" and it is yours. Stuck? Ask in the issue.</text>
+</svg>

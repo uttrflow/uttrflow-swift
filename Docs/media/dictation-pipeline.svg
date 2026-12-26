@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 536" width="960" height="536" role="img" aria-labelledby="t d" font-family="-apple-system, Helvetica, Arial, sans-serif">
+<title id="t">The dictation pipeline</title>
+<desc id="d">Eight stages from a held key to words on screen: capture (UttrflowAudio), transcribe (UttrflowSpeech), correct (UttrflowDictionary), tidy (UttrflowAI), join (UttrflowPipeline), expand snippets, insert (UttrflowInput), then count and learn. Stages 2 to 4 run per piece; 5 to 8 see one text.</desc>
+<style>
+.bg{fill:#fff}.h{font-size:18px;font-weight:700;fill:#1d1d1f}.s{font-size:12px;fill:#515154}
+.m{font-size:12px;font-weight:600;fill:#1d1d1f;font-family:Menlo,Consolas,monospace}.n{font-size:11px;fill:#515154}.k{font-size:13px;font-weight:700;fill:#1d1d1f}
+.b1{fill:#eef4ff;stroke:#2f6fed}.b2{fill:#effaf2;stroke:#1f8a4c}.b3{fill:#fff6ea;stroke:#b86a00}.b4{fill:#f5f5f7;stroke:#6e6e73}
+.a{stroke:#6e6e73;stroke-width:1.5;fill:none}
+@media (prefers-color-scheme:dark){.bg{fill:#0d1117}.h,.k,.m{fill:#f0f6fc}.s,.n{fill:#9198a1}.b1{fill:#10223f;stroke:#79a8ff}.b2{fill:#10281a;stroke:#4cc277}.b3{fill:#2e2108;stroke:#e3a64a}.b4{fill:#161b22;stroke:#8b949e}.a{stroke:#8b949e}.ah{fill:#8b949e}}
+</style>
+<rect class="bg" width="960" height="536"/>
+<text x="24" y="34" class="h">The dictation pipeline</text>
+<text x="24" y="54" class="s">capture, transcribe, correct, tidy, join, expand, insert, count and learn. Time limits are the per-stage StageTimeout values.</text>
+<defs><marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" class="ah" fill="#6e6e73"/></marker></defs>
+<rect class="b1" x="24" y="84" width="200" height="84" rx="8"/><text class="k" x="36" y="106">1 capture</text><text class="m" x="36" y="124">UttrflowAudio</text><text class="n" x="36" y="141">drain the microphone</text><text class="n" x="36" y="155">limit 15 s</text>
+<path class="a" d="M226,126 L258,126" marker-end="url(#ar)"/>
+<rect class="b1" x="260" y="84" width="200" height="84" rx="8"/><text class="k" x="272" y="106">2 transcribe</text><text class="m" x="272" y="124">UttrflowSpeech</text><text class="n" x="272" y="141">the recogniser, per piece</text><text class="n" x="272" y="155">120 s + 1 s per second</text>
+<path class="a" d="M462,126 L494,126" marker-end="url(#ar)"/>
+<rect class="b1" x="496" y="84" width="200" height="84" rx="8"/><text class="k" x="508" y="106">3 correct</text><text class="m" x="508" y="124">UttrflowDictionary</text><text class="n" x="508" y="141">personal dictionary</text><text class="n" x="508" y="155">limit 15 s</text>
+<path class="a" d="M698,126 L730,126" marker-end="url(#ar)"/>
+<rect class="b1" x="732" y="84" width="200" height="84" rx="8"/><text class="k" x="744" y="106">4 tidy</text><text class="m" x="744" y="124">UttrflowAI</text><text class="n" x="744" y="141">clean-up engines, per piece</text><text class="n" x="744" y="155">limit 30 s</text>
+<path class="a" d="M860,168 L860,190 L124,190 L124,208" marker-end="url(#ar)"/>
+<rect class="b2" x="24" y="208" width="200" height="84" rx="8"/><text class="k" x="36" y="230">5 join</text><text class="m" x="36" y="248">UttrflowPipeline</text><text class="n" x="36" y="265">PieceJoiner lays out seams</text>
+<path class="a" d="M226,250 L258,250" marker-end="url(#ar)"/>
+<rect class="b2" x="260" y="208" width="200" height="84" rx="8"/><text class="k" x="272" y="230">6 expand</text><text class="m" x="272" y="248">snippets</text><text class="n" x="272" y="265">over the joined text</text><text class="n" x="272" y="279">limit 15 s</text>
+<path class="a" d="M462,250 L494,250" marker-end="url(#ar)"/>
+<rect class="b2" x="496" y="208" width="200" height="84" rx="8"/><text class="k" x="508" y="230">7 insert</text><text class="m" x="508" y="248">UttrflowInput</text><text class="n" x="508" y="265">text inserter at the caret</text><text class="n" x="508" y="279">limit 15 s</text>
+<path class="a" d="M698,250 L730,250" marker-end="url(#ar)"/>
+<rect class="b4" x="732" y="208" width="200" height="84" rx="8"/><text class="k" x="744" y="230">8 count, learn</text><text class="m" x="744" y="248">UttrflowDictionary</text><text class="n" x="744" y="265">after the words have landed</text>
+<text class="n" x="24" y="76">Stages 2 to 4 run per piece of the recording, mostly before the key is released.</text>
+<text class="n" x="24" y="316">Stages 5 to 8 see the pieces as one text.</text>
+<rect class="b3" x="24" y="340" width="912" height="132" rx="8"/><text class="k" x="40" y="366">Two rules outrank the stages</text>
+<text class="s" x="40" y="392">The words are never lost. If tidying fails, what was said is inserted. If insertion fails, the transcript comes back so the interface can offer it.</text>
+<text class="s" x="40" y="416">Cancelling leaves no trace. Every stage checks before moving on, so a cancel during transcription discards the result.</text>
+<text class="s" x="40" y="440">Blank is refused. A transcript reduced to nothing by tidying or expansion is refused, never inserted.</text>
+<text class="n" x="24" y="500">DictationPipeline is one actor in Sources/UttrflowPipeline. It reaches every stage through protocols,</text><text class="n" x="24" y="515">so each rule is tested without a microphone or model. Details: Docs/pipeline.md.</text>
+</svg>
