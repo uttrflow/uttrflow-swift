@@ -1036,7 +1036,7 @@ struct SettingsUpdateEditingTests {
         #expect(SettingsChange.checkForUpdatesNow.isRequestToAct)
         #expect(SettingsChange.chooseApplicationToTurnOffSuggestions.isRequestToAct)
         #expect(!SettingsChange.toggle(.opensAtLogin, isOn: true).isRequestToAct)
-        #expect(!SettingsChange.retention(days: 7).isRequestToAct)
+        #expect(!SettingsChange.clipboardRetention(days: 7).isRequestToAct)
         #expect(!SettingsChange.pauseSuggestions(isOn: true).isRequestToAct)
         #expect(SettingsChange.manageClipboardExclusions.isRequestToAct)
         #expect(SettingsChange.pauseClipboardCapture(isOn: true).isRequestToAct)
