@@ -1,0 +1,55 @@
+<meta charset="utf-8">
+<title>Changed privacy choices notice</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+:root{--pg:#F2F1EC;--ink:#101316;--mute:#5C6866;--line:#DEDCD4;--f:"Outfit",-apple-system,system-ui,sans-serif;--sys:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--pg:#08090C;--ink:#F4F4F6;--mute:#8B90A0;--line:#1E212A}}
+:root[data-theme="dark"]{color-scheme:dark;--pg:#08090C;--ink:#F4F4F6;--mute:#8B90A0;--line:#1E212A}
+*{box-sizing:border-box}
+body{background:var(--pg);color:var(--ink);font-family:var(--sys);padding-block:28px 48px;padding-inline:16px}
+.shell{max-width:1000px;margin:0 auto}
+h1{font:600 24px var(--f);letter-spacing:-.02em;margin:0 0 4px}
+.lede{color:var(--mute);font-size:13px;margin:0 0 14px;max-width:90ch;line-height:1.5}
+.bar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;align-items:center}
+.lbl{font:600 10.5px var(--mono);letter-spacing:.06em;color:var(--mute);width:60px}
+.pk{all:unset;cursor:pointer;font:500 12.5px var(--f);padding:6px 12px;border-radius:999px;border:1px solid var(--line);color:var(--mute)}
+.pk[aria-pressed="true"]{background:var(--ink);color:var(--pg);border-color:var(--ink)}
+.note{font-size:13.5px;margin:4px 0 14px;line-height:1.5}
+.stage{border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+.win{position:relative;width:900px;height:540px;transform-origin:top left;overflow:hidden;background:#0B0C10;color:#fff;font-family:var(--sys)}
+.page{position:absolute;inset:0;padding:40px 44px;opacity:.9}
+.row{height:48px;border-radius:12px;background:rgba(255,255,255,.045);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);margin-bottom:10px}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+<div class="shell">
+<h1>Told once, when a privacy choice goes</h1>
+<p class="lede">A proposed notice for someone who updates after making a choice that no longer exists. It names only the choices that person made. Until they answer it, their old choices still apply, so nothing is kept under the new rule before they know. Someone who made none of these choices never sees it. There is no such notice today. Drawings, not screenshots; the apps and periods are made up.</p>
+<div class="bar"><span class="lbl">WHO</span><span id="dg" style="display:contents"></span></div>
+<p class="note" id="nt"></p>
+<div class="stage"><div id="w"></div></div>
+</div>
+<script>
+const sv=(p,s=16,c='currentColor',w=1.8)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const I={trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',out:'<path d="M15 4h3a2 2 0 012 2v12a2 2 0 01-2 2h-3M10 17l5-5-5-5M15 12H4"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',dl:'<path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/>',micoff:'<path d="M15.5 10V6.5a3.5 3.5 0 00-6.6-1.6M8.5 9v2.5a3.5 3.5 0 005.4 2.9M5 11a7 7 0 0011.4 5.4M19 11a7 7 0 01-.5 2.5M12 18v3M3 3l18 18"/>',x:'<path d="m7 7 10 10M17 7 7 17"/>'};
+const ic=(k,s=16)=>sv(I[k],s);
+const C=[
+ {n:'Made several choices',d:'Every choice this person had made is listed, in the words the setting used.',l:['Keep no dictation text','Left out of History: Messages','Never learn from: Terminal','App name only: Mail','Learn from my dictation: off']},
+ {n:'Had only a deletion period',d:'Any period counts, because dictations are now kept until deleted unless the 7-day choice is on.',l:['Keep dictations for: 3 days']},
+];
+const okBtn=(x,st='')=>`<span style="display:inline-flex;align-items:center;justify-content:center;padding:8px 16px;border-radius:10px;font:600 13px var(--sys);${x.danger?`background:rgba(255,107,110,.16);color:#FF8A8C;box-shadow:inset 0 0 0 1px rgba(255,107,110,.4)`:'background:#fff;color:#0B0C10'};${st}">${x.ok}</span>`;
+const noBtn=(x,st='')=>`<span style="display:inline-flex;align-items:center;justify-content:center;padding:8px 16px;border-radius:10px;font:500 13px var(--sys);background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);${st}">${x.cancel}</span>`;
+const tile=(x,sz=44)=>`<span style="width:${sz}px;height:${sz}px;border-radius:${sz*.3}px;display:grid;place-items:center;flex:none;background:color-mix(in srgb,${x.c} 16%,transparent);color:${x.c};box-shadow:inset 0 0 0 1px color-mix(in srgb,${x.c} 32%,transparent)">${ic(x.k,sz*.48)}</span>`;
+const dim='<div style="position:absolute;inset:0;background:rgba(5,5,10,.55);backdrop-filter:blur(2px)"></div>';
+const T={k:'clock',c:'#6BB4F5',title:'Dictations are now kept on this Mac',ok:'Keep dictations',cancel:'Delete after 7 days'};
+const sheet=c=>`${dim}<div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:480px;padding:22px;border-radius:18px;background:rgba(18,16,32,.96);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),0 30px 60px rgba(0,0,0,.8)"><div style="display:flex;gap:14px">${tile(T,36)}<div style="flex:1;min-width:0"><div style="font:600 16px var(--sys)">${T.title}</div><div style="font-size:12.5px;line-height:1.5;color:rgba(255,255,255,.7);margin-top:6px">Uttrflow now keeps every dictation until you delete it, and learns your words in every app. It also reads the text around your cursor in every app. ${c.l.length>1?'These choices of yours no longer exist:':'This choice of yours no longer exists:'}</div><div style="margin:10px 0;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)">${c.l.map(x=>`<div style="font-size:12.5px;line-height:1.75">${x}</div>`).join('')}</div><div style="font-size:12.5px;line-height:1.5;color:rgba(255,255,255,.7)">None of this leaves your Mac, and password fields are never read. Deleting after 7 days removes the text; words it learned stay. You can change this in Settings › Privacy.</div></div></div><div style="display:flex;justify-content:flex-end;gap:8px;margin-top:18px">${noBtn(T)}${okBtn(T)}</div></div>`;
+let di=0;
+const page=`<div class="page"><div style="font:600 28px var(--f);margin-bottom:22px">Settings</div>${'<div class="row"></div>'.repeat(6)}</div>`;
+function fit(){const el=w.firstElementChild;const sc=Math.min(1,document.querySelector('.stage').clientWidth/900);el.style.transform=`scale(${sc})`;w.style.height=540*sc+'px'}
+function draw(){dg.innerHTML=C.map((c,j)=>`<button class="pk" data-d="${j}" aria-pressed="${j===di}">${c.n}</button>`).join('');nt.textContent=C[di].d;w.innerHTML=`<div class="win">${page}${sheet(C[di])}</div>`;fit()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b){di=+b.dataset.d;draw()}});
+{const q=new URLSearchParams(location.search);if(q.has('who'))di=+q.get('who')}
+addEventListener('resize',fit);draw();
+</script>
+
+<script>/* light hook */</script>
+<script src="../released/light.js?v=7"></script>
