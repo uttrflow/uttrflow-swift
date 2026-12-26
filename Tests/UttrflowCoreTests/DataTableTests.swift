@@ -195,7 +195,10 @@ struct DataTableTests {
         #expect(FunctionWords.multiplierComparisons.count == 18)
         #expect(!FunctionWords.leadingOn.contains("though"))
         #expect(FunctionWords.meaningBearing.count == 75)
-        #expect(FunctionWords.subordinators == ["although", "because", "if", "unless", "when", "whereas"])
+        #expect(
+            FunctionWords.subordinators == [
+                "although", "because", "if", "unless", "when", "whereas", "while",
+            ])
         #expect(FunctionWords.closingTags == ["right", "okay", "ok", "no"])
         #expect(FunctionWords.leadingOn.contains("let\u{2019}s"))
         #expect(NumberWords.table.source == .bundled)

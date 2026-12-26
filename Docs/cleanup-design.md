@@ -422,7 +422,8 @@ edge or a pause does to the words is settled before any of them is tidied:
   clause, become a list if the formatter's layout allows it.
 - **Paragraphs**: where a sentence ends at the pause and the next opens with a topic word ("second
   thing", "also", "next", "okay so"), or the pause is well past the speaker's usual one, and the
-  formatter allows paragraphs. A pause inside a sentence never opens one.
+  formatter allows paragraphs. A pause inside a sentence never opens one, even behind a stop the
+  recogniser wrote there: `CleaningPipeline.sentenceBoundaries` takes that stop back first.
 - **Restatement corrections** the speaker paused before. The stop before the pause is set aside while
   `Restatement.discardedStart` is asked, and restored if nothing matched.
 - **Layout commands** said apart, "new line" or "bullet point" with a pause around them.

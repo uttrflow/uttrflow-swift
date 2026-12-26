@@ -11,6 +11,16 @@ package enum ClauseEvidence {
             previous.joined(separator: " "), into: following.joined(separator: " "))
     }
 
+    /// Whether the words are a subject, its verb straight after it, and no second subject with a verb.
+    static func isOneClause(_ words: [WordShape]) -> Bool {
+        guard words.count > 1 else { return false }
+        let tags = LexicalClass.tags(ofWords: words.map(\.core))
+        guard let subject = subjectEnd(words, tags) else { return false }
+        let verb = skippingAdverbs(from: subject, in: tags)
+        return verb < words.count && isVerb(words[verb], tags[verb])
+            && SentenceBoundaryEvidence.subjectVerbPairs(Array(tags.dropFirst(verb + 1))) == 0
+    }
+
     /// A subject with its verb straight after it, and no word that would make the next clause part of this one.
     private static func isWholeClause(_ words: [WordShape]) -> Bool {
         let tags = LexicalClass.tags(ofWords: words.map(\.core))

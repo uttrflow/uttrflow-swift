@@ -90,6 +90,29 @@ struct WholeTextTidyingTests {
         #expect(await written(pieces.map { Transcription(text: $0) }) == expected)
     }
 
+    @Test("a stop inside a sentence is taken back before the pause behind it could part a paragraph")
+    func pauseAfterAFalseStop() async {
+        let heard = timed(
+            "You can swap seats. By the back row. The lamp is on.", pauses: [3: 2_600, 7: 300])
+        #expect(await written([heard]) == "You can swap seats by the back row. The lamp is on.")
+    }
+
+    @Test("a condition that closes one window keeps its stop, as the sentence before it may be its own")
+    func conditionAfterASentence() async {
+        let pieces = ["Bring the red coat. If you plan to stay.", "We painted the shed."]
+        #expect(
+            await written(pieces.map { Transcription(text: $0) })
+                == "Bring the red coat if you plan to stay. We painted the shed.")
+    }
+
+    @Test("a window that opens on a condition keeps the stop its own main clause earned")
+    func conditionThenMainClause() async {
+        let pieces = ["If the oven is hot put the tray in.", "The timer is on the shelf."]
+        #expect(
+            await written(pieces.map { Transcription(text: $0) })
+                == "If the oven is hot put the tray in. The timer is on the shelf.")
+    }
+
     @Test(
         "a mark said alone after a pause is written onto the words before it",
         arguments: [

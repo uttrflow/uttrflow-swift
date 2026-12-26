@@ -85,7 +85,10 @@ extension DictationPipeline {
             paused +=
                 part.cleaned.producedBy == .untidied
                 ? [PausedText(text: part.cleaned.text, pause: .zero)]
-                : places.cut(part.cleaned.text, saying: words, from: range.lowerBound)
+                : places.cut(
+                    // A stop inside a sentence goes first, or the pause behind it would part a paragraph there.
+                    CleaningPipeline.sentenceBoundaries.run(Draft(keepingLineBreaks: part.cleaned.text)).text,
+                    saying: words, from: range.lowerBound)
             start = range.upperBound
         }
         let text =

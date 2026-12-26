@@ -22,23 +22,26 @@ struct SentenceBoundaryPass: WholeTextCleaningPass {
                 draft.replace(at: index, with: String(draft.words[index].text.dropLast()), by: Self.id)
                 continue
             }
-            guard shape.suffix == ".", !draft.words[nextIndex].isLayoutMark else { continue }
+            guard shape.suffix == "." || Self.marksAHesitation(shape), !draft.words[nextIndex].isLayoutMark
+            else { continue }
             guard !Abbreviations.ownsStop(shape.core) else { continue }
             // "the" closing a Hindi clause is थे, which ends a sentence; the evidence reads only the English word.
             guard !draft.isHindi(at: index) else { continue }
             let clause = Self.clause(endingAt: position, in: live, of: draft)
+            let bare =
+                Self.marksAHesitation(shape)
+                ? shape.prefix + shape.core : WordShape.withoutTrailingStop(draft.words[index].text)
             // "Hi all." and "the one we spoke of." end their sentences though their last word could lead on.
             guard !TerminalStopPass.isGreetingAddress(clause, in: draft),
                 !SentenceBoundaryEvidence.endsOnStrandedPreposition(
-                    clause.dropLast().map { draft.words[$0].text } + [
-                        WordShape.withoutTrailingStop(draft.words[index].text)
-                    ])
+                    clause.dropLast().map { draft.words[$0].text } + [bare])
             else { continue }
             let following = Self.sentenceAfter(position, in: live, of: draft)
             guard
                 SentenceBoundaryEvidence.sentenceRunsOn(
-                    WordShape.withoutTrailingStop(draft.words[index].text), into: following,
-                    after: Self.wordsBeforeLast(position, in: live, of: draft), stopWritten: true
+                    bare, into: following,
+                    after: clause.dropLast().map { draft.words[$0].text }.joined(separator: " "),
+                    stopWritten: true
                 )
                     || SentenceBoundaryEvidence.modalAwaitsVerb(
                         Self.sentenceBefore(position, in: live, of: draft), into: following)
@@ -46,10 +49,8 @@ struct SentenceBoundaryPass: WholeTextCleaningPass {
 
             let conjunction = draft.shape(at: nextIndex).key
             let mark = conjunction == "but" || conjunction == "so" ? "," : ""
-            let repaired = WordShape.withoutTrailingStop(draft.words[index].text)
             draft.replace(
-                at: index, with: mark.isEmpty ? repaired : WordShape.marked(repaired, with: mark), by: Self.id
-            )
+                at: index, with: mark.isEmpty ? bare : WordShape.marked(bare, with: mark), by: Self.id)
 
             let next = draft.shape(at: nextIndex)
             guard next.key != "i", !FirstWordPass.keepsCapital(next.core),
@@ -59,6 +60,12 @@ struct SentenceBoundaryPass: WholeTextCleaningPass {
             draft.replace(at: nextIndex, with: WordShape.lowercased(draft.words[nextIndex].text), by: Self.id)
         }
         return draft
+    }
+
+    /// "until the... team": an ellipsis after a word no sentence ends on is where the speaker hesitated.
+    private static func marksAHesitation(_ shape: WordShape) -> Bool {
+        (shape.suffix == "..." || shape.suffix == "\u{2026}")
+            && MarkLegality.verdict(.stop, after: shape.core) == .illegal
     }
 
     /// The up to three words ending at `position`, the stop taken off the last: the subject a modal or "be" needs.
@@ -78,11 +85,6 @@ struct SentenceBoundaryPass: WholeTextCleaningPass {
             start -= 1
         }
         return Array(live[start...position])
-    }
-
-    /// The up to two words before the one at `position`, the context a noun "look" needs.
-    private static func wordsBeforeLast(_ position: Int, in live: [Int], of draft: Draft) -> String {
-        live[max(0, position - 2)..<position].map { draft.words[$0].text }.joined(separator: " ")
     }
 
     /// The words after `position` through the next sentence end, at least two: all the boundary evidence reads.
