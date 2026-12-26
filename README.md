@@ -63,7 +63,7 @@ It needs an Apple silicon Mac (M1 or later) running macOS 26 or later. Install w
 
 - Recognition runs on your Mac.
 - Clean-up removes fillers, adds punctuation and applies your dictionary, matched by sound.
-- Works offline after the one-time model download.
+- Works offline after a one-time sign-in and a one-time speech model download (about 646 MB).
 
 **In the code:** `UttrflowAudio` → `UttrflowSpeech` → `UttrflowAI` → `UttrflowPipeline` →
 `UttrflowInput`, with the dock in `Sources/Uttrflow/Dock`. Read
