@@ -33,6 +33,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
     private let encryptedStore: EncryptedStore?
     /// The suggestion model's loaded weights, which also tidy dictation when Apple's model cannot.
     private let localTidier: (any CleanupModel)?
+    /// The tidier's memory and status, or nil where the app has no model to load for a dictation.
+    private let localTidierMemory: LocalTidierMemory?
     private var settings = Settings()
 
     /// What history may keep, read from the saved choices at the moment a dictation ends.
@@ -229,7 +231,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         releaseModel: SuggestionModelCacheOperations? = nil,
         allowModelReload: (@Sendable () async -> Void)? = nil,
         encryptedStore: EncryptedStore? = nil,
-        localTidier: (any CleanupModel)? = nil,
+        localTidier: (any CleanupModel)? = nil, localTidierMemory: LocalTidierMemory? = nil,
         waitForCalm: @escaping @Sendable (Duration) async throws -> Void = { try await Task.sleep(for: $0) },
         transformerReadiness: (@Sendable (UserProfile) async -> Set<TransformerKind>)? = nil,
         pasteboard: (any UttrflowInput.Pasteboard)? = nil,
@@ -242,6 +244,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         self.onboardingRecordStore = onboardingRecordStore
         self.encryptedStore = encryptedStore
         self.localTidier = localTidier
+        self.localTidierMemory = localTidierMemory
+        let localTidierStatus = localTidierMemory?.status ?? localTidier
         clipboardPreferencesFile = ClipboardPreferencesFile(
             path: ClipboardPreferencesFile.defaultFile(in: container).path)
         speechModelLoadLog = SpeechModelLoadLog(file: SpeechModelLoadLog.defaultFile(in: container))
@@ -274,7 +278,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         self.allowModelReload = allowModelReload
         self.waitForCalm = waitForCalm
         self.transformerReadiness =
-            transformerReadiness ?? SettingsCapabilities.readiness(localModel: localTidier)
+            transformerReadiness ?? SettingsCapabilities.readiness(localModel: localTidierStatus)
         self.clipboardFailureAnnouncer = clipboardFailureAnnouncer
         pasteboardOverride = pasteboard
         history = DictationHistoryStore(
@@ -428,7 +432,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         onReset: { [weak self] reset in self?.forget(after: reset) },
         onShortcutRecording: { [weak self] isRecording in
             self?.shortcutRecordingChanged(to: isRecording)
-        }, probe: SettingsCapabilities.probe(localModel: localTidier))
+        }, probe: SettingsCapabilities.probe(localModel: localTidierMemory?.status ?? localTidier))
     private var onboarding: OnboardingWindowController?
     /// The speech model's one download, which every onboarding window joins and closing one does not stop.
     private lazy var speechInstall: SharedModelInstall = {
@@ -1269,6 +1273,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
             speechCalmReload?.cancel()
             speechCalmReload = nil
             releaseSpeechModelIfIdle(at: level)
+            localTidierMemory?.pressed()
             // A model shown as failed may still be retrying its reload, so pressure lets that go too.
             guard settings.suggestions.isEnabled, isModelPreparing || suggestionModel == .loadFailed
             else { return }
@@ -1281,6 +1286,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
             suggestionModel = .releasedForMemory
         case .normal:
             reloadSpeechModelAfterCalm()
+            localTidierMemory?.calmed(suggestionsWait: memoryPressure.wait, waitForCalm: waitForCalm)
             // A repeated calm keeps the countdown already running.
             guard memoryPressure.isReleased, pressureReload == nil,
                 let allowModelReload

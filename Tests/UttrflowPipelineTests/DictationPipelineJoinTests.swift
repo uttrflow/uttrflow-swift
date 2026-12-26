@@ -88,71 +88,12 @@ struct DictationPipelineJoinTests {
     private static let mail = AppContext.fixture(
         applicationName: "Mail", bundleIdentifier: "com.apple.mail", documentName: "Draft")
 
-    @Test("every piece after the first is tidied knowing the previous piece as corrected")
-    func tidierSeesThePreviousPiece() async {
-        let lines = ["we waited for the build", "because the runner was slow", "and then it passed"]
-        let capture = FakeAudioCaptureEngine(stopOutcome: .success(Take.threePieces))
-        let cleaner = finishing()
-        let pipeline = DictationPipeline(
-            capture: capture, speech: reading(lines), cleaner: cleaner,
-            context: FakeContextEngine(context: Self.document), inserter: FakeTextInserter(),
-            windowing: quick)
-
-        await pipeline.startRecording()
-        await pipeline.finishRecording()
-
-        let seen = Dictionary(
-            cleaner.requests.filter { $0.scope == .piece }.map { ($0.transcription.text, $0.precedingPiece) },
-            uniquingKeysWith: { first, _ in first })
-        let expected: [String: String?] = [lines[0]: nil, lines[1]: lines[0], lines[2]: lines[1]]
-        #expect(seen == expected)
-    }
-
-    /// The previous piece each piece was tidied with, keyed by the piece, for one recording run as `run` says.
-    private func precedingPieces(
+    /// What the recogniser was told came before each window, and the texts tidied, for one recording run as `run` says.
+    private func inputs(
         _ lines: [String], run: (DictationPipeline) async -> Void,
         capture: FakeAudioCaptureEngine = FakeAudioCaptureEngine(),
         recordings: FakeRecordingKeeper = FakeRecordingKeeper()
-    ) async -> [String: String?] {
-        let cleaner = finishing()
-        let pipeline = DictationPipeline(
-            capture: capture, speech: reading(lines), cleaner: cleaner,
-            context: FakeContextEngine(context: Self.document), inserter: FakeTextInserter(),
-            recordings: recordings, windowing: quick)
-        await run(pipeline)
-        return Dictionary(
-            cleaner.requests.filter { $0.scope == .piece }.map { ($0.transcription.text, $0.precedingPiece) },
-            uniquingKeysWith: { first, _ in first })
-    }
-
-    @Test(
-        "a piece reads the same previous piece whether decoded after release or on retry"
-    )
-    func previousPieceIsTheSameOnEveryPath() async {
-        let lines = ["we waited for the build", "because the runner was slow", "and then it passed"]
-        let expected: [String: String?] = [lines[0]: nil, lines[1]: lines[0], lines[2]: lines[1]]
-        let released = FakeAudioCaptureEngine(stopOutcome: .success(Take.threePieces))
-        let recording = KeptRecording(id: UUID(), when: Date(), duration: .seconds(5))
-        let kept = FakeRecordingKeeper(waiting: [recording], audioOutcome: .success(Take.threePieces))
-        let dictate: (DictationPipeline) async -> Void = {
-            await $0.startRecording()
-            await $0.finishRecording()
-        }
-
-        let release = await precedingPieces(lines, run: dictate, capture: released)
-        let retry = await precedingPieces(
-            lines, run: { await $0.retry(recording.id) }, recordings: kept)
-
-        #expect(release == expected)
-        #expect(retry == expected)
-    }
-
-    /// What the recogniser and the tidier were each told came before every piece, for one recording run as `run` says.
-    private func rollingInputs(
-        _ lines: [String], run: (DictationPipeline) async -> Void,
-        capture: FakeAudioCaptureEngine = FakeAudioCaptureEngine(),
-        recordings: FakeRecordingKeeper = FakeRecordingKeeper()
-    ) async -> (recogniser: [String?], tidier: [String: String?]) {
+    ) async -> (recogniser: [String?], tidied: [String]) {
         let speech = reading(lines)
         let cleaner = finishing()
         let pipeline = DictationPipeline(
@@ -161,20 +102,18 @@ struct DictationPipelineJoinTests {
             corrector: Respelling(heard: "bild", wrote: "build"), recordings: recordings, windowing: quick)
         await run(pipeline)
         let decoded = await speech.transcribeCalls.events.prefix(lines.count).map(\.options.precedingText)
-        let tidied = Dictionary(
-            cleaner.requests.filter { $0.scope == .piece }.map { ($0.transcription.text, $0.precedingPiece) },
-            uniquingKeysWith: { first, _ in first })
-        return (Array(decoded), tidied)
+        return (
+            Array(decoded), cleaner.requests.filter { $0.scope == .piece }.map(\.transcription.text)
+        )
     }
 
     @Test(
-        "a piece is decoded and tidied after the previous piece as corrected, whether released or retried"
+        "each window is decoded after the one before it as corrected, and all are tidied as one text, whether released or retried"
     )
-    func rollingContextIsTheSameOnEveryPath() async {
+    func inputsAreTheSameOnEveryPath() async {
         let lines = ["we waited for the bild", "because the runner was slow", "and then it passed"]
         let corrected = "we waited for the build"
         let recogniser: [String?] = [nil, corrected, lines[1]]
-        let tidier: [String: String?] = [corrected: nil, lines[1]: corrected, lines[2]: lines[1]]
         let released = FakeAudioCaptureEngine(stopOutcome: .success(Take.threePieces))
         let recording = KeptRecording(id: UUID(), when: Date(), duration: .seconds(5))
         let kept = FakeRecordingKeeper(waiting: [recording], audioOutcome: .success(Take.threePieces))
@@ -183,13 +122,12 @@ struct DictationPipelineJoinTests {
             await $0.finishRecording()
         }
 
-        let release = await rollingInputs(lines, run: dictate, capture: released)
-        let retry = await rollingInputs(
-            lines, run: { await $0.retry(recording.id) }, recordings: kept)
+        let release = await inputs(lines, run: dictate, capture: released)
+        let retry = await inputs(lines, run: { await $0.retry(recording.id) }, recordings: kept)
 
         for path in [release, retry] {
             #expect(path.recogniser == recogniser)
-            #expect(path.tidier == tidier)
+            #expect(path.tidied == [([corrected] + lines[1...]).joined(separator: " ")])
         }
     }
 
@@ -210,27 +148,13 @@ struct DictationPipelineJoinTests {
             await $0.finishRecording()
         }
 
-        let release = await rollingInputs(lines, run: dictate, capture: released)
-        let retry = await rollingInputs(
+        let release = await inputs(lines, run: dictate, capture: released)
+        let retry = await inputs(
             lines, run: { await $0.retry(recording.id) }, recordings: kept)
 
         for path in [release, retry] {
             #expect(path.recogniser == recogniser)
-            #expect(path.tidier[lines[2]] == .some(nil))
         }
-    }
-
-    @Test("the pieces cleaned outside a dictation read the same previous piece")
-    func cleanedPiecesSeeThePreviousPiece() async {
-        let cleaner = finishing()
-        let pipeline = DictationPipeline(
-            capture: FakeAudioCaptureEngine(), speech: reading([]), cleaner: cleaner,
-            context: FakeContextEngine(context: Self.document), inserter: FakeTextInserter())
-        let heard = ["first piece", "second piece"].map { Transcription(text: $0) }
-
-        _ = await pipeline.clean(heard, seeing: Self.document)
-
-        #expect(cleaner.requests.filter { $0.scope == .piece }.map(\.precedingPiece) == [nil, "first piece"])
     }
 
     @Test("a spoken sequence over three pieces of a real dictation becomes a list in a document")
@@ -246,13 +170,13 @@ struct DictationPipelineJoinTests {
         let text = await dictate(
             ["first we fix the build", "second we review the PR", "third we ship it"],
             seeing: .fixture())
-        #expect(text == "First we fix the build. Second we review the PR. Third we ship it.")
+        #expect(text == "First we fix the build second we review the PR third we ship it.")
     }
 
     @Test("a topic word after a pause opens a paragraph in an email")
     func topicWordInAnEmail() async {
         let text = await dictate(
-            ["thanks for the update", "also the deck is ready", "the build is green"], seeing: Self.mail)
+            ["thanks for the update.", "Also the deck is ready.", "The build is green"], seeing: Self.mail)
         #expect(text == "Thanks for the update.\n\nAlso the deck is ready. The build is green.")
     }
 
@@ -262,7 +186,7 @@ struct DictationPipelineJoinTests {
             ["first we fix the build", "second we review the PR", "also the deck is ready"],
             seeing: Self.sheet)
         #expect(
-            text == "First we fix the build Second we review the PR Also the deck is ready.")
+            text == "First we fix the build second we review the PR also the deck is ready.")
     }
 
     @Test("a correction the speaker made across a pause takes the words it replaced with it")

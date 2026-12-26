@@ -200,7 +200,7 @@ struct DictationPipelineSettingsTests {
         await pipeline.startRecording()
         await pipeline.finishRecording()
 
-        #expect(cleaner.destinations == [.document, .document], "every piece is tidied for the override")
+        #expect(cleaner.destinations == [.document], "the whole is tidied for the override")
         #expect(cleaner.finalReservations == 1, "the last piece reserves the warmed session")
         #expect(
             await pipeline.currentState.outcome?.text == "- Check the logs\n- Restart the box",
@@ -387,7 +387,7 @@ struct DictationPipelineSettingsTests {
         await pipeline.finishRecording()
 
         #expect(
-            cleaner.requests.map(\.transcription.text) == [Self.wrote, Self.wrote],
+            cleaner.requests.map(\.transcription.text) == ["\(Self.wrote) \(Self.wrote)"],
             "the second piece still knows the word held at the start")
         #expect(dictionary.readCount == 1, "the dictionary is read once per dictation")
     }
@@ -422,7 +422,7 @@ struct DictationPipelineSettingsTests {
             Set(calls.map(\.options.vocabulary)) == [["Uttrflow"]],
             "every piece is decoded with the words ranked at the start")
         #expect(
-            cleaner.requests.map(\.transcription.text) == [Self.wrote, Self.wrote, Self.wrote],
+            cleaner.requests.map(\.transcription.text) == ["\(Self.wrote) \(Self.wrote) \(Self.wrote)"],
             "every piece is corrected with the word held at the start")
         #expect(dictionary.readCount == 1, "the dictionary is read once per dictation")
         #expect(

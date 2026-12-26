@@ -7,30 +7,17 @@ import UttrflowTestSupport
 
 @testable import UttrflowEval
 
-@Suite("Long-form seams: cleaning the pieces cut at each pause writes the whole's stops, capitals and words")
+@Suite("Long-form seams: a dictation cut at each pause writes the whole's stops, capitals and words")
 struct LongFormSeamTests {
-    /// The cases whose written pieces carry a seam artefact today; a fix that clears one removes it here.
-    static let failingToday: [String: String] = [
-        "long-form-rambling-email-two-topics": joinerStop,
-        "long-form-listing-steps-by-ordinal": joinerStop,
-    ]
-
-    static let joinerStop =
-        "the join ends a piece in a stop, and capitalises the next, where the one-piece text runs on"
-
     static let paused = EvaluationCorpus.longForm.filter { !$0.pausedAfter.isEmpty }
 
     @Test("each paused case's seams score nothing against it cleaned as one piece", arguments: paused)
     func seamsScoreNothing(_ testCase: EvaluationCase) async {
         let score = await Self.score(testCase)
-        guard let reason = Self.failingToday[testCase.id] else {
-            #expect(score.total == SeamTally(), "\(testCase.id): \(score.seams)")
-            return
-        }
-        withKnownIssue(Comment(rawValue: reason)) { #expect(score.total == SeamTally()) }
+        #expect(score.total == SeamTally(), "\(testCase.id): \(score.seams)")
     }
 
-    /// The case's words cut after each paused word, cleaned and joined by the rules engine, scored against one piece.
+    /// The case's words cut after each paused word, written by the rules engine, scored against the uncut case.
     static func score(_ testCase: EvaluationCase) async -> SeamScore {
         let pipeline = DictationPipeline(
             capture: FakeAudioCaptureEngine(), speech: FakeSpeechEngine(),

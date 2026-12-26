@@ -94,7 +94,7 @@ the code and these pages call it.
 | [formatting-parity.md](formatting-parity.md) | Formatting parity: rules path against model path, generated |
 | [dictation-trace.md](dictation-trace.md) | Explaining one dictation, stage by stage |
 | [golden-scenarios.md](golden-scenarios.md) | The owner's requirements as end-to-end scenarios, one test per row |
-| [piece-seams.md](piece-seams.md) | Cleaning pieces then joining them, measured against cleaning the whole |
+| [piece-seams.md](piece-seams.md) | A dictation recognised in pieces, measured against the same words in one |
 | [adapters.md](adapters.md) | Format adapters: one registry that grows out of the destination formatter |
 | [latin-output.md](latin-output.md) | Latin letters only |
 | [adding-a-language.md](adding-a-language.md) | What adding a language requires, and where each language is keyed |
