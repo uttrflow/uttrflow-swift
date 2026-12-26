@@ -277,11 +277,18 @@ Every merged pull request puts you on the wall below. You need no account, API k
 of ours, so a clone builds and runs complete.
 
 ```bash
-git clone https://github.com/uttrflow/uttrflow-swift.git
+git clone \
+  https://github.com/uttrflow/uttrflow-swift.git
 cd uttrflow-swift
-make bootstrap   # checks your Mac, installs git hooks, builds once
-make verify      # lint, audits, build, tests
-make app         # build and sign dist/Uttrflow.app
+
+# check your Mac, install hooks, build once
+make bootstrap
+
+# lint, audits, build, tests
+make verify
+
+# build and sign dist/Uttrflow.app
+make app
 ```
 
 - Pick up a [good first issue](https://github.com/uttrflow/uttrflow-swift/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22):
