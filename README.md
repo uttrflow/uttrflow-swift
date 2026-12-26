@@ -46,9 +46,11 @@ brew install --cask uttrflow/tap/uttrflow
 
 Uttrflow is a free, open-source macOS app (MIT licence) that combines voice dictation, a clipboard history and AI typing suggestions (the clipboard and suggestions are in beta). Hold Control and Option, talk, let go, and the words are typed at your cursor in any app.
 
-Speech recognition runs on your Mac, so your voice is not uploaded. Dictation works offline after the one-time model download. Clean-up removes fillers such as "um", adds punctuation and applies your own dictionary.
+Speech recognition runs on your Mac, so your voice is not uploaded. Dictation works offline after a one-time sign-in and speech model download (about 646 MB). Clean-up removes fillers such as "um", adds punctuation and applies your own dictionary.
 
 It needs an Apple silicon Mac (M1 or later) running macOS 26 or later. Install with `brew install --cask uttrflow/tap/uttrflow` or download the DMG. The source is at github.com/uttrflow/uttrflow-swift.
+
+It is for Mac users who write in many apps and want dictation that does not send audio to a server.
 
 ## Dictation: hold two keys, talk, and the text lands at your cursor
 
