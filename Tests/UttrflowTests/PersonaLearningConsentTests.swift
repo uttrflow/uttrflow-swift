@@ -1,4 +1,4 @@
-// Tests that a declined application, or the switch in Settings turned off, teaches the persona nothing through the app's own wiring.
+// Tests that a declined application, or an earlier choice to learn nothing, teaches the persona nothing through the app's own wiring.
 
 import CryptoKit
 import Foundation
@@ -25,7 +25,7 @@ private let asked = "com.example.notes"
 @MainActor
 @Suite("A declined application teaches the persona nothing", .timeLimit(.minutes(1)))
 struct PersonaLearningConsentTests {
-    /// An app over `root` with `declined` refused, the switch in Settings as `learns` says, and `history` in History.
+    /// An app over `root` with `declined` refused, an earlier choice to learn nothing unless `learns`, and `history` in History.
     private func app(
         in root: URL, learns: Bool, history: [DictationRecord] = [], keeping: (Settings) -> Settings = { $0 }
     ) async throws -> (AppDelegate, EvidenceLedgerStore) {
@@ -136,7 +136,7 @@ struct PersonaLearningConsentTests {
         #expect(!rows.contains { row in edit.contains { $0.kind == row.kind } })
     }
 
-    @Test("with Learn from my dictation off, a dictation and an edit write no row anywhere")
+    @Test("with an earlier choice to learn nothing, a dictation and an edit write no row anywhere")
     func switchedOffWritesNoRow() async throws {
         let sandbox = Sandbox()
         let (app, ledger) = try await app(in: sandbox.root, learns: false)
@@ -207,5 +207,25 @@ struct PersonaLearningConsentTests {
             #expect(rows.filter { $0.kind == .styleMessage }.map(\.weight).reduce(0, +) == (learns ? 1 : 0))
             #expect(rows.filter { $0.kind == .styleWords }.map(\.weight).reduce(0, +) == (learns ? 4 : 0))
         }
+    }
+
+    @Test("answering the notice lets new dictations teach, and none said before it")
+    func answeringLearnsOnlyFromThenOn() async throws {
+        let sandbox = Sandbox()
+        let before = DictationRecord(
+            text: "see you at noon.", when: Date().addingTimeInterval(-2 * 86_400), applicationName: "Notes",
+            applicationIdentifier: asked)
+        let (app, ledger) = try await app(in: sandbox.root, learns: false, history: [before])
+        let window = RetentionWindow(days: 365, now: Date())
+
+        app.carryOut(.answerEarlierChoices(deletingOldDictations: false))
+        app.sweepExpired()
+        await app.sweeping?.value
+        #expect(await ledger.rows(keeping: window).isEmpty)
+
+        app.render(landed("see you at noon.", in: asked))
+        try await eventually { await !ledger.rows(keeping: window).isEmpty }
+        await app.learnt.pending?.value
+        #expect(await ledger.rows(keeping: window).allSatisfy { $0.provenance != .migration })
     }
 }

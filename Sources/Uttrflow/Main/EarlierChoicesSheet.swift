@@ -23,7 +23,8 @@ struct EarlierChoicesSheet: View {
         .transition(.opacity)
     }
 
-    private var card: some View {
+    /// The question itself, without the veil behind it.
+    var card: some View {
         VStack(alignment: .leading, spacing: 18) {
             HStack(alignment: .top, spacing: 14) {
                 MainTintedTile(symbolName: "clock", color: PagePalette.info)
