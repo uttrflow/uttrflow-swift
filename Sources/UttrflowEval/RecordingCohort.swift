@@ -16,6 +16,12 @@ public struct RecordingCohort: Sendable, Equatable, Codable, Identifiable {
         self.setting = setting
     }
 
+    /// What a synthesised cohort's id opens with, which is what tells a synthetic voice from a person's.
+    package static let syntheticPrefix = "synthesised-"
+
+    /// Whether the cohort a report names `label` is a synthetic voice; one nobody named was read into a microphone.
+    package static func isSynthetic(_ label: String) -> Bool { label.hasPrefix(syntheticPrefix) }
+
     public var description: String { "\(speaker) · \(setting)" }
 
     /// What every report calls a recording nobody attributed; never merged with anything.

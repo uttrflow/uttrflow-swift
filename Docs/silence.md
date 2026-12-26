@@ -66,7 +66,8 @@ runs first.
 | `VoiceActivity.assumedSpeechLevel` | 0.05 RMS, about −26 dBFS | louder than this is speech whatever its shape |
 | `VoiceActivity.signalToNoise` | 3 | how far speech stands above the room |
 | `VoiceActivity.minimumSpeech` | 120 ms | a shorter burst is a click or a bump |
-| `VoiceActivity.margin` | 200 ms | audio kept either side of the speech |
+| `VoiceActivity.margin` | 200 ms | quiet counted as part of the speech, either side |
+| `VoiceActivity.quietEdge` | 1.8 s | further quiet the recogniser is given, either side |
 
 The second test is bounded by the speaking level on purpose. It cannot tell a steady tone from a
 steady hiss, and getting that wrong in one direction costs a dictation while the other costs a
@@ -101,6 +102,33 @@ to reject steady room tone and hiss.
 A recording that holds no speech is refused with `SpeechEngineError.nothingHeard` ("Didn't catch
 that."), whose severity is informational.
 
+## The quiet kept either side
+
+A voice that trails off reaches the threshold only in bursts shorter than `minimumSpeech` with more
+than `margin` between them, which is also what a click looks like, so `speechRange` ends before the
+last words. No level separates the two: in the recordings below, the lost words and the room's own
+bumps both stood 10 to 16 dB above the floor. So `AudioSamples.speechOnly()` hands the recogniser
+`quietEdge` more on each side, and only silence longer than that is cut. `IsolatedSpeech.spoken` is
+the length of the speech without it, which is what the loop repair counts words against.
+
+Measured on one reader: six English passages in three conditions (915 words), shipping model, decoded
+with WhisperKit's own command-line tool, so without the app's decode session or fallback settings:
+
+| Kept beyond the speech found | word errors | words missing at the end |
+|---|---|---|
+| 0 | 171 (18.7%) | 9 |
+| 0, joining bursts up to 0.5 s apart | 158 | 3 |
+| 0, joining bursts up to 1 s apart | 159 | 6 |
+| 0.8 s, end only | 158 | 0 |
+| 1.8 s, end only | 155 | 0 |
+| **1.8 s, both sides** | **144 (15.7%)** | **0** |
+| the whole recording | 144 (15.7%) | 0 |
+
+These recordings hold little silence, so the chosen rule keeps nearly all of each. The same reader's
+12 Hindi and mixed passages (385 words) scored 140 errors before and 143 after, with no ending lost
+either way, and 4 of the 12 took a second encoder pass. Eight sentences read by `say`, each followed
+by 5 s of room tone, hiss or breath, gained no word in 24 clips.
+
 ## What the trim is worth
 
 Measured on a 13-second sentence with 2.5 s of lead-in and 3 s of tail, an ordinary hold-to-talk
@@ -112,7 +140,7 @@ recording, decoded whole and decoded trimmed:
 | trimmed   | correct sentence | 1.01 s |
 
 The silence was 30% of the recording and 41% of the transcription time. A trimmed recording costs
-what the same speech costs with no padding at all.
+what the same speech costs with no padding at all. This was measured keeping 0.2 s either side.
 
 ## Recording conditions the loudness measure does not separate
 

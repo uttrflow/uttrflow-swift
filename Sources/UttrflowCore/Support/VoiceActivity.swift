@@ -24,6 +24,9 @@ public enum VoiceActivity: Sendable {
     /// Audio kept either side of the speech, in seconds, so no onset is clipped.
     static let margin = 0.2
 
+    /// Quiet the recogniser also hears either side, in seconds, since a voice trailing off can pass for it.
+    static let quietEdge = 1.8
+
     /// Counts samples read while a test has it bound, so the cost of an analysis is bounded by work rather than time.
     @TaskLocal package static var samplesRead: WorkTally?
 
@@ -198,15 +201,18 @@ public enum VoiceActivity: Sendable {
 
 /// Speech cut out of a longer recording, and where in it the cut began.
 public struct IsolatedSpeech: Sendable, Equatable {
-    /// The speech alone.
+    /// The speech, with the quiet kept either side of it.
     public let audio: AudioSamples
-    /// How far into the recording the speech starts, so timings can be put back.
+    /// How far into the recording the audio starts, so timings can be put back.
     public let start: Duration
+    /// How long the speech found lasts, without the quiet kept around it.
+    public let spoken: Duration
 
-    /// Speech with the offset of its cut.
-    public init(audio: AudioSamples, start: Duration) {
+    /// Speech with the offset of its cut and the length of the speech inside it.
+    public init(audio: AudioSamples, start: Duration, spoken: Duration) {
         self.audio = audio
         self.start = start
+        self.spoken = spoken
     }
 }
 
@@ -214,11 +220,16 @@ public struct IsolatedSpeech: Sendable, Equatable {
 extension AudioSamples {
     /// The speech in this recording, or `nil` when it holds none.
     public func speechOnly() -> IsolatedSpeech? {
-        guard let range = VoiceActivity.speechRange(in: samples, sampleRate: sampleRate),
-            let trimmed = AudioSamples(samples: Array(samples[range]), sampleRate: sampleRate)
+        guard let found = VoiceActivity.speechRange(in: samples, sampleRate: sampleRate) else { return nil }
+        let rate = Double(sampleRate)
+        let edge = Int(VoiceActivity.quietEdge * rate)
+        let start = Swift.max(0, found.lowerBound - edge)
+        let end = Swift.min(samples.count, found.upperBound + edge)
+        guard let audio = AudioSamples(samples: Array(samples[start..<end]), sampleRate: sampleRate)
         else { return nil }
         return IsolatedSpeech(
-            audio: trimmed,
-            start: .seconds(Double(range.lowerBound) / Double(sampleRate)))
+            audio: audio,
+            start: .seconds(Double(start) / rate),
+            spoken: .seconds(Double(found.count) / rate))
     }
 }

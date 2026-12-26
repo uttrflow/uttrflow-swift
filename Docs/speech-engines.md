@@ -183,9 +183,10 @@ measured with `Scripts/decoder_compute_plan.swift` and the recorded corpus as ab
 - WhisperKit starts a decode window only while `seek < clipEnd - windowClipTime * 16000`
   (`Core/TranscribeTask.swift`), and hands the raw array to that loop when no
   `chunkingStrategy` is set. A clip of one second or less therefore never enters the loop and
-  decodes to an empty string: a spoken "yes" is about 0.35 s, 0.75 s once `VoiceActivity` has
-  kept its 200 ms either side, and unpadded it comes back as "nothing heard". The padding below
-  is what lets it through.
+  decodes to an empty string: a spoken "yes" is about 0.35 s. `VoiceActivity` keeps up to 2 s
+  either side, about 4.35 s in all, but only as much as was recorded, so a recording stopped
+  right after the word can still be too short and come back as "nothing heard". The padding
+  below is what lets it through.
 - `windowClipTime` exists to keep a window from starting in the last second of audio, where
   Whisper invents words, so it stays at 1.0. `VocabularyPrompt.decodingOptions` names it and
   every other `DecodingOptions` field, so a WhisperKit upgrade that moves a default changes
@@ -373,7 +374,7 @@ Hindi with an English voice, so `theek` heard as `Teak.` is partly the clip.
   second, whose whole-take loop runs 4.8 to 5.0, now get through. At 1.9x the count is 13 of 30
   at 4.8 and 8 of 30 at 5.0, so speech faster than 1.6x can still lose a copy. The next figure is the
   unreplayed rate (fastest recorded speech 4.55). Rates are whitespace tokens over the speech-trimmed audio
-  (`AudioSamples.speechOnly`), as `RecognitionLoop` counts them; a short piece keeps 0.2 s of
+  (`IsolatedSpeech.spoken`), as `RecognitionLoop` counts them; a short piece keeps 0.2 s of
   margin either side, so the run and sentence figures add 0.4 s. Measured on 30 recorded takes
   read by **one speaker**, so a faster speaker can sit above them:
 

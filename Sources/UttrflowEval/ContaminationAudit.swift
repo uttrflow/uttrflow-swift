@@ -35,11 +35,16 @@ public struct ContaminationAudit: Sendable {
         self.runs = runs
     }
 
-    /// Every clean-up case's spoken and expected text and every transcription passage.
+    /// Every clean-up case's spoken and expected text, every transcription passage and every long dictation.
     public static var corpusPassages: [(caseID: String, text: String)] {
-        EvaluationCorpus.all.flatMap { [($0.id, $0.spoken), ($0.id, $0.expected)] }
+        (EvaluationCorpus.all + EvaluationCorpus.contextMishearing)
+            .flatMap { [($0.id, $0.spoken), ($0.id, $0.expected)] }
             + (TranscriptionCorpus.all + TranscriptionCorpus.codeMixing).flatMap { passage in
                 passage.forms.map { (passage.id, $0) }
+            }
+            + LongDictation.all.flatMap { dictation in
+                [dictation.prompt, dictation.written, dictation.heard.map(\.text).joined(separator: " ")]
+                    .map { (dictation.id, $0) }
             }
     }
 

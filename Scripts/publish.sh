@@ -245,9 +245,39 @@ else
     SOAK=no
 fi
 
+IMAGE_SHA256="$(shasum -a 256 "$IMAGE" | cut -d' ' -f1)"
+VERIFY_NOTES="$(cat <<EOF
+SHA-256 of \`$ASSET\`:
+
+\`\`\`
+$IMAGE_SHA256
+\`\`\`
+
+Check your download:
+
+\`\`\`
+shasum -a 256 ~/Downloads/$ASSET
+\`\`\`
+EOF
+)"
+
 if [[ "$NOTARISED" == "yes" ]]; then
     GATEKEEPER="notarised"
-    NOTES="Notarised by Apple. Opens with a double-click on macOS 26 or later."
+    NOTES="$(cat <<EOF
+Notarised by Apple. Opens with a double-click on macOS 26 or later.
+
+$VERIFY_NOTES
+
+Notarisation, after copying the app to Applications:
+
+\`\`\`
+spctl -a -t exec -vv /Applications/Uttrflow.app
+xcrun stapler validate /Applications/Uttrflow.app
+\`\`\`
+
+The first should end in \`accepted\` with \`source=Notarized Developer ID\`; the second in \`The validate action worked!\`.
+EOF
+)"
 else
     GATEKEEPER="unsigned"
     NOTES="$(cat <<EOF
@@ -263,6 +293,11 @@ xattr -dr com.apple.quarantine /Applications/Uttrflow.app
 Homebrew quarantines what it installs and has no flag to skip it, so this is needed
 after \`brew install --cask uttrflow/tap/uttrflow\` too. Copying the app with scp,
 rsync or a USB stick sets no quarantine and needs none of this.
+
+$VERIFY_NOTES
+
+This build is not notarised, so \`spctl\` will say \`rejected\` until it is. The checksum
+above is what proves the download is the file that was published.
 EOF
 )"
 fi
@@ -421,6 +456,27 @@ else
     git -C "$CLONE" commit -q -m "Uttrflow v$VERSION"
     git -C "$CLONE" push -q || fail "could not push latest.json"
     echo "  updated"
+fi
+
+# The Homebrew cask, bumped from the same image that was just uploaded so the tap cannot
+# drift behind latest.json. The release is already public by now, so a failure here warns
+# loudly instead of aborting: re-run this block by hand with the same token.
+TAP_REPO="${UTTRFLOW_TAP_REPO:-uttrflow/homebrew-tap}"
+step "Bumping the Homebrew cask in $TAP_REPO"
+DMG_SHA="$(shasum -a 256 "$IMAGE" | awk '{print $1}')"
+TAP_CLONE="$(mktemp -d -t uttrflow-tap)"
+if gh repo clone "$TAP_REPO" "$TAP_CLONE" -- --depth 1 --quiet \
+    && sed -i.bak -e "s/^  version \".*\"/  version \"$VERSION\"/" \
+        -e "s/^  sha256 \".*\"/  sha256 \"$DMG_SHA\"/" "$TAP_CLONE/Casks/uttrflow.rb" \
+    && rm "$TAP_CLONE/Casks/uttrflow.rb.bak" \
+    && git -C "$TAP_CLONE" add Casks/uttrflow.rb \
+    && { git -C "$TAP_CLONE" diff --cached --quiet \
+         || { git -C "$TAP_CLONE" commit -q -m "Update uttrflow to $VERSION" \
+              && git -C "$TAP_CLONE" push -q; }; }; then
+    echo "  cask at $VERSION ($DMG_SHA)"
+else
+    printf '\n!! COULD NOT BUMP THE CASK in %s. brew install --cask serves the previous\n!! version until Casks/uttrflow.rb is set to %s / %s.\n\n' \
+        "$TAP_REPO" "$VERSION" "$DMG_SHA" >&2
 fi
 
 fi

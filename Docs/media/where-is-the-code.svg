@@ -6,6 +6,7 @@
 .m{font-size:12px;font-weight:600;fill:#1d1d1f;font-family:Menlo,Consolas,monospace}.n{font-size:11px;fill:#515154}
 .l1{fill:#eef4ff;stroke:#2f6fed}.l2{fill:#effaf2;stroke:#1f8a4c}.l3{fill:#fff6ea;stroke:#b86a00}.l4{fill:#f5f5f7;stroke:#6e6e73}
 .c{fill:#fff;stroke-width:1}.a{stroke:#6e6e73;stroke-width:1.5;fill:none}
+@media (prefers-color-scheme:dark){.bg{fill:#0d1117}.h,.k,.m{fill:#f0f6fc}.s,.n{fill:#9198a1}.l1{fill:#10223f;stroke:#79a8ff}.l2{fill:#10281a;stroke:#4cc277}.l3{fill:#2e2108;stroke:#e3a64a}.l4{fill:#161b22;stroke:#8b949e}.c{fill:#0d1117}.a{stroke:#8b949e}.ah{fill:#8b949e}}
 </style>
 <rect class="bg" width="960" height="640"/>
 <text x="24" y="34" class="h">Where is the code</text>

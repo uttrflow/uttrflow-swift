@@ -5,6 +5,17 @@ short.
 
 Try it first: [download Uttrflow](https://github.com/uttrflow/releases/releases/latest/download/Uttrflow.dmg).
 
+## I want to...
+
+| I want to | Go to |
+|---|---|
+| fix a typo or a doc line | open a pull request directly |
+| fix a bug | find or open the issue, then open a pull request |
+| add a feature | start a [Discussion](https://github.com/uttrflow/uttrflow-swift/discussions) first |
+| report a wrongly heard word | use the "Dictation error" issue form |
+| find something small to start with | open issues labelled `good first issue` |
+| take an issue | comment "I'll take this" on it (see below) |
+
 ## You do not need anything of ours to work on this
 
 **No account, no API key, no access to any server of ours.** The only screen that needs a network is sign-in, and it offers **"continue on this Mac"** beside the providers.
@@ -29,6 +40,19 @@ Then change something small, add or adjust a test next to it, and run that test 
 first `swift test --filter` starts running at once. On a cold clone, an earlier bootstrap that
 built only the app took 9 min 16 s, and the first test run then spent 9 min 29 s building the
 test targets before running (Apple Silicon, Xcode 26.6). Rebuilds after that take seconds.
+
+**Python tasks** (a `Scripts/*_test.py` or audit script) need only `python3`: no Xcode, no build.
+Run your test directly, then the Makefile target for the script's audit, and add your test to
+that target in the `Makefile` as the issue says:
+
+```bash
+python3 Scripts/<name>_test.py     # about 0.2 s
+make <name>-audit                  # for example make type-name-audit, about 0.3 s
+```
+
+Measured 2026-12-24 on an Apple Silicon Mac with Python 3.14: `type_name_audit_test.py` took
+0.2 s, `make type-name-audit` 0.3 s and `make python-imports-audit` 1.4 s. Run the full gate
+below once before you push.
 
 Before you push, run the full gate once:
 
@@ -109,12 +133,30 @@ The quickstart gets you building. These steps take one small change the rest of 
    Make the title say what changed and where, for example `Add the retry page to Docs/README.md`.
    Put `Fixes #N` in the body. In the template, fill "How you tested it" with the commands you ran and what they
    printed, and paste your `make verify` result. Name any check you did not run.
-8. **Wait for CI, then review.** CI must be green. If a check fails, fix it in a new commit.
+8. **Wait for CI, then review.** CI must be green. If a check fails, fix it in a new commit. CI on a
+   fork pull request has no secrets and a read-only token; [`Docs/ci-tiers.md`](Docs/ci-tiers.md#what-a-fork-pull-request-can-see)
+   says what that means.
    After review starts, do not rebase or force-push; run `git merge upstream/main` to bring in
    new changes. Answer review comments within a day so the pull request does not go stale. A
    maintainer reviews and merges.
 
 Stuck? Comment on the issue or the PR with the command and what it printed.
+
+## Where to ask for help
+
+| You want to | Go to |
+|---|---|
+| ask how something works, or whether an idea fits | [Discussions](https://github.com/uttrflow/uttrflow-swift/discussions) |
+| ask about the issue you claimed | a comment on that issue |
+| report a bug or a wrong dictation | an issue, using the template |
+| report a security problem | [`SECURITY.md`](SECURITY.md), privately |
+
+## How you are credited
+
+Once your pull request is merged, your avatar joins the contributors wall in
+[`README.md`](README.md#build-it-with-us), which GitHub builds from the contributor graph, and the
+next release's [`CHANGELOG.md`](CHANGELOG.md) entry for your change names you by your GitHub
+handle. Docs, tests and bug reproductions are credited the same way as code.
 
 ## Where is the code
 
@@ -173,19 +215,30 @@ request.
    code means? [`Docs/glossary.md`](Docs/glossary.md) defines the common ones.
 4. **Open a pull request against `main`.** The [pull request template](.github/PULL_REQUEST_TEMPLATE.md)
    asks for what changed, how you tested it and your `make verify` result. CI runs on it. It must be green.
+   A green pull request means the static checks passed on a Linux runner, about two minutes after
+   the push. They need no secrets, so they run the same for a fork. The Swift build, unit tests and
+   signed-bundle check run on macOS before a release, not on every pull request, so run
+   `make verify` yourself. The corpus lane (`make eval`) runs only when the change touches
+   what it reads. If a first pull request shows "Approve and run", a maintainer approves it
+   within hours; later pull requests run without it.
 5. **A maintainer reviews and merges.** Nobody can push to `main` directly, including the
-   maintainer.
+   maintainer. What the reviewer checks, and the small fixes we make ourselves instead of sending
+   your PR back, are in
+   [`Docs/reviewing-a-first-pull-request.md`](Docs/reviewing-a-first-pull-request.md).
 
 Small PRs get reviewed. Large ones get reviewed eventually. If you are planning something
 substantial, open an issue first so you do not build something that then gets declined for
 a reason that could have been said in a paragraph.
 
+Once your pull request is merged, your GitHub handle is added to the contributors list in the
+[README](README.md#build-it-with-us). Only the handle is listed, never a real name or email.
+
 ## Claiming an issue, and what claiming it guarantees you
 
 ![Issue labels: good first issue, help wanted, claimed](Docs/media/issue-labels.svg)
 
-**Say on the issue that you are taking it, and it is yours.** One comment is enough — no
-form, and you do not need to wait for an answer before you start.
+**Comment "I'll take this" on the issue and start. No approval needed, and it is yours.**
+You do not need to wait for an answer.
 
 What the claim buys you is specific, because a vaguer promise would be worth nothing:
 
@@ -201,6 +254,8 @@ on the issue, and it will be treated as one.
 
 ## What the code review is looking for
 
+The full checklist, with the command for each line, is [`Docs/pr-review-checklist.md`](Docs/pr-review-checklist.md).
+
 The rules are in [`AGENTS.md`](AGENTS.md) and the files it links, for people and agents alike.
 The ones a first pull request most often misses:
 
@@ -213,11 +268,33 @@ The ones a first pull request most often misses:
 - **`make verify` is green**: it runs the coverage floor, the PII audit, the disclosure audit and
   the offline audit, among others.
 
+### What makes a pull request mergeable
+
+Reviewers read the whole diff and check these eight things. Each is a yes or no.
+
+1. **It closes one issue, and the PR body names it.** The diff does what that issue asks and
+   nothing beside it; anything else you notice becomes its own issue.
+2. **The change is in the file the issue names.** A docs-index row goes in the table in
+   `Docs/README.md`, not at the end of the root `README.md`.
+3. **Every link resolves from the file it is in.** A link written as `formatting-matrix.md`
+   works from `Docs/` and breaks from the repository root.
+4. **Every sentence you add matches the page or code it describes.** Open the target and
+   compare; a description that says "in English and Hindi" fails if the page never mentions Hindi.
+5. **A removal is backed by a repository-wide search.** Say in the PR that you searched for the
+   name and found no other reference.
+6. **A change in behaviour comes with a test that fails before it and passes after.** A change
+   to docs or comments only needs none.
+7. **`make verify` is green on the PR's checks.** A fork PR waits for a maintainer to start CI.
+   A red check that never ran on a runner is not your change; say so and a maintainer reruns it.
+8. **The branch is up to date with `main` and has no conflicts.** Bring `main` in with a merge,
+   not a rebase, after review has started.
+
 ### Reply to a first pull request
 
 For reviewers. The first reply goes out within two hours and says three things: thanks by name,
 what happens next, and when to expect the review. Edit it to fit the pull request; never paste it
-unchanged.
+unchanged. [`Docs/agents/reviewing-first-prs.md`](Docs/agents/reviewing-first-prs.md) is the checklist
+a first pull request is read against.
 
 ```text
 Thanks for your first pull request, @<name>. <One specific, true sentence about what it does well.>

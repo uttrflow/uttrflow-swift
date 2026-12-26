@@ -1,5 +1,7 @@
 # The dictation pipeline
 
+![The dictation pipeline: capture, transcribe, correct, tidy, join, expand, insert, count and learn, with the module for each stage.](media/dictation-pipeline.svg)
+
 `DictationPipeline` (`Sources/UttrflowPipeline/DictationPipeline.swift`) is one actor that runs a
 dictation from the microphone opening to the words landing in the focused field. It talks to
 every part of the product through protocols only (`AudioCaptureEngine`, `SpeechEngine`,

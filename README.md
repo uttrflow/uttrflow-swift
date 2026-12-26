@@ -1,15 +1,15 @@
-<p align="center">
-  <a href="https://uttrflow.com">
-    <img src="Docs/media/readme-hero.gif" width="880"
-         alt="Uttrflow: hold Control and Option, talk, let go, and the words land at your cursor in any app.">
-  </a>
-</p>
+<h1 align="center">Uttrflow: dictation, clipboard and AI suggestions in one macOS app</h1>
 
-<h1 align="center">Uttrflow: dictation, a smart clipboard and AI suggestions, in one native macOS app</h1>
+<p align="center">Hold Control + Option in any app and talk. Your words land at your cursor.<br>
+Open source. Your voice never leaves your Mac.</p>
 
-<p align="center">Open source. Your voice never leaves your Mac.</p>
+<div align="center">
 
-<p align="center"><code>brew install --cask uttrflow/tap/uttrflow</code></p>
+```bash
+brew install --cask uttrflow/tap/uttrflow
+```
+
+</div>
 
 <p align="center">
   Or <a href="https://github.com/uttrflow/releases/releases/latest/download/Uttrflow.dmg">download the DMG</a>
@@ -29,6 +29,13 @@
 </p>
 
 <p align="center">
+  <a href="https://uttrflow.com">
+    <img src="Docs/media/readme-hero.gif" width="880"
+         alt="Uttrflow: hold Control and Option, talk, let go, and the words land at your cursor in any app.">
+  </a>
+</p>
+
+<p align="center">
 
 [![CI status](https://github.com/uttrflow/uttrflow-swift/actions/workflows/ci.yml/badge.svg)](https://github.com/uttrflow/uttrflow-swift/actions/workflows/ci.yml) [![CodeQL scan status](https://github.com/uttrflow/uttrflow-swift/actions/workflows/codeql.yml/badge.svg)](https://github.com/uttrflow/uttrflow-swift/actions/workflows/codeql.yml) [![OpenSSF Scorecard score](https://api.scorecard.dev/projects/github.com/uttrflow/uttrflow-swift/badge)](https://scorecard.dev/viewer/?uri=github.com/uttrflow/uttrflow-swift) [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE) [![Download the latest Uttrflow DMG](https://img.shields.io/badge/download-latest-0b7f76.svg)](https://github.com/uttrflow/releases/releases/latest/download/Uttrflow.dmg) [![Uttrflow website](https://img.shields.io/badge/website-uttrflow.com-0b7f76.svg)](https://uttrflow.com)
 
@@ -39,9 +46,11 @@
 
 Uttrflow is a free, open-source macOS app (MIT licence) that combines voice dictation, a clipboard history and AI typing suggestions (the clipboard and suggestions are in beta). Hold Control and Option, talk, let go, and the words are typed at your cursor in any app.
 
-Speech recognition runs on your Mac, so your voice is not uploaded. Dictation works offline after the one-time model download. Clean-up removes fillers such as "um", adds punctuation and applies your own dictionary.
+Speech recognition runs on your Mac, so your voice is not uploaded. Dictation works offline after a one-time sign-in and speech model download (about 646 MB). Clean-up removes fillers such as "um", adds punctuation and applies your own dictionary.
 
 It needs an Apple silicon Mac (M1 or later) running macOS 26 or later. Install with `brew install --cask uttrflow/tap/uttrflow` or download the DMG. The source is at github.com/uttrflow/uttrflow-swift.
+
+It is for Mac users who write in many apps and want dictation that does not send audio to a server.
 
 ## Dictation: hold two keys, talk, and the text lands at your cursor
 
@@ -56,7 +65,7 @@ It needs an Apple silicon Mac (M1 or later) running macOS 26 or later. Install w
 
 - Recognition runs on your Mac.
 - Clean-up removes fillers, adds punctuation and applies your dictionary, matched by sound.
-- Works offline after the one-time model download.
+- Works offline after a one-time sign-in and a one-time speech model download (about 646 MB).
 
 **In the code:** `UttrflowAudio` → `UttrflowSpeech` → `UttrflowAI` → `UttrflowPipeline` →
 `UttrflowInput`, with the dock in `Sources/Uttrflow/Dock`. Read
@@ -111,6 +120,13 @@ Apple Silicon Mac, macOS 26 or later.
 brew install --cask uttrflow/tap/uttrflow
 ```
 
+Then run this once, after either install, because Uttrflow is not yet notarised by Apple and macOS
+refuses the first launch without it:
+
+```bash
+xattr -dr com.apple.quarantine /Applications/Uttrflow.app
+```
+
 Or download [`Uttrflow.dmg`](https://github.com/uttrflow/releases/releases/latest/download/Uttrflow.dmg)
 and drag it to Applications. Either way the app updates itself from then on.
 [uttrflow.com/download](https://uttrflow.com/download) names the current version and its size.
@@ -118,6 +134,15 @@ On first launch macOS asks for Microphone and Accessibility access; dictation ne
 
 To check the DMG, run `shasum -a 256 Uttrflow.dmg` and compare the result with the SHA-256 digest
 on the [release page](https://github.com/uttrflow/releases/releases/latest). Homebrew checks it for you.
+
+**First launch**
+
+1. Sign in. This is the one step that needs a network.
+2. Let the one-time speech model download finish, roughly 646 MB.
+3. Allow the microphone when the first dictation asks for it.
+4. Allow Accessibility, which lets Uttrflow type into other apps.
+
+After that, dictation works with no network.
 
 <details>
 <summary><b>macOS says Uttrflow "is damaged and can't be opened"</b></summary>
@@ -253,6 +278,31 @@ for Microphone and Accessibility access; dictation needs both.
 </details>
 
 <details>
+<summary><b>Which languages does it understand?</b></summary>
+
+English and Hindi. Hindi comes out in Latin letters and nothing is translated. No other language
+is planned. See [`Docs/adding-a-language.md`](Docs/adding-a-language.md).
+
+</details>
+
+<details>
+<summary><b>What else uses the network?</b></summary>
+
+Update checks (which you can turn off in Settings → General), opt-in crash reports and opt-in
+usage counts. None of them carry what you dictate or copy.
+
+</details>
+
+<details>
+<summary><b>How do I uninstall it?</b></summary>
+
+With Homebrew, run `brew uninstall --cask uttrflow/tap/uttrflow`. With the DMG, drag Uttrflow from
+Applications to the Bin. Delete the folder `~/Library/Application Support/Uttrflow` as well if you
+want your saved clips gone.
+
+</details>
+
+<details>
 <summary><b>Why do dictated lists show up as plain text, not a formatted list?</b></summary>
 
 Dictation inserts plain text, so list markers arrive as literal characters. Detecting rich-text
@@ -261,15 +311,38 @@ which is open.
 
 </details>
 
+### Can I contribute to Uttrflow?
+
+**Do I need an account, an API key or access to a server of yours?**
+No. The app runs entirely on your Mac. Clone, build and run; everything works. The only tests
+you cannot run are the ones that check fixtures from a closed-source backend. They are skipped
+and say so, and no change requires them.
+
+**What do I need to build it?**
+An Apple Silicon Mac, macOS 26 or later, and Xcode 26.6 or later. Then `make verify` and
+`make app`, as above.
+
+**How does a change get in?**
+Fork, branch from `main`, run `make verify` before you push, and open a pull request against
+`main`. CI must be green. A maintainer reviews and merges; nobody pushes to `main` directly.
+For anything substantial, open an issue first.
+
+**How do I claim an issue?**
+Say on the issue that you are taking it, and it is yours. It gets the `claimed` label, and no
+maintainer works on it while you hold it. A claim lapses after two weeks of silence, and we ask
+on the issue before releasing it.
+
+**How do I report a bug, and what about a security problem?**
+Use the issue templates, and say what you expected against what happened. Do not open an issue
+for a security problem; follow [`SECURITY.md`](SECURITY.md).
+
 ## Find your way around
 
-| I want to work on… | Start in | Read first |
-|---|---|---|
-| Dictation accuracy or speed | `Sources/UttrflowSpeech`, `Sources/UttrflowAI` | [`Docs/cleanup.md`](Docs/cleanup.md), [`Docs/measuring-accuracy.md`](Docs/measuring-accuracy.md) |
-| The dock button | `Sources/Uttrflow/Dock` | [`Docs/app-dock.md`](Docs/app-dock.md) |
-| The clipboard panel | `Sources/UttrflowClipboard`, `Sources/Uttrflow/Panel` | [`Docs/panel.md`](Docs/panel.md) |
-| AI suggestions | `Sources/UttrflowPredict`, `Sources/Uttrflow/Suggestion` | [`Docs/predict.md`](Docs/predict.md), [`Docs/predict-accept.md`](Docs/predict-accept.md) |
-| Typing into other apps | `Sources/UttrflowInput` | [`Docs/insertion.md`](Docs/insertion.md) |
+- **Dictation accuracy or speed**: `Sources/UttrflowSpeech`, `Sources/UttrflowAI`; read [`Docs/cleanup.md`](Docs/cleanup.md), [`Docs/measuring-accuracy.md`](Docs/measuring-accuracy.md).
+- **The dock button**: `Sources/Uttrflow/Dock`; read [`Docs/app-dock.md`](Docs/app-dock.md).
+- **The clipboard panel**: `Sources/UttrflowClipboard`, `Sources/Uttrflow/Panel`; read [`Docs/panel.md`](Docs/panel.md).
+- **AI suggestions**: `Sources/UttrflowPredict`, `Sources/Uttrflow/Suggestion`; read [`Docs/predict.md`](Docs/predict.md), [`Docs/predict-accept.md`](Docs/predict-accept.md).
+- **Typing into other apps**: `Sources/UttrflowInput`; read [`Docs/insertion.md`](Docs/insertion.md).
 
 ## Build it with us
 
@@ -299,20 +372,21 @@ make app
   [`Docs/architecture.md`](Docs/architecture.md) for how the code is arranged.
 - [`RELEASING.md`](RELEASING.md), [`SECURITY.md`](SECURITY.md) and [`CHANGELOG.md`](CHANGELOG.md) say how a release is cut, how to report a vulnerability and what changed.
 
-<p align="center">
-  <a href="https://github.com/uttrflow/uttrflow-swift/graphs/contributors">
-    <img src="https://contrib.rocks/image?repo=uttrflow/uttrflow-swift" alt="Avatars of everyone who has contributed to Uttrflow">
-  </a>
-</p>
+<!-- contributors:start -->
+## Contributors
 
-Thank you to everyone who has sent a fix, filed an issue or asked a good question. Merged
-contributors so far: @NginxL, @5UM-4N, @tnalbant, @flaviomartil, @sapeyasapeya-create,
-@sapeya-dev, @SyedFrazAli, @GITTANNAGARI, @Aaqibhafeezkhan, @MuhammadArsalanSiddique,
-@pawanshrivas7, @nishthasagta, @vijit-vishnoi, @sonalisrisivani, @sukriti-g, @mikemikimike,
-@be-student, @Rayan-and-beyond, @addu2612, @Arman16-1998, @tayfuryldz, @iibaranov-IG,
-@kmadiar, @isaim0011, @Cid-oe, @nooraja, @Tiyatrotist, @efegokdemir, @minutechreview and
-@timerloggedout-spec. Every merged pull request is
-named in the [changelog](CHANGELOG.md) under the release that carries it.
+30 people have shipped changes to Uttrflow. Thank you.
+
+<p><a href="https://github.com/GITTANNAGARI"><img src="https://avatars.githubusercontent.com/u/283735374?s=64" width="32" height="32" alt="GITTANNAGARI"></a> <a href="https://github.com/SyedFrazAli"><img src="https://avatars.githubusercontent.com/u/120725788?s=64" width="32" height="32" alt="SyedFrazAli"></a> <a href="https://github.com/pawanshrivas7"><img src="https://avatars.githubusercontent.com/u/267099274?s=64" width="32" height="32" alt="pawanshrivas7"></a> <a href="https://github.com/sapeya-dev"><img src="https://avatars.githubusercontent.com/u/371130022?s=64" width="32" height="32" alt="sapeya-dev"></a> <a href="https://github.com/MuhammadArsalanSiddique"><img src="https://avatars.githubusercontent.com/u/354846928?s=64" width="32" height="32" alt="MuhammadArsalanSiddique"></a> <a href="https://github.com/sapeyasapeya-create"><img src="https://avatars.githubusercontent.com/u/369740036?s=64" width="32" height="32" alt="sapeyasapeya-create"></a> <a href="https://github.com/5UM-4N"><img src="https://avatars.githubusercontent.com/u/296487808?s=64" width="32" height="32" alt="5UM-4N"></a> <a href="https://github.com/NginxL"><img src="https://avatars.githubusercontent.com/u/8777777?s=64" width="32" height="32" alt="NginxL"></a> <a href="https://github.com/flaviomartil"><img src="https://avatars.githubusercontent.com/u/60192455?s=64" width="32" height="32" alt="flaviomartil"></a> <a href="https://github.com/timerloggedout-spec"><img src="https://avatars.githubusercontent.com/u/233432881?s=64" width="32" height="32" alt="timerloggedout-spec"></a> <a href="https://github.com/tnalbant"><img src="https://avatars.githubusercontent.com/u/182372382?s=64" width="32" height="32" alt="tnalbant"></a> <a href="https://github.com/minutechreview"><img src="https://avatars.githubusercontent.com/u/141821420?s=64" width="32" height="32" alt="minutechreview"></a> <a href="https://github.com/efegokdemir"><img src="https://avatars.githubusercontent.com/u/72094408?s=64" width="32" height="32" alt="efegokdemir"></a> <a href="https://github.com/Aaqibhafeezkhan"><img src="https://avatars.githubusercontent.com/u/292322256?s=64" width="32" height="32" alt="Aaqibhafeezkhan"></a> <a href="https://github.com/Tiyatrotist"><img src="https://avatars.githubusercontent.com/u/179411334?s=64" width="32" height="32" alt="Tiyatrotist"></a> <a href="https://github.com/nooraja"><img src="https://avatars.githubusercontent.com/u/6254116?s=64" width="32" height="32" alt="nooraja"></a> <a href="https://github.com/Cid-oe"><img src="https://avatars.githubusercontent.com/u/228890207?s=64" width="32" height="32" alt="Cid-oe"></a> <a href="https://github.com/isaim0011"><img src="https://avatars.githubusercontent.com/u/297376048?s=64" width="32" height="32" alt="isaim0011"></a> <a href="https://github.com/kmadiar"><img src="https://avatars.githubusercontent.com/u/31612381?s=64" width="32" height="32" alt="kmadiar"></a> <a href="https://github.com/iibaranov-IG"><img src="https://avatars.githubusercontent.com/u/287694593?s=64" width="32" height="32" alt="iibaranov-IG"></a> <a href="https://github.com/tayfuryldz"><img src="https://avatars.githubusercontent.com/u/238304586?s=64" width="32" height="32" alt="tayfuryldz"></a> <a href="https://github.com/Arman16-1998"><img src="https://avatars.githubusercontent.com/u/229973340?s=64" width="32" height="32" alt="Arman16-1998"></a> <a href="https://github.com/addu2612"><img src="https://avatars.githubusercontent.com/u/117341727?s=64" width="32" height="32" alt="addu2612"></a> <a href="https://github.com/Rayan-and-beyond"><img src="https://avatars.githubusercontent.com/u/263488867?s=64" width="32" height="32" alt="Rayan-and-beyond"></a> <a href="https://github.com/vijit-vishnoi"><img src="https://avatars.githubusercontent.com/u/178656787?s=64" width="32" height="32" alt="vijit-vishnoi"></a> <a href="https://github.com/nishthasagta"><img src="https://avatars.githubusercontent.com/u/325703842?s=64" width="32" height="32" alt="nishthasagta"></a> <a href="https://github.com/be-student"><img src="https://avatars.githubusercontent.com/u/80899085?s=64" width="32" height="32" alt="be-student"></a> <a href="https://github.com/mikemikimike"><img src="https://avatars.githubusercontent.com/u/186855910?s=64" width="32" height="32" alt="mikemikimike"></a> <a href="https://github.com/sonalisrisivani"><img src="https://avatars.githubusercontent.com/u/120260089?s=64" width="32" height="32" alt="sonalisrisivani"></a> <a href="https://github.com/sukriti-g"><img src="https://avatars.githubusercontent.com/u/223268145?s=64" width="32" height="32" alt="sukriti-g"></a></p>
+
+<details><summary>All 30 names</summary>
+
+[GITTANNAGARI](https://github.com/GITTANNAGARI), [SyedFrazAli](https://github.com/SyedFrazAli), [pawanshrivas7](https://github.com/pawanshrivas7), [sapeya-dev](https://github.com/sapeya-dev), [MuhammadArsalanSiddique](https://github.com/MuhammadArsalanSiddique), [sapeyasapeya-create](https://github.com/sapeyasapeya-create), [5UM-4N](https://github.com/5UM-4N), [NginxL](https://github.com/NginxL), [flaviomartil](https://github.com/flaviomartil), [timerloggedout-spec](https://github.com/timerloggedout-spec), [tnalbant](https://github.com/tnalbant), [minutechreview](https://github.com/minutechreview), [efegokdemir](https://github.com/efegokdemir), [Aaqibhafeezkhan](https://github.com/Aaqibhafeezkhan), [Tiyatrotist](https://github.com/Tiyatrotist), [nooraja](https://github.com/nooraja), [Cid-oe](https://github.com/Cid-oe), [isaim0011](https://github.com/isaim0011), [kmadiar](https://github.com/kmadiar), [iibaranov-IG](https://github.com/iibaranov-IG), [tayfuryldz](https://github.com/tayfuryldz), [Arman16-1998](https://github.com/Arman16-1998), [addu2612](https://github.com/addu2612), [Rayan-and-beyond](https://github.com/Rayan-and-beyond), [vijit-vishnoi](https://github.com/vijit-vishnoi), [nishthasagta](https://github.com/nishthasagta), [be-student](https://github.com/be-student), [mikemikimike](https://github.com/mikemikimike), [sonalisrisivani](https://github.com/sonalisrisivani), [sukriti-g](https://github.com/sukriti-g)
+
+</details>
+
+Want to be here? See [CONTRIBUTING.md](CONTRIBUTING.md); good first issues are labelled.
+<!-- contributors:end -->
 
 ## Licence
 
