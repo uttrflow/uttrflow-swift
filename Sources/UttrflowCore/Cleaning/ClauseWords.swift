@@ -4,8 +4,8 @@ enum ClauseWords {
     enum Role: String, Decodable, Sendable, CaseIterable {
         /// A verb or adjective whose object is often a clause with no "that": "she said | the build failed".
         case clauseTaker
-        /// A noun that names a thought or a cause and is often followed by the clause that says it: "a feeling".
-        case clauseNoun
+        /// A word that ends a phrase and is often followed by the clause that fills it: "a feeling", "acts like".
+        case clauseHead
         /// A noun that names a time, which a clause often follows when it is bare: "the day | we met".
         case timeNoun
         /// A verb that joins its subject to an adjective: "is ready", "looks good".

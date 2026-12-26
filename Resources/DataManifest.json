@@ -282,11 +282,11 @@
     },
     {
       "note": "read through DataTable; see Docs/data-tables.md",
-      "sha256": "c602c6108dccf27dbb5e0c45467f6794482bb40f65be1d07a9081a4ccd8e77c7",
+      "sha256": "1168dc01577f7fd20cbe4d82fe8f3d6c2f02671ff47a5594e40d506eafe1f333",
       "path": "Sources/UttrflowCore/Resources/Tables/clause-words.json",
       "origin": "authored",
       "redistribution": true,
-      "bytes": 5676,
+      "bytes": 5725,
       "licence": "MIT"
     },
     {

@@ -165,7 +165,7 @@ struct DataTableTests {
     func shippedTables() {
         #expect(FunctionWords.table.source == .bundled)
         #expect(ClauseWords.table.source == .bundled)
-        #expect(ClauseWords.table.rows.count == 110)
+        #expect(ClauseWords.table.rows.count == 111)
         #expect(Restatement.table.source == .bundled)
         #expect(CredentialWords.table.source == .bundled)
         #expect(HTMLElements.table.source == .bundled)

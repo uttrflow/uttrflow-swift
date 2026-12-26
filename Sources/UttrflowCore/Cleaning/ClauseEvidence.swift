@@ -2,7 +2,7 @@ import NaturalLanguage
 
 /// Whether the words on both sides of a place are clauses of their own, read from the words alone. See `Docs/cleanup.md`.
 package enum ClauseEvidence {
-    /// "the kettle boiled | the tea is ready": the words before are a whole clause that takes no other, and the words after open a new one.
+    /// "the shop is open | the cups are clean": the words before are a whole clause that takes no other, and the words after open a new one.
     package static func sentenceEnds(after previous: [String], before following: [String]) -> Bool {
         let before = previous.map(WordShape.init)
         let after = following.map(WordShape.init)
@@ -31,12 +31,12 @@ package enum ClauseEvidence {
     /// Whether the last word is one a clause often follows: "we found", "they were surprised", "he acts like", "i have a feeling", "the day".
     private static func leadsOn(_ words: [WordShape], _ tags: [NLTag?], afterPronoun: Bool) -> Bool {
         guard let last = words.last, let tag = tags[words.count - 1] else { return true }
-        if leadingOn.contains(tag) || ClauseWords.words(in: .clauseNoun).contains(last.key) { return true }
+        if leadingOn.contains(tag) || ClauseWords.words(in: .clauseHead).contains(last.key) { return true }
         if afterPronoun, tag == .verb || tag == .adjective { return true }
         return ClauseWords.words(in: .timeNoun).contains(last.key) && words[words.count - 2].key == "the"
     }
 
-    /// Words that begin a sentence and cannot be a relative clause: "the tea is ready", but not "the team wrote" after "the report".
+    /// Words that begin a sentence and cannot be a relative clause: "the shop is open", but not "the team wrote" after "the report".
     private static func opensSentence(_ words: [WordShape]) -> Bool {
         let tags = LexicalClass.tags(ofWords: words.map(\.core))
         guard words.count > 2, let last = words.last, !FunctionWords.seamPrepositions.contains(last.key)
@@ -109,7 +109,6 @@ package enum ClauseEvidence {
         tag == .verb || FunctionWords.beForms.contains(word.key) || modals.contains(word.key)
     }
 
-    private static let nominal: Set<NLTag> = [.noun, .adjective, .number, .personalName, .placeName]
     private static let nominal: Set<NLTag> = [.noun, .adjective, .number, .personalName, .placeName]
     private static let leadingOn: Set<NLTag> = [.preposition, .conjunction, .determiner, .particle]
     private static let articles: Set<String> = ["a", "an", "the"]
