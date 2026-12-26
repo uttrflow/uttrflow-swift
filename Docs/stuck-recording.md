@@ -1,5 +1,12 @@
 # The recording that never stops
 
+## If it happens to you
+
+1. Wait: a recording [finishes itself after four minutes](#3-nobody-let-go-at-all), and its words are transcribed and inserted.
+2. Sooner: lock the screen, which ends a dictation that is listening and keeps what you said.
+3. Still stuck: quit Uttrflow, which [finishes the recording](quitting.md#a-recording-is-finished-not-waited-on) and exits within 15 seconds.
+4. Last resort: force-quit, which can lose the dictation in flight.
+
 A dictation must always end: if it does not, the menu bar stays lit, the shortcut does nothing,
 and the only way out is to force-quit. Three unrelated causes can keep one running, and each has
 its own guard. The key-state reconciliation is in `Sources/UttrflowInput/ActivationMonitor.swift`,
