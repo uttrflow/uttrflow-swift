@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" width="960" height="640" role="img" aria-labelledby="t d" font-family="-apple-system, Helvetica, Arial, sans-serif">
+<title id="t">Where is the code: Uttrflow Swift modules by feature</title>
+<desc id="d">Three lanes of SwiftPM modules under Sources/. Dictation: UttrflowAudio, UttrflowSpeech, UttrflowPipeline, UttrflowAI, UttrflowDictionary, UttrflowContext, UttrflowInput. Clipboard: UttrflowClipboard, UttrflowHistory. AI suggestions: UttrflowPredict, UttrflowPredictStore, UttrflowPredictCapture, UttrflowLocalModel. Shared at the bottom: UttrflowCore, UttrflowSettings, UttrflowPermissions, UttrflowAccount, UttrflowDiagnostics, UttrflowUX, and the Uttrflow app target that wires them together.</desc>
+<style>
+.bg{fill:#fff}.h{font-size:18px;font-weight:700;fill:#1d1d1f}.s{font-size:12px;fill:#515154}
+.m{font-size:12px;font-weight:600;fill:#1d1d1f;font-family:Menlo,Consolas,monospace}.n{font-size:11px;fill:#515154}
+.l1{fill:#eef4ff;stroke:#2f6fed}.l2{fill:#effaf2;stroke:#1f8a4c}.l3{fill:#fff6ea;stroke:#b86a00}.l4{fill:#f5f5f7;stroke:#6e6e73}
+.c{fill:#fff;stroke-width:1}.a{stroke:#6e6e73;stroke-width:1.5;fill:none}
+</style>
+<rect class="bg" width="960" height="640"/>
+<text x="24" y="34" class="h">Where is the code</text>
+<text x="24" y="54" class="s">SwiftPM modules in Sources/. Pick the lane for what you are changing.</text>
+
+<rect class="l1" x="24" y="72" width="420" height="344" rx="10"/>
+<text x="40" y="98" class="h">Dictation</text><text x="40" y="115" class="s">a held key becomes words on screen</text>
+<g class="c l1"><rect class="c" x="40" y="130" width="180" height="46" rx="6"/><rect class="c" x="248" y="130" width="180" height="46" rx="6"/><rect class="c" x="248" y="196" width="180" height="46" rx="6"/><rect class="c" x="40" y="262" width="180" height="46" rx="6"/><rect class="c" x="248" y="262" width="180" height="46" rx="6"/><rect class="c" x="40" y="196" width="180" height="46" rx="6"/><rect class="c" x="40" y="328" width="388" height="46" rx="6"/></g>
+<text class="m" x="52" y="150">UttrflowAudio</text><text class="n" x="52" y="166">microphone capture, silence</text>
+<text class="m" x="260" y="150">UttrflowSpeech</text><text class="n" x="260" y="166">speech engines</text>
+<text class="m" x="260" y="216">UttrflowPipeline</text><text class="n" x="260" y="232">held key to final text</text>
+<text class="m" x="52" y="216">UttrflowAI</text><text class="n" x="52" y="232">tidying up the words</text>
+<text class="m" x="52" y="282">UttrflowDictionary</text><text class="n" x="52" y="298">your own words</text>
+<text class="m" x="260" y="282">UttrflowContext</text><text class="n" x="260" y="298">reads the focused field</text>
+<text class="m" x="52" y="348">UttrflowInput</text><text class="n" x="52" y="364">shortcut watching and putting words on screen</text>
+
+<text class="n" x="40" y="400">Read first: Docs/pipeline.md, Docs/insertion.md</text>
+
+<rect class="l2" x="468" y="72" width="228" height="344" rx="10"/>
+<text x="484" y="98" class="h">Clipboard</text><text x="484" y="115" class="s">copy, keep, paste back</text>
+<g><rect class="c" x="484" y="130" width="196" height="46" rx="6"/><rect class="c" x="484" y="196" width="196" height="46" rx="6"/></g>
+<text class="m" x="496" y="150">UttrflowClipboard</text><text class="n" x="496" y="166">clips and collections</text>
+<text class="m" x="496" y="216">UttrflowHistory</text><text class="n" x="496" y="232">kept dictations</text>
+<text class="n" x="484" y="400">Read first: Docs/clipboard-store.md</text>
+
+<rect class="l3" x="720" y="72" width="216" height="344" rx="10"/>
+<text x="736" y="98" class="h">AI suggestions</text><text x="736" y="115" class="s">finish what I am typing</text>
+<g><rect class="c" x="736" y="130" width="184" height="46" rx="6"/><rect class="c" x="736" y="196" width="184" height="46" rx="6"/><rect class="c" x="736" y="262" width="184" height="46" rx="6"/><rect class="c" x="736" y="328" width="184" height="46" rx="6"/></g>
+<text class="m" x="748" y="150">UttrflowPredict</text><text class="n" x="748" y="166">suggestion logic</text>
+<text class="m" x="748" y="216">UttrflowPredictStore</text><text class="n" x="748" y="232">on-disk store</text>
+<text class="m" x="748" y="282">UttrflowPredictCapture</text><text class="n" x="748" y="298">captures context for suggestions</text>
+<text class="m" x="748" y="348">UttrflowLocalModel</text><text class="n" x="748" y="364">on-device model</text>
+<text class="n" x="736" y="400">Read first: Docs/predict-*.md</text>
+
+<rect class="l4" x="24" y="436" width="912" height="188" rx="10"/>
+<text x="40" y="462" class="h">Shared by every lane</text>
+<rect class="c" x="40" y="474" width="280" height="44" rx="6"/><text class="m" x="52" y="493">UttrflowCore</text><text class="n" x="52" y="509">shared types</text>
+<rect class="c" x="336" y="474" width="280" height="44" rx="6"/><text class="m" x="348" y="493">UttrflowSettings</text><text class="n" x="348" y="509">preferences</text>
+<rect class="c" x="632" y="474" width="280" height="44" rx="6"/><text class="m" x="644" y="493">UttrflowPermissions</text><text class="n" x="644" y="509">microphone and Accessibility</text>
+<rect class="c" x="40" y="526" width="280" height="44" rx="6"/><text class="m" x="52" y="545">UttrflowAccount</text><text class="n" x="52" y="561">account state</text>
+<rect class="c" x="336" y="526" width="280" height="44" rx="6"/><text class="m" x="348" y="545">UttrflowDiagnostics</text><text class="n" x="348" y="561">logs and support</text>
+<rect class="c" x="632" y="526" width="280" height="44" rx="6"/><text class="m" x="644" y="545">UttrflowUX</text><text class="n" x="644" y="561">windows, panels, views</text>
+<text class="n" x="40" y="590">Sources/Uttrflow is the app target that wires every module together. Tools: uttrflow-dev, uttrflow-eval (UttrflowEval), uttrflow-bakeoff.</text>
+<text class="n" x="40" y="608">Tests/ mirrors Sources/: UttrflowPipeline is tested in Tests/UttrflowPipelineTests. Shared test helpers: UttrflowTestSupport.</text>
+</svg>

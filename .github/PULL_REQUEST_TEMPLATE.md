@@ -1,16 +1,32 @@
 <!--
-Thank you. A few things that make review quick — none of them are forms to fill in for
-their own sake, and if one does not apply to your change, delete it.
+Thank you. Three things make review quick. If a section does not apply, delete it.
 -->
 
 ## What this changes, and why
 
 <!-- The why matters more. If you tried an obvious approach first and it did not work,
-that is the most useful sentence you can write here — it stops the reviewer proposing it. -->
+say so: it stops the reviewer proposing it. -->
 
-## How you know it works
+Closes #
+
+## How you tested it
 
 <!-- Which test covers it, or what you did by hand and what you saw. -->
+
+## `make verify` result
+
+<!-- Paste the last lines of the output, or say which step failed and why. -->
+
+---
+
+- [ ] `make verify` passes locally (lint, PII audit, build, tests, coverage floor, offline audit)
+- [ ] New behaviour has a test, or there is a reason in the PR why it cannot
+- [ ] No real email address, postal address or personal data in fixtures — `example.com` and invented streets
+- [ ] Comments are one line, present tense, and describe what the code does now
+- [ ] A latency claim says where its clock starts and stops ([rules](../Docs/agents/code-quality.md#measurements-and-thresholds))
+
+<details>
+<summary>Only if your change touches one of these</summary>
 
 For changes to `Sources/UttrflowAI/PromptBuilder.swift` or the rules, include the
 `make bakeoff ARGS="--against <saved-result.json>"` comparison output, or explain why a
@@ -26,14 +42,6 @@ For a change to `weightsRevision`, `tokenizerRevision` or the `WhisperKit` versi
 `make accuracy-gate` output, and the new baseline it asks for ([steps](../Docs/speech-model-install.md#pinned-model-files)).
 
 For a fix to a wrong dictation: corpus case added (fails before, passes after): <!-- case id, or why none can exist -->
-
----
-
-- [ ] `make verify` passes locally (lint, PII audit, build, tests, coverage floor, offline audit)
-- [ ] New behaviour has a test, or there is a reason in the PR why it cannot
-- [ ] No real email address, postal address or personal data in fixtures — `example.com` and invented streets
-- [ ] Comments are one line, present tense, and describe what the code does now
-- [ ] A latency claim says where its clock starts and stops ([rules](../Docs/agents/code-quality.md#measurements-and-thresholds))
 
 If this change stores anything learned about the person, answer each of these and update
 [`Docs/persona-threat-model.md`](../Docs/persona-threat-model.md) in this pull request:
@@ -54,10 +62,12 @@ If this change adds or changes a screen, a settings page or a report view, answe
 - [ ] The layout holds at the largest text size and under Reduce Motion
 - [ ] `make accessibility-controls` lists every new control
 
+</details>
+
 Add a reason only when it changes what a reader should do. Put durable measurements or
 architectural rationale in `Docs/`; put development history in this description or the commit.
 
 <!--
-If this is a draft or an idea you want a view on before finishing, open it as a draft and
-say so. That is welcome and is cheaper than building the wrong thing.
+If this is an idea you want a view on before finishing, open it as a draft and say so.
+That is welcome and is cheaper than building the wrong thing.
 -->

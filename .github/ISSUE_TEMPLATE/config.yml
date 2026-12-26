@@ -6,3 +6,6 @@ contact_links:
   - name: Question or idea
     url: https://github.com/uttrflow/uttrflow-swift/discussions
     about: For anything that is not a specific bug or a specific request.
+  - name: How to contribute
+    url: https://github.com/uttrflow/uttrflow-swift/blob/main/CONTRIBUTING.md
+    about: Quickstart, how a change gets in, and how to claim an issue.
