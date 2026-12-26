@@ -21,6 +21,7 @@ struct PauseStopPass: PieceCleaningPass {
         guard Self.prose.contains(destination) else { return draft }
         var draft = draft
         let live = draft.presentIndices
+        let unmarked = Self.unmarkedPlaces(in: live, of: draft)
         for position in live.indices.dropLast() {
             let index = live[position]
             let next = live[position + 1]
@@ -43,12 +44,32 @@ struct PauseStopPass: PieceCleaningPass {
                 sentence(endingAt: position, in: live, of: draft),
                 lastPhrase(endingAt: position, in: live, of: draft),
             ]
-            guard previous.contains(where: { ClauseEvidence.sentenceEnds(after: $0, before: following) })
+            guard
+                previous.contains(where: { ClauseEvidence.sentenceEnds(after: $0, before: following) })
+                    || unmarked.contains(position)
+                        && ClauseEvidence.thoughtEnds(after: previous[0], before: following)
             else { continue }
             draft.replace(at: index, with: WordShape.finished(draft.words[index].text), by: Self.id)
         }
         return draft
     }
+
+    /// The places inside a run of words too long to be one sentence, where the recogniser wrote no stops and the pauses carry more of the evidence.
+    private static func unmarkedPlaces(in live: [Int], of draft: Draft) -> Set<Int> {
+        var places: Set<Int> = []
+        var start = 0
+        for position in live.indices {
+            let ends =
+                draft.words[live[position]].isLayoutMark || draft.shape(at: live[position]).endsSentence
+            guard ends || position == live.count - 1 else { continue }
+            if position - start >= longestSentence { places.formUnion(start...position) }
+            start = position + 1
+        }
+        return places
+    }
+
+    /// More words than the recogniser writes in one sentence. See `Docs/cleanup.md`.
+    static let longestSentence = 30
 
     /// The words from the last sentence end or layout mark through `position`.
     private func sentence(endingAt position: Int, in live: [Int], of draft: Draft) -> [String] {
@@ -68,13 +89,15 @@ struct PauseStopPass: PieceCleaningPass {
         return Array(sentence.suffix(position - (paused ?? first) + 1))
     }
 
-    /// The words from `position` to the next sentence-length pause, sentence end or layout mark.
+    /// The words from `position` to the next sentence-length pause, sentence end or layout mark; a pause before three words is a thought within them.
     private func phrase(startingAt position: Int, in live: [Int], of draft: Draft) -> [String] {
         var words: [String] = []
         for place in live[position...].indices {
             let word = draft.words[live[place]]
             if word.isLayoutMark { break }
-            if place > position, let pause = draft.pause(before: live[place]), pause >= sentencePause {
+            if words.count >= ClauseEvidence.shortestOpening, let pause = draft.pause(before: live[place]),
+                pause >= sentencePause
+            {
                 break
             }
             words.append(word.text)

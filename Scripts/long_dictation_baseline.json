@@ -11,11 +11,11 @@
   ],
   "dictations" : {
     "long-architecture-talk" : {
-      "cleanSentences" : 34,
+      "cleanSentences" : 35,
       "falseStops" : 2,
       "referenceWords" : 1121,
       "sentences" : 79,
-      "strangeWords" : 33,
+      "strangeWords" : 32,
       "terms" : 47,
       "wordErrors" : 59,
       "wrongTerms" : 13
@@ -31,7 +31,7 @@
       "wrongTerms" : 6
     },
     "long-incident-writeup" : {
-      "cleanSentences" : 21,
+      "cleanSentences" : 22,
       "falseStops" : 0,
       "referenceWords" : 672,
       "sentences" : 45,
