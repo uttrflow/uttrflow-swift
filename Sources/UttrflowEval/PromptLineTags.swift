@@ -56,6 +56,7 @@ public enum PromptLineTags {
             nil, "- place commas, fix capitalisation",
             .repairsWords([.commas, .capitalisationAndTokens])),
         PromptLineTag(nil, "- fix broken English", .repairsWords([])),
+        PromptLineTag(nil, "- read the whole dictation", .repairsWords([])),
         PromptLineTag(
             nil, "- split run-on speech",
             .repairsWords([.sentenceBoundaries, .commas, .capitalisationAndTokens])),

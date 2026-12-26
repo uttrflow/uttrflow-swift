@@ -197,9 +197,9 @@ measured with `Scripts/decoder_compute_plan.swift` and the recorded corpus as ab
   every window to 30 seconds with silence, so the appended samples add no signal it did not
   already see; the seek loop runs once over the real speech and stops before the padding.
 - The same padding reaches a short final piece of a long dictation that is decoded alone. A final
-  fragment under `SpeechWindowing.minimumSpeech` normally joins the window before it
-  ([`early-transcription.md`](early-transcription.md)); it goes alone, padded, only where the join
-  would pass `maximumLength` or cross a discontinuity.
+  fragment under `SpeechWindowing.minimumSpeech` is normally kept with speech before it
+  ([`early-transcription.md`](early-transcription.md)); it goes alone, padded, only after a
+  discontinuity.
 
 ### Short words at the head of a phrase
 

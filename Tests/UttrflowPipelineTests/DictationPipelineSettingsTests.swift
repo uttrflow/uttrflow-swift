@@ -159,9 +159,7 @@ private enum Take {
 }
 
 /// Windows short enough for a test recording to have two.
-private let quick = SpeechWindowing(
-    minimumLength: 1, sentencePause: 0.3, comfortableLength: 2, anyPause: 0.2, maximumLength: 5,
-    minimumSpeech: 0.2)
+private let quick = SpeechWindowing(comfortableLength: 1, maximumLength: 2.2, minimumSpeech: 0.2)
 
 extension DictationState {
     fileprivate var outcome: DictationOutcome? {
@@ -221,8 +219,7 @@ struct DictationPipelineSettingsTests {
             cleaner: started,
             context: FakeContextEngine(context: slack),
             inserter: FakeTextInserter(),
-            windowing: quick,
-            earlyPoll: .seconds(60))
+            windowing: quick)
 
         await pipeline.startRecording()
         await pipeline.adopt(
@@ -258,8 +255,7 @@ struct DictationPipelineSettingsTests {
             cleaner: cleaner,
             context: context,
             inserter: FakeTextInserter(),
-            windowing: quick,
-            earlyPoll: .seconds(60))
+            windowing: quick)
 
         await pipeline.startRecording()
         // The abandoned read must be at the screen before the cancel, or the second dictation's read is the held one.
@@ -295,8 +291,7 @@ struct DictationPipelineSettingsTests {
                         .accessibility,
                         destination: InsertionDestination(
                             applicationName: "Slack", bundleIdentifier: "com.tinyspeck.slackmacgap")))),
-            windowing: quick,
-            earlyPoll: .seconds(60))
+            windowing: quick)
 
         await pipeline.startRecording()
         await pipeline.finishRecording()
@@ -320,8 +315,7 @@ struct DictationPipelineSettingsTests {
                     applicationName: "Terminal", bundleIdentifier: "com.apple.Terminal",
                     documentName: "zsh")),
             inserter: FakeTextInserter(),
-            windowing: quick,
-            earlyPoll: .seconds(60))
+            windowing: quick)
 
         await pipeline.startRecording()
         await pipeline.finishRecording()
