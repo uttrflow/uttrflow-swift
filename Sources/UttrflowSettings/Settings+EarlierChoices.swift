@@ -1,7 +1,7 @@
 // The privacy choices earlier builds offered, kept in force until the person has been told they are gone. See `Docs/settings-decoding.md`.
 
 public import struct Foundation.Date
-import UttrflowCore
+public import UttrflowCore
 
 extension Settings {
     /// One privacy choice stored by an earlier build that Settings has no control for.
