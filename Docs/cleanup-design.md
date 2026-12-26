@@ -415,7 +415,10 @@ alone. Some cleanings only make sense over the whole:
   where the words on either side of the cut show the sentence ran through it: the piece ends
   on a word no sentence ends on ("we moved the review to"), or the next piece opens on a
   preposition a speaker never fronts followed by a name or a determiner ("to Thursday"). A
-  seam with no evidence either way keeps its stop.
+  seam with no evidence either way keeps its stop, unless the seam's timed pause is shorter than
+  the speaker's sentence pause (`PauseStopPass.sentencePause(for:)`): a cut made at the shortened
+  pause past <!-- value:SpeechWindowing.comfortableLength -->15 s is the window's length, not a sentence end, so the seam runs on and the message stage
+  decides. A seam with no timing, or whose stop a model wrote, is not shortened.
 - **Spoken groups across a seam.** A digit group or a run of capital letters on both sides of
   the cut, at most `PieceJoiner.longestSpokenGroup` long, is one number or code said in groups
   ("555" | "0142", "AB" | "123"), and the groups are joined with a space. Where the evidence says

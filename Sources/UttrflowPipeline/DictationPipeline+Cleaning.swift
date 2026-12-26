@@ -262,7 +262,7 @@ extension DictationPipeline {
         let grouping = situation.digits(for: formatter)
         let joined = PieceJoiner.join(
             pieces, under: formatter, grouping: grouping,
-            steps: situation.cleaningSteps(runningCleaner.cleaningSteps))
+            steps: situation.cleaningSteps(runningCleaner.cleaningSteps), pauseLength: runningProfile.pauses)
         let correctedAtSeams = await correctAcrossSeams(
             pieces, in: joined, seeing: appContext, recording: metrics, correcting: corrector, for: mine)
         let whole = await finishMessage(
@@ -274,7 +274,7 @@ extension DictationPipeline {
         guard written.hasRecognisableContent else { return nil }
         // Joiner-added stops do not separate a spoken snippet; the speaker's stops still do.
         let snippetInput = PieceJoiner.snippetInput(
-            pieces, under: formatter, grouping: grouping, using: written)
+            pieces, under: formatter, grouping: grouping, using: written, pauseLength: runningProfile.pauses)
         let expanded = await expand(
             written, matching: snippetInput, laidOut: formatter.layout, in: appContext.bundleIdentifier,
             for: mine)
