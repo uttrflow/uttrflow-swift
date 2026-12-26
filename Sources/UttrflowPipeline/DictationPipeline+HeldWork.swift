@@ -71,7 +71,7 @@ extension DictationPipeline {
     /// Waits until a window could have settled, or the key comes up.
     private func pause(afterHearing heard: Duration) async {
         let full = Duration.seconds(windowing.maximumLength + windowing.minimumSpeech)
-        let pause = Task { [clock] in try? await clock.sleep(for: max(Self.heldPause, full - heard)) }
+        let pause = Task { [clock] in _ = try? await clock.sleep(for: max(Self.heldPause, full - heard)) }
         heldWork.pause = pause
         await pause.value
     }
