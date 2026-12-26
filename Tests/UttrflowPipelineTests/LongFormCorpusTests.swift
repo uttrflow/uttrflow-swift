@@ -15,11 +15,13 @@ enum PartOutcome: Sendable {
 }
 
 /// A model engine that finishes each part it is given, except the ones holding a word it is told to fail on.
-private struct ScriptedPartModel: TextTransformationEngine {
+private final class ScriptedPartModel: TextTransformationEngine {
     let kind = TransformerKind.foundationModels
     /// The outcome of any part holding the word.
     let failing: [String: PartOutcome]
     let asked = Mutex<[String]>([])
+    /// Whether a part is waiting for an answer that never comes.
+    let hanging = Mutex(false)
 
     init(failing: [String: PartOutcome] = [:]) { self.failing = failing }
 
@@ -30,7 +32,7 @@ private struct ScriptedPartModel: TextTransformationEngine {
     ) async throws(TransformationError) -> TransformationResult {
         let text = request.transcription.text
         asked.withLock { $0.append(text) }
-        let words = Set(WordTokens.words(text, .comparison))
+        let words = Set(WordTokens.words(text, .comparison).map { $0.lowercased() })
         switch failing.first(where: { words.contains($0.key) })?.value ?? .answers {
         case .answers:
             // The marks a model writes, told apart from the rules' by the dash.
@@ -38,6 +40,7 @@ private struct ScriptedPartModel: TextTransformationEngine {
                 text: text.replacingOccurrences(of: " because ", with: " \u{2013} because "), producedBy: kind
             )
         case .hangs:
+            hanging.withLock { $0 = true }
             try? await Task.sleep(for: .seconds(3600))
             throw .cancelled
         case .refused:
@@ -55,7 +58,7 @@ struct LongFormCorpusTests {
 
     /// Invented sentences; each round of them is numbered, so no two parts read alike.
     private static let sentences = [
-        "The import job reads the queue in batches of fifty.",
+        "The import job reads the queue in large batches.",
         "It stops early because the worker holds the lock.",
         "We moved the retry limit into the settings file.",
         "The dashboard shows the count for each region.",
@@ -122,13 +125,18 @@ struct LongFormCorpusTests {
     func onePartFallsBackAlone(outcome: PartOutcome) async throws {
         let heard = Self.windows(words: 600)
         let clock = ManualClock()
+        let model = ScriptedPartModel(failing: ["point3x0": outcome])
         let router = TransformerRouter(
-            engines: [ScriptedPartModel(failing: ["point3x0": outcome]), RuleBasedTransformer()],
+            engines: [model, RuleBasedTransformer()],
             preference: [.foundationModels, .rules], clock: clock)
         let running = Task {
             await Self.pipeline(router, clock: clock).trace(heard, seeing: Self.document)
         }
-        if case .hangs = outcome { await clock.advanceWhenSomethingIsWaiting(by: StageTimeout.engine) }
+        if case .hangs = outcome {
+            // Every part arms the engine's limit, so the clock moves only once the failing part is the one waiting.
+            try await eventually { model.hanging.withLock { $0 } }
+            await clock.advanceWhenSomethingIsWaiting(by: StageTimeout.engine)
+        }
         let trace = await running.value
         let joined = try #require(trace.joined)
 

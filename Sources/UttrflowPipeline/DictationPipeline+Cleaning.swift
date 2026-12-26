@@ -179,7 +179,8 @@ extension DictationPipeline {
 
     /// Expands the snippets that fire in `application` under the destination's layout; a blank expansion does nothing.
     func expand(
-        _ text: String, laidOut layout: LayoutPolicy, in application: String?, for mine: Int? = nil
+        _ text: String, laidOut layout: LayoutPolicy, in application: String?,
+        recording metrics: any MetricsRecording, for mine: Int
     ) async -> ExpandedTranscript {
         let allowed = localTailLimit(StageTimeout.expansion, for: mine)
         do {

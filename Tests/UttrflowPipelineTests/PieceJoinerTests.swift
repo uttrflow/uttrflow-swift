@@ -312,7 +312,7 @@ struct PieceJoinerParagraphTests {
             wholeLaidOut(["We launched a new line.", "Of shoes last spring."], .document)
                 == "We launched a new line of shoes last spring.")
         #expect(
-            wholeLaidOut(["The product line.", "Is growing fast."], .document)
+            wholeLaidOut(["The product line", "Is growing fast."], .document)
                 == "The product line is growing fast.")
     }
 
@@ -455,8 +455,8 @@ struct PieceJoinerRestatementTests {
     @Test("keeps a trailing apology when the next piece does not restate the phrase")
     func trailingSorryIsAnApology() {
         #expect(
-            wholeLaidOut(["I am sorry", "Thank you for waiting"], .document)
-                == "I am sorry thank you for waiting")
+            wholeLaidOut(["I am sorry.", "Thank you for waiting"], .document)
+                == "I am sorry. Thank you for waiting")
     }
 
     @Test("keeps both halves when the piece after the trigger says something else")

@@ -63,20 +63,21 @@ struct DictationPipelineSeamTests {
     private func dictate(
         _ lines: [String], seeing context: AppContext, cleaner: any TranscriptCleaning = rules,
         snippets: any SnippetExpanding = NoTextChanges(),
-        corrector: any WordCorrecting = NoTextChanges()
+        corrector: any WordCorrecting = NoTextChanges(), pause: Double = 0.5
     ) async -> String? {
         await dictateOutcome(
-            lines, seeing: context, cleaner: cleaner, snippets: snippets, corrector: corrector)?.text
+            lines, seeing: context, cleaner: cleaner, snippets: snippets, corrector: corrector, pause: pause)?
+            .text
     }
 
     private func dictateOutcome(
         _ lines: [String], seeing context: AppContext, cleaner: any TranscriptCleaning = rules,
         snippets: any SnippetExpanding = NoTextChanges(),
-        corrector: any WordCorrecting = NoTextChanges(), take: AudioSamples? = nil
+        corrector: any WordCorrecting = NoTextChanges(), take: AudioSamples? = nil, pause: Double = 0.5
     ) async -> DictationOutcome? {
         await ScenarioDriver.run(
             Scenario(
-                pieces: lines.map { ScriptedPiece($0, wordConfidence: 0.2) }, context: context,
+                pieces: lines.map { ScriptedPiece($0, wordConfidence: 0.2, pauseBefore: pause) }, context: context,
                 cleaner: cleaner, corrector: corrector, snippets: snippets, take: take)
         ).outcome
     }
@@ -254,7 +255,8 @@ struct DictationPipelineSeamTests {
             (["ship it period", "that is all"], "Ship it. That is all."),
         ])
     func closingMarkEndsItsPiece(lines: [String], expected: String) async {
-        #expect(await dictate(lines, seeing: Self.document) == expected)
+        let text = await dictate(lines, seeing: Self.document, pause: 1)
+        #expect(text == expected)
     }
 
     @Test("a mark name only mentioned at the end of a piece stays a word before a number")

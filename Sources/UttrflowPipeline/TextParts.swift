@@ -53,7 +53,9 @@ extension Transcription {
     func parts(_ ranges: [Range<Int>]) -> [Transcription] {
         guard ranges.count > 1 else { return [self] }
         let draft = Draft(transcription: self)
-        let scored = segments.contains { !$0.words.isEmpty } && draft.confidencesAreReal
+        let scored =
+            segments.contains { !$0.words.isEmpty }
+            && EvidencePolicy.unscored(draft, in: .dictionarySpellings) == nil
         return ranges.map { range in
             let words = draft.words[range]
             let text = words.map(\.text).joined(separator: " ")

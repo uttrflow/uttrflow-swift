@@ -231,10 +231,17 @@ actor ScriptedPieceRecogniser: SpeechEngine {
         if index == heldPiece, !released { await withCheckedContinuation { held = $0 } }
         let piece = pieces[index]
         clock?.advance(by: piece.decodeTime)
+        let edges = VoiceActivity.edgeSilence(in: audio.samples, sampleRate: audio.sampleRate)
+        let start = edges?.leading ?? .zero
+        let words = piece.text.spokenWords
+        // Every word takes an equal share of the speech, so the only pauses are the ones between pieces.
+        let each = (audio.duration - start - (edges?.trailing ?? .zero)) / max(1, words.count)
         let speech = TranscriptionSegment(
             text: piece.text, start: .zero, end: audio.duration,
-            words: piece.text.spokenWords.map {
-                TranscribedWord(text: String($0), confidence: piece.wordConfidence)
+            words: words.enumerated().map { index, word in
+                TranscribedWord(
+                    text: String(word), confidence: piece.wordConfidence, start: start + each * index,
+                    end: start + each * (index + 1))
             })
         let heard = Transcription(
             text: piece.text, detectedLanguage: DetectedLanguage(code: piece.language, confidence: 1),

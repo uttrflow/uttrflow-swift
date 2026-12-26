@@ -24,7 +24,8 @@ extension DictationPipeline {
             to: RomanisedVariants.canonicalised(enforcement.text), preferring: await spellings())
         guard written.hasRecognisableContent else { return nil }
         let expanded = await expand(
-            written, laidOut: formatter.layout, in: appContext.bundleIdentifier, for: mine)
+            written, laidOut: formatter.layout, in: appContext.bundleIdentifier, recording: metrics,
+            for: mine)
         return JoinedDictation(
             parts: parts, laid: laid, whole: whole, formatter: formatter, expanded: expanded,
             scriptConversions: ScriptConversions(enforcement))
