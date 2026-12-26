@@ -405,7 +405,7 @@ edge or a pause does to the words is settled before any of them is tidied:
   word is a name. A dot an abbreviation owns stays (`Abbreviations.ownsRegisteredStop`). A question or
   exclamation mark always stays.
 - **Splitting a long text.** `TextParts.ranges` cuts a text of more than `TextParts.longest` words
-  into parts, each within that limit, at the first sentence end after half of it; with none in reach,
+  into parts, each within that limit, at the first sentence end after two thirds of it; with none in reach,
   at a comma, then before a clause ("and we", "because it"), then at the limit itself. The first is
   taken because words said later cannot change which one it is, so a part can be tidied while the key
   is held ([`early-transcription.md`](early-transcription.md#what-runs-while-the-key-is-held)). No
@@ -416,6 +416,8 @@ edge or a pause does to the words is settled before any of them is tidied:
   runs out does a part go in as it was heard, with no layout over it. A dictation that reads as notation
   is never split: a part that opens inside a query or a formula holds nothing that says so, and would
   read as prose.
+  The fewest words is `TextParts.shortest`: at half, one more part cut inside a spoken list in the long
+  corpus and wrote a false stop; from 85 to 105 words the four long dictations came out the same.
 - **Finding the pauses again.** `PausedPlaces` lists the words a pause of
   `PauseLength.sentencePause` or a window edge comes before, and finds each in the tidied text by
   aligning the words. A pause before a word the tidier removed, or inside a list it laid out, is

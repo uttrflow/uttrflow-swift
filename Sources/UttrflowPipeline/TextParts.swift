@@ -7,8 +7,8 @@ enum TextParts {
     /// The most words one part holds; a longer request loses words and outlasts its time. See `Docs/context-budget.md`.
     static let longest = 150
 
-    /// The fewest words a part before the last holds, so each has a paragraph's worth to read.
-    static let shortest = longest / 2
+    /// The fewest words a part before the last holds; much shorter parts cut inside a spoken list. See `Docs/cleanup-design.md` §7.
+    static let shortest = longest * 2 / 3
     /// The fewest words a cut leaves after it, so no part is a stray phrase.
     static let remainder = 25
 

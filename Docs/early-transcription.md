@@ -181,24 +181,30 @@ identical across all three. Reproduce with
 
 ## The wait after release
 
-The wait is for the last window, up to about thirty seconds of audio, and for the words no part tidied
-early holds. It does not grow with the recording past that.
+The wait is for the audio whose cut had not settled, up to about thirty-two seconds in one or two
+decodes, and for the words no part tidied early holds. It does not grow with the recording past that.
+Measured with `uttrflow-dev bench` from key-up to the words, rules only, one real-time run each of
+synthesised speech, in a virtual machine whose recogniser takes 5 to 10 s for a window:
 
-@@NEW@@
+| speech | clips | median wait | slowest | median wait with nothing done while held |
+|---|---|---|---|---|
+| 10 s | 10 | 4.9 s | 7.1 s | the same path |
+| 30 s | 10 | 12.9 s | 16.5 s | not run |
+| 42 to 59 s | 10 | 10.4 s | 26.9 s | 18.8 s |
+| 120 s | 5 | 10.7 s | 16.1 s | not run |
+| 277 s | 1 | 9.7 s | | 107.7 s |
+| 801 s | 1 | 18.6 s | | 332.3 s |
 
-Before the head start, the whole cost followed the key and the wait grew with the recording. Measured with `uttrflow-dev bench` from key-up to the words, rules only, one run each of synthesised
-speech with thinking pauses, in a virtual machine whose recogniser takes about 5 s for a window:
+The virtual machine is slower than any Mac the app runs on, so only the shape carries over. A decode
+still running at key-up is waited for, which is most of the 801 s clip's wait. Windows, recognised
+words and final text were identical with and without the head start on 14 clips of 8.5 to 801 s. The
+processor time was 7% higher with it, over the same clips; the energy was not measured.
 
-| speech | windows | wait, working ahead while held | wait, whole recording after release |
-|---|---|---|---|
-| 8.5 s | 1 | 5.5 s | 4.6 s |
-| 57 s | 3 | 3.5 s | 16.9 s |
-| 277 s | 12 | 6.5 s | 74.7 s |
-| 801 s | 37 | 6.8 s | 247.5 s |
-
-The virtual machine is slower than any Mac the app runs on, so only the shape carries over: the wait is
-the recogniser's time for every window. The words are as accurate either way, 2.57% word errors working
-ahead and 2.43% after release over the same 2,680 words.
+**A model rarely gets to tidy 30 to 60 s of speech in time.** The models stop at 2.7 s after key-up
+(`StageTimeout.modelsAfterRelease`) and the rules finish the rest. From the stage timings below, an
+estimate and not a measurement: 10 s of speech is recognised and tidied by a model in about 1.9 s; at
+30 s recognition alone takes about 2.3 s; at 60 s there are too few words for a part to be tidied
+early and too many to tidy after release. At both, the rules are expected to write nearly every word.
 
 For the shape of it on a real Mac, each stage timed alone on an M5 Pro with the shipping turbo model
 loaded, Apple's on-device model tidying, synthesised speech cut to exact lengths, median of two runs:
