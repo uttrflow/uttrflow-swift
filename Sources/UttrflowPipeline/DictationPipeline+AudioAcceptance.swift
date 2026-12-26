@@ -59,7 +59,7 @@ extension DictationPipeline {
     /// Runs a kept recording to the clipboard, heard by `engine` if given; false when it never ran or was abandoned.
     @discardableResult
     public func retry(_ recording: UUID, hearingWith engine: (any SpeechEngine)? = nil) async -> Bool {
-        guard !isBusy, early.pendingCaptureElapsed == nil else { return false }
+        guard !isBusy, keyDown.pendingCaptureElapsed == nil else { return false }
         // A restore inside the window keeps the file from the deletion the window would bring.
         if restorable?.id == recording {
             restorable?.expiry.cancel()
@@ -103,7 +103,6 @@ extension DictationPipeline {
         destinationIsPrivate = kept?.fromPrivateWindow ?? false
         recordedFacts = nil
         cleaningRecords = []
-        droppedSpans = []
         openRecording = recording
         forgetTheLastAttempt()
         retrySpeech = engine
@@ -123,7 +122,7 @@ extension DictationPipeline {
             return
         }
         openRecording = kept?.id
-        if let destination = early.context ?? dictationContext?.app, let id = kept?.id {
+        if let destination = keyDown.context ?? dictationContext?.app, let id = kept?.id {
             let fieldKind =
                 dictationContext?.situation.destination
                 ?? SituationResolver.resolve(from: destination, overrides: runningOverrides).destination
