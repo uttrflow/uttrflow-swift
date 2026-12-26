@@ -260,6 +260,7 @@ the code and these pages call it.
 | [review-replies.md](review-replies.md) | Review replies for first pull requests |
 | [agents/public-boundary.md](agents/public-boundary.md) | What must never reach a tracked file |
 | [disclosure-gate.md](disclosure-gate.md) | The disclosure gate |
+| [reviewing-a-first-pull-request.md](reviewing-a-first-pull-request.md) | What a reviewer checks, fixes and writes on a first pull request |
 | [tooling-traps.md](tooling-traps.md) | Tooling traps |
 | [good-first-issue.md](good-first-issue.md) | Writing a task a newcomer can finish in about 30 minutes |
 | [contributors.md](contributors.md) | How `Docs/contributors.json` and the README contributors block are generated |

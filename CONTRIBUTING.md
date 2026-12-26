@@ -216,7 +216,9 @@ request.
 4. **Open a pull request against `main`.** The [pull request template](.github/PULL_REQUEST_TEMPLATE.md)
    asks for what changed, how you tested it and your `make verify` result. CI runs on it. It must be green.
 5. **A maintainer reviews and merges.** Nobody can push to `main` directly, including the
-   maintainer.
+   maintainer. What the reviewer checks, and the small fixes we make ourselves instead of sending
+   your PR back, are in
+   [`Docs/reviewing-a-first-pull-request.md`](Docs/reviewing-a-first-pull-request.md).
 
 Small PRs get reviewed. Large ones get reviewed eventually. If you are planning something
 substantial, open an issue first so you do not build something that then gets declined for
