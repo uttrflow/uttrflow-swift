@@ -101,6 +101,7 @@ the code and these pages call it.
 | [number-word-coverage.md](number-word-coverage.md) | The pinned CLDR spell-out extract and what the hand number tables miss against it |
 | [learned-parameters.md](learned-parameters.md) | Fitted-parameter files: the one reader and writer, and the refusals that keep a layer dark |
 | [lexicon.md](lexicon.md) | Adding a technical term: the entry, what is rejected, the check |
+| [third-party-notices.md](third-party-notices.md) | Every linked package and downloaded model, its licence, and whether it fits MIT |
 | [data-manifest.md](data-manifest.md) | Origin, licence and digest of every bundled resource file, and the check |
 | [ngram-sources.md](ngram-sources.md) | Pinned sources for the shipped n-gram table and pronunciation lexicon, the licence allowlist, and the check |
 | [pronunciation-lexicon.md](pronunciation-lexicon.md) | The bundled pronunciation lexicon: how it is trimmed from the pinned dictionary, its size and load time |
