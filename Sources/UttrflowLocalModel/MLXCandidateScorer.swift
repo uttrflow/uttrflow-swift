@@ -247,7 +247,7 @@ public actor MLXCandidateScorer: CandidateScoring, PassShowing, AlternativePassS
 
     /// The whole prompt as the model reads it, instructions and chat template included.
     private static func promptTokens(for message: String, context: ModelContext) async throws -> [Int] {
-        let ask = UserInput(chat: [.system(instructions), .user(message)], additionalContext: templateOptions)
+        let ask = UserInput(chat: [.system(instructions), .user(message)], additionalContext: answerAtOnce)
         let input = try await context.processor.prepare(input: ask)
         precondition(input.text.tokens.ndim == 1, "the processor hands over one flat run of tokens")
         return input.text.tokens.asArray(Int32.self).map(Int.init)
@@ -677,7 +677,7 @@ extension MLXCandidateScorer {
         let session = ChatSession(
             container, history: [.system(system)] + turns,
             generateParameters: GenerateParameters(maxTokens: tidyBudget(for: text), temperature: 0),
-            additionalContext: templateOptions)
+            additionalContext: answerAtOnce)
         return try await session.respond(to: text)
     }
 }
