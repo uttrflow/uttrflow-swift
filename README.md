@@ -278,6 +278,31 @@ for Microphone and Accessibility access; dictation needs both.
 </details>
 
 <details>
+<summary><b>Which languages does it understand?</b></summary>
+
+English and Hindi. Hindi comes out in Latin letters and nothing is translated. No other language
+is planned. See [`Docs/adding-a-language.md`](Docs/adding-a-language.md).
+
+</details>
+
+<details>
+<summary><b>What else uses the network?</b></summary>
+
+Update checks (which you can turn off in Settings → General), opt-in crash reports and opt-in
+usage counts. None of them carry what you dictate or copy.
+
+</details>
+
+<details>
+<summary><b>How do I uninstall it?</b></summary>
+
+With Homebrew, run `brew uninstall --cask uttrflow/tap/uttrflow`. With the DMG, drag Uttrflow from
+Applications to the Bin. Delete the folder `~/Library/Application Support/Uttrflow` as well if you
+want your saved clips gone.
+
+</details>
+
+<details>
 <summary><b>Why do dictated lists show up as plain text, not a formatted list?</b></summary>
 
 Dictation inserts plain text, so list markers arrive as literal characters. Detecting rich-text
