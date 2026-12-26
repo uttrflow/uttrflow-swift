@@ -119,6 +119,15 @@ On first launch macOS asks for Microphone and Accessibility access; dictation ne
 To check the DMG, run `shasum -a 256 Uttrflow.dmg` and compare the result with the SHA-256 digest
 on the [release page](https://github.com/uttrflow/releases/releases/latest). Homebrew checks it for you.
 
+**First launch**
+
+1. Sign in. This is the one step that needs a network.
+2. Let the one-time speech model download finish, roughly 646 MB.
+3. Allow the microphone when the first dictation asks for it.
+4. Allow Accessibility, which lets Uttrflow type into other apps.
+
+After that, dictation works with no network.
+
 <details>
 <summary><b>macOS says Uttrflow "is damaged and can't be opened"</b></summary>
 
