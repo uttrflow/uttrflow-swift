@@ -9,7 +9,7 @@ the wiring and the tables. Results are in [`bakeoff.md`](bakeoff.md) and
 ## A separate executable
 
 It links MLX, which needs Metal shaders that Swift Package Manager's command line cannot build,
-so it is not a subcommand of `uttrflow-dev`. `make bakeoff` builds it with `xcodebuild` (Debug)
+so it is not a subcommand of `uttrflow-dev`. `make bakeoff` builds it with `xcodebuild` (Debug, or what `BAKEOFF_CONFIGURATION` names)
 and runs it with `ARGS`.
 
 Thrown transform failures are scored as empty output and also reported on standard error by

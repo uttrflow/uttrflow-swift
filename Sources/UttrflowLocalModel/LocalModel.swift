@@ -77,7 +77,7 @@ public struct LocalModel: Sendable, Hashable, Codable {
 extension LocalModel {
     /// The candidates measured in the bake-off, smallest first. See `Docs/bakeoff-method.md`.
     public static let candidates: [LocalModel] = [
-        gemma3Small, qwen35Small, llama32, qwen3, ministral3, gemma3, qwen35, gemma4,
+        gemma3Small, qwen35Small, llama32, granite41, qwen3, ministral3, gemma3, qwen35, gemma4,
     ]
 
     /// Gemma 3 at 1B, the control: clean-up is a shallow task and this might be enough.
@@ -138,6 +138,14 @@ extension LocalModel {
         downloadBytes: 4_360_000_000, isMultilingual: true
     )
 
+    /// Granite 4.1 at 3B.
+    static let granite41 = LocalModel(
+        identifier: "mlx-community/granite-4.1-3b-4bit",
+        revision: "b1b476b5a17c46b7d6cd663b4a8ed44b66720aef",
+        family: "Granite", version: "4.1", parameterBillions: 3, quantisation: .fourBit,
+        downloadBytes: 2_130_000_000, isMultilingual: true
+    )
+
     /// The model the app loads when configuration names none, or names one this build does not know.
     static let standard = gemma3
 
@@ -159,6 +167,7 @@ extension LocalModel {
         "qwen35Small": qwen35Small,
         "qwen35": qwen35,
         "gemma4": gemma4,
+        "granite41": granite41,
     ]
 
     /// Every short name a model answers to, in alphabetical order.

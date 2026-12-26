@@ -270,30 +270,42 @@ they still measure its Hindi.
 
 ## Comparing the current local models
 
-**Not run.** No figure on this page covers Qwen 3.5 or Gemma 4: they are catalogue entries pinned to
-a commit, and neither has been loaded by this repository's code yet. The run needs a Mac with Apple
-silicon and 16 GB or more, not a virtual machine.
+**Not run.** No figure on this page covers Qwen 3.5, Gemma 4 or Granite 4.1: they are catalogue
+entries pinned to a commit, and none has been loaded by this repository's code yet. The run needs a
+Mac with Apple silicon and 16 GB or more, not a virtual machine.
 
 | catalogue name | model | download | why it is here |
 |---|---|---|---|
 | `gemma3` | Gemma 3 4B, 4-bit QAT | 3.03 GB | what the app loads today |
-| `qwen3` | Qwen 3 4B, 4-bit | 2.28 GB | tied it on pass rate at prompt v2 |
+| `qwen3` | Qwen 3 4B, 4-bit | 2.28 GB | tied it on pass rate at prompt v2, in a quarter of the time |
 | `ministral3` | Ministral 3 3B, 4-bit | 2.78 GB | the fastest model at prompt v2 |
+| `granite41` | Granite 4.1 3B, 4-bit | 2.13 GB | a small instruction model; its makers do not list Hindi |
 | `qwen35Small` | Qwen 3.5 2B, 4-bit | 1.75 GB | whether half the memory is enough |
 | `qwen35` | Qwen 3.5 4B, 4-bit | 3.06 GB | the newer release at today's size |
 | `gemma4` | Gemma 4 E2B, 4-bit QAT | 4.36 GB | the newer release of today's family |
 
-Gemma 4 E4B is left out: at 6.83 GB it is over the 5 GB a candidate may weigh.
+Gemma 4 E4B is left out: at 6.83 GB it is over the 5 GB a candidate may weigh. LFM3 is left out
+because the pinned MLX library cannot load its architecture.
 
-The first command gives the pass rate, declines and time of each model over the whole corpus, with
-grammar, contextual, multilingual and long input as separate categories. The other two are run once per
-model: the lift over rules in each category with its interval, and the memory.
+**First, speed.** `dictation-time` times a model on every piece of the long dictations and on the
+words misheard in context, then scores both. It prints the load from disk, the p50 and p95 for
+pieces of 20 to 30 s and for short ones, the share answered within 2 s, and the peak memory. It is
+built as Release, as the app is. A model that misses 2 s on most long pieces goes no further.
 
 ```bash
-make bakeoff ARGS="--models gemma3,qwen3,ministral3,qwen35Small,qwen35,gemma4 --results-path .bakeoff/local-models"
-make bakeoff ARGS="tidy-gate --model qwen35"
-make bakeoff ARGS="footprint --model qwen35"
+for model in gemma3 qwen3 ministral3 granite41 qwen35Small qwen35 gemma4; do make bakeoff BAKEOFF_CONFIGURATION=Release ARGS="dictation-time --model $model"; done
 ```
+
+**Then, quality.** The models that are fast enough run the whole corpus, which gives the pass rate,
+declines and time per category, Hindi among them under `multilingual`. This line names two as an example:
+
+```bash
+make bakeoff BAKEOFF_CONFIGURATION=Release ARGS="--models qwen3,qwen35 --results-path .bakeoff/local-models"
+```
+
+Clean-up opens a new chat session for each piece, so the model reads the rules and the worked
+examples again every time (`MLXCandidateScorer.tidy`). The time of a short piece is mostly that
+reading, which is why the two lengths are timed apart.
 
 ## Baseline on the current corpus
 
