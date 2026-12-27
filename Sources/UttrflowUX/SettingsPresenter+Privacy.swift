@@ -140,7 +140,7 @@ extension SettingsPresenter {
         explanation:
             "The app's name, its window title and the text around your cursor, to format your words. "
             + "Never a password field.",
-        control: .status("Stays on this Mac"),
+        control: .fact("Stays on this Mac"),
         icon: .symbol("eye", .info))
 
     /// How long copied text and pictures stay in the clipboard history, and what keeps dictation clips apart.

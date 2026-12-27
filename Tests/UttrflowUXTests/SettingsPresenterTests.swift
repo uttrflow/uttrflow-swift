@@ -50,7 +50,7 @@ extension SettingsPane {
                 ].compactMap(\.self)
             case .action(let title, _):
                 strings += [title]
-            case .text(let value), .placeholder(let value), .status(let value):
+            case .text(let value), .placeholder(let value), .fact(let value), .status(let value):
                 strings += [value]
             case .languages(let chips, let add):
                 strings += chips.map(\.title) + add.map(\.title)
@@ -644,7 +644,7 @@ struct SettingsPrivacyPaneTests {
             "deletesOldDictations", "clipboardRetention", "clipboardLimits", "storage.dictationHistory",
         ]
         #expect(Array(rows.prefix(4)) == expected)
-        let size = { (bytes: Int64) in SettingsControl.status(bytes.formatted(.byteCount(style: .file))) }
+        let size = { (bytes: Int64) in SettingsControl.fact(bytes.formatted(.byteCount(style: .file))) }
         #expect(pane.row("storage.recordings")?.control == size(2_000_000))
         #expect(pane.row("storage.snippets")?.control == size(0))
         #expect(pane.row("storage.encryptionKey") == nil)
@@ -729,7 +729,7 @@ struct SettingsPrivacyPaneTests {
     func saysWhatDictationReads() throws {
         #expect(privacy().groups.first { $0.id == "context" }?.rows.map(\.id) == ["contextLevel"])
         let row = try #require(privacy().row("contextLevel"))
-        #expect(row.control == .status("Stays on this Mac"))
+        #expect(row.control == .fact("Stays on this Mac"))
         #expect(row.explanation?.contains("Never a password field") == true)
         #expect(privacy().groups.allSatisfy { $0.id != "historyKeeping" })
     }

@@ -250,6 +250,9 @@ public enum SettingsControl: Sendable, Equatable {
     /// Words standing in for a value not known yet, drawn in the body font: "Nothing yet".
     case placeholder(String)
 
+    /// A fact with nothing to judge, in quiet grey with no dot: "2.4 MB".
+    case fact(String)
+
     /// A fact that is fine, drawn with a green dot: "On-device".
     case status(String)
 

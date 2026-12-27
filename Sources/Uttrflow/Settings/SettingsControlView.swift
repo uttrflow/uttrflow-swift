@@ -72,9 +72,18 @@ struct SettingsControlView: View {
             Button {
                 model.apply(change)
             } label: {
-                Image(systemName: isTicked ? "checkmark.circle.fill" : "circle")
-                    .font(.system(size: 17))
-                    .foregroundStyle(isTicked ? PagePalette.dictation : PagePalette.faint)
+                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                    .fill(isTicked ? PagePalette.dictation : .clear)
+                    .strokeBorder(isTicked ? .clear : SettingsPalette.ink(0.3), lineWidth: 1.5)
+                    .frame(width: 20, height: 20)
+                    .overlay {
+                        Image(systemName: "checkmark")
+                            .font(.system(size: 11, weight: .bold))
+                            .foregroundStyle(PagePalette.primaryInk)
+                            .opacity(isTicked ? 1 : 0)
+                            .accessibilityHidden(true)
+                    }
+                    .contentShape(.rect)
             }
             .buttonStyle(.plain)
             .accessibilityAddTraits(isTicked ? [.isButton, .isSelected] : .isButton)
@@ -109,6 +118,12 @@ struct SettingsControlView: View {
             Text(value)
                 .font(.system(size: 13))
                 .foregroundStyle(SettingsPalette.ink(0.5))
+
+        case .fact(let value):
+            Text(value)
+                .font(.system(size: 12))
+                .foregroundStyle(SettingsPalette.ink(0.6))
+                .fixedSize()
 
         case .status(let value):
             SettingsStatusView(text: value)

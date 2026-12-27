@@ -12,7 +12,7 @@ extension SettingsPresenter {
                     id: "storage.\(usage.entry.rawValue)",
                     label: label,
                     explanation: storageExplanation(usage, settings: settings),
-                    control: .status(usage.bytes.formatted(.byteCount(style: .file))))
+                    control: .fact(usage.bytes.formatted(.byteCount(style: .file))))
             }
         }
     }
