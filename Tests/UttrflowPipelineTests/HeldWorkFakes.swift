@@ -1,4 +1,4 @@
-// The tidiers and models the held-work tests ask: ones that count, stop, wait, fail or never answer.
+// The tidiers and models the held-work tests ask: ones that count, stop, fail or never answer.
 import Synchronization
 
 @testable import UttrflowAI
@@ -26,26 +26,6 @@ actor StoppingCleaner: TranscriptCleaning {
     func clean(_ request: TransformationRequest) async throws(TransformationError) -> TransformationResult {
         asked += 1
         await step()
-        return TransformationResult(text: request.transcription.text, producedBy: .rules)
-    }
-}
-
-/// A cleaner that keeps its first answer back until it is let go, and has none if it was cancelled meanwhile.
-actor HoldingCleaner: TranscriptCleaning {
-    private var gate: CheckedContinuation<Void, Never>?
-    private(set) var asked = 0
-
-    var isHolding: Bool { gate != nil }
-
-    func letGo() {
-        gate?.resume()
-        gate = nil
-    }
-
-    func clean(_ request: TransformationRequest) async throws(TransformationError) -> TransformationResult {
-        asked += 1
-        if asked == 1 { await withCheckedContinuation { gate = $0 } }
-        if Task.isCancelled { throw .cancelled }
         return TransformationResult(text: request.transcription.text, producedBy: .rules)
     }
 }
