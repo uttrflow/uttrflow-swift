@@ -2,8 +2,8 @@
 
 /// One dictation's wait from key-up to the words placed, split by the causes that can make it slow.
 public struct DictationWait: Sendable, Equatable {
-    /// The wait a dictation is expected to keep to: the measured spoken-reply p95. See `Docs/performance-dictation.md`.
-    public static let target: Duration = .seconds(4)
+    /// The wait a dictation is expected to keep to, whatever its length. See `Docs/performance-dictation.md`.
+    public static let target: Duration = StageTimeout.release
 
     /// From key-up until the words were placed.
     public let wait: Duration

@@ -202,7 +202,7 @@ still running at key-up is waited for, which is most of the 801 s clip's wait. W
 words and final text were identical with and without the head start on 14 clips of 8.5 to 801 s. The
 processor time was 7% higher with it, over the same clips; the energy was not measured.
 
-**A model rarely gets to tidy 30 to 60 s of speech in time.** The models stop at 2.7 s after key-up
+**A model rarely gets to tidy 30 to 60 s of speech in time.** The models stop at 1.8 s after key-up
 (`StageTimeout.modelsAfterRelease`) and the rules finish the rest. From the stage timings below, an
 estimate and not a measurement: 10 s of speech is recognised and tidied by a model in about 1.9 s; at
 30 s recognition alone takes about 2.3 s; at 60 s there are too few words for a part to be tidied

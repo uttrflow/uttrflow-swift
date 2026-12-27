@@ -96,13 +96,13 @@ struct DictationWaitTests {
         var log = DictationWaits()
         for _ in 0..<5 {
             log.classify(
-                DictationWait(wait: .seconds(3), spent: [.contextRead: .seconds(2), .other: .seconds(1)]))
+                DictationWait(wait: .seconds(2), spent: [.contextRead: .seconds(1), .other: .seconds(1)]))
         }
         let slow = log.classify(
             DictationWait(
-                wait: .seconds(6),
+                wait: .seconds(5),
                 spent: [
-                    .contextRead: .milliseconds(2_500), .fallbackDecode: .seconds(2), .other: .seconds(1),
+                    .contextRead: .milliseconds(1_500), .fallbackDecode: .seconds(2), .other: .seconds(1),
                 ]))
         #expect(slow.cause == .fallbackDecode)
         #expect(log.causeCounts == [.fallbackDecode: 1])
