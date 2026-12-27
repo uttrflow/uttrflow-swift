@@ -346,7 +346,8 @@ extension PhonemeLexicon {
         sounds(of: word).contains { one in
             sounds(of: other).contains { two in
                 let fewest = min(one.count, two.count)
-                let cap = fewest >= Self.soundsForWholePhoneme ? 2 : fewest >= Self.soundsForNearPhoneme ? 1 : 0
+                let cap =
+                    fewest >= Self.soundsForWholePhoneme ? 2 : fewest >= Self.soundsForNearPhoneme ? 1 : 0
                 return halfCosts(one, two, cap: cap) <= cap
             }
         }

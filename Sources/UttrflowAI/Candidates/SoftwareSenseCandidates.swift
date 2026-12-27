@@ -10,10 +10,11 @@ struct SoftwareSenseCandidates: CandidateSource {
         Self.senses(soundingLike: word.text).map { Reading($0) }
     }
 
-    /// The software senses a heard word could be, a plural "s" kept; none for a function word, a listed software word or a form of one.
+    /// The software senses a heard word could be, a plural "s" kept; none for a function word, a listed software word or a form of one, or an "-ing" form, whose place in a sentence no listed word takes.
     static func senses(soundingLike heard: String) -> [String] {
         let key = WordShape(heard).key
-        guard key.count > 1, !FunctionWords.holds(key), !isSoftwareWord(key) else { return [] }
+        guard key.count > 1, !key.hasSuffix("ing"), !FunctionWords.holds(key), !isSoftwareWord(key)
+        else { return [] }
         return SoftwareSenses.offered.compactMap { sense in
             if PhonemeLexicon.shared.soundsConfusable(key, sense) { return sense }
             guard let split = WordForms.nameEnding(of: key), split.ending == "s",
