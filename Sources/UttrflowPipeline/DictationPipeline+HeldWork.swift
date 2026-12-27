@@ -1,4 +1,4 @@
-// Recognises and tidies what is already finished while the key is still held. See `Docs/early-transcription.md`.
+// Keeps the parts tidied while the key is held, and hands them to the release. See `Docs/early-transcription.md`.
 import UttrflowAI
 import UttrflowCore
 
@@ -8,14 +8,15 @@ extension DictationPipeline {
         var recognising: Task<Recognised, Never>?
         /// The wait for more audio, cut short when the key comes up.
         var pause: Task<Void, Never>?
+        /// The reading of the open audio, stopped when the key comes up.
+        var reading: Task<HeardWindow?, Never>?
         /// The parts asked of the tidier early, in order.
         var answers: [EarlyAnswer] = []
-        /// What the decodes cost, kept apart from the stages the person waits for.
-        var tally = StageTally()
 
         mutating func cancel() {
             recognising?.cancel()
             pause?.cancel()
+            reading?.cancel()
             dropAnswers(except: [])
             self = HeldWork()
         }
@@ -37,78 +38,17 @@ extension DictationPipeline {
         var isFinished = false
     }
 
-    /// The shortest wait between two looks at the audio of a held key.
-    static let heldPause = Duration.milliseconds(500)
-
-    /// Whether the key that began the dictation at `mine` is still down.
-    func isHeld(_ mine: Int) -> Bool {
-        state == .recording && !hasTurn && isStillRunning(mine)
-    }
-
-    /// Recognises each window whose cut no later audio can move, until the key comes up.
-    func recogniseWhileHeld(_ mine: Int) async -> Recognised {
-        var recognised = Recognised()
-        // The words are biased and corrected against the dictation's one screen read, so it comes first.
-        await keyDown.task?.value
-        guard isHeld(mine), let seeing = keyDown.context else { return recognised }
-        let tally = heldWork.tally
-        var start = 0
-        while isHeld(mine) {
-            let audio = await capture.capturedSoFar(from: start)
-            guard isHeld(mine) else { break }
-            guard
-                let range = windowing.settledWindow(
-                    in: audio.samples, sampleRate: audio.sampleRate, boundaries: audio.discontinuities)
-            else {
-                await pause(afterHearing: audio.duration)
-                continue
+    /// Starts tidying one part, after the parts before it.
+    func tidyEarly(_ request: TransformationRequest, for mine: Int) {
+        let earlier = heldWork.answers.last?.answer
+        let outcomes = ProvisionalOutcomes()
+        let answer = Task { [cleaner = runningCleaner] in
+            _ = await earlier?.value
+            return await ProvisionalOutcomes.$current.withValue(outcomes) {
+                await self.tidyEarly(request, with: cleaner, for: mine)
             }
-            do {
-                try await recognise(
-                    AudioWindow(range, of: audio, from: start), after: &recognised, seeing: seeing,
-                    recording: tally, for: mine)
-            } catch {
-                // While the key is still down the release has time to try the window again.
-                if !isHeld(mine) { recognised.failure = error }
-                break
-            }
-            start += range.upperBound
-            tidyFinishedParts(of: recognised.pieces, seeing: seeing, for: mine)
         }
-        return recognised
-    }
-
-    /// Waits until a window could have settled, or the key comes up.
-    private func pause(afterHearing heard: Duration) async {
-        let full = Duration.seconds(windowing.maximumLength + windowing.minimumSpeech)
-        let pause = Task { [clock] in _ = try? await clock.sleep(for: max(Self.heldPause, full - heard)) }
-        heldWork.pause = pause
-        await pause.value
-    }
-
-    /// Asks the tidier for each part that has ended, by the request the release makes for it.
-    private func tidyFinishedParts(of pieces: [HeardWindow], seeing appContext: AppContext, for mine: Int) {
-        guard isHeld(mine), layers.isOn(.formatting) else { return }
-        let (situation, _) = tidyingFrame(seeing: appContext)
-        let spoken = PieceJoiner.whole(
-            pieces, under: DestinationFormatter.standard(for: situation), going: situation
-        ).spoken
-        let requests = partRequests(of: spoken, seeing: appContext) { words in
-            let finished = TextParts.finished(in: words)
-            return finished + [(finished.last?.upperBound ?? 0)..<words.count]
-        }
-        for request in requests.dropLast() where !heldWork.answers.contains(where: { $0.request == request })
-        {
-            let earlier = heldWork.answers.last?.answer
-            let outcomes = ProvisionalOutcomes()
-            let answer = Task { [cleaner = runningCleaner] in
-                _ = await earlier?.value
-                return await ProvisionalOutcomes.$current.withValue(outcomes) {
-                    await self.tidyEarly(request, with: cleaner, for: mine)
-                }
-            }
-            heldWork.answers.append(EarlyAnswer(request: request, answer: answer, outcomes: outcomes))
-        }
+        heldWork.answers.append(EarlyAnswer(request: request, answer: answer, outcomes: outcomes))
     }
 
     /// One part tidied early, or nil when it has to be tidied after release.
@@ -156,26 +96,21 @@ extension DictationPipeline {
         return answer
     }
 
-    /// The windows recognised while the key was held, or none when the finished recording is cut in other places.
-    func takeHeldWork(
-        for windows: [Range<Int>], seeing: AppContext, recording tally: StageTally, generation mine: Int
-    ) async -> Recognised {
+    /// The speech settled while the key was held, or none when the finished recording breaks off inside it.
+    func takeHeldWork(for audio: AudioSamples, seeing: AppContext, generation mine: Int) async -> Recognised {
         guard let recognising = heldWork.recognising else { return Recognised() }
         heldWork.recognising = nil
-        let early = heldWork.tally
-        let recognised = await tally.measuring(.transcription, clock: clock, generation: mine) {
-            await recognising.value
-        }
+        let recognised = await recognising.value
         guard isStillRunning(mine) else { return recognised }
-        guard windows.starts(with: recognised.windows) else {
-            // The dictionary's budget is part spent on those windows, so every window starts again from nothing.
+        let edges = Set(recognised.windows.map(\.lowerBound) + [recognised.end])
+        guard audio.discontinuities.allSatisfy({ $0 >= recognised.end || edges.contains($0) }) else {
+            // The dictionary's budget is part spent on those words, so every window starts again from nothing.
             heldWork.cancel()
             missedPieces = 0
             cleaningRecords = []
             await resolveDictationContext(seeing, cleaner: runningCleaner, overrides: runningOverrides)
             return Recognised()
         }
-        await early.reportDecoding(to: metrics)
         return recognised
     }
 }

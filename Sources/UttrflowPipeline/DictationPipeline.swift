@@ -105,6 +105,10 @@ public actor DictationPipeline {
     var keyDown = KeyDownWork()
     /// The words finished while the key is held, taken over by the release pass.
     var heldWork = HeldWork()
+    /// How often the open audio is read while the key is held.
+    var readingPace = ReadingPace.standard
+    /// Where a text is cut before it is tidied.
+    var textParts = TextParts.spoken
     /// The last learning and counting queued behind a dictation's insertion; the next queues after it.
     var postInsertion: Task<Void, Never>?
     /// What reading the screen has cost the dictation under way, and its latest reading.

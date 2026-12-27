@@ -58,7 +58,7 @@ struct WholeTextCostProbeTests {
         let join = Self.medianMilliseconds {
             _ = PieceJoiner.whole(windows, under: formatter, going: document)
         }
-        let split = Self.medianMilliseconds { _ = whole.spoken.parts(TextParts.ranges(of: spoken)) }
+        let split = Self.medianMilliseconds { _ = whole.spoken.parts(TextParts.standard.ranges(of: spoken)) }
         let layout = Self.medianMilliseconds { _ = PieceJoiner.laidOut(cut, under: formatter) }
         let finish = Self.medianMilliseconds {
             _ = message.run(Draft(keepingLineBreaks: laid))

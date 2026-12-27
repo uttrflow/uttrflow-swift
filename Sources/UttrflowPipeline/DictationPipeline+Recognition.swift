@@ -9,20 +9,18 @@ extension DictationPipeline {
         var pieces: [HeardWindow] = []
         /// See `Docs/early-transcription.md`.
         var rolling: RollingContext?
-        /// Why a decode the key came up on failed, which the release reports rather than waits for again.
-        var failure: (any Error)?
+        /// Where the audio not yet recognised begins, in samples.
+        var end: Int { windows.last?.upperBound ?? 0 }
     }
 
-    /// Recognises and corrects every window in order, starting after those already recognised while the key was held.
+    /// Recognises and corrects what was not settled while the key was held, window by window.
     func recognise(
-        _ audio: AudioSamples, _ windows: [Range<Int>], seeing: AppContext,
-        recording tally: StageTally, for mine: Int
+        _ audio: AudioSamples, seeing: AppContext, recording tally: StageTally, for mine: Int
     ) async -> Recognition {
-        var recognised = await takeHeldWork(for: windows, seeing: seeing, recording: tally, generation: mine)
+        var recognised = await takeHeldWork(for: audio, seeing: seeing, generation: mine)
         guard !wasCancelled(mine) else { return .abandoned }
         do {
-            if let failure = recognised.failure { throw failure }
-            for range in windows.dropFirst(recognised.windows.count) {
+            for range in windows(of: audio, from: recognised.end) {
                 try await recognise(
                     AudioWindow(range, of: audio), after: &recognised, seeing: seeing, recording: tally,
                     for: mine)
@@ -34,8 +32,18 @@ extension DictationPipeline {
         return .heard(recognised.pieces)
     }
 
+    /// The windows of the recording after sample `start`.
+    private func windows(of audio: AudioSamples, from start: Int) -> [Range<Int>] {
+        let rest = start == 0 ? audio.samples : Array(audio.samples[min(start, audio.samples.count)...])
+        let windows = windowing.windows(
+            in: rest, sampleRate: audio.sampleRate, boundaries: audio.discontinuities.map { $0 - start })
+        // Nothing at all still goes to the recogniser, whose refusal names the reason.
+        if windows.isEmpty, start == 0 { return [audio.samples.indices] }
+        return windows.map { $0.lowerBound + start..<$0.upperBound + start }
+    }
+
     /// Recognises and corrects one window after those in `recognised`, and adds it to them.
-    func recognise(
+    private func recognise(
         _ window: AudioWindow, after recognised: inout Recognised, seeing: AppContext,
         recording tally: StageTally, for mine: Int
     ) async throws {
@@ -43,15 +51,26 @@ extension DictationPipeline {
             window, biasedTowards: await vocabulary(mine, seeing: seeing), after: recognised.rolling,
             recording: tally, for: mine)
         guard !wasCancelled(mine) else { return }
+        guard let heard else { return recognised.windows.append(window.range) }
+        await keep(heard, of: window, after: &recognised, seeing: seeing, recording: tally, for: mine)
+    }
+
+    /// Corrects the words of one window and adds them to those in `recognised`.
+    func keep(
+        _ heard: Transcription, of window: AudioWindow, after recognised: inout Recognised,
+        seeing: AppContext, recording metrics: any MetricsRecording = NoOpMetricsRecorder(), for mine: Int
+    ) async {
         recognised.windows.append(window.range)
-        guard let heard else { return }
         // The account says when a decode had no help from the person's own words.
         if heard.conditioning != .available { keep(.decoded(heard.conditioning), for: mine) }
-        let corrected = await correct(heard, seeing: seeing, recording: tally, for: mine)
+        let edges = VoiceActivity.edgeSilence(in: window.audio.samples, sampleRate: window.audio.sampleRate)
+        // The quiet either side of the words is what a seam's pause is made of.
+        let surrounded = edges.map { heard.surrounded(by: $0.leading, and: $0.trailing) } ?? heard
+        let corrected = await correct(surrounded, seeing: seeing, recording: metrics, for: mine)
         recognised.rolling = RollingContext.carried(
-            after: corrected, heard: heard, following: recognised.rolling
+            after: corrected, heard: surrounded, following: recognised.rolling
         ).after(recognised.rolling)
-        recognised.pieces.append(HeardWindow(heard: heard, corrected: corrected, span: window.span))
+        recognised.pieces.append(HeardWindow(heard: surrounded, corrected: corrected, span: window.span))
     }
 
     /// Recognises one window of the audio, answering `nil` when nothing was said in it; speech with no words is decoded twice.
@@ -80,10 +99,7 @@ extension DictationPipeline {
             // Kept beside the timing, since a re-decode is most of what a long transcription time is.
             await metrics.recordDecoding(transcription.effort)
             await metrics.recordReliability(transcription.segments.compactMap(\.reliability))
-            // The quiet either side of the words is what a seam's pause is made of.
-            guard let edges = VoiceActivity.edgeSilence(in: slice.samples, sampleRate: slice.sampleRate)
-            else { return transcription }
-            return transcription.surrounded(by: edges.leading, and: edges.trailing)
+            return transcription
         case .nothing:
             return nil
         case .missed:
@@ -95,7 +111,7 @@ extension DictationPipeline {
     }
 
     /// One decode of a slice, telling words, silence and speech that produced no words apart.
-    private func decode(
+    func decode(
         _ slice: AudioSamples, whole: Bool, biasedTowards words: [String], after rolling: RollingContext?,
         under bias: DecodeBias,
         recording metrics: any MetricsRecording, generation mine: Int
@@ -207,6 +223,11 @@ struct AudioWindow: Sendable {
         audio = AudioSamples(samples: Array(held.samples[range]), sampleRate: held.sampleRate) ?? .empty
         self.range = range.lowerBound + start..<range.upperBound + start
         isWhole = false
+    }
+
+    /// The window's first `count` samples.
+    func prefix(_ count: Int) -> AudioWindow {
+        AudioWindow(0..<min(count, range.count), of: audio, from: range.lowerBound)
     }
 
     /// Where the window stands in the recording, in time.

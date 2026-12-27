@@ -146,15 +146,15 @@ struct TextPartsTests {
 
     @Test("a text no longer than one part is one part", arguments: [1, 40, TextParts.longest])
     func shortText(count: Int) {
-        #expect(TextParts.ranges(of: Self.words(count, stopped: true)) == [0..<count])
-        #expect(TextParts.ranges(of: []).isEmpty)
+        #expect(TextParts.standard.ranges(of: Self.words(count, stopped: true)) == [0..<count])
+        #expect(TextParts.standard.ranges(of: []).isEmpty)
     }
 
     @Test("parts cover every word once, none is too long, and each ends at a sentence end where there is one")
     func partsEndSentences() {
         for count in stride(from: 151, through: 2_200, by: 37) {
             let words = Self.words(count, stopped: true)
-            let ranges = TextParts.ranges(of: words)
+            let ranges = TextParts.standard.ranges(of: words)
             #expect(ranges.flatMap(Array.init) == Array(0..<count))
             #expect(ranges.allSatisfy { $0.count <= TextParts.longest && !$0.isEmpty })
             #expect(ranges.dropLast().allSatisfy { words[$0.upperBound - 1].hasSuffix(".") })
@@ -165,26 +165,35 @@ struct TextPartsTests {
     func unmarkedText() {
         let clause = "the job reads the queue and it writes the result to the store".split(separator: " ")
         let words = (0..<400).map { String(clause[$0 % clause.count]) }
-        let ranges = TextParts.ranges(of: words)
+        let ranges = TextParts.standard.ranges(of: words)
         #expect(ranges.dropFirst().allSatisfy { words[$0.lowerBound] == "and" })
-        let plain = TextParts.ranges(of: Array(repeating: "word", count: 400))
+        let plain = TextParts.standard.ranges(of: Array(repeating: "word", count: 400))
         #expect(plain.map(\.count) == [150, 150, 100])
+    }
+
+    @Test("sentence by sentence, each part ends at the first sentence end past its least length")
+    func sentenceParts() {
+        let words = WordTokens.words("We ship it. It works well. Then we rest", .display)
+        #expect(TextParts.sentences(ofAtLeast: 1).ranges(of: words) == [0..<3, 3..<6, 6..<9])
+        #expect(TextParts.sentences(ofAtLeast: 4).ranges(of: words) == [0..<6, 6..<9])
+        #expect(TextParts.sentences(ofAtLeast: 1).finished(in: words) == [0..<3, 3..<6])
+        #expect(TextParts.sentences(ofAtLeast: 1).ranges(of: ["one", "two"]) == [0..<2])
     }
 
     /// Every length of a text is what the speaker has said so far, and the whole is what they said by the release.
     @Test("a part finished while speaking is the part the whole text is cut into")
     func finishedPartsStay() {
         let whole = Self.words(700, stopped: true)
-        let ranges = TextParts.ranges(of: whole)
+        let ranges = TextParts.standard.ranges(of: whole)
         #expect(ranges.count > 4)
         var most = 0
         for count in 1..<whole.count {
-            let finished = TextParts.finished(in: Array(whole[..<count]))
+            let finished = TextParts.standard.finished(in: Array(whole[..<count]))
             #expect(finished.elementsEqual(ranges.prefix(finished.count)))
             most = max(most, finished.count)
         }
         #expect(most == ranges.count - 1)
-        #expect(TextParts.finished(in: Self.words(700, stopped: false)).isEmpty)
+        #expect(TextParts.standard.finished(in: Self.words(700, stopped: false)).isEmpty)
     }
 
     @Test("each part keeps the scores and times of its own words")

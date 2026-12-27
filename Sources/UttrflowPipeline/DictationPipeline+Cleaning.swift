@@ -142,6 +142,9 @@ extension DictationPipeline {
                 cleaning: joined.cleaned.cleaning, entriesTaken: joined.cleaned.entriesTaken))
     }
 
+    /// Cuts texts into other parts than a dictation's own, so that the two can be compared.
+    package func tidy(in parts: TextParts) { textParts = parts }
+
     /// Recognised pieces cleaned as one dictation's are, from the dictionary to the snippets; nothing is inserted.
     public func clean(_ heard: [Transcription], seeing appContext: AppContext) async -> CleanedDictation {
         let trace = await trace(heard, seeing: appContext)

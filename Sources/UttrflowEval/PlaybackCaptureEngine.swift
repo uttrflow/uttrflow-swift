@@ -2,15 +2,20 @@
 import UttrflowAudio
 package import UttrflowCore
 
-/// A microphone that plays a file at real time, or hands it over at once.
+/// A microphone that plays a file at real time, a step at each look, or all at once.
 package actor PlaybackCaptureEngine: AudioCaptureEngine {
     private let audio: AudioSamples
     private let realTime: Bool
+    /// How much more is heard at each look, where the reading of the audio sets the time.
+    private let step: Duration?
+    private var stepped = 0
+    private var ending: CheckedContinuation<Void, Never>?
     private let accumulator = SampleAccumulator()
     private var currentState: AudioCaptureState = .idle
     private var feeder: Task<Void, Never>?
 
-    package init(audio: AudioSamples, realTime: Bool = true) {
+    package init(audio: AudioSamples, realTime: Bool = true, step: Duration? = nil) {
+        self.step = step
         self.audio = audio
         self.realTime = realTime
     }
@@ -25,6 +30,10 @@ package actor PlaybackCaptureEngine: AudioCaptureEngine {
         let samples = audio.samples
         let accumulator = self.accumulator
         // All at once is a key held for exactly as long as the file, with nothing left to do but the release.
+        guard step == nil else {
+            stepped = 0
+            return
+        }
         guard realTime else {
             accumulator.append(samples)
             return
@@ -45,6 +54,8 @@ package actor PlaybackCaptureEngine: AudioCaptureEngine {
     /// Returns once the whole file has been fed, which is when the key would come up.
     package func playedOut() async {
         await feeder?.value
+        guard step != nil, stepped < audio.samples.count else { return }
+        await withCheckedContinuation { ending = $0 }
     }
 
     package func stop() async throws(AudioCaptureError) -> AudioSamples {
@@ -67,7 +78,21 @@ package actor PlaybackCaptureEngine: AudioCaptureEngine {
 
     package func capturedSoFar(from start: Int) async -> AudioSamples {
         guard currentState == .recording else { return .empty }
+        hearMore()
         return .canonical(accumulator.samples(from: start))
+    }
+}
+
+extension PlaybackCaptureEngine {
+    /// Plays the next step, and lets the key come up with the last one.
+    private func hearMore() {
+        guard let step, stepped < audio.samples.count else { return }
+        let end = min(stepped + Int(step.inSeconds * Double(audio.sampleRate)), audio.samples.count)
+        accumulator.append(Array(audio.samples[stepped..<end]))
+        stepped = end
+        guard stepped == audio.samples.count else { return }
+        ending?.resume()
+        ending = nil
     }
 }
 

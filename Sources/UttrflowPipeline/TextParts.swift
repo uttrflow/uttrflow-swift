@@ -2,26 +2,41 @@
 import UttrflowAI
 import UttrflowCore
 
-/// Where a long text is cut so each part is tidied whole.
-enum TextParts {
+/// Where a text is cut so each part is tidied whole.
+package struct TextParts: Sendable, Equatable {
     /// The most words one part holds; a longer request loses words and outlasts its time. See `Docs/context-budget.md`.
     static let longest = 150
 
     /// The fewest words a part before the last holds; much shorter parts cut inside a spoken list. See `Docs/cleanup-design.md` §7.
-    static let shortest = longest * 2 / 3
+    let shortest: Int
     /// The fewest words a cut leaves after it, so no part is a stray phrase.
-    static let remainder = 25
+    let remainder: Int
+    /// The most words a text holds before it is cut at all.
+    let uncut: Int
+
+    /// The parts a dictation is tidied in.
+    package static let standard = TextParts(shortest: longest * 2 / 3, remainder: 25, uncut: longest)
+
+    /// Parts small enough to be finished while the key is held.
+    package static let spoken = sentences(ofAtLeast: 25)
+
+    /// Parts that end at the first sentence end past `shortest` words, however short the text is.
+    package static func sentences(ofAtLeast shortest: Int) -> TextParts {
+        TextParts(shortest: shortest, remainder: 1, uncut: shortest)
+    }
 
     /// The word ranges of the parts, in order and covering every word: each ends at a sentence end, else a clause end.
-    static func ranges(of words: [String]) -> [Range<Int>] {
+    func ranges(of words: [String]) -> [Range<Int>] {
         var ranges: [Range<Int>] = []
         var start = 0
-        while words.count - start > longest {
+        while words.count - start > uncut {
             let openings = openings(in: words, from: start)
+            let sentenceEnd = sentenceEnd(in: words, among: openings)
+            guard sentenceEnd != nil || words.count - start > Self.longest else { break }
             let end =
-                sentenceEnd(in: words, among: openings)
+                sentenceEnd
                 ?? openings.first { WordShape(words[$0 - 1]).endsClause }
-                ?? openings.first { opensClause(words, at: $0) }
+                ?? openings.first { Self.opensClause(words, at: $0) }
                 ?? openings.upperBound
             ranges.append(start..<end)
             start = end
@@ -30,11 +45,14 @@ enum TextParts {
         return ranges
     }
 
+    /// Whether these words are tidied in more than one part.
+    package func isCut(_ words: [String]) -> Bool { ranges(of: words).count > 1 }
+
     /// The parts a text still being spoken has finished: those ``ranges(of:)`` already cuts at a sentence end, which it keeps however long the text grows.
-    static func finished(in words: [String]) -> [Range<Int>] {
+    func finished(in words: [String]) -> [Range<Int>] {
         var ranges: [Range<Int>] = []
         var start = 0
-        while words.count - start > longest,
+        while words.count - start > uncut,
             let end = sentenceEnd(in: words, among: openings(in: words, from: start))
         {
             ranges.append(start..<end)
@@ -44,13 +62,13 @@ enum TextParts {
     }
 
     /// The words the part after the one beginning at `start` may open with.
-    private static func openings(in words: [String], from start: Int) -> ClosedRange<Int> {
-        (start + shortest)...min(start + longest, words.count - remainder)
+    private func openings(in words: [String], from start: Int) -> ClosedRange<Int> {
+        (start + shortest)...min(start + Self.longest, words.count - remainder)
     }
 
     /// The first sentence end, because the words after it cannot change which one is first.
-    private static func sentenceEnd(in words: [String], among openings: ClosedRange<Int>) -> Int? {
-        openings.first { endsSentence(words, before: $0) }
+    private func sentenceEnd(in words: [String], among openings: ClosedRange<Int>) -> Int? {
+        openings.first { Self.endsSentence(words, before: $0) }
     }
 
     private static func endsSentence(_ words: [String], before opening: Int) -> Bool {

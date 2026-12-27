@@ -18,11 +18,7 @@ extension DictationPipeline {
 
         guard let seeing = await screenAtRelease(for: delivery, generation: mine) else { return }
         let tally = StageTally()
-        var windows = windowing.windows(
-            in: audio.samples, sampleRate: audio.sampleRate, boundaries: audio.discontinuities)
-        // Nothing at all still goes to the recogniser, whose refusal names the reason.
-        if windows.isEmpty { windows = [audio.samples.indices] }
-        switch await recognise(audio, windows, seeing: seeing, recording: tally, for: mine) {
+        switch await recognise(audio, seeing: seeing, recording: tally, for: mine) {
         case .failed(let failure):
             await tally.report(to: metrics)
             guard !wasCancelled(mine) else { return }

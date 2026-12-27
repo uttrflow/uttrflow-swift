@@ -52,7 +52,7 @@ extension DictationPipeline {
         of whole: HeardWhole, seeing appContext: AppContext, recording metrics: any MetricsRecording,
         for mine: Int
     ) async -> [Piece] {
-        let requests = partRequests(of: whole.spoken, seeing: appContext, cut: TextParts.ranges)
+        let requests = partRequests(of: whole.spoken, seeing: appContext, cut: textParts.ranges)
         if isStillRunning(mine) { heldWork.dropAnswers(except: requests) }
         var tidied: [Piece] = []
         // A cancelled dictation inserts nothing, so the parts after it are not asked for.

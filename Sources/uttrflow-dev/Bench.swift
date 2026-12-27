@@ -16,8 +16,8 @@ struct Bench: AsyncParsableCommand {
         abstract: "Dictate a list of clips through the whole pipeline, loading the recogniser once.",
         discussion: """
             Each line of JOBS is tab-separated: id, WAV path, vocabulary (comma-separated, may be empty; \
-            the recogniser and the dictionary both get it), mode (rt plays in real time, fast hands the file \
-            over at once), cleaner (shipping or rules), and \
+            the recogniser and the dictionary both get it), mode (rt plays in real time, step plays \
+            three seconds for each reading while the key is held, fast hands the file over at once), cleaner (shipping or rules), and \
             the languages the speaker speaks (comma-separated codes, default en), then optionally the frontmost \
             app's bundle identifier, its window title and the text before the caret, which decide the destination. \
             Output is one line per event on standard output, prefixed BENCH and holding JSON.
@@ -87,13 +87,15 @@ struct Bench: AsyncParsableCommand {
         _ job: BenchJob, speech: TimedSpeech, cleaner: TimedCleaner, log: BenchLog
     ) async throws -> [String: Any] {
         let audio = try AudioFileReader.read(contentsOf: URL(fileURLWithPath: job.wav))
-        let playback = PlaybackCaptureEngine(audio: audio, realTime: job.realTime)
+        let playback = PlaybackCaptureEngine(audio: audio, realTime: job.mode == "rt",
+            step: job.mode == "step" ? .seconds(3) : nil)
         let vocabulary = job.vocabulary
         let pipeline = DictationPipeline(
             capture: playback, speech: speech, cleaner: cleaner, context: FixedScreen(context: job.context),
             inserter: UnseenInserter(), speechWords: { _ in vocabulary },
             corrector: TimedCorrector(inner: job.dictionary, log: log),
             profile: UserProfile(preferredLanguages: job.languages))
+        if job.mode == "step" { await pipeline.read(at: .unbroken) }
         let states = await pipeline.states()
         let watcher = Task { () -> (DictationState, ContinuousClock.Instant) in
             for await state in states where !state.isBusy && state != .idle { return (state, .now) }
@@ -122,7 +124,7 @@ struct Bench: AsyncParsableCommand {
             before, CPUFootprint.reading(), wallSeconds: keyDown.duration(to: at).inSeconds)
 
         var result: [String: Any] = [
-            "event": "result", "id": job.id, "mode": job.realTime ? "rt" : "fast",
+            "event": "result", "id": job.id, "mode": job.mode,
             "cleaner": job.rulesOnly ? "rules" : "shipping",
             "languages": job.languages.map(\.value).joined(separator: ","), "audio": audio.duration.inSeconds,
             "destination": DestinationClassifier.classify(job.context).rawValue,
@@ -147,7 +149,7 @@ struct BenchJob {
     let id: String
     let wav: String
     let vocabulary: [String]
-    let realTime: Bool
+    let mode: String
     let rulesOnly: Bool
     /// The profile's languages, which decide how each piece is given its language.
     let languages: [LanguageCode]
@@ -162,13 +164,12 @@ struct BenchJob {
         id = fields[0]
         wav = fields[1]
         vocabulary = fields.count > 2 ? fields[2].split(separator: ",").map(String.init) : []
-        let mode = fields.count > 3 ? fields[3] : "rt"
+        mode = fields.count > 3 ? fields[3] : "rt"
         let cleaner = fields.count > 4 ? fields[4] : "shipping"
         // A typo must stop the run, or its dictations would be scored as the default.
-        guard ["rt", "fast"].contains(mode), ["shipping", "rules"].contains(cleaner) else {
-            throw ValidationError("Mode must be rt or fast and cleaner shipping or rules: \(line)")
+        guard ["rt", "step", "fast"].contains(mode), ["shipping", "rules"].contains(cleaner) else {
+            throw ValidationError("Mode must be rt, step or fast and cleaner shipping or rules: \(line)")
         }
-        realTime = mode == "rt"
         rulesOnly = cleaner == "rules"
         let codes =
             fields.count > 5 && !fields[5].isEmpty ? fields[5].split(separator: ",").map(String.init) : ["en"]

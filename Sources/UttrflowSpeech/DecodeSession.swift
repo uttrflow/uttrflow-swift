@@ -73,6 +73,8 @@ struct DecodeSession {
         // `sampleLength` counts sampled tokens only, not the prefill steps before them.
         let loopCount = min(promptCount - 1 + options.sampleLength, Constants.maxTokenContext - 1)
         for index in 0..<loopCount {
+            // An abandoned decode holds the recogniser's turn, so it ends at the next word instead of the last.
+            try Task.checkCancellation()
             let finished = try await step(
                 index, progress: &progress, filters: filters, sampler: sampler, earlyStop: earlyStop)
             if finished || earlyStop?.isRequested == true { break }
