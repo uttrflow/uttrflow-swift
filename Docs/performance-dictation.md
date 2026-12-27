@@ -344,7 +344,8 @@ load (`BackedSpeechEngine`) and the time spent decoding a piece again after a ca
 (`CappedDecodeRetry` and the pipeline's unprompted second decode); then a tidy that timed out, the
 insertion, screen reads made after key-up, and a tidier session that found no warm one
 (`ColdStartMeter`, filled by `AppleFoundationCleanupModel`); the rest is "other". The target,
-`DictationWait.target`, is 4 s, the spoken-reply p95 in the table above. A wait past it is named by
+`DictationWait.target`, is `StageTimeout.release`, 2 s for a dictation of any length; it is a goal, not a
+measured figure. A wait past it is named by
 the cause furthest past its median over the last 100 dictations (`DictationWaits`). The cause is kept
 on the History record on this Mac; Diagnostics shows p50 and p95 per dictation and the count per
 cause. The cold-session figure is the whole model call when no warm session was available, so it is

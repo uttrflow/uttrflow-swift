@@ -20,7 +20,7 @@ struct DiagnosticsWaitTests {
 
         #expect(
             rows.map(\.title) == [
-                "Wait after release, p50 / p95", "Over the 4.00s target",
+                "Wait after release, p50 / p95", "Over the 2.00s target",
                 "Decoding again at a higher temperature",
             ])
         #expect(rows.map(\.detail) == ["3.00s / 9.00s", "2 of 5 dictations", "2 dictations"])

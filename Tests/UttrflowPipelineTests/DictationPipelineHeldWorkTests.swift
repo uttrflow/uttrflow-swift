@@ -256,7 +256,7 @@ struct DictationPipelineHeldWorkTests {
         #expect(text.contains(HangingModel.mark), "the part the model finished is kept")
         #expect(text.contains("queue"), "the parts it did not finish are the rules' own")
         #expect(text.replacingOccurrences(of: HangingModel.mark, with: "queue") == expected.text)
-        #expect(clock.now.offset <= .seconds(3))
+        #expect(clock.now.offset <= StageTimeout.release)
     }
 
     @Test("a dictation that fails after release leaves nothing being tidied")
