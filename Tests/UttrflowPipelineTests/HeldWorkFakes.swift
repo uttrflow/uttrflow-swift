@@ -30,7 +30,7 @@ actor StoppingCleaner: TranscriptCleaning {
     }
 }
 
-/// A cleaner that keeps its first answer back until it is let go.
+/// A cleaner that keeps its first answer back until it is let go, and has none if it was cancelled meanwhile.
 actor HoldingCleaner: TranscriptCleaning {
     private var gate: CheckedContinuation<Void, Never>?
     private(set) var asked = 0
@@ -45,6 +45,7 @@ actor HoldingCleaner: TranscriptCleaning {
     func clean(_ request: TransformationRequest) async throws(TransformationError) -> TransformationResult {
         asked += 1
         if asked == 1 { await withCheckedContinuation { gate = $0 } }
+        if Task.isCancelled { throw .cancelled }
         return TransformationResult(text: request.transcription.text, producedBy: .rules)
     }
 }

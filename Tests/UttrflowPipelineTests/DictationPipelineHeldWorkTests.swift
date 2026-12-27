@@ -283,7 +283,8 @@ struct DictationPipelineHeldWorkTests {
                 engines: [FailingOnceModel()], preference: [.foundationModels], clock: ManualClock(),
                 outcomes: told))
         try await rig.hold(hearing: recording)
-        let parts = TextParts.ranges(of: (await Rig.afterRelease(recording).text ?? "").spokenWords.map(String.init))
+        let words = try #require(await Rig.afterRelease(recording).text).spokenWords.map(String.init)
+        let parts = TextParts.ranges(of: words)
         #expect(told.count == 0)
 
         await rig.pipeline.finishRecording()
