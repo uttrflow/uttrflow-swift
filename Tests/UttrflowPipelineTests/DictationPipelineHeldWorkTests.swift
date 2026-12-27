@@ -88,6 +88,25 @@ private actor StoppingCleaner: TranscriptCleaning {
     }
 }
 
+/// A cleaner that keeps its first answer back until it is let go.
+private actor HoldingCleaner: TranscriptCleaning {
+    private var gate: CheckedContinuation<Void, Never>?
+    private(set) var asked = 0
+
+    var isHolding: Bool { gate != nil }
+
+    func letGo() {
+        gate?.resume()
+        gate = nil
+    }
+
+    func clean(_ request: TransformationRequest) async throws(TransformationError) -> TransformationResult {
+        asked += 1
+        if asked == 1 { await withCheckedContinuation { gate = $0 } }
+        return TransformationResult(text: request.transcription.text, producedBy: .rules)
+    }
+}
+
 /// A model that finishes one part, marked by a word in capitals, and then never answers again.
 private actor HangingModel: TextTransformationEngine {
     static let mark = "QUEUE"
@@ -110,6 +129,31 @@ private actor HangingModel: TextTransformationEngine {
         while !Task.isCancelled { await Task.yield() }
         throw .cancelled
     }
+}
+
+/// A model that fails its first request and answers every one after it.
+private actor FailingOnceModel: TextTransformationEngine {
+    let kind = TransformerKind.foundationModels
+    private var hasFailed = false
+
+    func availability(for request: TransformationRequest) async -> TransformerAvailability { .available }
+
+    func transform(
+        _ request: TransformationRequest
+    ) async throws(TransformationError) -> TransformationResult {
+        guard hasFailed else {
+            hasFailed = true
+            throw .noCapableTransformer
+        }
+        return TransformationResult(text: request.transcription.text, producedBy: kind)
+    }
+}
+
+/// How many outcomes the engines were reported to have.
+private final class OutcomeCount: TidyOutcomeRecording, Sendable {
+    private let told = Mutex(0)
+    func record(_ outcome: TidyOutcome) async { told.withLock { $0 += 1 } }
+    var count: Int { told.withLock { $0 } }
 }
 
 /// One dictation of a recording the microphone had delivered, in part or whole, before the key came up.
@@ -322,6 +366,44 @@ struct DictationPipelineHeldWorkTests {
 
         #expect(await rig.text() == nil)
         #expect(await rig.pipeline.heldWork.answers.isEmpty)
+    }
+
+    @Test("a part that failed while the key was held is reported once, by the attempt that is used")
+    func failedPartIsReportedOnce() async throws {
+        let recording = AudioSamples.canonical(Rig.recording(phrases: 9))
+        let told = OutcomeCount()
+        let rig = Rig(
+            recording,
+            cleaner: TransformerRouter(
+                engines: [FailingOnceModel()], preference: [.foundationModels], clock: ManualClock(),
+                outcomes: told))
+        try await rig.hold(hearing: recording)
+        let parts = TextParts.ranges(of: (await Rig.afterRelease(recording).text ?? "").spokenWords.map(String.init))
+        #expect(told.count == 0)
+
+        await rig.pipeline.finishRecording()
+
+        #expect(await rig.text() != nil)
+        #expect(told.count == parts.count)
+    }
+
+    @Test("a cancel while a held part is waited for asks the tidier for nothing more")
+    func cancelWhileWaitingForAHeldPart() async throws {
+        let recording = AudioSamples.canonical(Rig.recording(phrases: 5))
+        let cleaner = HoldingCleaner()
+        let rig = Rig(recording, cleaner: cleaner)
+        await rig.capture.setCaptured(recording)
+        await rig.pipeline.startRecording()
+        try await eventually { await cleaner.isHolding }
+
+        let finishing = Task { await rig.pipeline.finishRecording() }
+        try await eventually { await rig.pipeline.currentState == .tidying }
+        await rig.pipeline.cancel()
+        await cleaner.letGo()
+        await finishing.value
+
+        #expect(await cleaner.asked == 1)
+        #expect(rig.inserter.received.isEmpty)
     }
 
     /// The microphone change reaches the pipeline only with the finished recording.
