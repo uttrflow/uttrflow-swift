@@ -284,7 +284,7 @@ struct DictationPipelineHeldWorkTests {
                 outcomes: told))
         try await rig.hold(hearing: recording)
         let words = try #require(await Rig.afterRelease(recording).text).spokenWords.map(String.init)
-        let parts = TextParts.ranges(of: words)
+        let parts = TextParts.standard.ranges(of: words)
         #expect(told.count == 0)
 
         await rig.pipeline.finishRecording()

@@ -12,9 +12,11 @@ struct SettledSpeechTests {
     /// Half a second for each word, the last tenth of it quiet, and what a recogniser that times them would write.
     private static func said(_ text: String) -> (heard: Transcription, audio: AudioSamples) {
         let words = text.spokenWords.map(String.init)
-        let samples = words.flatMap { _ in
-            (0..<rate / 2).map { $0 < rate * 3 / 8 ? 0.3 * Float(sin(Double($0) * 0.07)) : 0 }
+        let word: [Float] = (0..<rate / 2).map { index in
+            guard index < rate * 3 / 8 else { return 0 }
+            return 0.3 * Float(sin(Double(index) * 0.07))
         }
+        let samples = Array(repeating: word, count: words.count).flatMap(\.self)
         let timed = words.enumerated().map {
             TranscribedWord(
                 text: $1, confidence: 1, start: .milliseconds(500 * $0), end: .milliseconds(500 * $0 + 375))
