@@ -347,6 +347,15 @@ public actor DictationPipeline {
         transition(to: .idle)
     }
 
+    /// Hands the dictation's account to its page when anything was tidied or skipped; never a secure field.
+    func reportCleaning(for delivery: Delivery) async {
+        if !cleaningRecords.isEmpty, !destinationIsSecure, delivery != .command {
+            var record = CleaningRecord.merging(cleaningRecords)
+            record.dictionaryRevision = dictationContext?.corrector.revision
+            await cleaningRecorder.record(record)
+        }
+    }
+
     /// Whether the dictation that started at `mine` is still the one under way.
     func isStillRunning(_ mine: Int) -> Bool {
         generation == mine && !wasCancelled(mine)

@@ -55,15 +55,6 @@ extension DictationPipeline {
         CleaningRecord.merging(cleaningRecords + [whole].compactMap(\.self))
     }
 
-    /// Hands the dictation's account to its page when anything was tidied or skipped; never a secure field.
-    func reportCleaning(for delivery: Delivery) async {
-        if !cleaningRecords.isEmpty, !destinationIsSecure, delivery != .command {
-            var record = CleaningRecord.merging(cleaningRecords)
-            record.dictionaryRevision = dictationContext?.corrector.revision
-            await cleaningRecorder.record(record)
-        }
-    }
-
     /// Keeps a piece's cleaning record for the dictation's account, unless that dictation has ended.
     func keep(_ cleaning: CleaningRecord, for mine: Int) {
         guard isStillRunning(mine) else { return }
