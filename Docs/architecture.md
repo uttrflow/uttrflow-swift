@@ -68,7 +68,7 @@ Sources/
   UttrflowUX           What every window and menu should say, decided without drawing it.
   UttrflowPermissions  Reading and requesting what macOS gates the pipeline behind.
   UttrflowEval         Scoring how well it hears and how well it tidies. No model near it.
-  UttrflowLocalModel   The AI suggestion model on the GPU, and the clean-up models the bake-off measures.
+  UttrflowLocalModel   The local language model on the GPU, for AI suggestions and dictation clean-up.
   UttrflowTestSupport  Fakes and fixtures shared by every test target. Never shipped.
   Uttrflow             The app. Windows and wiring only.
   uttrflow-dev         Developer harness. One command per stage of the pipeline.

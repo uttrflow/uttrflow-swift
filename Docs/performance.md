@@ -570,8 +570,9 @@ than a gap.
 - **Capture and insertion are not timed by the profile.** It reads audio off disk and types into
   nothing. The app times them, with correction and snippet expansion, as `PipelineStage`s on the
   Diagnostics page.
-- **The local MLX clean-up model is not profiled.** No app build assembles it
-  ([`bakeoff.md`](bakeoff.md)); `uttrflow-bakeoff footprint` measures it beside the speech model.
+- **The local MLX clean-up model is not profiled.** A dictation in the app can use it
+  ([`core-engine-kinds.md`](core-engine-kinds.md#when-a-dictation-loads-the-local-model));
+  `uttrflow-bakeoff footprint` measures it beside the speech model.
 - **Three runs per length is a small sample.** The medians are stable to about ±5% across repeat
   invocations; smaller differences are noise. The leak check has the larger sample.
 - **The machine was busy.** The profile ran at a load average of 7–24, which inflates wall clock

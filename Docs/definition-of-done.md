@@ -28,7 +28,7 @@ explained under Deviations; *Measured* means a number exists and the page holdin
 | 20 | Report idle memory, memory with the speech model loaded, and the language model's cost | `uttrflow-dev transcribe` prints idle, ready and peak memory for each run; `uttrflow-bakeoff profile` measures memory, peak, latency by length and a leak check | Measured: `Docs/performance.md` holds the speech-model and suggestion-model figures |
 | 22 | The numbers are for reading on this Mac, never sent | Diagnostics is in memory and bounded; nothing serialises or uploads it | Enforced; `Docs/offline.md` has the network audit |
 | 29 | No audio saved | See Deviations | Deviation; the privacy copy says what is true, held by `SettingsPrivacyCopyTests` |
-| 31 | No small fallback language model | No build assembles the local model: `TransformerKind.selectable` (`Sources/UttrflowCore/Models/EngineKinds.swift`) never offers `.localModel`. `Docs/core-engine-kinds.md` | Enforced |
+| 31 | No small fallback language model | See Deviations | Deviation |
 | 32 | The requirements' own worked example | Corpus case `late-to-meeting` | Enforced, and checked live below |
 
 ## §32, checked against the running product
@@ -66,10 +66,9 @@ Each deviation is deliberate and current. The page named beside it holds the mea
   retried, and when every word landed, so a word fixed from History can be retried. Audio from a
   secure field, or from a dictation History does not keep, is deleted the moment its words land.
   Nothing leaves the Mac. `Docs/recordings.md`.
-- **§31 no small fallback model.** A local open-weight model ships, because Hindi clean-up must
-  run on the Mac. `Docs/bakeoff.md`.
-
-§31 is not a deviation: no build assembles the local model (see the table above).
+- **§31 no small fallback model.** A local open-weight model is first in the tidy order, because
+  it passes more of the corpus than Apple's model or the rules. It tidies only while its weights
+  are loaded. `Docs/bakeoff.md`, `Docs/core-engine-kinds.md`.
 
 ## Accessibility for new screens
 
