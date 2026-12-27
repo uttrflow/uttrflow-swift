@@ -5,16 +5,13 @@ public struct CleaningStep: Sendable, Equatable, Identifiable {
     public let name: String
     /// One line saying what switching it off would leave in the text.
     public let detail: String
-    /// An invented spoken sentence that this step changes, which a settings preview cleans with it on and off.
-    public let example: String
     /// Whether the step runs before the user touches it; one that does not waits to be switched on.
     public let isOnByDefault: Bool
 
-    public init(id: PassID, name: String, detail: String, example: String, isOnByDefault: Bool = true) {
+    public init(id: PassID, name: String, detail: String, isOnByDefault: Bool = true) {
         self.id = id
         self.name = name
         self.detail = detail
-        self.example = example
         self.isOnByDefault = isOnByDefault
     }
 }
@@ -55,45 +52,36 @@ public struct CleaningSteps: Sendable, Equatable, Codable {
     public static let offered: [CleaningStep] = [
         CleaningStep(
             id: .fillers, name: "Filler words",
-            detail: "Takes out um, uh, hmm and the rest of what was never meant as words.",
-            example: "um we ship on friday"),
+            detail: "Takes out um, uh, hmm and the rest of what was never meant as words."),
         CleaningStep(
             id: .repeatedPhrase, name: "Repeated phrases",
-            detail: "Takes out repeated words and a few incomplete starts the speaker restarts.",
-            example: "we should we should leave at noon"),
+            detail: "Takes out repeated words and a few incomplete starts the speaker restarts."),
         CleaningStep(
             id: .stammers, name: "Stammers",
-            detail: "Takes out a short word said twice in a row.",
-            example: "I I think it works"),
+            detail: "Takes out a short word said twice in a row."),
         CleaningStep(
             id: .selfCorrection, name: "Self-corrections",
             detail:
-                "Takes out the half you took back before \u{201C}no, sorry\u{201D} or \u{201C}I mean\u{201D}.",
-            example: "send it on monday no sorry tuesday"),
+                "Takes out the half you took back before \u{201C}no, sorry\u{201D} or \u{201C}I mean\u{201D}."),
         CleaningStep(
             id: .spokenPunctuation, name: "Spoken punctuation",
-            detail: "Turns \u{201C}comma\u{201D} and \u{201C}full stop\u{201D} into the marks themselves.",
-            example: "yes comma that works full stop"),
+            detail: "Turns \u{201C}comma\u{201D} and \u{201C}full stop\u{201D} into the marks themselves."),
         CleaningStep(
             id: .spokenEmoji, name: "Emoji by name",
             detail: "Turns \u{201C}thumbs up emoji\u{201D} into the emoji, except in code and terminals.",
-            example: "great work thumbs up emoji", isOnByDefault: false),
+            isOnByDefault: false),
         CleaningStep(
             id: .layoutWords, name: "Layout words",
-            detail: "Turns \u{201C}new line\u{201D} and \u{201C}bullet point\u{201D} into layout.",
-            example: "buy milk new line buy bread"),
+            detail: "Turns \u{201C}new line\u{201D} and \u{201C}bullet point\u{201D} into layout."),
         CleaningStep(
             id: .numberForms, name: "Numbers",
-            detail: "Writes spoken numbers, times and ports as numerals.",
-            example: "the meeting has twenty five people"),
+            detail: "Writes spoken numbers, times and ports as numerals."),
         CleaningStep(
             id: .contractions, name: "Contractions",
-            detail: "Puts the apostrophe back into dont, cant and their kind.",
-            example: "I dont think so"),
+            detail: "Puts the apostrophe back into dont, cant and their kind."),
         CleaningStep(
             id: .spacing, name: "Spacing",
-            detail: "Puts one space after a mark and none before it.",
-            example: "yes , that works"),
+            detail: "Puts one space after a mark and none before it."),
     ]
 
     /// The steps Settings offers, a matter of taste rather than of quality; every other step always runs.

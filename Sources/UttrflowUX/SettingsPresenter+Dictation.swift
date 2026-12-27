@@ -24,8 +24,7 @@ extension SettingsPresenter {
                 SettingsDestinations.plainTextApps(
                     personalisation.plainTextApps, overrides: settings.destinations),
 
-                SettingsDestinations.spokenCommands(
-                    settings.cleaning, previewer: capabilities.cleaningPreviewer),
+                SettingsDestinations.spokenCommands(settings.cleaning),
                 SettingsGroup(
                     id: "learned",
                     title: "What Uttrflow has picked up",
