@@ -23,7 +23,7 @@ chunks with a device-only Keychain key; nothing about it leaves the Mac. See
 re-insert it, until you delete it, or for 7 days if **Delete dictations after 7 days** is on in Settings.
 That switch deletes the text everywhere Uttrflow stored it, except in clips you pinned, named or
 filed; words it learned stay. Your dictionary, your history and
-your settings are files on this Mac; signing out does not remove them, and only Reset does.
+your settings are files on this Mac; signing out does not remove them.
 
 When you are signed in and Clipboard is enabled, Uttrflow records copies it can keep in
 `~/Library/Application Support/Uttrflow` — encrypted JSON indexes and encrypted copied

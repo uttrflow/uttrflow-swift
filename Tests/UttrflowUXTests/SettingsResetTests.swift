@@ -623,22 +623,10 @@ struct SettingsRemovalCopyTests {
     }
 }
 
-// MARK: - Signing out
+// MARK: - The account in the privacy promise
 
-@Suite("Signing out")
-struct SettingsSignOutCopyTests {
-    /// Signing out takes nothing away, said on the Privacy tab where a user goes to find out.
-    @Test("is said on the Privacy tab to leave everything where it is")
-    func theTabSaysSigningOutKeepsEverything() {
-        let pane = SettingsPresenter.pane(for: .privacy, settings: .default)
-        let callout = pane.callout?.message
-        #expect(callout?.contains("Signing out takes nothing away") == true)
-        for kept in ["history", "dictionary", "settings"] {
-            #expect(callout?.contains(kept) == true, "does not say \(kept) stays")
-        }
-        #expect(callout?.contains("resetting is the only thing that removes them") == true)
-    }
-
+@Suite("The account in the privacy promise")
+struct SettingsAccountCopyTests {
     /// The promise says the text is not tied to the account, not that there is no account.
     @Test("the promise does not deny that there is an account")
     func thePromiseDoesNotDenyTheAccount() {

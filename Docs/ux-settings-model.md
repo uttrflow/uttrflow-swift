@@ -66,8 +66,8 @@ the user has never chosen still appears, unticked, to be chosen.
 
 ## The privacy copy, written once
 
-`SettingsPresenter.privacyPromise`, `.recordingsPromise` and `.signingOutKeepsEverything` are each
-written once and repeated verbatim by every screen that shows them. A promise the user meets in
+`SettingsPresenter.privacyPromise` and `.recordingsPromise` are each written once and repeated
+verbatim by every screen that shows them. A promise the user meets in
 three wordings is a promise they have to work out for themselves.
 
 Each is worded to be exactly true rather than comfortable:
@@ -75,14 +75,13 @@ Each is worded to be exactly true rather than comfortable:
 - `recordingsPromise`: "Audio is kept on this Mac for a day so you can retry a dictation or a fixed
   word, then deleted; audio from a password field is deleted at once."
 - `privacyPromise` adds that the text is kept on this Mac until the user deletes it or for the
-  period they choose, that "we never see it" and that it is not tied to the account, and that local
-  history, clips, suggestions and retry recordings are excluded from Mac backups that honour that
-  setting. It stops short of claiming Uttrflow never reaches the network (the speech model arrives
-  over one) and of claiming there is no account. There is one; what is true, and what the sentence
-  says, is that the text is not attached to it.
-- `signingOutKeepsEverything` exists because a user who assumes signing out is a reset makes one of
-  two mistakes: they sign out to clear their history and it is still there, or they avoid signing
-  out on a shared Mac because they think it would erase their dictionary.
+  period they choose, that "we never see it" and that it is not tied to the account. It stops short
+  of claiming Uttrflow never reaches the network (the speech model arrives over one) and of
+  claiming there is no account. There is one; what is true, and what the sentence says, is that the
+  text is not attached to it.
+
+That signing out is not a reset is said on the Account page, by
+`AccountPagePresenter.localDataPromise`, beside the button it is about.
 
 ## Counts before destruction
 

@@ -58,8 +58,8 @@ extension SettingsPresenter {
                     rows: [forgetLearnedRow(personalisation), clearClipboardRow, resetRow(personalisation)]),
             ],
             callout: SettingsCallout(
-                symbolName: "lock",
-                message: "\(privacyPromise) \(signingOutKeepsEverything)",
+                symbolName: "info.circle",
+                message: privacyPromise,
                 tint: .dictation))
     }
 
@@ -101,17 +101,10 @@ extension SettingsPresenter {
         "On, screenshots, recordings and screen sharing leave out Uttrflow's windows, which show "
         + "your dictations and clipboard. Off, they can be captured, for example to report a bug."
 
-    /// Says that signing out is not a reset. See `Docs/ux-settings-model.md`.
-    static let signingOutKeepsEverything =
-        "Signing out takes nothing away. Your history, your dictionary and these settings "
-        + "are files on this Mac; resetting is the only thing that removes them."
-
     /// The privacy promise, written once for every screen. See `Docs/ux-settings-model.md`.
     static let privacyPromise =
         "\(recordingsPromise) The text is kept on this Mac until you delete it, or for 7 days if you choose that. We "
-        + "never see it, and it is not tied to your account. Local history, clips, "
-        + "suggestions and retry recordings kept on this Mac until deleted are excluded "
-        + "from Mac backups that honour that setting."
+        + "never see it, and it is not tied to your account."
 
     /// What happens to the audio, in the one wording every screen repeats. See `Docs/recordings.md`.
     public static let recordingsPromise =

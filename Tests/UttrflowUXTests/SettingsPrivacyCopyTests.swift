@@ -152,11 +152,16 @@ struct SettingsPrivacyCopyTests {
         #expect(!SettingsPresenter.privacyPromise.contains("Recordings are never saved"))
     }
 
-    @Test("the privacy promise says local stores are excluded from Mac backups")
-    func thePromiseNamesBackupExclusion() {
-        let promise = SettingsPresenter.privacyPromise
-        #expect(promise.contains("Local history, clips, suggestions and retry recordings"))
-        #expect(promise.contains("excluded from Mac backups"))
+    @Test("the note at the foot of the Privacy tab is the approved one, word for word")
+    func theNoteIsTheApprovedOne() {
+        let callout = SettingsPresenter.pane(for: .privacy, settings: .default).callout
+        #expect(callout?.symbolName == "info.circle")
+        #expect(
+            callout?.message
+                == "Audio is kept on this Mac for a day so you can retry a dictation or a fixed word, then "
+                + "deleted; audio from a password field is deleted at once. The text is kept on this Mac until "
+                + "you delete it, or for 7 days if you choose that. We never see it, and it is not tied to your "
+                + "account.")
     }
 
     /// Not absolutist: the speech model arrives over the network, so no promise denies one.
