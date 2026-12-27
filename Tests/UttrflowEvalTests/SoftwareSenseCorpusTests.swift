@@ -23,11 +23,11 @@ struct SoftwareSenseCorpusTests {
         #expect(offered.isEmpty, "\(offered)")
     }
 
-    @Test("For a person whose usual topic is software, at most 8 words of correct plain text are offered one.")
+    @Test("With software as the usual topic, at most 2 correct plain words are offered one.")
     func usualTopicIsBounded() {
         let offered = EvaluationCorpus.all.flatMap { Self.offers(in: $0.expected, for: .plain, needing: 1) }
         print("software senses, plain, usual topic: \(offered)")
-        #expect(offered.count <= 8, "\(offered)")
+        #expect(offered.count <= 2, "\(offered)")
     }
 
     @Test("Read as if every text went to a code editor, at most 25 words are offered one.")

@@ -9,7 +9,8 @@ public enum TextTransformers {
         usualMix: @escaping @Sendable () async -> [Destination: Double] = { [:] },
         localModel: (any CleanupModel)? = nil
     ) -> [any TextTransformationEngine] {
-        let doubtful = spellings.map { DoubtfulWords.including(dictionary: $0, usualMix: usualMix) } ?? .standard
+        let doubtful =
+            spellings.map { DoubtfulWords.including(dictionary: $0, usualMix: usualMix) } ?? .standard
         let open: [any TextTransformationEngine] =
             localModel.map { [local($0, steps: steps, doubtful: doubtful)] } ?? []
         return open + [

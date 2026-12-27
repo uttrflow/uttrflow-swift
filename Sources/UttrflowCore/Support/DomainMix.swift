@@ -6,10 +6,10 @@ public enum DomainMix {
     public static let minimumWords = 200
 
     /// The share of a person's words that go to code editors, terminals and SQL editors before software is their usual topic; provisional until measured on real mixes.
-    public static let usualShare = 0.25
+    package static let usualShare = 0.25
 
     /// Whether a mix from ``project(_:)`` says this person usually dictates into software tools; false for an empty mix.
-    public static func isUsuallySoftware(_ mix: [Destination: Double]) -> Bool {
+    package static func isUsuallySoftware(_ mix: [Destination: Double]) -> Bool {
         let tools: [Destination] = [.codeEditor, .terminal, .sqlEditor]
         return tools.compactMap { mix[$0] }.reduce(0, +) >= usualShare
     }

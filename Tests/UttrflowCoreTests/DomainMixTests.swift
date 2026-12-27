@@ -25,7 +25,7 @@ struct DomainMixTests {
         #expect(abs(mix.values.reduce(0, +) - 1) < 1e-9)
     }
 
-    @Test("software is the usual topic from a quarter of the words, its tools added together, and never from no mix")
+    @Test("software is the usual topic from a quarter of the words, its tools added together")
     func usualTopic() {
         #expect(DomainMix.isUsuallySoftware([.codeEditor: 0.15, .terminal: 0.1, .email: 0.75]))
         #expect(!DomainMix.isUsuallySoftware([.codeEditor: 0.2, .email: 0.8]))
