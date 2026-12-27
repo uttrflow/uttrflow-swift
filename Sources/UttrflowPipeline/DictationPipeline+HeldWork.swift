@@ -91,8 +91,10 @@ extension DictationPipeline {
             if isStillRunning(mine) { heldWork.dropAnswers(except: []) }
             return nil
         }
+        // A part that failed early is tidied again, and only that attempt is reported.
+        guard let answer else { return nil }
         await asked.outcomes.deliver()
-        if let cleaning = answer?.cleaning { keep(cleaning, for: mine) }
+        if let cleaning = answer.cleaning { keep(cleaning, for: mine) }
         return answer
     }
 
