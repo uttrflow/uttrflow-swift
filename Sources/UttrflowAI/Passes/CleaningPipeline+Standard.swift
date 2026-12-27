@@ -169,6 +169,9 @@ extension CleaningPipeline {
         ])
     }
 
+    /// The sentence-boundary check alone, asked before pauses lay a text out as well as with the message's passes.
+    package static let sentenceBoundaries = CleaningPipeline(wholeText: [SentenceBoundaryPass()])
+
     /// The passes asked once of a whole message, spelled letters to the final stop; `heard` is what `.asSpoken` copies.
     public static func message(
         for formatter: DestinationFormatter, situation: Situation, heard: String? = nil,

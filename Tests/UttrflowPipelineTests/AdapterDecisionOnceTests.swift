@@ -119,6 +119,31 @@ struct AdapterDecisionOnceTests {
         #expect(shellCut == shellWhole)
     }
 
+    @Test("a query or a formula longer than one part is written as notation to its end")
+    func longNotation() async {
+        let conditions = Array(repeating: "and total greater than twelve", count: 50)
+        let query = "select id from orders where age greater than thirty " + conditions.joined(separator: " ")
+        let written = await written(Self.windows(of: query), Self.query) ?? ""
+        #expect(query.split(separator: " ").count > TextParts.longest)
+        #expect(written.filter { $0 == ">" }.count == 51, "wrote \(written)")
+        #expect(!written.lowercased().contains("greater than"))
+
+        let sheet = AppContext(
+            applicationName: "Microsoft Excel", bundleIdentifier: "com.microsoft.Excel", precedingText: "")
+        let terms = Array(repeating: "a one plus b two plus", count: 50).joined(separator: " ")
+        let formula = await self.written(
+            Self.windows(of: "equals sum open paren \(terms) c three close paren"), sheet)
+        #expect(formula == "=SUM(" + String(repeating: "A1+B2+", count: 50) + "C3)")
+    }
+
+    /// The words cut every thirty, as a long dictation's windows are.
+    private static func windows(of text: String) -> [String] {
+        let words = text.split(separator: " ")
+        return stride(from: 0, to: words.count, by: 30).map {
+            words[$0..<min($0 + 30, words.count)].joined(separator: " ")
+        }
+    }
+
     @Test("the choice reads a 300-word dictation within 5 ms of processor time at the 95th percentile")
     func choiceCost() {
         let sentence =

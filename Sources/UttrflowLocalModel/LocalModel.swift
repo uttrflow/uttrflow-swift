@@ -77,7 +77,7 @@ public struct LocalModel: Sendable, Hashable, Codable {
 extension LocalModel {
     /// The candidates measured in the bake-off, smallest first. See `Docs/bakeoff-method.md`.
     public static let candidates: [LocalModel] = [
-        gemma3Small, llama32, qwen3, ministral3, gemma3,
+        gemma3Small, qwen35Small, llama32, qwen3, ministral3, gemma3, qwen35, gemma4,
     ]
 
     /// Gemma 3 at 1B, the control: clean-up is a shallow task and this might be enough.
@@ -116,6 +116,28 @@ extension LocalModel {
         downloadBytes: 3_030_000_000, isMultilingual: true
     )
 
+    /// Qwen 3.5 at 2B.
+    public static let qwen35Small = LocalModel(
+        identifier: "mlx-community/Qwen3.5-2B-MLX-4bit",
+        revision: "93760be4f1f69842a46bc13dbdc0f19e291392a3",
+        family: "Qwen", version: "3.5", parameterBillions: 2, quantisation: .fourBit,
+        downloadBytes: 1_750_000_000, isMultilingual: true
+    )
+    /// Qwen 3.5 at 4B.
+    public static let qwen35 = LocalModel(
+        identifier: "mlx-community/Qwen3.5-4B-MLX-4bit",
+        revision: "32f3e8ecf65426fc3306969496342d504bfa13f3",
+        family: "Qwen", version: "3.5", parameterBillions: 4, quantisation: .fourBit,
+        downloadBytes: 3_060_000_000, isMultilingual: true
+    )
+    /// Gemma 4 at E2B, which its makers size by its effective two billion parameters.
+    public static let gemma4 = LocalModel(
+        identifier: "mlx-community/gemma-4-E2B-it-qat-4bit",
+        revision: "42f62737af7a9fd8c1d55d79666c1a217be4e2e2",
+        family: "Gemma", version: "4", parameterBillions: 2, quantisation: .fourBitQAT,
+        downloadBytes: 4_360_000_000, isMultilingual: true
+    )
+
     /// The model the app loads when configuration names none, or names one this build does not know.
     static let standard = gemma3
 
@@ -127,17 +149,24 @@ extension LocalModel {
         name.flatMap(named) ?? standard
     }
 
+    /// The short names that configuration and the bake-off accept, one for each candidate.
+    private static let aliases: [String: LocalModel] = [
+        "gemma3Small": gemma3Small,
+        "llama32": llama32,
+        "qwen3": qwen3,
+        "ministral3": ministral3,
+        "gemma3": gemma3,
+        "qwen35Small": qwen35Small,
+        "qwen35": qwen35,
+        "gemma4": gemma4,
+    ]
+
+    /// Every short name a model answers to, in alphabetical order.
+    public static var catalogueNames: [String] { aliases.keys.sorted() }
+
     /// The candidate that answers to `identifier`, by repository path or short name.
     public static func named(_ identifier: String) -> LocalModel? {
-        let aliases: [String: LocalModel] = [
-            "gemma3Small": gemma3Small,
-            "llama32": llama32,
-            "qwen3": qwen3,
-            "ministral3": ministral3,
-            "gemma3": gemma3,
-        ]
-        return
-            aliases[identifier]
+        aliases[identifier]
             ?? candidates.first {
                 $0.identifier == identifier || $0.shortName == identifier
             }

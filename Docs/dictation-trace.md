@@ -36,27 +36,27 @@ step's wording comes from `CleaningRecord.Change.summary(quoting:)`, which both 
 A missing score is said, not shown as a number: a transcript whose timed words do not spell its
 text is read as `not scored`, never as every word at 1.00.
 
-## Pieces and the join
+## Pieces and the whole text
 
 `uttrflow-dev explain --pieces <clip>` cuts the clip where `SpeechWindowing.standard` cuts a
 finished recording, recognises each piece, and hands the pieces to `DictationPipeline.trace`,
-which tidies and joins them with the functions a dictation's pieces go through, with no
+which joins and tidies them with the functions a dictation's pieces go through, with no
 personal dictionary. `PieceTrace` lays out what each stage made of the words:
 
 | Label | Stage | What the line says |
 |---|---|---|
 | `piece N` | recogniser | the piece exactly as recognised |
 | `dictionary` | dictionary | the piece after the user's spellings, when they changed it |
-| `step`, `skipped`, `failed`, `refused`, `model said`, `off` | tidier | as above, for this piece |
-| `tidied by`, `tidied` | tidier | the engine kept for this piece, and what it wrote |
-| `rejoined` | units | each piece after a number, time or address cut by a pause was tidied again whole, when one was |
-| `joined` | `PieceJoiner` | the pieces laid end to end, with the seam stops and casing the joiner wrote |
-| `at seams` | dictionary | the joined text after corrections across a seam, when there were any |
-| `message` | message passes | the joined text finished once as one message |
+| `whole` | `PieceJoiner` | the one text the pieces make, after corrections across a cut; left out for one piece |
+| `part N` | `TextParts` | the words of each part, where the text was long enough to split |
+| `step`, `skipped`, `failed`, `refused`, `model said`, `off` | tidier | as above, for this part |
+| `tidied by`, `tidied` | tidier | the engine kept for this part, and what it wrote |
+| `laid out` | `PieceJoiner` | the tidied text with the lists and paragraphs its pauses open |
+| `message` | message passes | the text finished once as one message |
 | `result` | output | the text that would be inserted, or `nothing writable` |
 
-A seam defect shows as the first line where the joined text differs from what the pieces
-said; `PieceTraceTests` replays a recorded seam cut (`Docs/piece-seams.md`) this way. The
+A defect at a cut shows as the first line where the text differs from what the pieces
+said; `PieceTraceTests` replays a recorded cut (`Docs/piece-seams.md`) this way. The
 pieces are cut and recognised as a live dictation's are after release.
 
 ## Where the words go

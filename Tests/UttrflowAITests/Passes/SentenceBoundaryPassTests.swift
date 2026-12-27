@@ -49,6 +49,47 @@ struct SentenceBoundaryPassTests {
     }
 
     @Test(
+        "takes back a mark the recogniser wrote where the speaker only hesitated",
+        arguments: [
+            (
+                "The bell rings twice. For the last lap of the race.",
+                "The bell rings twice for the last lap of the race."
+            ),
+            (
+                "You can swap seats. While the train is still empty.",
+                "You can swap seats while the train is still empty."
+            ),
+            (
+                "The parcel should arrive. On Friday unless the road is closed.",
+                "The parcel should arrive on Friday unless the road is closed."
+            ),
+            ("We lock the shed. Before the storm comes.", "We lock the shed before the storm comes."),
+            ("Rinse the brushes. In warm soapy water.", "Rinse the brushes in warm soapy water."),
+            ("They quoted us an annual. Fee of 300 pounds.", "They quoted us an annual fee of 300 pounds."),
+        ])
+    func takesBackAHesitation(input: String, expected: String) {
+        #expect(cleaned(input) == expected)
+    }
+
+    @Test(
+        "keeps a mark the words do not disprove",
+        arguments: [
+            "And then... nothing happened.",
+            "We are going to... ship it next week.",
+            "He may still come... we can wait.",
+            "The bell rings twice. For the last lap they ring it again.",
+            "You can swap seats. While you wait I will buy the tickets.",
+            "This one is the best. People love it.",
+            "That works for me. In short, yes.",
+            "The boat was early. By the time we docked it had gone.",
+            "We lock the shed. Before the storm we bring the chairs in.",
+            "We lock the shed. After the storm passes we open it again.",
+        ])
+    func keepsAMarkTheWordsAllow(text: String) {
+        #expect(cleaned(text) == text)
+    }
+
+    @Test(
         "ends the item that runs into the next numbered marker, so the marker is not read as a date",
         arguments: [
             (

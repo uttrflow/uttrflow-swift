@@ -134,8 +134,8 @@ The dependency rules these placements keep:
 2. No dictation module (`UttrflowSpeech`, `UttrflowDictionary`, `UttrflowAI`, `UttrflowPipeline`)
    imports `UttrflowPredict` or anything that depends on it, so `UttrflowSettings`,
    `UttrflowContext` and `UttrflowInput` are never their dependencies.
-3. No dictation module imports `UttrflowLocalModel`; a scorer or language model on the dictation
-   path is not MLX-backed ([offline.md](offline.md)).
+3. The context model on the dictation path is the on-device `UttrflowLocalModel`, reached through
+   a protocol in `UttrflowCore`; no dictation module imports it directly ([offline.md](offline.md)).
 4. A lower module that needs data owned higher up reads it through a protocol in `UttrflowCore`,
    and the app target injects the implementation.
 

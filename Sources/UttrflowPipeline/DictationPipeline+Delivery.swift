@@ -4,29 +4,32 @@ import UttrflowCore
 import struct Foundation.UUID
 
 extension DictationPipeline {
-    /// Joins the pieces, re-cases them for where the caret is now, inserts or copies them, then counts and learns.
+    /// Tidies the windows as one text, re-cases it for where the caret is now, inserts or copies it, then counts and learns.
     func deliver(
-        _ pieces: [Piece], from audio: AudioSamples, read appContext: AppContext?,
+        _ windows: [HeardWindow], from audio: AudioSamples, read appContext: AppContext?,
         recording tally: StageTally, delivery requested: Delivery, for mine: Int
     ) async {
         var delivery = requested
         // Silence is not a fault, but returning quietly to idle would look like a broken app.
-        guard !pieces.isEmpty else {
+        guard !windows.isEmpty else {
+            await tally.report(to: metrics)
             await reportCleaning(for: delivery)
             await fail(Self.silence(missedPieces > 0 ? .speechWithoutWords : .nothingHeard, in: audio))
             return
         }
+        transition(to: .tidying)
         let seen = appContext ?? AppContext()
         let joining =
             dictationContext?.situation
             ?? SituationResolver.resolve(from: seen, overrides: runningOverrides)
         // Inserting a blank would delete the user's selection, so it is refused like silence.
-        let joinedPieces = await join(
-            pieces, going: joining, seeing: seen, vocabulary: rankedWords, recording: tally, for: mine)
+        let joinedWindows = await join(
+            windows, going: joining, seeing: seen, vocabulary: rankedWords, recording: tally, for: mine)
         guard !wasCancelled(mine) else { return }
+        await tally.report(to: metrics)
         // After the join, so a seam correction or snippet expansion that gave up is in the account.
         await reportCleaning(for: delivery)
-        guard let joined = joinedPieces else {
+        guard let joined = joinedWindows else {
             await fail(DictationFailure(SpeechEngineError.nothingHeard))
             return
         }

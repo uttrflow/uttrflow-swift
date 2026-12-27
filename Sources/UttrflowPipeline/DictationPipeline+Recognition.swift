@@ -3,54 +3,34 @@ import UttrflowAI
 import UttrflowCore
 
 extension DictationPipeline {
-    /// Recognises every window in order, with one tidy running beside the next recognition.
+    /// Recognises and corrects every window in order, each decoded after the words of the one before it.
     func recognise(
         _ audio: AudioSamples, _ windows: [Range<Int>], seeing: AppContext,
         recording tally: StageTally, for mine: Int
     ) async -> Recognition {
-        var pieces: [(position: Int, piece: Piece)] = []
-        // One tidy runs beside the next recognition, which the two stages allow. See `Docs/early-transcription.md`.
-        let ending: Recognition? = await withTaskGroup(of: (position: Int, piece: Piece).self) { tidying in
-            // What the next piece is decoded and tidied after. See `Docs/early-transcription.md`.
-            var rolling: RollingContext?
-            for (position, window) in windows.enumerated() {
-                let heard: Transcription?
-                do {
-                    heard = try await transcribe(
-                        audio, window, biasedTowards: await vocabulary(mine, seeing: seeing), after: rolling,
-                        recording: tally, for: mine)
-                } catch {
-                    tidying.cancelAll()
-                    return .failed(
-                        Self.failure(error, in: audio, speechEngineKind: (retrySpeech ?? speech).kind))
-                }
-                // Every tidy that ran beside this recognition is taken before a new one starts, so one is ever in flight.
-                while let earlier = await tidying.next() { pieces.append(earlier) }
-                guard !wasCancelled(mine) else {
-                    tidying.cancelAll()
-                    return .abandoned
-                }
-                guard let heard else { continue }
-
-                // The first piece ends transcribing.
-                if state == .transcribing { transition(to: .tidying) }
-                // Corrected before the next recognition, which is decoded after these words; the tidy runs beside it.
-                let corrected = await correct(heard, seeing: seeing, recording: tally, for: mine)
-                let preceding = rolling
-                rolling = RollingContext.carried(after: corrected, heard: heard, following: preceding)
-                    .after(preceding)
-                tidying.addTask {
-                    let piece = await self.finish(
-                        heard, saying: corrected, seeing: seeing,
-                        finalPiece: position == windows.indices.last, after: preceding, recording: tally,
-                        for: mine)
-                    return (position, piece)
-                }
+        var pieces: [HeardWindow] = []
+        // What the next window is decoded after. See `Docs/early-transcription.md`.
+        var rolling: RollingContext?
+        for window in windows {
+            let heard: Transcription?
+            do {
+                heard = try await transcribe(
+                    audio, window, biasedTowards: await vocabulary(mine, seeing: seeing), after: rolling,
+                    recording: tally, for: mine)
+            } catch {
+                return .failed(Self.failure(error, in: audio, speechEngineKind: (retrySpeech ?? speech).kind))
             }
-            while let last = await tidying.next() { pieces.append(last) }
-            return nil
+            guard !wasCancelled(mine) else { return .abandoned }
+            guard let heard else { continue }
+            // The account says when a decode had no help from the person's own words.
+            if heard.conditioning != .available { keep(.decoded(heard.conditioning), for: mine) }
+            let corrected = await correct(heard, seeing: seeing, recording: tally, for: mine)
+            rolling = RollingContext.carried(after: corrected, heard: heard, following: rolling)
+                .after(rolling)
+            pieces.append(
+                HeardWindow(heard: heard, corrected: corrected, span: audio.span(of: window)))
         }
-        return ending ?? .heard(pieces.sorted { $0.position < $1.position }.map(\.piece))
+        return .heard(pieces)
     }
 
     /// Recognises one window of the audio, answering `nil` when nothing was said in it; speech with no words is decoded twice.
@@ -183,5 +163,13 @@ extension DictationPipeline {
         let timed = waits.classify(wait)
         await metrics.recordWait(timed)
         return timed.cause
+    }
+}
+
+extension AudioSamples {
+    /// Where a run of samples stands in the recording.
+    fileprivate func span(of window: Range<Int>) -> Range<Duration> {
+        let at = { (sample: Int) in Duration.seconds(Double(sample) / Double(sampleRate)) }
+        return at(window.lowerBound)..<at(window.upperBound)
     }
 }

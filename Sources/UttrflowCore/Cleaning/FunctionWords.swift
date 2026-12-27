@@ -63,6 +63,9 @@ public enum FunctionWords {
     /// Conjunctions that open a clause which cannot stand as a sentence by itself ("if", "unless", "whereas").
     static let subordinators = words(in: .subordinator)
 
+    /// Prepositions that open a phrase saying when, where or why, which needs a clause to belong to.
+    static let loosePhraseOpeners = words(in: .loosePhrase)
+
     /// Conjunctions that join two alternatives or additions of equal rank.
     static let coordinators = words(in: .coordinator)
 
@@ -136,7 +139,7 @@ public enum FunctionWords {
             auxiliary, boundaryDeterminer, neverLast, neverFronted, imperativeObject, bareVerbLeader, modal,
             commaPreposition, seamPreposition, httpMethod, multiplierComparison, closesWhenStopped,
             relativeWhichTail, coordinator, objectGapHead, possessive, beForm, objectOnly, runOnSeamLower,
-            headCarryOn, subjectPronoun
+            headCarryOn, subjectPronoun, loosePhrase
     }
 
     /// One small word and the lists it belongs to.

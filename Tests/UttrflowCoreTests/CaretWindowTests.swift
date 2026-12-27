@@ -51,6 +51,13 @@ struct CaretWindowTests {
         #expect(CaretWindow.before(10, characters: 4, ranged: { _ in nil }) == nil)
         #expect(CaretWindow.before(-1, characters: 4, ranged: { _ in "" }) == nil)
         #expect(CaretWindow.before(10, characters: 4, ranged: { _ in "short" }) == nil)
+        func unreadable(_: Range<Int>) -> String? {
+            Issue.record("a negative argument must not read the field")
+            return nil
+        }
+        #expect(CaretWindow.before(10, characters: -1, ranged: unreadable) == nil)
+        #expect(CaretWindow.after(-1, characters: 4, length: 100, ranged: unreadable) == nil)
+        #expect(CaretWindow.prefix(length: -1, ranged: unreadable) == nil)
     }
 
     @Test("asks for the whole value when the window holds too few whole characters")

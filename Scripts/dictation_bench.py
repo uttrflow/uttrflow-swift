@@ -718,14 +718,11 @@ def score(args):
         c = made[r["id"]]
         heard = [e for e in r["events"] if e["kind"] == "asr"]
         tidied = [e for e in r["events"] if e["kind"] == "clean"]
-        key_up = next(float(e["t"]) for e in r["events"] if e["kind"] == "keyup")
-        early = [float(e["t1"]) for e in tidied if float(e["t1"]) <= key_up]
         raw_e, raw_n = errors([c["spoken"], c.get("devanagari")], " ".join(e["text"] for e in heard))
         out_e, out_n = errors([c["written"], c.get("devanagari")], r.get("text", ""))
         exact = errors([c["written"]], r.get("text", ""), words=exact_words)
         entity = entity_counts(c, " ".join(e["text"] for e in heard), r.get("text", ""))
         scored.append(dict(r=r, c=c, raw=(raw_e, raw_n), out=(out_e, out_n), exact=exact, entity=entity,
-                           first_early=min(early) if early else None,
                            asr=sum(float(e["t1"]) - float(e["t0"]) for e in heard),
                            tidy=sum(float(e["t1"]) - float(e["t0"]) for e in tidied)))
     if not scored:
@@ -772,15 +769,14 @@ def score(args):
                     cat = s["c"]["category"]
                     groups[cat if cat == "reply" or cat.startswith("dur") else
                            "other, Hindi" if s["c"]["language"] != "english" else "other, English"].append(s)
-            print("\nCost, clean audio\n\n| | clips | speech s | wait p50 | wait p95 | first early piece p50 | "
+            print("\nCost, clean audio\n\n| | clips | speech s | wait p50 | wait p95 | "
                   "recognising p50 | tidying p50 | processor s per speech s | peak footprint MB |")
-            print("|---|---|---|---|---|---|---|---|---|---|")
+            print("|---|---|---|---|---|---|---|---|---|")
             for k in sorted(groups):
                 g = groups[k]
                 waits = [s["r"]["wait"] for s in g]
-                early = [s["first_early"] for s in g if s["first_early"] is not None]
                 cells = [len(g), f"{statistics.mean(s['r']['audio'] for s in g):.1f}", f"{percentile(waits, 50):.2f}",
-                         f"{percentile(waits, 95):.2f}", f"{percentile(early, 50):.1f}" if early else "—",
+                         f"{percentile(waits, 95):.2f}",
                          f"{percentile([s['asr'] for s in g], 50):.2f}", f"{percentile([s['tidy'] for s in g], 50):.2f}",
                          f"{sum(s['r']['cpu'] for s in g) / sum(s['r']['audio'] for s in g):.3f}",
                          f"{max(s['r']['peakMB'] for s in g):.0f}"]
