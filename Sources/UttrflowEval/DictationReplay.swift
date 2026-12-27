@@ -30,7 +30,7 @@ package struct DictationReplay: Sendable {
     }
 
     package func dictate(_ audio: AudioSamples) async -> Ending {
-        // What is worked on while a key is held matches the work after release, so a file handed over at once reads as if spoken live.
+        // The windows and words match a live dictation; a language model gets only the time after release, never the held time.
         let playback = PlaybackCaptureEngine(audio: audio, realTime: false)
         let pipeline = DictationPipeline(
             capture: playback, speech: speech, cleaner: cleaner, context: FixedScreen(),

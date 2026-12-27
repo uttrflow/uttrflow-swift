@@ -8,10 +8,16 @@ import Testing
 @testable import UttrflowPipeline
 import UttrflowTestSupport
 
+/// Everything the recogniser was given for one window.
+private struct Heard: Equatable {
+    let samples: [Float]
+    let options: TranscriptionOptions
+}
+
 /// A recogniser whose words depend only on the audio and the lead-in, so a different window or context reads differently.
 private actor AudioReadingEngine: SpeechEngine {
     let kind = SpeechEngineKind.whisperKit
-    private(set) var windows: [Int] = []
+    private(set) var windows: [Heard] = []
     private let failingCalls: Set<Int>
     private var heldCall: Int?
     private var gate: CheckedContinuation<Void, Never>?
@@ -33,7 +39,7 @@ private actor AudioReadingEngine: SpeechEngine {
     func transcribe(
         _ audio: AudioSamples, options: TranscriptionOptions
     ) async throws(SpeechEngineError) -> Transcription {
-        windows.append(audio.samples.count)
+        windows.append(Heard(samples: audio.samples, options: options))
         let call = windows.count
         if call == heldCall { await withCheckedContinuation { gate = $0 } }
         if failingCalls.contains(call) { throw .transcriptionFailed(description: "call \(call)") }
@@ -82,20 +88,24 @@ private actor StoppingCleaner: TranscriptCleaning {
     }
 }
 
-/// A model that hands back its first answers unchanged and then never answers again.
-private actor HangingModel: CleanupModel {
-    private var answersLeft: Int
+/// A model that finishes one part, marked by a word in capitals, and then never answers again.
+private actor HangingModel: TextTransformationEngine {
+    static let mark = "QUEUE"
+    let kind = TransformerKind.foundationModels
+    private var hasAnswered = false
     private(set) var isHanging = false
 
-    init(answering answersLeft: Int) { self.answersLeft = answersLeft }
+    func availability(for request: TransformationRequest) async -> TransformerAvailability { .available }
 
-    func availability(for language: LanguageCode?) async -> TransformerAvailability { .available }
-
-    func rewrite(
-        _ text: String, instructions: String, kind: TransformerKind
-    ) async throws(TransformationError) -> String {
-        answersLeft -= 1
-        if answersLeft >= 0 { throw .transformFailed(kind: kind, failure: .other) }
+    func transform(
+        _ request: TransformationRequest
+    ) async throws(TransformationError) -> TransformationResult {
+        guard hasAnswered else {
+            hasAnswered = true
+            let tidied = try await RuleBasedTransformer().transform(request).text
+            return TransformationResult(
+                text: tidied.replacingOccurrences(of: "queue", with: Self.mark), producedBy: kind)
+        }
         isHanging = true
         while !Task.isCancelled { await Task.yield() }
         throw .cancelled
@@ -149,7 +159,7 @@ private struct Rig {
     }
 
     /// The words the same recording ends in when nothing is worked on before release.
-    static func afterRelease(_ recording: AudioSamples) async -> (text: String?, windows: [Int]) {
+    static func afterRelease(_ recording: AudioSamples) async -> (text: String?, windows: [Heard]) {
         let rig = Rig(recording)
         await rig.pipeline.startRecording()
         await rig.pipeline.finishRecording()
@@ -272,15 +282,13 @@ struct DictationPipelineHeldWorkTests {
     @Test("a model still writing at the target is left, and no spoken word is lost")
     func slowModelLosesNoWords() async throws {
         let clock = ManualClock()
-        let model = HangingModel(answering: 1)
+        let model = HangingModel()
         let recording = AudioSamples.canonical(Rig.recording(phrases: 9))
         let rig = Rig(
             recording,
             cleaner: TransformerRouter(
-                engines: [
-                    GenerativeTextTransformer(kind: .foundationModels, model: model), RuleBasedTransformer(),
-                ],
-                preference: [.foundationModels, .rules], clock: clock), clock: clock)
+                engines: [model, RuleBasedTransformer()], preference: [.foundationModels, .rules],
+                clock: clock), clock: clock)
         await rig.capture.setCaptured(recording)
         await rig.pipeline.startRecording()
         try await eventually { await model.isHanging }
@@ -289,16 +297,31 @@ struct DictationPipelineHeldWorkTests {
         try await eventually { await rig.pipeline.currentState == .tidying }
         while await rig.text() == nil {
             try Task.checkCancellation()
-            if !clock.advanceIfSomethingIsWaiting(exactly: StageTimeout.modelsAfterRelease) {
-                clock.advanceIfSomethingIsWaiting(exactly: DictationPipeline.lastWait)
-            }
+            clock.advanceIfSomethingIsWaiting(exactly: StageTimeout.modelsAfterRelease)
             await Task.yield()
         }
         await finishing.value
 
         let expected = await Rig.afterRelease(recording)
-        #expect(await rig.text() == expected.text)
+        let text = try #require(await rig.text())
+        #expect(text.contains(HangingModel.mark), "the part the model finished is kept")
+        #expect(text.contains("queue"), "the parts it did not finish are the rules' own")
+        #expect(text.replacingOccurrences(of: HangingModel.mark, with: "queue") == expected.text)
         #expect(clock.now.offset <= .seconds(3))
+    }
+
+    @Test("a dictation that fails after release leaves nothing being tidied")
+    func failureDropsTheParts() async throws {
+        let recording = AudioSamples.canonical(Rig.recording(phrases: 14))
+        let windows = await Rig.afterRelease(recording).windows.count
+        let rig = Rig(recording, speech: AudioReadingEngine(failingCalls: [windows]))
+        try await rig.hold(hearing: recording)
+        #expect(await !rig.pipeline.heldWork.answers.isEmpty)
+
+        await rig.pipeline.finishRecording()
+
+        #expect(await rig.text() == nil)
+        #expect(await rig.pipeline.heldWork.answers.isEmpty)
     }
 
     /// The microphone change reaches the pipeline only with the finished recording.

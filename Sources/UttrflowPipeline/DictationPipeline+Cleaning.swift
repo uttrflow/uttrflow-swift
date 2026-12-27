@@ -41,6 +41,35 @@ extension DictationPipeline {
         }
     }
 
+    /// The situation and languages a piece is tidied in: the dictation's own, or what this screen implies.
+    func tidyingFrame(seeing appContext: AppContext) -> (situation: Situation, profile: UserProfile) {
+        (
+            dictationContext?.situation
+                ?? SituationResolver.resolve(from: appContext, overrides: runningOverrides),
+            dictationContext?.profile ?? runningProfile
+        )
+    }
+
+    /// Everything the pieces and the whole message account for so far, whether or not a page is told.
+    func cleaningAccount(including whole: CleaningRecord?) -> CleaningRecord {
+        CleaningRecord.merging(cleaningRecords + [whole].compactMap(\.self))
+    }
+
+    /// Hands the dictation's account to its page when anything was tidied or skipped; never a secure field.
+    func reportCleaning(for delivery: Delivery) async {
+        if !cleaningRecords.isEmpty, !destinationIsSecure, delivery != .command {
+            var record = CleaningRecord.merging(cleaningRecords)
+            record.dictionaryRevision = dictationContext?.corrector.revision
+            await cleaningRecorder.record(record)
+        }
+    }
+
+    /// Keeps a piece's cleaning record for the dictation's account, unless that dictation has ended.
+    func keep(_ cleaning: CleaningRecord, for mine: Int) {
+        guard isStillRunning(mine) else { return }
+        cleaningRecords.append(cleaning)
+    }
+
     /// Tidies one part, falling back to exactly what was said. The only optional stage.
     func tidy(
         _ request: TransformationRequest, finalPiece: Bool, recording metrics: any MetricsRecording,
@@ -48,7 +77,8 @@ extension DictationPipeline {
     ) async -> TransformationResult {
         if let early = await earlyAnswer(to: request, recording: metrics, for: mine) { return early }
         let spoken = request.transcription
-        let modelDeadline = modelDeadline
+        // A request made on its own, by a tool, is no part of a release and has no deadline.
+        let modelDeadline = isStillRunning(mine) ? modelDeadline : nil
         if finalPiece, modelDeadline?.isSpent != true {
             await runningCleaner.reserveFinalPiece(request.situation)
         }

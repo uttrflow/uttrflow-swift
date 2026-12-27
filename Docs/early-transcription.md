@@ -182,7 +182,9 @@ identical across all three. Reproduce with
 ## The wait after release
 
 The wait is for the audio whose cut had not settled, up to about thirty-two seconds in one or two
-decodes, and for the words no part tidied early holds. It does not grow with the recording past that.
+decodes, and for the words no part tidied early holds. It does not grow with the recording past that, as long as
+recognition keeps pace with the speech and no window fails while the key is held; after a failure the
+rest is recognised on release.
 Measured with `uttrflow-dev bench` from key-up to the words, rules only, one real-time run each of
 synthesised speech, in a virtual machine whose recogniser takes 5 to 10 s for a window:
 

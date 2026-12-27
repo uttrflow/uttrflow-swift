@@ -347,35 +347,6 @@ public actor DictationPipeline {
         transition(to: .idle)
     }
 
-    /// The situation and languages a piece is tidied in: the dictation's own, or what this screen implies.
-    func tidyingFrame(seeing appContext: AppContext) -> (situation: Situation, profile: UserProfile) {
-        (
-            dictationContext?.situation
-                ?? SituationResolver.resolve(from: appContext, overrides: runningOverrides),
-            dictationContext?.profile ?? runningProfile
-        )
-    }
-
-    /// Everything the pieces and the whole message account for so far, whether or not a page is told.
-    func cleaningAccount(including whole: CleaningRecord?) -> CleaningRecord {
-        CleaningRecord.merging(cleaningRecords + [whole].compactMap(\.self))
-    }
-
-    /// Hands the dictation's account to its page when anything was tidied or skipped; never a secure field.
-    func reportCleaning(for delivery: Delivery) async {
-        if !cleaningRecords.isEmpty, !destinationIsSecure, delivery != .command {
-            var record = CleaningRecord.merging(cleaningRecords)
-            record.dictionaryRevision = dictationContext?.corrector.revision
-            await cleaningRecorder.record(record)
-        }
-    }
-
-    /// Keeps a piece's cleaning record for the dictation's account, unless that dictation has ended.
-    func keep(_ cleaning: CleaningRecord, for mine: Int) {
-        guard isStillRunning(mine) else { return }
-        cleaningRecords.append(cleaning)
-    }
-
     /// Whether the dictation that started at `mine` is still the one under way.
     func isStillRunning(_ mine: Int) -> Bool {
         generation == mine && !wasCancelled(mine)
@@ -400,6 +371,8 @@ public actor DictationPipeline {
 
     /// Ends the dictation in failure, keeping the audio exactly when the words were lost. See `Docs/recordings.md`.
     func fail(_ failure: DictationFailure) async {
+        // Nothing worked out early is wanted by a dictation that has failed.
+        heldWork.cancel()
         var failure = failure.markingSecure(destinationIsSecure).markingPrivate(destinationIsPrivate)
             .markingDestination(meantForIdentifier ?? insertedIntoIdentifier)
         let wordsLost = failure.transcript == nil && failure.severity != .informational

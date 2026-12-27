@@ -385,6 +385,7 @@ struct DictationPipelineReleaseTests {
 
         await pipeline.startRecording()
         try await eventually { await pipeline.earlyReadsSettled == 1 }
+        try await eventually { await speech.calls == 1 }
         for _ in 0..<60 {
             clock.advance(by: .seconds(1))
             for _ in 0..<20 { await Task.yield() }

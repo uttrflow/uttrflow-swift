@@ -8,8 +8,8 @@ extension DictationPipeline {
         var recognising: Task<Recognised, Never>?
         /// The wait for more audio, cut short when the key comes up.
         var pause: Task<Void, Never>?
-        /// The parts asked of the tidier early, in order, each with its answer to come.
-        var answers: [(request: TransformationRequest, answer: Task<TransformationResult?, Never>)] = []
+        /// The parts asked of the tidier early, in order.
+        var answers: [EarlyAnswer] = []
         /// What the decodes cost, kept apart from the stages the person waits for.
         var tally = StageTally()
 
@@ -27,11 +27,18 @@ extension DictationPipeline {
         }
     }
 
+    /// One part tidied before release, taken only by a request that is exactly the same.
+    struct EarlyAnswer {
+        let request: TransformationRequest
+        let answer: Task<TransformationResult?, Never>
+        /// What the engines did, told to nobody until the answer is taken.
+        let outcomes: ProvisionalOutcomes
+        /// Whether the answer can be read without a wait.
+        var isFinished = false
+    }
+
     /// The shortest wait between two looks at the audio of a held key.
     static let heldPause = Duration.milliseconds(500)
-
-    /// How long an answer asked for early is still waited for once the models' time is up.
-    static let lastWait = Duration.milliseconds(100)
 
     /// Whether the key that began the dictation at `mine` is still down.
     func isHeld(_ mine: Int) -> Bool {
@@ -93,11 +100,14 @@ extension DictationPipeline {
         for request in requests.dropLast() where !heldWork.answers.contains(where: { $0.request == request })
         {
             let earlier = heldWork.answers.last?.answer
+            let outcomes = ProvisionalOutcomes()
             let answer = Task { [cleaner = runningCleaner] in
                 _ = await earlier?.value
-                return await self.tidyEarly(request, with: cleaner, for: mine)
+                return await ProvisionalOutcomes.$current.withValue(outcomes) {
+                    await self.tidyEarly(request, with: cleaner, for: mine)
+                }
             }
-            heldWork.answers.append((request, answer))
+            heldWork.answers.append(EarlyAnswer(request: request, answer: answer, outcomes: outcomes))
         }
     }
 
@@ -111,6 +121,9 @@ extension DictationPipeline {
         }
         // This request spent the warm session, and the part after release wants one.
         if isHeld(mine) { await cleaner.reserveFinalPiece(request.situation) }
+        if isStillRunning(mine), let index = heldWork.answers.firstIndex(where: { $0.request == request }) {
+            heldWork.answers[index].isFinished = true
+        }
         return answer ?? nil
     }
 
@@ -120,8 +133,14 @@ extension DictationPipeline {
     ) async -> TransformationResult? {
         guard isStillRunning(mine), let asked = heldWork.answers.first(where: { $0.request == request })
         else { return nil }
-        // A finished answer is taken however late it is; one still being written is waited for like any other.
-        let left = max(Self.lastWait, modelDeadline?.remaining ?? StageTimeout.transformation)
+        // A finished answer is taken however late it is; one still being written is waited for only until the deadline.
+        let left =
+            asked.isFinished
+            ? StageTimeout.transformation : modelDeadline?.remaining ?? StageTimeout.transformation
+        guard left > .zero else {
+            heldWork.dropAnswers(except: [])
+            return nil
+        }
         let waited: TransformationResult?? = await metrics.measuring(
             .transformation, clock: clock, generation: mine
         ) {
@@ -132,6 +151,7 @@ extension DictationPipeline {
             if isStillRunning(mine) { heldWork.dropAnswers(except: []) }
             return nil
         }
+        await asked.outcomes.deliver()
         if let cleaning = answer?.cleaning { keep(cleaning, for: mine) }
         return answer
     }

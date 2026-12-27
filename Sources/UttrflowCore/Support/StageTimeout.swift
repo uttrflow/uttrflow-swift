@@ -27,7 +27,7 @@ public enum StageTimeout: Sendable {
     /// What the deterministic floor may take; it only rearranges words already in hand.
     public static let rules = Duration.seconds(2)
 
-    /// How long after key-up the language models may still write; the rules finish the rest, so the words are in within 3 s.
+    /// How long after key-up the language models may still write; the rules finish the rest.
     package static let modelsAfterRelease = Duration.milliseconds(2_700)
 
     /// Stopping capture: draining and converting the buffer; the dictation fails past it.

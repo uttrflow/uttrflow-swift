@@ -406,7 +406,8 @@ edge or a pause does to the words is settled before any of them is tidied:
   exclamation mark always stays.
 - **Splitting a long text.** `TextParts.ranges` cuts a text of more than `TextParts.longest` words
   into parts, each within that limit, at the first sentence end after two thirds of it; with none in reach,
-  at a comma, then before a clause ("and we", "because it"), then at the limit itself. The first is
+  at a comma, then before a clause ("and we", "because it"), then at the limit itself, or sooner where
+  fewer than `TextParts.remainder` words would be left after it. The first is
   taken because words said later cannot change which one it is, so a part can be tidied while the key
   is held ([`early-transcription.md`](early-transcription.md#what-runs-while-the-key-is-held)). No
   pause is read. Past that length the on-device model outlasts its time or drops words
