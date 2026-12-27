@@ -125,8 +125,8 @@ struct SettingsWindowTests {
                         options.map(\.id).contains(selected),
                         "\(row.id) has selected something it does not offer")
                     #expect(Set(options.map(\.id)).count == options.count)
-                case .toggle, .shortcut, .tick, .removal, .action, .text, .placeholder, .status, .languages,
-                    .applicationSwitch:
+                case .toggle, .shortcut, .tick, .removal, .action, .text, .placeholder, .status, .fact,
+                    .languages, .applicationSwitch:
                     break
                 }
             }
