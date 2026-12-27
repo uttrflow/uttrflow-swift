@@ -76,6 +76,12 @@ struct SoftwareSenseCandidatesTests {
         }
     }
 
+    @Test("an -ing form is never offered a base word it is near in sound")
+    func ingFormsStand() {
+        #expect(PhonemeLexicon.shared.soundsConfusable("coming", "commit"))
+        #expect(SoftwareSenseCandidates.senses(soundingLike: "coming").isEmpty)
+    }
+
     @Test("a short word is offered only for one said exactly alike")
     func shortWordsNeedTheSameSound() {
         #expect(SoftwareSenseCandidates.senses(soundingLike: "bite") == ["byte"])
@@ -88,7 +94,8 @@ struct SoftwareSenseCandidatesTests {
         let draft = Draft.heard("the worker takes the next job from the cue")
         let spans = await DoubtfulWords.standard.spans(in: draft, for: Self.situation(.plain))
         let written = "The worker takes the next job from the queue."
-        #expect(MeaningPreservationGuard().verdict(draft: draft, rewritten: written, offering: spans).isAccepted)
-        #expect(!MeaningPreservationGuard().verdict(draft: draft, rewritten: written).isAccepted)
+        let judge = MeaningPreservationGuard()
+        #expect(judge.verdict(draft: draft, rewritten: written, offering: spans).isAccepted)
+        #expect(!judge.verdict(draft: draft, rewritten: written).isAccepted)
     }
 }

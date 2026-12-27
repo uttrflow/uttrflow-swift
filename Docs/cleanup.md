@@ -694,7 +694,7 @@ cue" → "queue". All of these must hold:
    terminals and SQL editors. Their usual topic is never enough alone;
 2. the two words are said alike, or differ by one near phoneme in at least four sounds or by a whole
    phoneme in at least five (`PhonemeLexicon.soundsConfusable`);
-3. the heard word is no function word and no software word or form of one;
+3. the heard word is no function word, no software word or form of one, and no "-ing" form ("coming" is near "commit");
 4. outside code, the sentence does not read the heard word as a verb.
 
 The model chooses between the heard word and the reading; the rules never swap one. The words are used only
