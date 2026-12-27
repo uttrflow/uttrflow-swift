@@ -283,7 +283,8 @@ struct DictationPipelineHeldWorkTests {
                 engines: [FailingOnceModel()], preference: [.foundationModels], clock: ManualClock(),
                 outcomes: told))
         try await rig.hold(hearing: recording)
-        let parts = TextParts.ranges(of: (await Rig.afterRelease(recording).text ?? "").spokenWords.map(String.init))
+        let words = try #require(await Rig.afterRelease(recording).text).spokenWords.map(String.init)
+        let parts = TextParts.ranges(of: words)
         #expect(told.count == 0)
 
         await rig.pipeline.finishRecording()
@@ -292,23 +293,19 @@ struct DictationPipelineHeldWorkTests {
         #expect(told.count == parts.count)
     }
 
-    @Test("a cancel while a held part is waited for asks the tidier for nothing more")
-    func cancelWhileWaitingForAHeldPart() async throws {
-        let recording = AudioSamples.canonical(Rig.recording(phrases: 5))
-        let cleaner = HoldingCleaner()
-        let rig = Rig(recording, cleaner: cleaner)
-        await rig.capture.setCaptured(recording)
+    @Test("a part of a cancelled dictation is not tidied, however far its release had got")
+    func cancelledPartIsNotTidied() async throws {
+        let rig = Rig(.canonical(Rig.recording(phrases: 1)))
         await rig.pipeline.startRecording()
-        try await eventually { await cleaner.isHolding }
-
-        let finishing = Task { await rig.pipeline.finishRecording() }
-        try await eventually { await rig.pipeline.currentState == .tidying }
+        let cancelled = await rig.pipeline.generation
         await rig.pipeline.cancel()
-        await cleaner.letGo()
-        await finishing.value
 
-        #expect(await cleaner.asked == 1)
-        #expect(rig.inserter.received.isEmpty)
+        let part = await rig.pipeline.tidy(
+            TransformationRequest(transcription: .fixture()), finalPiece: true,
+            recording: NoOpMetricsRecorder(), for: cancelled)
+
+        #expect(part.producedBy == .untidied)
+        #expect(rig.cleaner.requests.isEmpty)
     }
 
     /// The microphone change reaches the pipeline only with the finished recording.
