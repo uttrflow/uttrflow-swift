@@ -70,13 +70,13 @@ extension DictationPipeline {
         let spoken = request.transcription
         // Not `.rules`: no pass ran over these words, and a record that says otherwise cannot be read.
         let untidied = TransformationResult(text: spoken.text, producedBy: .untidied)
-        // The wait above can end in a cancel, whose words nobody will read.
-        guard !wasCancelled(mine) else { return untidied }
         // A request made on its own, by a tool, is no part of a release and has no deadline.
         let modelDeadline = isStillRunning(mine) ? modelDeadline : nil
-        if finalPiece, modelDeadline?.isSpent != true {
+        if finalPiece, modelDeadline?.isSpent != true, !wasCancelled(mine) {
             await runningCleaner.reserveFinalPiece(request.situation)
         }
+        // Either wait above can end in a cancel, whose words nobody will read.
+        guard !wasCancelled(mine) else { return untidied }
         guard layers.isOn(.formatting) else { return untidied }
         guard let allowed = tailLimit(StageTimeout.transformation, for: mine) else {
             skipped(.tidy, .budget, for: mine)

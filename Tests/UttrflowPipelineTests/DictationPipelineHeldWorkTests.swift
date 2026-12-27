@@ -308,6 +308,21 @@ struct DictationPipelineHeldWorkTests {
         #expect(rig.cleaner.requests.isEmpty)
     }
 
+    @Test("a cancel while a place is held for the last part starts no tidying")
+    func cancelWhileReservingTheLastPart() async throws {
+        let cleaner = StoppingCleaner()
+        let rig = Rig(.canonical(Rig.recording(phrases: 1)), cleaner: cleaner)
+        await rig.pipeline.startRecording()
+        await cleaner.beforeReserving { await rig.pipeline.cancel() }
+
+        let part = await rig.pipeline.tidy(
+            TransformationRequest(transcription: .fixture()), finalPiece: true,
+            recording: NoOpMetricsRecorder(), for: await rig.pipeline.generation)
+
+        #expect(part.producedBy == .untidied)
+        #expect(await cleaner.asked == 0)
+    }
+
     /// The microphone change reaches the pipeline only with the finished recording.
     @Test("windows the finished recording is not cut into are recognised again")
     func movedCutsStartAgain() async throws {

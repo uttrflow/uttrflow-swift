@@ -16,10 +16,15 @@ final class CountingCleaner: TranscriptCleaning, Sendable {
     var requests: [TransformationRequest] { asked.withLock { $0 } }
 }
 
-/// A cleaner that runs a step of the test before it answers.
+/// A cleaner that runs a step of the test before it answers or holds a place for the last part.
 actor StoppingCleaner: TranscriptCleaning {
     private var step: @Sendable () async -> Void = {}
+    private var reserving: @Sendable () async -> Void = {}
     private(set) var asked = 0
+
+    func beforeReserving(_ step: @escaping @Sendable () async -> Void) { reserving = step }
+
+    func reserveFinalPiece(_ situation: Situation?) async { await reserving() }
 
     func beforeAnswering(_ step: @escaping @Sendable () async -> Void) { self.step = step }
 
