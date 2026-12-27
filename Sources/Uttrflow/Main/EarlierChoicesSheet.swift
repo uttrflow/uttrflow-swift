@@ -8,6 +8,8 @@ struct EarlierChoicesSheet: View {
     let notice: EarlierChoicesNotice
     var onIntent: (MainIntent) -> Void
 
+    @FocusState private var focusesKeep: Bool
+
     var body: some View {
         ZStack {
             ConfirmationBackdrop()
@@ -59,10 +61,11 @@ struct EarlierChoicesSheet: View {
                 Spacer(minLength: 0)
                 Button(notice.deleteTitle) { answer(deletingOldDictations: true) }
                     .buttonStyle(MainSecondaryButtonStyle())
-                // The default keeps everything, so Return never deletes a dictation.
+                // The default keeps everything and starts focused, so neither Return nor Space deletes a dictation.
                 Button(notice.keepTitle) { answer(deletingOldDictations: false) }
                     .buttonStyle(MainPrimaryButtonStyle())
                     .keyboardShortcut(.defaultAction)
+                    .focused($focusesKeep)
             }
         }
         .padding(22)
@@ -73,6 +76,8 @@ struct EarlierChoicesSheet: View {
                 .strokeBorder(PagePalette.controlEdge, lineWidth: 1)
         }
         .shadow(color: PagePalette.floatShadow, radius: 30, y: 30)
+        .defaultFocus($focusesKeep, true)
+        .onAppear { focusesKeep = true }
         .accessibilityElement(children: .contain)
         .accessibilityAddTraits(.isModal)
     }
