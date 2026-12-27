@@ -62,7 +62,8 @@ public struct CleaningSteps: Sendable, Equatable, Codable {
         CleaningStep(
             id: .selfCorrection, name: "Self-corrections",
             detail:
-                "Takes out the half you took back before \u{201C}no, sorry\u{201D} or \u{201C}I mean\u{201D}."),
+                "Takes out the half you took back before \u{201C}no, sorry\u{201D} or \u{201C}I mean\u{201D}."
+        ),
         CleaningStep(
             id: .spokenPunctuation, name: "Spoken punctuation",
             detail: "Turns \u{201C}comma\u{201D} and \u{201C}full stop\u{201D} into the marks themselves."),
