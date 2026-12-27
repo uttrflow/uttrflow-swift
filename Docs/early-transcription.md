@@ -42,16 +42,16 @@ recogniser writes "the" as "Duh!", "a" as "Ah." and "and" as nothing, so a cut t
 that is passed over. A microphone change always ends a window ([`microphone.md`](microphone.md)), and
 is the one place a fragment can stand alone.
 
-The "Pauses while you speak" setting (`PauseLength`) does not move a cut. It sets only how long a
-pause must be before `PauseStopPass` ends a sentence there.
+The "Pauses while you speak" setting (`PauseLength`) does not move a cut. It sets how
+long a pause must be before a list or a paragraph can open there, and before a mark's name said
+apart ("full stop") is read as the mark. No pause ends a sentence by itself.
 
 ## What happens to the windows
 
 The windows are processed in order. Each is recognised and corrected before the next is recognised,
-because its corrected words are what the next is decoded after, and the tidy of one runs beside the
-recognition of the next; one tidy is ever in flight. The two do not compete: a 120-second
-transcription took 8.47 s alone and 8.47 s beside a tidy, and the tidy 3.79 s alone and 3.90 s beside
-the transcription. Stage timings are added up into one measurement per stage.
+because its corrected words are what the next is decoded after. Tidying starts once the last window
+is recognised, since it reads the whole text; the wait is recognition and then tidying, one after the
+other. Stage timings are added up into one measurement per stage.
 
 **A piece that holds speech but decodes to no words** is decoded once more without the vocabulary
 or the lead-in text, by `DecodeBias.none`. If the second decode is blank too, that piece is left out,
@@ -67,17 +67,16 @@ minutes. A retried copy has no such budget, since nobody is waiting at a caret.
 After release the interface shows the working state it already has: "Cleaning up…", then the stage's
 name after ten seconds and the seconds waited after twenty.
 
-## How the pieces become one text
+## How the windows become one text
 
-`PieceJoiner` joins the pieces under the destination's formatter
-([`cleanup-design.md`](cleanup-design.md)). Corrections keep their word ranges by being shifted past
-the words of the pieces before them, and a correction that crosses a seam is proposed again over
-the joined text. If any piece fell back to the rules, the whole dictation is reported as tidied by
-the rules, because "tidied by Apple's model" would be untrue of some of the words.
+`PieceJoiner.whole` joins the corrected windows into one transcript, and the dictionary reads the
+whole again for a word a window edge split. That text is tidied as one, in parts where it is long,
+then laid out and finished ([`cleanup-design.md`](cleanup-design.md) §7). If any part fell back to
+the rules, the whole dictation is reported as tidied by the rules, because "tidied by Apple's model"
+would be untrue of some of the words.
 
-**Rolling context.** Every piece after the first is decoded and tidied after one value, its rolling
-context: the previous piece's words as the dictionary corrected them and before the tidier touched
-them. `RollingContext.carried(after:heard:following:)` is the only producer, and it withholds a piece
+**Rolling context.** Every window after the first is decoded after one value, its rolling context: the
+previous window's words as the dictionary corrected them. `RollingContext.carried(after:heard:following:)` is the only producer, and it withholds a piece
 that cannot condition the next one: a segment the decoder scored as a repetition loop or as no
 speech, or a piece that repeats six words in a row of the context it was decoded after. The next
 piece then reads the caret alone.
@@ -85,12 +84,12 @@ piece then reads the caret alone.
 The recogniser takes the rolling context as its lead-in (`TranscriptionOptions.precedingText`) in
 place of the text before the caret, which only the first piece reads; see
 [`speech-vocabulary-prompt.md`](speech-vocabulary-prompt.md#the-text-before-the-caret-comes-last).
-The tidier is shown its last sentence behind a "Said just before:" line. It is context only: the
-model copies none of it, and an answer that did adds words the meaning guard refuses. The joiner
-ends a piece at a seam as a sentence unless the words either side show the sentence carried on.
+Each part of a long text is tidied after the words of the part before it, whose last sentence the model
+is shown behind a "Said just before:" line. It is context only: the model copies none of it, and an
+answer that did adds words the meaning guard refuses.
 
-Snippets and the blank check run over the joined text, so a trigger cannot be assembled across a
-piece boundary any more than across a sentence.
+Snippets and the blank check run over the finished text, so a trigger is matched whatever window its
+words were heard in.
 
 ## Which language each piece is heard in
 

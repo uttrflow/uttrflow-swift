@@ -58,7 +58,7 @@ The sentence or two before the caret (`TranscriptionOptions.precedingText`, read
 dictation and `nil` in a secure field; see [`context-budget.md`](context-budget.md)) follows the
 vocabulary sentence, so the decoder continues from the user's own words. That is the first piece's
 lead-in; every later piece of the dictation leads with the previous piece as corrected, its rolling
-context ([`early-transcription.md`](early-transcription.md#how-the-pieces-become-one-text)). It keeps its last whole
+context ([`early-transcription.md`](early-transcription.md#how-the-windows-become-one-text)). It keeps its last whole
 words within `maximumLeadTokens`, and the vocabulary packs into what is left. A decode that comes
 back empty is retried with no prompt at all. The dictation bench's developer-vocabulary
 categories measure what a lead-in sentence is worth to recognition.

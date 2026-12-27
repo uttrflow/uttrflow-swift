@@ -1,162 +1,9 @@
 import UttrflowAI
 import UttrflowCore
 
-/// Joins the pieces of one dictation, laying out what only the seam between two of them can show. See `Docs/cleanup-design.md` §7.
+/// Reads what a pause shows about the words either side of it: a unit it cut, and a list or paragraph it opens. See `Docs/cleanup-design.md` §7.
 enum PieceJoiner {
     static let id: PassID = "pieceJoiner"
-
-    /// The finished transcript before seam stops are restored, with the affected seam positions retained.
-    static func snippetInput(
-        _ pieces: [Piece], under formatter: DestinationFormatter, grouping: DigitGrouping? = nil,
-        using text: String, pauseLength: PauseLength = .usual
-    ) -> SeamSnippetInput {
-        guard pieces.count > 1 else { return SeamSnippetInput(text: text, removableStops: [], source: text) }
-        let texts = pieces.map(\.cleaned.text)
-        let seamed = seamed(
-            texts, heard: pieces.map(\.heard.text), tidiedBy: pieces.map(\.cleaned.producedBy),
-            under: formatter, grouping: grouping, pauses: pausesBefore(pieces), pauseLength: pauseLength)
-        var removableStops: [Int] = []
-        var original = ""
-        for index in pieces.indices {
-            if index > 0 { original += " " }
-            original += seamed[index]
-            if index < pieces.count - 1,
-                String(seamed[index]) != String(texts[index]),
-                let last = original.last, ".!?".contains(last)
-            {
-                removableStops.append(original.count - 1)
-            }
-        }
-        // The message's finishing cases the openings and adds a closing stop, which leaves every seam stop in place.
-        let head = String(text.prefix(original.count))
-        let exact =
-            head.lowercased() == original.lowercased() && head.count == original.count
-            && text.dropFirst(original.count).allSatisfy { ".!?".contains($0) }
-        return SeamSnippetInput(text: text, removableStops: exact ? removableStops : [], source: text)
-    }
-
-    /// The pause before each piece: the quiet closing the piece before it plus the quiet opening it.
-    private static func pausesBefore(_ pieces: [Piece]) -> [Duration] {
-        pieces.indices.map { index in
-            index == 0
-                ? Duration.zero : pieces[index - 1].heard.trailingSilence + pieces[index].heard.leadingSilence
-        }
-    }
-
-    /// Every piece as one, with the corrections' word ranges moved to where their piece begins.
-    static func join(
-        _ pieces: [Piece], under formatter: DestinationFormatter, grouping: DigitGrouping? = nil,
-        steps: CleaningSteps = .default, pauseLength: PauseLength = .usual
-    ) -> Piece {
-        guard pieces.count > 1, let first = pieces.first else {
-            return pieces.first
-                ?? Piece(
-                    heard: Transcription(text: ""), corrected: .unchanged(""),
-                    cleaned: TransformationResult(text: "", producedBy: .rules))
-        }
-        var corrections: [DictationCorrection] = []
-        var held: [Range<Int>] = []
-        var wordsBefore = 0
-        var heardText: [String] = []
-        var correctedText: [String] = []
-        var producedBy = first.cleaned.producedBy
-        for piece in pieces {
-            corrections += piece.corrected.corrections.map { $0.shifted(by: wordsBefore) }
-            held += piece.corrected.held.map { ($0.lowerBound + wordsBefore)..<($0.upperBound + wordsBefore) }
-            wordsBefore += piece.heard.text.spokenWordCount
-            heardText.append(piece.heard.text)
-            correctedText.append(piece.corrected.text)
-            // Any piece the model left to the rules makes the whole a rules result.
-            if piece.cleaned.producedBy != producedBy { producedBy = .rules }
-        }
-        let heard = Transcription(
-            text: heardText.joined(separator: " "),
-            detectedLanguage: first.heard.detectedLanguage,
-            segments: pieces.flatMap(\.heard.segments),
-            audioDuration: pieces.reduce(.zero) { $0 + $1.heard.audioDuration },
-            leadingSilence: first.heard.leadingSilence,
-            trailingSilence: pieces.last?.heard.trailingSilence ?? .zero)
-        let pauses = pausesBefore(pieces)
-        return Piece(
-            heard: heard,
-            corrected: CorrectedTranscript(
-                text: correctedText.joined(separator: " "), corrections: corrections, held: held),
-            cleaned: TransformationResult(
-                text: laidOut(
-                    seamed(
-                        pieces.map(\.cleaned.text), heard: heardText,
-                        tidiedBy: pieces.map(\.cleaned.producedBy), under: formatter, grouping: grouping,
-                        pauses: pauses, pauseLength: pauseLength),
-                    under: formatter, steps: steps, pauses: pauses),
-                producedBy: producedBy, entriesTaken: pieces.flatMap(\.cleaned.entriesTaken)))
-    }
-
-    /// Every piece but the last ended as a sentence the way the place ends one; the message's own stop is the cleaner's.
-    static func seamed(
-        _ pieces: [String], heard: [String] = [], tidiedBy tidiers: [TransformerKind] = [],
-        under formatter: DestinationFormatter, grouping: DigitGrouping? = nil,
-        pauses: [Duration] = [], pauseLength: PauseLength = .usual
-    ) -> [String] {
-        // An amount joined across a seam takes the person's grouping where given, else the place's.
-        let joined = layingOutBulletsAcrossSeams(
-            recleaningMarksAcrossSeams(
-                joiningSpokenMarksAcrossSeams(
-                    joiningAmountsAcrossSeams(pieces, heard: heard, grouping: grouping ?? formatter.digits))),
-            under: formatter)
-        // A piece tidied to nothing has no seam, so each seam is judged against the next piece with words.
-        let worded = joined.indices.filter { !joined[$0].allSatisfy(\.isWhitespace) }
-        let heard = heard.count == joined.count ? worded.map { heard[$0] } : []
-        // A stop the recogniser or a model wrote is a judgement the seam keeps; one the rules closed a piece with is not.
-        let judged = worded.indices.map { position in
-            (heard.indices.contains(position) && heardStopEnding(heard: heard[position]))
-                || (tidiers.count == joined.count && tidiers[worded[position]] != .rules)
-        }
-        var seamed = joined
-        // A seam timed shorter than the pause that ends a sentence was cut for the window's length, not for a sentence end.
-        let sentencePause = PauseStopPass.sentencePause(for: pauseLength)
-        let short = worded.indices.dropLast().map { position in
-            guard pauses.count == joined.count else { return false }
-            let seam = pauses[(worded[position] + 1)...worded[position + 1]].reduce(Duration.zero, +)
-            return seam > .zero && seam < sentencePause
-        }
-        let ended = seamedWorded(
-            worded.map { joined[$0] }, heard: heard, judged: judged, cutShort: short, under: formatter)
-        for (position, text) in ended.enumerated() {
-            seamed[worded[position]] = text
-        }
-        return seamed
-    }
-
-    /// Seams pieces that all have words; each seam is judged once, and that verdict both ends the piece before it and opens the one after.
-    private static func seamedWorded(
-        _ pieces: [String], heard: [String], judged: [Bool], cutShort: [Bool],
-        under formatter: DestinationFormatter
-    ) -> [String] {
-        let runsOn = pieces.indices.dropLast().map { index in
-            opensEmailWithGreeting(pieces[index], at: index, under: formatter)
-                || sentenceRunsOn(pieces[index], into: pieces[index + 1], stopWritten: judged[index])
-                || (cutShort[index] && !judged[index])
-                || groupRunsAcross(
-                    pieces[index], into: pieces[index + 1],
-                    previousWasHeardEndingOnScale: heardScaleEnding(heard, at: index))
-        }
-        return pieces.enumerated().map { index, text in
-            var seamed = text
-            // Each piece on its own line, so the opening word itself never reads as a name capitalised mid-line.
-            if index > 0, runsOn[index - 1] {
-                seamed = lowercasedOpening(seamed, in: pieces[index - 1] + "\n" + seamed)
-            }
-            guard index < pieces.count - 1 else { return seamed }
-            return endedAtSeam(seamed, before: pieces[index + 1], runsOn: runsOn[index], under: formatter)
-        }
-    }
-
-    /// Whether the piece is an email's opening greeting word alone, "Hi" | "Priya", which a pause cuts from the name it greets and leaves without a stop.
-    private static func opensEmailWithGreeting(
-        _ text: String, at index: Int, under formatter: DestinationFormatter
-    ) -> Bool {
-        index == 0 && formatter.destination == .email && TerminalStopPass.isGreetingOpener(text)
-    }
 
     /// Whether the passes that read a spoken unit or notation command read one across the cut, so only one piece writes it.
     static func unitRunsAcross(
@@ -230,11 +77,6 @@ enum PieceJoiner {
         return together == Array(apart[..<(cut - 1)]) + [before + after] + Array(apart[(cut + 1)...])
     }
 
-    /// Whether a tidied piece leaves a double quotation open that the next one closes, so the cut falls inside the quoted words.
-    static func quotationRunsAcross(_ head: String, into tail: String) -> Bool {
-        !head.filter { $0 == "\"" }.count.isMultiple(of: 2) && tail.contains("\"")
-    }
-
     /// The most words either side of a cut that one spoken number, time or address is read from.
     static let longestSpokenUnit = 8
 
@@ -256,122 +98,6 @@ enum PieceJoiner {
     private static let unitReaders: Set<PassID> = [
         .spokenPunctuation, .numberForms, .spokenCasing, .markdownContinuation,
     ]
-
-    /// Attaches standalone spoken marks to adjacent words across piece boundaries.
-    private static func joiningSpokenMarksAcrossSeams(_ pieces: [String]) -> [String] {
-        guard pieces.count > 1 else { return pieces }
-        var joined = pieces
-        for index in joined.indices {
-            let words = WordTokens.words(joined[index], .display)
-            guard !words.isEmpty else { continue }
-            if let leading = spokenMark(at: words, fromStart: true), leading.opening,
-                words.count == leading.words.count,
-                let following = joined[(index + 1)...].indices.first(where: {
-                    !WordTokens.tokens(joined[$0], .display).isEmpty
-                })
-            {
-                let nextWords = WordTokens.words(joined[following], .display)
-                if let first = nextWords.first {
-                    let rest = nextWords.dropFirst().joined(separator: " ")
-                    joined[following] = leading.symbol + first + (rest.isEmpty ? "" : " " + rest)
-                    joined[index] = ""
-                }
-            }
-            guard let trailing = spokenMark(at: words, fromStart: false), !trailing.opening,
-                words.count == trailing.words.count,
-                !isMentionedSpokenMark(preceding: joined[..<index])
-            else { continue }
-            guard
-                let previous = joined[..<index].indices.reversed().first(where: {
-                    !WordTokens.tokens(joined[$0], .display).isEmpty
-                })
-            else { continue }
-            joined[previous] = WordShape.marked(joined[previous], with: trailing.symbol)
-            joined[index] = ""
-        }
-        return joined
-    }
-
-    /// Reads a mark name the pause cut from the word it follows by cleaning both pieces as one, so the cleaner's own judgement decides.
-    private static func recleaningMarksAcrossSeams(_ pieces: [String]) -> [String] {
-        var joined = pieces
-        let worded = joined.indices.filter { !joined[$0].allSatisfy(\.isWhitespace) }
-        for (previous, next) in zip(worded, worded.dropFirst()) {
-            guard let (head, tail) = recleaned(joined[previous], before: joined[next]) else { continue }
-            joined[previous] = head
-            joined[next] = tail
-        }
-        return joined
-    }
-
-    /// Lays out a bullet said inside a piece when the next piece opens on one, as a bullet said beside it in one piece is.
-    private static func layingOutBulletsAcrossSeams(
-        _ pieces: [String], under formatter: DestinationFormatter
-    ) -> [String] {
-        var joined = pieces
-        let worded = joined.indices.filter { !joined[$0].allSatisfy(\.isWhitespace) }
-        for (previous, next) in zip(worded, worded.dropFirst()) {
-            joined[previous] = bulletsLaidOut(joined[previous], before: joined[next], under: formatter)
-        }
-        return joined
-    }
-
-    /// The piece read by the layout pass with the next piece's opening bullet said after it, cut back to the piece's own words.
-    private static func bulletsLaidOut(
-        _ head: String, before next: String, under formatter: DestinationFormatter
-    ) -> String {
-        let opening = Draft(keepingLineBreaks: next)
-        let mark = opening.words.first?.text.drop(while: \.isNewline)
-        guard let mark, opening.words.count > 1, opening.words[0].isListMark,
-            let command = SpokenCommands.layout.first(where: {
-                $0.requiresLists && $0.text.drop(while: \.isNewline) == mark
-            })
-        else { return head }
-        let piece = Draft(keepingLineBreaks: head)
-        var spoken = piece
-        spoken.words += (command.words + [opening.words[1].text]).map { Draft.Word($0, evidence: .unknown) }
-        let read = LayoutWordsPass(layout: formatter.layout, readsWholeText: false).apply(spoken)
-        let own = Draft(words: Array(read.words.prefix(piece.words.count)))
-        let marks = { (draft: Draft) in draft.presentIndices.filter { draft.words[$0].isListMark }.count }
-        // Only a bullet the corroboration lays out is taken; any other reading leaves the piece as cleaned.
-        guard read.words[piece.words.count].isListMark, marks(own) > marks(piece) else { return head }
-        return own.text
-    }
-
-    /// The two pieces with a mark name at the seam written as its mark, when the spoken-punctuation pass changes only that name.
-    private static func recleaned(_ head: String, before tail: String) -> (String, String)? {
-        let headTokens = WordTokens.tokens(head, .display)
-        let tailTokens = WordTokens.tokens(tail, .display)
-        let headWords = headTokens.map(\.text)
-        let tailWords = tailTokens.map(\.text)
-        for mark in SpokenCommands.marks
-        where !mark.placement.attachesAfter && ![.joining, .standalone].contains(mark.placement) {
-            for fromHead in 0..<mark.words.count {
-                let fromTail = mark.words.count - fromHead
-                // A piece that is only the name is `joiningSpokenMarksAcrossSeams`'s to read.
-                guard headWords.count > fromHead, tailWords.count >= fromTail,
-                    fromHead > 0 || tailWords.count > fromTail,
-                    (headWords.suffix(fromHead) + tailWords.prefix(fromTail)).map({
-                        WordShape($0).key
-                    })
-                        == mark.words
-                else { continue }
-                let window = headWords + tailWords
-                let cleaned = WordTokens.words(
-                    SpokenPunctuationPass().apply(Draft(text: window.joined(separator: " "))).text, .display)
-                let marked = headWords.count - fromHead - 1
-                guard cleaned.count == window.count - mark.words.count,
-                    cleaned[..<marked] == window[..<marked],
-                    cleaned[(marked + 1)...] == window[(marked + 1 + mark.words.count)...],
-                    cleaned[marked] != window[marked]
-                else { return nil }
-                let rest =
-                    fromTail < tailWords.count ? String(tail[tailTokens[fromTail].range.lowerBound...]) : ""
-                return (String(head[..<headTokens[marked].range.lowerBound]) + cleaned[marked], rest)
-            }
-        }
-        return nil
-    }
 
     /// Whether the next piece opens with a mark name the words before it introduce, so the name is the sentence's object.
     private static func namesMentionedMark(after text: String, in next: String) -> Bool {
@@ -431,7 +157,7 @@ enum PieceJoiner {
     }
 
     /// Lowers a sentence starter while leaving unrecognized proper nouns intact.
-    private static func lowercasedOpening(_ text: String, in context: String) -> String {
+    static func lowercasedOpening(_ text: String, in context: String) -> String {
         guard let start = text.firstIndex(where: { !$0.isWhitespace }),
             let first = text[start...].first
         else { return text }
@@ -449,37 +175,6 @@ enum PieceJoiner {
     /// The words that open a noun phrase, as the mention guard reads them, without the relatives "which" and "whose".
     private static let determiners = MentionGuard.determiners.subtracting(["which", "whose"])
 
-    /// Completes a spoken scale amount with the smaller currency amount the next piece adds with "and".
-    private static func joiningAmountsAcrossSeams(
-        _ pieces: [String], heard: [String], grouping: DigitGrouping
-    ) -> [String] {
-        guard pieces.count > 1, heard.count == pieces.count else { return pieces }
-        var joined = pieces
-        for index in 0..<(joined.count - 1) {
-            let following = WordTokens.words(joined[index + 1], .display)
-            guard let last = WordTokens.words(joined[index], .display).last,
-                following.count == 2, WordShape(following[0]).key == "and",
-                let leadingValue = integer(last),
-                let amount = currencyAmount(following[1]),
-                let scale = closingScale(of: heard[index]),
-                leadingValue.isMultiple(of: scale), amount.value < scale
-            else { continue }
-            let (sum, overflow) = leadingValue.addingReportingOverflow(amount.value)
-            guard !overflow else { continue }
-            let replacement = amount.symbol + NumberWords.render(sum, grouping: grouping, isAmount: true)
-            let prefix = String(joined[index].dropLast(last.count))
-            joined[index] = prefix + replacement
-            joined[index + 1] = ""
-        }
-        return joined
-    }
-
-    /// The scale word, such as hundred or thousand, that a piece was heard to end on.
-    private static func closingScale(of heard: String) -> Int? {
-        guard let last = WordTokens.words(heard, .display).last else { return nil }
-        return NumberWords.scales[WordShape(last).key]
-    }
-
     /// Reads a grouped or ungrouped nonnegative integer.
     private static func integer(_ text: String) -> Int? {
         let digits = text.replacingOccurrences(of: ",", with: "")
@@ -487,17 +182,9 @@ enum PieceJoiner {
         return Int(digits)
     }
 
-    /// Reads the currency symbol and integer value from a cleaned amount.
-    private static func currencyAmount(_ text: String) -> (symbol: String, value: Int)? {
-        guard let symbol = text.first, "$€£₹".contains(symbol),
-            let value = integer(String(text.dropFirst()))
-        else { return nil }
-        return (String(symbol), value)
-    }
+    // MARK: The sentence at a seam
 
-    // MARK: The stop at a seam
-
-    /// Whether the words across a seam show the sentence carried on, which is the one reason not to end it there.
+    /// Whether the words across a seam show the sentence carried on, which is the one reason to take back a stop written there.
     static func sentenceRunsOn(_ text: String, into next: String, stopWritten: Bool = false) -> Bool {
         SentenceBoundaryEvidence.sentenceRunsOn(text, into: next, stopWritten: stopWritten)
             || trailingTriggerDiscardsWords(in: text, before: next)
@@ -507,17 +194,13 @@ enum PieceJoiner {
     /// The longest digit group or letter run a speaker says in one breath, as in a phone number's "555" or a code's "AB".
     static let longestSpokenGroup = 6
 
-    /// Whether the seam falls inside a spoken group, with scale-word evidence required after a stop.
-    private static func groupRunsAcross(
-        _ text: String, into next: String, previousWasHeardEndingOnScale: Bool = false
-    ) -> Bool {
+    /// Whether the seam falls inside a spoken group; a stop heard between two groups ends the sentence.
+    static func groupRunsAcross(_ text: String, into next: String) -> Bool {
         guard let last = WordTokens.words(text, .display).last.map(WordShape.init),
             let first = WordTokens.words(next, .display).first.map(WordShape.init)
         else { return false }
-        let noSentenceStop = last.suffix.isEmpty
         if numberTakesUnit(last, first) { return true }
-        return (noSentenceStop || (last.suffix == "." && previousWasHeardEndingOnScale))
-            && first.prefix.isEmpty && isSpokenGroup(last.core)
+        return last.suffix.isEmpty && first.prefix.isEmpty && isSpokenGroup(last.core)
             && isSpokenGroup(first.core)
     }
 
@@ -536,16 +219,6 @@ enum PieceJoiner {
             && LexicalClass.lemma(ofWordAt: 1, in: words).map { $0.lowercased() != word } ?? false
     }
 
-    /// Whether the recogniser ended a piece it heard with a stop of its own.
-    private static func heardStopEnding(heard: String) -> Bool {
-        heard.trimmingCharacters(in: .whitespacesAndNewlines).last == "."
-    }
-
-    /// Whether the recognizer heard the preceding piece end on a number scale word.
-    private static func heardScaleEnding(_ heard: [String], at index: Int) -> Bool {
-        heard.indices.contains(index) && closingScale(of: heard[index]) != nil
-    }
-
     /// A rendered digit group, or a run of capital letters said one at a time, no longer than `longestSpokenGroup`.
     private static func isSpokenGroup(_ core: String) -> Bool {
         guard core.count <= longestSpokenGroup else { return false }
@@ -555,7 +228,7 @@ enum PieceJoiner {
         return core.count > 1 && core.allSatisfy { $0.isASCII && $0.isUppercase }
     }
 
-    /// The cleaned pieces as one text: a spoken list, a paragraph at a topic, a restatement across the seam, else a space.
+    /// The tidied text cut at its pauses, as one text: a spoken list, a paragraph at a topic, a restatement across the pause, else a space.
     static func laidOut(
         _ pieces: [String], under formatter: DestinationFormatter, steps: CleaningSteps = .default,
         pauses: [Duration] = []
@@ -627,7 +300,8 @@ enum PieceJoiner {
         let counted = ordinalsBefore(openings, in: draft, starts: starts)
         for opening in openings.dropFirst() {
             guard paragraphs(formatter), !swallowed.contains(opening),
-                !items.openings.contains(opening), !insideBracket(before: opening, in: draft)
+                !items.openings.contains(opening), !insideBracket(before: opening, in: draft),
+                followsSentence(opening, in: draft)
             else { continue }
             if let topic = topicEvidence(
                 draft, at: opening, starts: starts, afterPause: starts.contains(opening), counted: counted)
@@ -998,6 +672,14 @@ enum PieceJoiner {
         return cued ? .topicCue : nil
     }
 
+    /// Whether the words ahead of it end a sentence, without which no pause parts a paragraph.
+    private static func followsSentence(_ word: Int, in draft: Draft) -> Bool {
+        let live = draft.presentIndices
+        guard let position = livePosition(of: word, in: live), position > 0 else { return false }
+        let previous = draft.words[live[position - 1]]
+        return previous.isLayoutMark || draft.shape(at: live[position - 1]).endsSentence
+    }
+
     /// Whether a bracket opened before the word is still open there, so no paragraph may break it.
     private static func insideBracket(before word: Int, in draft: Draft) -> Bool {
         let text = draft.presentIndices.filter { $0 < word }.map { draft.words[$0].text }.joined()
@@ -1090,16 +772,6 @@ enum PieceJoiner {
         ["moving", "on"], ["also"], ["next"], ["finally"], ["anyway"], ["additionally"],
         ["furthermore"], ["lastly"],
     ]
-}
-
-extension DictationCorrection {
-    /// The same correction, indexing words `offset` further into a longer sentence.
-    fileprivate func shifted(by offset: Int) -> Self {
-        Self(
-            heard: heard, wrote: wrote,
-            wordRange: (wordRange.lowerBound + offset)..<(wordRange.upperBound + offset),
-            entryID: entryID, reason: reason, heardConfidence: heardConfidence, evidence: evidence)
-    }
 }
 
 extension String {

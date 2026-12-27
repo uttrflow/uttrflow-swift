@@ -44,7 +44,7 @@ public struct SpokenPunctuationPass: PieceCleaningPass {
     ) {
         self.destination = destination
         self.region = region
-        self.sentencePause = PauseStopPass.sentencePause(for: pauses)
+        self.sentencePause = .seconds(pauses.sentencePause)
         // The flag rows name where options are typed; the one notation rule rules out a comment or prose body there.
         let screen = NotationEvidence.applicability(destination: destination, region: region, mode: mode)
         self.isCommandLine =

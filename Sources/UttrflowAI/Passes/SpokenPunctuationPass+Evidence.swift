@@ -102,7 +102,7 @@ extension SpokenPunctuationPass {
         return Self.particles.contains(draft.shape(at: live[position + 1]).key)
     }
 
-    /// A full stop is used where the text closes or commas or pauses bracket its name; a hyphen or dash is used only where it does not.
+    /// A full stop is used where the text closes, a pause follows or commas bracket its name; a hyphen or dash is used only where it does not.
     func isPlaced(
         _ mark: String, before next: Int, spanning length: Int, in live: [Int], of draft: Draft
     ) -> Bool {
@@ -110,7 +110,7 @@ extension SpokenPunctuationPass {
         case ".":
             return closes(at: next, in: live, of: draft)
                 || isCommaBracketed(before: next, spanning: length, in: live, of: draft)
-                || isPauseBracketed(before: next, spanning: length, in: live, of: draft)
+                || isPauseClosed(before: next, in: live, of: draft)
                 || opensDeterminerClause(at: next, in: live, of: draft)
                 || isStoppedBeforeCapital(before: next, in: live, of: draft)
         case "-", "\u{2014}": return !closes(at: next, in: live, of: draft)
@@ -127,14 +127,10 @@ extension SpokenPunctuationPass {
             && draft.shape(at: live[next - 1]).suffix.hasSuffix(",")
     }
 
-    /// A speaker sets a dictated full stop apart with a sentence-length silence on each side of its name.
-    func isPauseBracketed(
-        before next: Int, spanning length: Int, in live: [Int], of draft: Draft
-    ) -> Bool {
-        guard next < live.count, next > length,
-            let before = draft.pause(before: live[next - length]), let after = draft.pause(before: live[next])
-        else { return false }
-        return before >= sentencePause && after >= sentencePause
+    /// A sentence-length silence after a full stop's name closes the sentence before the name.
+    func isPauseClosed(before next: Int, in live: [Int], of draft: Draft) -> Bool {
+        guard next < live.count, let after = draft.pause(before: live[next]) else { return false }
+        return after >= sentencePause
     }
 
     /// Whether the recogniser stopped after the name and began the next sentence with a capital, which says the name closed its sentence.

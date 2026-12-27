@@ -28,7 +28,12 @@ public enum IdleRelease {
 
     /// The window for a Mac with this much physical memory, in bytes.
     public static func window(physicalMemory: UInt64) -> Duration {
-        physicalMemory < 16 * 1_073_741_824 ? tight : roomy
+        isRoomy(physicalMemory: physicalMemory) ? roomy : tight
+    }
+
+    /// Whether a Mac with this much physical memory, in bytes, has at least the 16 GB that holds the model beside everything else.
+    public static func isRoomy(physicalMemory: UInt64) -> Bool {
+        physicalMemory >= 16 * 1_073_741_824
     }
 }
 
@@ -44,7 +49,7 @@ public enum IdleReload: Sendable, Equatable {
 
 /// Holds a model only while something keeps asking for it; a release by the caller is never undone by a query.
 public actor IdleReleasingModel<Model: ReleasableModel>: ReleasableModel {
-    private let model: Model
+    public nonisolated let model: Model
     private let idleAfter: Duration
     private let clock: any Clock<Duration>
     private let elapsed: @Sendable () -> Duration
@@ -145,9 +150,30 @@ public actor IdleReleasingModel<Model: ReleasableModel>: ReleasableModel {
 
     /// Lets a later query reload weights after memory pressure without loading them now.
     public func allowReloadAfterRelease() {
-        guard !isHeld else { return }
         isWanted = true
+        guard !isHeld else { return }
         forgetReloadFailures()
+    }
+
+    /// Loads the weights from disk for a dictation, whether or not the caller wants the model for suggestions; never a download.
+    public func loadForDictation() {
+        lastAsked = elapsed()
+        guard !isHeld, elapsed() >= reloadRetryAt else { return }
+        reloadInBackground()
+    }
+
+    /// Whether the weights are in memory now; asking counts as a use, and neither starts a load nor waits for one.
+    public var isLoaded: Bool {
+        get async {
+            lastAsked = elapsed()
+            return await model.isReady
+        }
+    }
+
+    /// Releases the weights only when they are held, so a Mac that never loaded them does no work for it.
+    public func releaseIfHeld() async {
+        guard isHeld else { return }
+        await release()
     }
 
     /// Whether the model can answer now, loading it again in the background when an idle release let it go.
@@ -195,7 +221,7 @@ public actor IdleReleasingModel<Model: ReleasableModel>: ReleasableModel {
     @discardableResult
     func releaseIfIdle(at now: Duration) async -> Bool {
         guard isHeld else { return false }
-        guard isWanted, now - lastAsked >= idleAfter else { return true }
+        guard now - lastAsked >= idleAfter else { return true }
         isHeld = false
         advance()
         let previous = work

@@ -1,3 +1,4 @@
+import Foundation
 import Synchronization
 import Testing
 import UttrflowCore
@@ -6,154 +7,161 @@ import UttrflowCore
 @testable import UttrflowPipeline
 @testable import UttrflowTestSupport
 
-/// What the scripted model does with one piece: answer it, never answer, or answer with something the guard refuses.
-enum PieceOutcome: Sendable {
-    case answers(String)
+/// What the scripted model does with one part of a text: answer it, never answer, or answer with something the guard refuses.
+enum PartOutcome: Sendable {
+    case answers
     case hangs
     case refused
 }
 
-/// A rambling dictation of several sentences, cut into pieces where the speaker paused, and the message it must become.
-struct LongFormCase: Sendable, CustomTestStringConvertible {
-    let id: String
-    /// Each piece is what was heard between two pauses long enough to cut the recording.
-    let pieces: [(heard: String, model: PieceOutcome)]
-    let expected: String
-    /// Why today's code fails this case, until the root fix lands; nil for a case that passes.
-    var failsToday: String?
-
-    var testDescription: String { id }
-}
-
-/// A model engine that answers each piece as scripted, so a timeout or a refusal lands on a chosen seam.
-private struct ScriptedPieceModel: TextTransformationEngine {
+/// A model engine that finishes each part it is given, except the ones holding a word it is told to fail on.
+private final class ScriptedPartModel: TextTransformationEngine {
     let kind = TransformerKind.foundationModels
-    let script: [String: PieceOutcome]
+    /// The outcome of any part holding the word.
+    let failing: [String: PartOutcome]
+    let asked = Mutex<[String]>([])
+    /// Whether a part is waiting for an answer that never comes.
+    let hanging = Mutex(false)
+
+    init(failing: [String: PartOutcome] = [:]) { self.failing = failing }
 
     func availability(for request: TransformationRequest) async -> TransformerAvailability { .available }
 
     func transform(
         _ request: TransformationRequest
     ) async throws(TransformationError) -> TransformationResult {
-        switch script[request.transcription.text] {
-        case .answers(let text): return TransformationResult(text: text, producedBy: kind)
+        let text = request.transcription.text
+        asked.withLock { $0.append(text) }
+        let words = Set(WordTokens.words(text, .comparison).map { $0.lowercased() })
+        switch failing.first(where: { words.contains($0.key) })?.value ?? .answers {
+        case .answers:
+            // The marks a model writes, told apart from the rules' by the dash.
+            return TransformationResult(
+                text: text.replacingOccurrences(of: " because ", with: " \u{2013} because "), producedBy: kind
+            )
         case .hangs:
+            hanging.withLock { $0 = true }
             try? await Task.sleep(for: .seconds(3600))
             throw .cancelled
-        case .refused, nil:
+        case .refused:
             throw .outputRejected(reason: "changed the meaning", kind: .lostWord)
         }
     }
 }
 
 @Suite(
-    "Long-form corpus: several sentences over several pieces, with the model failing at a seam",
+    "Long-form corpus: a dictation of several minutes, tidied as one text in parts",
     .timeLimit(.minutes(1)))
 struct LongFormCorpusTests {
     private static let document = AppContext.fixture(
         applicationName: "TextEdit", bundleIdentifier: "com.apple.TextEdit", documentName: "Notes")
 
-    static let cases: [LongFormCase] = [
-        LongFormCase(
-            id: "four-sentences-model-answers-every-piece",
-            pieces: [
-                ("so the release went out this morning", .answers("So the release went out this morning.")),
-                (
-                    "and the dashboards look fine the error rate is flat",
-                    .answers("And the dashboards look fine. The error rate is flat.")
-                ),
-                (
-                    "we still need to update the changelog before friday",
-                    .answers("We still need to update the changelog before Friday.")
-                ),
-            ],
-            expected:
-                "So the release went out this morning. And the dashboards look fine. The error rate is flat. We still need to update the changelog before Friday."
-        ),
-        LongFormCase(
-            id: "five-sentences-model-times-out-on-the-middle-piece",
-            pieces: [
-                ("the garden needs water today", .answers("The garden needs water today.")),
-                ("the tomatoes are drooping the basil is fine", .hangs),
-                ("please move the hose to the back bed", .answers("Please move the hose to the back bed.")),
-                ("i will check it tonight", .answers("I will check it tonight.")),
-            ],
-            expected:
-                "The garden needs water today. The tomatoes are drooping. The basil is fine. Please move the hose to the back bed. I will check it tonight.",
-            failsToday: "the rules floor cannot split two sentences inside one piece without word timings"
-        ),
-        LongFormCase(
-            id: "four-sentences-guard-refuses-the-second-piece",
-            pieces: [
-                ("the meeting moved to thursday", .answers("The meeting moved to Thursday.")),
-                ("the room is booked from two to three", .refused),
-                ("bring the printed agenda", .answers("Bring the printed agenda.")),
-                ("we will vote on the budget", .answers("We will vote on the budget.")),
-            ],
-            expected:
-                "The meeting moved to Thursday. The room is booked from two to three. Bring the printed agenda. We will vote on the budget."
-        ),
-        LongFormCase(
-            id: "three-sentences-pause-mid-sentence-model-times-out-after-it",
-            pieces: [
-                ("the new sign in screen is", .answers("The new sign in screen is")),
-                ("ready for review", .hangs),
-                ("the copy still needs a pass", .answers("The copy still needs a pass.")),
-                ("send me notes by noon", .answers("Send me notes by noon.")),
-            ],
-            expected:
-                "The new sign in screen is ready for review. The copy still needs a pass. Send me notes by noon."
-        ),
-        LongFormCase(
-            id: "six-sentences-refusal-and-timeout-in-one-dictation",
-            pieces: [
-                ("the boxes arrived", .answers("The boxes arrived.")),
-                ("two of them are dented the rest are fine", .refused),
-                ("the invoice is in the blue folder", .answers("The invoice is in the blue folder.")),
-                ("call the courier tomorrow", .hangs),
-                ("ask for a pickup slot", .answers("Ask for a pickup slot.")),
-                ("thanks", .answers("Thanks.")),
-            ],
-            expected:
-                "The boxes arrived. Two of them are dented. The rest are fine. The invoice is in the blue folder. Call the courier tomorrow. Ask for a pickup slot. Thanks.",
-            failsToday: "the rules floor cannot split two sentences inside one piece without word timings"
-        ),
+    /// Invented sentences; each round of them is numbered, so no two parts read alike.
+    private static let sentences = [
+        "The import job reads the queue in large batches.",
+        "It stops early because the worker holds the lock.",
+        "We moved the retry limit into the settings file.",
+        "The dashboard shows the count for each region.",
+        "Nobody has checked the older clients against it.",
+        "The schema change needs a second reviewer before it lands.",
     ]
 
-    @Test("each case comes out as whole sentences, whichever engine tidied each piece", arguments: cases)
-    func joinedMessage(_ testCase: LongFormCase) async throws {
-        let message = try await dictate(testCase)
-        guard let reason = testCase.failsToday else {
-            #expect(message == testCase.expected)
-            return
+    /// About `words` words in windows of two sentences, with a long pause before each new subject.
+    private static func windows(words: Int) -> [Transcription] {
+        var heard: [Transcription] = []
+        var count = 0
+        var round = 0
+        while count < words {
+            for pair in stride(from: 0, to: sentences.count, by: 2) {
+                let text = "Point\(round)x\(pair) is done. " + sentences[pair] + " " + sentences[pair + 1]
+                count += text.spokenWordCount
+                heard.append(
+                    Transcription(
+                        text: text, detectedLanguage: DetectedLanguage(code: .english, confidence: 1),
+                        trailingSilence: .seconds(pair == 4 ? 3 : 1)))
+            }
+            round += 1
         }
-        withKnownIssue(Comment(rawValue: reason)) { #expect(message == testCase.expected) }
+        return heard
     }
 
-    /// Cleans each piece through the shipping route on a hand-driven clock, joins them, and finishes the message once.
-    private func dictate(_ testCase: LongFormCase) async throws -> String {
-        let clock = ManualClock()
-        let model = ScriptedPieceModel(
-            script: Dictionary(
-                testCase.pieces.map { ($0.heard, $0.model) }, uniquingKeysWith: { first, _ in first }))
+    private static func pipeline(
+        _ cleaner: any TranscriptCleaning, clock: ManualClock = ManualClock()
+    )
+        -> DictationPipeline
+    {
+        DictationPipeline(
+            capture: FakeAudioCaptureEngine(), speech: FakeSpeechEngine(), cleaner: cleaner,
+            context: FakeContextEngine(), inserter: FakeTextInserter(), clock: clock)
+    }
+
+    private static func words(_ text: String) -> [String] {
+        WordTokens.words(text, .comparison).map { $0.lowercased() }
+    }
+
+    @Test("a 2,000-word dictation keeps every word in order, has paragraphs, and is tidied to its end")
+    func twoThousandWords() async throws {
+        let heard = Self.windows(words: 2_000)
+        let model = ScriptedPartModel()
         let router = TransformerRouter(
-            engines: [model, RuleBasedTransformer()], preference: [.foundationModels, .rules], clock: clock)
-        let situation = Situation(
-            app: Self.document, insertion: Self.document.insertionPoint, destination: .document)
-        let formatter = DestinationFormatter.standard(for: situation)
-        var pieces: [Piece] = []
-        for (heardText, outcome) in testCase.pieces {
-            let heard = Transcription(
-                text: heardText, detectedLanguage: DetectedLanguage(code: .english, confidence: 1))
-            let request = TransformationRequest(transcription: heard, situation: situation, scope: .piece)
-            let running = Task { try await router.clean(request) }
-            if case .hangs = outcome { await clock.advanceWhenSomethingIsWaiting(by: StageTimeout.engine) }
-            pieces.append(
-                Piece(heard: heard, corrected: .unchanged(heardText), cleaned: try await running.value))
+            engines: [model, RuleBasedTransformer()], preference: [.foundationModels, .rules],
+            clock: ManualClock())
+        let trace = await Self.pipeline(router).trace(heard, seeing: Self.document)
+        let text = try #require(trace.text)
+        let parts = try #require(trace.joined).parts
+
+        #expect(Self.words(text) == Self.words(heard.map(\.text).joined(separator: " ")))
+        #expect(text.components(separatedBy: "\n\n").count > 5)
+        #expect(parts.count >= 2_000 / TextParts.longest)
+        #expect(parts.allSatisfy { $0.cleaned.producedBy == .foundationModels })
+        #expect(model.asked.withLock { $0 } == parts.map(\.heard.text))
+        // Tidied throughout: every "because" the model marks is marked, in the last part as in the first.
+        #expect(!text.contains("early because"))
+    }
+
+    @Test(
+        "a part the model refuses or never answers falls back alone",
+        arguments: [PartOutcome.refused, .hangs])
+    func onePartFallsBackAlone(outcome: PartOutcome) async throws {
+        let heard = Self.windows(words: 600)
+        let clock = ManualClock()
+        let model = ScriptedPartModel(failing: ["point3x0": outcome])
+        let router = TransformerRouter(
+            engines: [model, RuleBasedTransformer()],
+            preference: [.foundationModels, .rules], clock: clock)
+        let running = Task {
+            await Self.pipeline(router, clock: clock).trace(heard, seeing: Self.document)
         }
-        let joined = PieceJoiner.join(pieces, under: formatter)
-        return await router.finishMessage(
-            joined.cleaned.text,
-            for: TransformationRequest(transcription: joined.heard, situation: situation))
+        if case .hangs = outcome {
+            // Every part arms the engine's limit, so the clock moves only once the failing part is the one waiting.
+            try await eventually { model.hanging.withLock { $0 } }
+            await clock.advanceWhenSomethingIsWaiting(by: StageTimeout.engine)
+        }
+        let trace = await running.value
+        let joined = try #require(trace.joined)
+
+        let fallen = joined.parts.filter { $0.cleaned.producedBy != .foundationModels }
+        #expect(joined.parts.count > 3)
+        #expect(fallen.count == 1)
+        #expect(fallen.first?.cleaned.producedBy == .rules)
+        #expect(fallen.first?.heard.text.contains("Point3x0") == true)
+        #expect(joined.laid.cleaned.producedBy == .rules, "one part the rules wrote makes the whole theirs")
+        #expect(
+            Self.words(try #require(trace.text)) == Self.words(heard.map(\.text).joined(separator: " ")))
+    }
+
+    @Test(
+        "each part is tidied after the words of the part before it, and the entries every part took are kept")
+    func partsCarryTheWordsBefore() async throws {
+        let entry = UUID()
+        let cleaner = FakeTranscriptCleaner(taking: [entry])
+        let trace = await Self.pipeline(cleaner).trace(Self.windows(words: 400), seeing: Self.document)
+        let parts = try #require(trace.joined).parts.map(\.heard.text)
+        let asked = cleaner.requests.filter { $0.scope == .piece }
+
+        #expect(parts.count > 2)
+        #expect(asked.map(\.transcription.text) == parts)
+        #expect(asked.map(\.precedingPiece) == [nil] + parts.dropLast().map(Optional.some))
+        #expect(trace.joined?.laid.cleaned.entriesTaken == parts.map { _ in entry })
     }
 }

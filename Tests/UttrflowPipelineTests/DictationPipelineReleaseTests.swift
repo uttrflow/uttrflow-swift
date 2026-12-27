@@ -132,112 +132,6 @@ private final class ShoutingCleaner: TranscriptCleaning, Sendable {
     var contexts: [AppContext] { state.withLock(\.contexts) }
 }
 
-/// Whether a recognition ran beside a tidy, forced by each side waiting for the other rather than hoped for.
-private final class StageRendezvous: Sendable {
-    private struct State {
-        var recognitionsInFlight = 0
-        var recognitions = 0
-        var besides = 0
-        /// Set once the test gives up, so every wait ends rather than only the one that noticed.
-        var gaveUp = false
-    }
-
-    private let state = Mutex(State())
-
-    /// How many recognitions ran in all, which says the pipeline did the work rather than skipped it.
-    var recognitions: Int { state.withLock(\.recognitions) }
-
-    /// How many tidies had a recognition beside them, which is the property #186 asks for.
-    var tidiesBesideARecognition: Int { state.withLock(\.besides) }
-
-    /// Holds a recognition open until a tidy has noticed it, so a late-scheduled tidy is waited for.
-    func recognition<T: Sendable>(waitsForATidy waits: Bool, doing work: () async -> T) async -> T {
-        let noticed = state.withLock { state -> Int in
-            state.recognitionsInFlight += 1
-            state.recognitions += 1
-            return state.besides
-        }
-        // Waits to be noticed rather than for a tidy to be in flight, which a prompt tidy is only briefly.
-        if waits { await until { $0.besides > noticed } }
-        let answer = await work()
-        state.withLock { $0.recognitionsInFlight -= 1 }
-        return answer
-    }
-
-    /// Holds a tidy open until a recognition is running beside it, which a serial pass can never provide.
-    func tidy(waitsForARecognition waits: Bool) async {
-        guard waits else { return }
-        if await until({ $0.recognitionsInFlight > 0 }) {
-            state.withLock { $0.besides += 1 }
-        }
-    }
-
-    /// Ends every wait, which the test does when its time limit cancels it.
-    func giveUp() { state.withLock { $0.gaveUp = true } }
-
-    /// Yields until the condition holds or the test gives up, answering whether it held.
-    @discardableResult
-    private func until(_ holds: @Sendable (borrowing State) -> Bool) async -> Bool {
-        while true {
-            let (held, gaveUp) = state.withLock { (holds($0), $0.gaveUp) }
-            if held { return true }
-            if gaveUp { return false }
-            await Task.yield()
-        }
-    }
-}
-
-/// A recogniser that will not finish until a tidy is running beside it, where the pipeline allows one.
-private actor TimedSpeechEngine: SpeechEngine {
-    let kind = SpeechEngineKind.whisperKit
-    private let rendezvous: StageRendezvous
-    private(set) var calls = 0
-
-    init(rendezvous: StageRendezvous) {
-        self.rendezvous = rendezvous
-    }
-
-    func prepare() async throws(SpeechEngineError) {}
-
-    func transcribe(
-        _ audio: AudioSamples, options: TranscriptionOptions
-    ) async throws(SpeechEngineError) -> Transcription {
-        calls += 1
-        let call = calls
-        // The first recognition has no tidy before it to run beside, so waiting for one would never end.
-        return await rendezvous.recognition(waitsForATidy: call > 1) {
-            Transcription(
-                text: "w\(call) x", detectedLanguage: DetectedLanguage(code: .english, confidence: 1),
-                audioDuration: audio.duration)
-        }
-    }
-}
-
-/// A tidier that will not finish until a recognition is running beside it, where the pipeline allows one.
-private final class TimedCleaner: TranscriptCleaning, Sendable {
-    private let rendezvous: StageRendezvous
-    private let pieces: Int
-    private let calls = Mutex(0)
-
-    init(rendezvous: StageRendezvous, pieces: Int) {
-        self.rendezvous = rendezvous
-        self.pieces = pieces
-    }
-
-    func clean(_ request: TransformationRequest) async throws(TransformationError) -> TransformationResult {
-        let call = calls.withLock { calls in
-            calls += 1
-            return calls
-        }
-        // The last piece has no recognition left to run beside, so waiting for one would never end.
-        await rendezvous.tidy(waitsForARecognition: call < pieces)
-        return TransformationResult(
-            text: request.transcription.text.uppercased(), producedBy: .foundationModels)
-    }
-
-    func warm(for situation: Situation?) async {}
-}
-
 /// A dictionary that rewrites the first word of whatever it is shown.
 private struct FirstWordCorrector: WordCorrecting {
     let entry = UUID()
@@ -501,9 +395,9 @@ struct DictationPipelineReleaseTests {
         #expect(cleaner.seen.isEmpty)
 
         await pipeline.finishRecording()
-        #expect(await pipeline.currentState.outcome?.text == "W1 X. W2 X. W3 X")
+        #expect(await pipeline.currentState.outcome?.text == "W1 X W2 X W3 X")
         #expect(await speech.calls == 3)
-        #expect(cleaner.seen.count == 3)
+        #expect(cleaner.seen.count == 1, "the whole dictation is tidied once")
     }
 
     @Test("a fifteen-minute recording is recognised whole, in windows the recogniser can hold, and inserted")
@@ -602,7 +496,7 @@ struct DictationPipelineReleaseTests {
         await pipeline.retry(recording.id)
 
         let state = await pipeline.currentState
-        #expect(state.outcome?.text == "W1 X. W2 X. W3 X")
+        #expect(state.outcome?.text == "W1 X W2 X W3 X")
         #expect(state.outcome?.isFromRecording == true)
         #expect(await speech.calls == 3)
     }
@@ -620,7 +514,7 @@ struct DictationPipelineReleaseTests {
             await pipeline.finishRecording()
 
             let outcome = await pipeline.currentState.outcome
-            #expect(outcome?.text == "W1 X. W3 X. W4 X")
+            #expect(outcome?.text == "W1 X W3 X W4 X")
             #expect(outcome?.missedPieces == 0)
             #expect(await speech.calls == 4)
             #expect(
@@ -642,9 +536,9 @@ struct DictationPipelineReleaseTests {
         await pipeline.finishRecording()
 
         let outcome = await pipeline.currentState.outcome
-        #expect(outcome?.text == "W1 X. W4 X")
+        #expect(outcome?.text == "W1 X W4 X")
         #expect(outcome?.missedPieces == 1)
-        #expect(inserter.received == ["W1 X. W4 X"])
+        #expect(inserter.received == ["W1 X W4 X"])
     }
 
     @Test("a missed piece keeps the recording waiting; a dictation that missed none keeps it for a fix")
@@ -718,7 +612,7 @@ struct DictationPipelineReleaseTests {
         await pipeline.retry(recording.id)
 
         let outcome = await pipeline.currentState.outcome
-        #expect(outcome?.text == "W5 X. W6 X. W7 X")
+        #expect(outcome?.text == "W5 X W6 X W7 X")
         #expect(outcome?.missedPieces == 0)
         #expect(await recordings.discarded == [recording.id])
     }
@@ -818,13 +712,13 @@ struct DictationPipelineReleaseTests {
         await pipeline.finishRecording()
 
         let outcome = await pipeline.currentState.outcome
-        #expect(outcome?.text == "W1 X. W2 X. W3 X")
+        #expect(outcome?.text == "W1 X W2 X W3 X")
         #expect(outcome?.changes.corrections.map(\.wordRange) == [0..<1, 2..<3, 4..<5])
         #expect(outcome?.changes.spokenWords == 6)
     }
 
-    @Test("one piece the model left to the rules makes the whole a rules result")
-    func mixedTidyingReportsRules() async {
+    @Test("a dictation the tidier refuses goes in whole, as it was heard")
+    func refusedTidyingInsertsTheWords() async {
         let pipeline = makePipeline(
             capture: FakeAudioCaptureEngine(stopOutcome: .success(Take.threePieces)),
             cleaner: ShoutingCleaner(failOn: "w2"))
@@ -833,8 +727,8 @@ struct DictationPipelineReleaseTests {
         await pipeline.finishRecording()
 
         let outcome = await pipeline.currentState.outcome
-        #expect(outcome?.text == "W1 X. w2 x. W3 X")
-        #expect(outcome?.cleanedBy == .rules)
+        #expect(outcome?.text == "w1 x w2 x w3 x")
+        #expect(outcome?.cleanedBy == .untidied)
     }
 
     @Test("what a piece cost the recogniser beyond one decode reaches the recorder")
@@ -942,36 +836,5 @@ struct DictationPipelineReleaseTests {
             "every piece is biased towards the same words")
         // Ranked against the screen the dictation began on, which is the one the tidier resolves from.
         #expect(rankings.withLock { $0.first?.applicationName } == AppContext.fixture().applicationName)
-    }
-
-    /// The release pass overlaps the two stages, which a retry is the plainest case of. See #186.
-    @Test("the tidy of one piece runs beside the recognition of the next, and the pieces stay in order")
-    func tidyingRunsBesideTheNextRecognition() async {
-        let rendezvous = StageRendezvous()
-        let recording = KeptRecording(id: UUID(), when: Date(), duration: .seconds(3))
-        let recordings = FakeRecordingKeeper(
-            waiting: [recording], audioOutcome: .success(Take.threePieces))
-        let pipeline = makePipeline(
-            capture: FakeAudioCaptureEngine(),
-            speech: TimedSpeechEngine(rendezvous: rendezvous),
-            cleaner: TimedCleaner(rendezvous: rendezvous, pieces: 3),
-            recordings: recordings)
-
-        // The time limit cancels a serial pipeline's wait, which then ends every stage's wait with it.
-        let retrying = Task { await pipeline.retry(recording.id) }
-        await withTaskCancellationHandler {
-            _ = await retrying.value
-        } onCancel: {
-            rendezvous.giveUp()
-        }
-
-        #expect(
-            await pipeline.currentState.outcome?.text == "W1 X. W2 X. W3 X",
-            "the pieces are joined in the order they were spoken")
-        #expect(rendezvous.recognitions == 3)
-        // Each stage waits for the other, so a late-scheduled tidy is waited for rather than missed.
-        #expect(
-            rendezvous.tidiesBesideARecognition == 2,
-            "every tidy but the last runs beside the next recognition")
     }
 }
