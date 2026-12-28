@@ -7,9 +7,10 @@ mitigation, and what is left over. A change that stores learned data updates thi
 same pull request; the checklist for that is in
 [`.github/PULL_REQUEST_TEMPLATE.md`](../.github/PULL_REQUEST_TEMPLATE.md).
 
-The persona store of derived aggregates and the edit learner that watches a field after
-insertion are not in the tree yet. Each of them adds its asset rows, mitigation rows and
-residual risks here when it lands, and is held to the rules below.
+What the app infers about the person is written as rows in one encrypted evidence ledger, and the
+persona is computed from those rows when it is read ([learned-state.md](learned-state.md)). A change
+that adds a kind of row adds its asset rows, mitigation rows and residual risks here, and is held
+to the rules below.
 
 ## Rules
 
@@ -38,7 +39,8 @@ residual risks here when it lands, and is held to the rules below.
 | Learned dictionary words (from titles seen and said, and from the user's own corrections) | `dictionary.v1.json`, `Sources/UttrflowDictionary/PersonalDictionaryStore.swift` | yes | yes | `removeLearned()`, reset |
 | Words the user deleted from the dictionary | `dictionary.v1.refused.json`, same file | **no** | no | reset |
 | Plain shell-alias expansion snapshots (internal owner, not an app consumer) | process memory, at most 200 aliases and 64 KiB of UTF-8 names, words and separators | not on disk | no | 62-second expiry, `AliasExpansionCache.forgetEverything()`, quit |
-| Pending sightings of title words | memory only ([app-dictionary.md](app-dictionary.md)) | not on disk | no | quit, reset |
+| Pending sightings of title words | the evidence ledger, as keyed hashes of the word ([app-dictionary-store.md](app-dictionary-store.md)) | yes | no | History retention, `removeLearned()`, reset |
+| Inferred facts: use counts per word and per application, writing style, dictation language and heard-to-meant pairs (the pairs hold the words) | `evidence.v1.json`, `Sources/UttrflowCore/Support/EvidenceLedgerStore.swift` | yes | no | History retention, each item's Remove in Settings, reset |
 | Lines learned from typing or accepted suggestions per surface (application, role, document) | the suggestion corpus, `Sources/UttrflowPredictStore/PredictStore.swift` | yes | no | per-application forget, reset |
 | Per-application capture consent | `predict-consent.v1.json`, `Sources/UttrflowPredictCapture/CapturePreferences.swift` | **no** | no | reset |
 | Dictation history | `Sources/UttrflowHistory/DictationHistoryStore.swift` | yes | no | retention, reset |
