@@ -303,6 +303,14 @@ want your saved clips gone.
 </details>
 
 <details>
+<summary><b>The recording indicator is stuck on. What do I do?</b></summary>
+
+The recording finishes itself after four minutes. To end it sooner, see
+[If it happens to you](Docs/stuck-recording.md#if-it-happens-to-you).
+
+</details>
+
+<details>
 <summary><b>Why do dictated lists show up as plain text, not a formatted list?</b></summary>
 
 Dictation inserts plain text, so list markers arrive as literal characters. Detecting rich-text
