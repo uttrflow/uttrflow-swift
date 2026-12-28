@@ -615,6 +615,20 @@
           "mergedAt": "2026-12-25T21:47:23Z"
         }
       ]
+    },
+    {
+      "login": "blazze-dev",
+      "profileUrl": "https://github.com/blazze-dev",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/297856007?v=4",
+      "prs": [
+        {
+          "number": 8900,
+          "title": "Docs: say what to do when the recording indicator is stuck",
+          "url": "https://github.com/uttrflow/uttrflow-swift/pull/8900",
+          "version": "Unreleased",
+          "mergedAt": "2026-12-27T18:30:25Z"
+        }
+      ]
     }
   ],
   "skippedPullRequests": [
