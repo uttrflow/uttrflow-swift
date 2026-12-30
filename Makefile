@@ -635,14 +635,18 @@ publish: ## Publish dist/*.dmg to the public downloads repository.
 publish-dry-run: ## Say exactly what `make publish` would do, and do none of it.
 	./Scripts/publish.sh --dry-run
 
+# `make bakeoff BAKEOFF_CONFIGURATION=Release` times a model the way the shipped app runs it.
+BAKEOFF_CONFIGURATION ?= Debug
+
 .PHONY: bakeoff
 bakeoff: ## Score every clean-up engine. Downloads models; needs the Metal toolchain.
 	@xcrun metal --version >/dev/null 2>&1 || \
 		(echo "Metal toolchain missing. Run: xcodebuild -downloadComponent MetalToolchain" && exit 1)
-	xcodebuild -scheme uttrflow-bakeoff -destination 'platform=macOS,arch=arm64' \
+	xcodebuild -scheme uttrflow-bakeoff -configuration $(BAKEOFF_CONFIGURATION) \
+		-destination 'platform=macOS,arch=arm64' \
 		-derivedDataPath .build/xcode -skipPackagePluginValidation -skipMacroValidation \
 		-quiet build
-	./.build/xcode/Build/Products/Debug/uttrflow-bakeoff $(ARGS)
+	./.build/xcode/Build/Products/$(BAKEOFF_CONFIGURATION)/uttrflow-bakeoff $(ARGS)
 
 PREDICT_FIXTURE_RUN := .build/predict/fixtures.json
 PREDICT_PRECISION_BASELINE := Scripts/predict_precision_baseline.json

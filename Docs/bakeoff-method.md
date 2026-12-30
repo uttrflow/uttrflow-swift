@@ -9,7 +9,7 @@ the wiring and the tables. Results are in [`bakeoff.md`](bakeoff.md) and
 ## A separate executable
 
 It links MLX, which needs Metal shaders that Swift Package Manager's command line cannot build,
-so it is not a subcommand of `uttrflow-dev`. `make bakeoff` builds it with `xcodebuild` (Debug)
+so it is not a subcommand of `uttrflow-dev`. `make bakeoff` builds it with `xcodebuild` (Debug, or what `BAKEOFF_CONFIGURATION` names)
 and runs it with `ARGS`.
 
 Thrown transform failures are scored as empty output and also reported on standard error by
@@ -29,7 +29,7 @@ the macOS build, chip and memory, and whether context was withheld. Results are 
 
 | flag | what it does |
 |---|---|
-| `--models a,b` | only these local candidates (`gemma3Small`, `qwen35Small`, `llama32`, `qwen3`, `ministral3`, `gemma3`, `qwen35`, `gemma4`, or a repository name) |
+| `--models a,b` | only these local candidates (`gemma3Small`, `qwen35Small`, `llama32`, `granite41`, `qwen3`, `ministral3`, `gemma3`, `qwen35`, `gemma4`, or a repository name) |
 | `--baselines-only` | rules, Apple's model and the shipping router, no local models |
 | `--summarise` | prints what is already stored and stops |
 | `--verbose` | prints every failed case, not only the summary |

@@ -31,6 +31,12 @@ extension MLXCandidateScorer {
         return shared
     }
 
+    /// The tokens still to read after an opening the model has read, or nothing when `all` does not open with it and go on.
+    static func unread(of all: [Int], after opening: [Int]) -> [Int]? {
+        guard all.count > opening.count, all.starts(with: opening) else { return nil }
+        return Array(all[opening.count...])
+    }
+
     /// What the parser makes of a pass, withholding a budget-cut line that has not ended.
     static func completions(
         from run: Run, typed: String, asking ask: Ask, in situation: GenerationSituation

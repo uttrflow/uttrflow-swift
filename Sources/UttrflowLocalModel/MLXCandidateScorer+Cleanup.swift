@@ -14,13 +14,13 @@ extension MLXCandidateScorer: CleanupModel {
     public func rewrite(
         _ text: String, instructions: String, kind: TransformerKind
     ) async throws(TransformationError) -> String {
-        try await tidy(text, system: instructions, examples: [], kind: kind)
+        try await tidy(text, prompt: ModelPrompt(rules: instructions, examples: []), kind: kind)
     }
 
     /// The rules as the system turn and each worked example as an earlier exchange, so the model answers rather than reads on.
     public func rewrite(
         _ text: String, prompt: ModelPrompt, kind: TransformerKind
     ) async throws(TransformationError) -> String {
-        try await tidy(text, system: prompt.rules, examples: prompt.examples, kind: kind)
+        try await tidy(text, prompt: prompt, kind: kind)
     }
 }

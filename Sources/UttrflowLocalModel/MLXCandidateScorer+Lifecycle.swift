@@ -23,6 +23,7 @@ extension MLXCandidateScorer {
         prompt = nil
         vocabulary = nil
         kept = nil
+        tidyOpening = nil
         judgementCache.forgetEverything()
         confidenceMemory.forgetEverything()
     }
@@ -31,6 +32,7 @@ extension MLXCandidateScorer {
     public func forgetEverything() async {
         forgetGeneration &+= 1
         kept = nil
+        tidyOpening = nil
         prompt?.forgetEverything()
         judgementCache.forgetEverything()
         confidenceMemory.forgetEverything()

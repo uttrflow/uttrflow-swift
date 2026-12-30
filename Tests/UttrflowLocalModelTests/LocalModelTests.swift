@@ -32,7 +32,7 @@ struct LocalModelTests {
     func candidatesAreOrdered() {
         let sizes = LocalModel.candidates.map(\.downloadBytes)
         #expect(sizes == sizes.sorted())
-        #expect(LocalModel.candidates.count == 8)
+        #expect(LocalModel.candidates.count == 9)
     }
 
     /// The reason a local model is in this product at all.
