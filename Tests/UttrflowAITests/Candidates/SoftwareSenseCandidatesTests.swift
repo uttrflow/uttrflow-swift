@@ -74,7 +74,7 @@ struct SoftwareSenseCandidatesTests {
 
     @Test("never offers a reading for a software word or a form of one")
     func softwareWordsStand() {
-        for word in ["cache", "queued", "threads", "commits", "queries", "root"] {
+        for word in ["cache", "queued", "threads", "commits", "queries", "root", "route"] {
             #expect(SoftwareSenseCandidates.senses(soundingLike: word).isEmpty, "\(word)")
         }
     }
