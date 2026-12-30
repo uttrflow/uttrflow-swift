@@ -128,7 +128,7 @@ looked at.
 ## Publishing
 
 `Scripts/publish.sh` (`make publish`) needs a `gh` login that can write to `uttrflow/releases`
-and the Sparkle EdDSA private key, from the login keychain or `SPARKLE_PRIVATE_KEY`. By hand it
+and `uttrflow/homebrew-tap`, and the Sparkle EdDSA private key, from the login keychain or `SPARKLE_PRIVATE_KEY`. By hand it
 uses this Mac's `gh` login and keychain; in the release workflow it receives `RELEASES_TOKEN`
 and `SPARKLE_PRIVATE_KEY` from repository secrets.
 
@@ -149,6 +149,12 @@ prerelease**: `v26.0926.0-rc.1` publishes as one, GitHub keeps it out of `/lates
 `publish.sh` leaves `latest.json` and `appcast.xml` alone, so neither the site nor the updater
 offers it. That is the soak; `v26.0926.0` releases it. A rerun after the release was created
 resumes the feed update instead of failing (`make publish-resume-test`).
+
+A full release ends by pointing the Homebrew cask in
+[uttrflow/homebrew-tap](https://github.com/uttrflow/homebrew-tap) at the new version and image
+digest; a notarised one also drops the cask's quarantine note. A failure there fails the command
+after the release is live, and running it again finishes the cask. A prerelease leaves the tap
+alone, and so does a publish to another repository unless `UTTRFLOW_TAP_REPO` names a tap.
 
 ## Updating
 
