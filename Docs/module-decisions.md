@@ -62,29 +62,14 @@ guard's entry points stay where callers reach them.
 | Module | Decision | Because |
 |---|---|---|
 | `MeaningPreservationGuard` | Neither rewritten nor decomposed further | Every criterion passes: 75% of changes edit one file, a median change edits one other source file, repairs are 4% and not the guard's. The main file is under 1,000 lines and its hottest member is under the function limit. A new check is a row in `GuardChecks.swift`, which is the seam a new guard check needs. |
-| `DictationPipeline` | Not rewritten; decomposed by three pure moves, in the order below | Seam fit (80%) and change failure (7%, none the pipeline's own) pass, so the structure does not cause defects. It fails size (1,553 lines, so every new member breaks the file limit) and hot spot (`deliver` takes 44% of the changes at 126 lines), and its coupling, 4.5 other source files per change, is the highest of the two. |
+| `DictationPipeline` | Not rewritten; decomposed by three pure moves, now merged | Seam fit (80%) and change failure (7%, none the pipeline's own) pass, so the structure does not cause defects. Before the moves it failed size (1,553 lines, so every new member broke the file limit) and hot spot (`deliver` takes 44% of the changes at 126 lines), and its coupling, 4.5 other source files per change, is the highest of the two. |
 
-## The pipeline's order
+## The pipeline's moves
 
-Each step is one pull request, keeps `make verify` green, and is a pure move: `git diff
---color-moved=dimmed-zebra origin/main` shows only moved lines, plus `private` widened to the
-module's default access where an extension in another file reads the member, which is how
-`DictationPipeline+Cleaning.swift` already reads the actor's state. No behaviour, test or
-initialiser changes.
-
-1. **Delivery** into `DictationPipeline+Delivery.swift`: `deliver`, `insert`, `runCommand`,
-   `landedIn`, `count`, `learnWords`, about 240 lines. First, because `deliver` and `insert`
-   take most of the changes.
-2. **Screen reads** into `DictationPipeline+ScreenReads.swift`: `resolveDictationContext`,
-   `vocabulary`, `earlyContextRead`, `contextAfterPendingInsertion`, `readContext`, `timed`,
-   `insertionContextForWrite`, `contextFor`, about 220 lines.
-3. **Recognition** into `DictationPipeline+Recognition.swift`: `recognise`, `transcribe`,
-   `decode`, `failure`, `silence`, `timeWait`, about 200 lines.
-
-That leaves the actor's file near 900 lines of state, gestures and lifecycle, under the
-1,000-line limit. Only then is `deliver` itself cut, in its new file, along the two steps that
-change most: re-casing tidied words whose caret or destination moved, and the learning and
-counting that run after the words land. Each comes out under 40 lines.
+All three are merged. `DictationPipeline+Delivery.swift` holds delivery and insertion,
+`DictationPipeline+ScreenReads.swift` the context reads, and `DictationPipeline+Recognition.swift`
+recognition. Re-casing (`recased`) and learning (`learn`) are cut out of `deliver`. The actor's
+own file keeps its state and lifecycle, under the 1,000-line limit.
 
 ## Reopen when
 
@@ -92,5 +77,5 @@ counting that run after the words land. Each comes out under 40 lines.
   over a rewrite threshold in the table above, measured over at least 20 changes.
 - The guard's main file passes 1,000 lines, or one guard member takes more than a third of the
   changes at more than 40 lines.
-- The pipeline's file is still over 1,000 lines after the three moves, or a member of one of the
-  new files takes more than a third of that file's changes at more than 40 lines.
+- The pipeline's file passes 1,000 lines, or a member of one of the new files takes more than a
+  third of that file's changes at more than 40 lines.
