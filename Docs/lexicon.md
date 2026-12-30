@@ -51,6 +51,7 @@ would claim the everyday word. It is a row of
 |---|---|---|
 | `id` | yes | the word, lower case |
 | `offered` | no | `true` when the word is offered for a word it sounds like; left out, the word only shows that a dictation is about software |
+| `everyday` | no | `true` when everyday talk uses the word as often ("table", "class"); such words alone never show that a dictation is about software |
 
 `SoftwareSenseCandidates` reads it; [cleanup.md](cleanup.md#a-software-sense) says when a word is offered.
 
