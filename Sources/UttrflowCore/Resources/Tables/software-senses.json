@@ -65,6 +65,7 @@
         {"id": "response", "everyday": true},
         {"id": "revert", "everyday": true},
         {"id": "rollback"},
+        {"id": "route", "everyday": true},
         {"id": "router"},
         {"id": "script", "everyday": true},
         {"id": "server"},
