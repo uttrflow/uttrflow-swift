@@ -1,4 +1,4 @@
-// What key-down starts and the release pass takes over; no recognition or tidying. See `Docs/early-transcription.md`.
+// What key-down starts and the release pass takes over. See `Docs/early-transcription.md`.
 import UttrflowCore
 
 extension DictationPipeline {
@@ -33,6 +33,7 @@ extension DictationPipeline {
             guard self.isStillRunning(mine) else { return }
             await self.resolveDictationContext(seeing, cleaner: cleaner, overrides: overrides)
         }
+        heldWork.recognising = Task { await self.recogniseWhileHeld(mine) }
     }
 
     /// The screen this dictation is judged against, resolved now if key-down did not; `nil` once it is abandoned.

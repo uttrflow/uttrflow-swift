@@ -194,7 +194,7 @@ struct DictationPipelineSettingsTests {
             cleaner: cleaner,
             context: FakeContextEngine(context: slack),
             inserter: FakeTextInserter(),
-            destinationOverrides: overrides,
+            destinationOverrides: overrides, clock: ManualClock(),
             windowing: quick)
 
         await pipeline.startRecording()

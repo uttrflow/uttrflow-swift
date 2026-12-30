@@ -41,20 +41,42 @@ extension DictationPipeline {
         }
     }
 
-    /// Tidies the transcript, falling back to exactly what was said. The only optional stage.
+    /// The situation and languages a piece is tidied in: the dictation's own, or what this screen implies.
+    func tidyingFrame(seeing appContext: AppContext) -> (situation: Situation, profile: UserProfile) {
+        (
+            dictationContext?.situation
+                ?? SituationResolver.resolve(from: appContext, overrides: runningOverrides),
+            dictationContext?.profile ?? runningProfile
+        )
+    }
+
+    /// Everything the pieces and the whole message account for so far, whether or not a page is told.
+    func cleaningAccount(including whole: CleaningRecord?) -> CleaningRecord {
+        CleaningRecord.merging(cleaningRecords + [whole].compactMap(\.self))
+    }
+
+    /// Keeps a piece's cleaning record for the dictation's account, unless that dictation has ended.
+    func keep(_ cleaning: CleaningRecord, for mine: Int) {
+        guard isStillRunning(mine) else { return }
+        cleaningRecords.append(cleaning)
+    }
+
+    /// Tidies one part, falling back to exactly what was said. The only optional stage.
     func tidy(
-        _ spoken: Transcription, seeing appContext: AppContext, finalPiece: Bool = false,
-        after preceding: String? = nil, as scope: CleaningScope = .piece,
-        recording metrics: any MetricsRecording, for mine: Int
+        _ request: TransformationRequest, finalPiece: Bool, recording metrics: any MetricsRecording,
+        for mine: Int
     ) async -> TransformationResult {
-        // Every part of a dictation is tidied against the one screen read, so all see one situation.
-        let (situation, profile) = tidyingFrame(seeing: appContext)
-        let request = TransformationRequest(
-            transcription: spoken, context: appContext, profile: profile, situation: situation, scope: scope,
-            precedingPiece: preceding)
-        if finalPiece { await runningCleaner.reserveFinalPiece(situation) }
+        if let early = await earlyAnswer(to: request, recording: metrics, for: mine) { return early }
+        let spoken = request.transcription
         // Not `.rules`: no pass ran over these words, and a record that says otherwise cannot be read.
         let untidied = TransformationResult(text: spoken.text, producedBy: .untidied)
+        // A request made on its own, by a tool, is no part of a release and has no deadline.
+        let modelDeadline = isStillRunning(mine) ? modelDeadline : nil
+        if finalPiece, modelDeadline?.isSpent != true, !wasCancelled(mine) {
+            await runningCleaner.reserveFinalPiece(request.situation)
+        }
+        // Either wait above can end in a cancel, whose words nobody will read.
+        guard !wasCancelled(mine) else { return untidied }
         guard layers.isOn(.formatting) else { return untidied }
         guard let allowed = tailLimit(StageTimeout.transformation, for: mine) else {
             skipped(.tidy, .budget, for: mine)
@@ -67,7 +89,9 @@ extension DictationPipeline {
                 try await ColdStartMeter.$current.withValue(coldStart) {
                     try await withinTail(allowed, for: mine) {
                         [cleaner = runningCleaner] in
-                        try await cleaner.clean(request)
+                        try await ModelDeadline.$current.withValue(modelDeadline) {
+                            try await cleaner.clean(request)
+                        }
                     }
                 }
             }

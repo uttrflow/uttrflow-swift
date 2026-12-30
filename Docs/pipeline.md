@@ -37,9 +37,10 @@ capture → transcribe → correct → tidy → join → expand → insert → c
 | expand | snippets, over the finished text | `.expansion` | `quick`, 15 s |
 | insert | the text inserter, or the clipboard for a retry | `.insertion` | `quick`, 15 s |
 
-`.microphoneOpen` and `.keyDownToAudio` are measured too. Every stage from transcribe on runs after
-the key is released, on one path that a retry shares. Transcribe and correct run per window of
-a recording longer than the recogniser's window; see
+`.microphoneOpen` and `.keyDownToAudio` are measured too. Every stage from transcribe on runs on one
+path that a retry shares. Transcribe and correct run per window of a recording longer than the
+recogniser's window. Windows and parts of the text that nothing said later can change go through
+transcribe, correct and tidy while the key is still held; the rest follows its release. See
 [`early-transcription.md`](early-transcription.md). Everything from the tidy on sees the
 dictation as one text.
 

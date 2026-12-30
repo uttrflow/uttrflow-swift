@@ -110,9 +110,9 @@ public struct TransformerRouter: TranscriptCleaning {
                 }
                 throw TransformationError.noCapableTransformer
             }
-            // Its own allowance, cut so the floor's turn always fits inside the route.
-            let reserve = engine.kind == floorKind ? .zero : floorReserve
-            let allowance = min(engine.budget(for: request), deadline.remaining - reserve)
+            let allowance = Self.allowance(
+                of: engine, for: request, within: deadline,
+                reserving: engine.kind == floorKind ? .zero : floorReserve)
             guard allowance > .zero else { throw RouterAttemptFailure.timedOut(engine.kind) }
             let answer: TransformationResult?
             do {
@@ -136,7 +136,7 @@ public struct TransformerRouter: TranscriptCleaning {
             let refusals = Self.refusals(in: refused, on: route.map(\.kind))
             let failures = Self.engineFailures(in: refused)
             guard !refusals.isEmpty || !unavailableEngines.isEmpty || !failures.isEmpty else {
-                await outcomes.record(TidyOutcome(finishedBy: result.producedBy, record: nil))
+                await report(TidyOutcome(finishedBy: result.producedBy, record: nil))
                 return result
             }
             var record = result.cleaning ?? CleaningRecord(changes: [])
@@ -145,7 +145,7 @@ public struct TransformerRouter: TranscriptCleaning {
                 changes: record.changes, switchedOff: record.switchedOff,
                 refusals: record.refusals, unavailableEngines: unavailableEngines,
                 engineFailures: record.engineFailures + failures, modelAnswers: record.modelAnswers)
-            await outcomes.record(TidyOutcome(finishedBy: result.producedBy, record: routed))
+            await report(TidyOutcome(finishedBy: result.producedBy, record: routed))
             return result.recording(routed)
         case .exhausted(let errors):
             if errors.contains(where: {
@@ -156,7 +156,7 @@ public struct TransformerRouter: TranscriptCleaning {
             }) {
                 throw .cancelled
             }
-            await outcomes.record(
+            await report(
                 TidyOutcome(
                     finishedBy: nil,
                     record: CleaningRecord(
@@ -164,6 +164,25 @@ public struct TransformerRouter: TranscriptCleaning {
                         unavailableEngines: unavailableEngines,
                         engineFailures: Self.engineFailures(in: errors))))
             throw .noCapableTransformer
+        }
+    }
+
+    /// What `engine` may take: its own budget, cut so the floor's turn fits the route and nobody waits past the target for a model.
+    private static func allowance(
+        of engine: any TextTransformationEngine, for request: TransformationRequest,
+        within route: Deadline, reserving floor: Duration
+    ) -> Duration {
+        let left = min(engine.budget(for: request), route.remaining - floor)
+        guard engine.kind != .rules, let target = ModelDeadline.current else { return left }
+        return min(left, target.remaining)
+    }
+
+    /// Tells the recorder, or keeps the outcome with an answer nobody has taken yet.
+    private func report(_ outcome: TidyOutcome) async {
+        if let provisional = ProvisionalOutcomes.current {
+            provisional.hold(outcome, for: outcomes)
+        } else {
+            await outcomes.record(outcome)
         }
     }
 

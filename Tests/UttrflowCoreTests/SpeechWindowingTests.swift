@@ -4,6 +4,7 @@ import Foundation
 import Testing
 
 @testable import UttrflowCore
+import UttrflowTestSupport
 
 /// Recordings shaped like the pauses a windowing has to find.
 private enum Take {
@@ -165,5 +166,89 @@ struct SpeechWindowingTests {
         let windows = windowing.windows(in: audio, sampleRate: Take.rate, boundaries: [change])
 
         #expect(windows == [0..<change, change..<audio.count])
+    }
+}
+
+/// A window is recognised while the key is held only when the finished recording is cut in the same place.
+@Suite("SpeechWindowing while the recording goes on")
+struct SettledWindowTests {
+    private let windowing = SpeechWindowing(comfortableLength: 3, maximumLength: 6, minimumSpeech: 0.8)
+
+    /// Phrases, single words and pauses of random length over a room that is sometimes silent.
+    private func recording(_ generator: inout Seeded) -> [Float] {
+        let room: Float = generator.chance(0.5) ? 0 : 0.002
+        var samples: [Float] = []
+        while Take.seconds(samples.count) < 40 {
+            let said = generator.chance(0.3) ? 0.2 : Double.random(in: 0.5...7, using: &generator)
+            samples += Take.speech(said, level: Float.random(in: 0.05...0.4, using: &generator))
+            samples += Take.speech(Double.random(in: 0.04...2.5, using: &generator), level: room)
+        }
+        return samples
+    }
+
+    /// The windows settled by `length` samples, each read from where the one before it ended.
+    private func settled(_ audio: [Float], by length: Int, boundaries: [Int]) -> [Range<Int>] {
+        var windows: [Range<Int>] = []
+        var start = 0
+        while let next = windowing.settledWindow(
+            in: Array(audio[start..<length]), sampleRate: Take.rate,
+            boundaries: boundaries.filter { $0 < length }.map { $0 - start })
+        {
+            windows.append(next.lowerBound + start..<next.upperBound + start)
+            start += next.upperBound
+        }
+        return windows
+    }
+
+    @Test(
+        "a settled window is the finished recording's window, wherever the recording ends", arguments: 1...12)
+    func settledWindowsNeverMove(seed: Int) {
+        for seed in Seeded.seeds([seed]) {
+            var generator = Seeded(seed: seed)
+            let audio = recording(&generator)
+            let boundaries = generator.chance(0.5) ? [Int.random(in: 1..<audio.count, using: &generator)] : []
+            var found = 0
+            for _ in 0..<12 {
+                let heard = Int.random(in: 1...audio.count, using: &generator)
+                let released = Int.random(in: heard...audio.count, using: &generator)
+                let early = settled(audio, by: heard, boundaries: boundaries)
+                let final = windowing.windows(
+                    in: Array(audio[..<released]), sampleRate: Take.rate,
+                    boundaries: boundaries.filter { $0 < heard })
+                #expect(early.elementsEqual(final.prefix(early.count)), "\(generator)")
+                found += early.count
+            }
+            #expect(found > 0, "\(generator)")
+        }
+    }
+
+    /// The finished recording puts its cut before the short word, so the same cut taken at six seconds is wrong.
+    @Test("a full window is not settled while a short last word could still move its cut")
+    func shortLastWordCanMoveTheCut() {
+        let start = Take.speech(3.6) + Take.silence(0.4) + Take.speech(1) + Take.silence(0.7)
+        let short = start + Take.speech(0.5)
+        let long = start + Take.speech(2)
+        #expect(windowing.settledWindow(in: short, sampleRate: Take.rate) == nil)
+        #expect(
+            windowing.windows(in: short, sampleRate: Take.rate).first
+                != windowing.windows(in: long, sampleRate: Take.rate).first)
+        #expect(
+            windowing.settledWindow(in: long, sampleRate: Take.rate)
+                == windowing.windows(in: long, sampleRate: Take.rate).first)
+    }
+
+    @Test("a window shorter than the recogniser's own, silence and no sample rate settle nothing")
+    func nothingToSettle() {
+        #expect(windowing.settledWindow(in: Take.speech(6), sampleRate: Take.rate) == nil)
+        #expect(windowing.settledWindow(in: Take.silence(60), sampleRate: Take.rate) == nil)
+        #expect(windowing.settledWindow(in: Take.speech(60), sampleRate: 0) == nil)
+    }
+
+    @Test("audio the microphone has left is settled up to the change, however short it is")
+    func microphoneChangeSettles() {
+        let audio = Take.speech(3)
+        let change = Take.speech(2).count
+        #expect(
+            windowing.settledWindow(in: audio, sampleRate: Take.rate, boundaries: [-5, change]) == 0..<change)
     }
 }

@@ -305,9 +305,9 @@ not a claim about real speakers.
 ### The wait
 
 **Historical, recorded by commit `7acaae647` (2026-09-14).** **All at once** hands the whole file over and releases the key, so every piece is recognised and
-tidied after key-up: what every dictation does now. **Real time** played the file at speaking pace
-while pieces were recognised with the key held, which the product no longer does
-([why](early-transcription.md#why-nothing-is-worked-ahead)). The wait is key-up to the words
+tidied after key-up. **Real time** played the file at speaking pace
+while pieces cut at the first long pause were recognised with the key held; the product works ahead only on settled windows
+([why](early-transcription.md#why-only-settled-windows-are-worked-ahead)). The wait is key-up to the words
 being ready; recognising and tidying are each dictation's total across its pieces, so in real time
 they can exceed the wait.
 

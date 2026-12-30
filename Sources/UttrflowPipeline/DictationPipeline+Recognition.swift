@@ -3,47 +3,63 @@ import UttrflowAI
 import UttrflowCore
 
 extension DictationPipeline {
-    /// Recognises and corrects every window in order, each decoded after the words of the one before it.
+    /// The windows recognised so far, in order, and what the next one is decoded after.
+    struct Recognised: Sendable {
+        var windows: [Range<Int>] = []
+        var pieces: [HeardWindow] = []
+        /// See `Docs/early-transcription.md`.
+        var rolling: RollingContext?
+        /// Why a decode the key came up on failed, which the release reports rather than waits for again.
+        var failure: (any Error)?
+    }
+
+    /// Recognises and corrects every window in order, starting after those already recognised while the key was held.
     func recognise(
         _ audio: AudioSamples, _ windows: [Range<Int>], seeing: AppContext,
         recording tally: StageTally, for mine: Int
     ) async -> Recognition {
-        var pieces: [HeardWindow] = []
-        // What the next window is decoded after. See `Docs/early-transcription.md`.
-        var rolling: RollingContext?
-        for window in windows {
-            let heard: Transcription?
-            do {
-                heard = try await transcribe(
-                    audio, window, biasedTowards: await vocabulary(mine, seeing: seeing), after: rolling,
-                    recording: tally, for: mine)
-            } catch {
-                return .failed(Self.failure(error, in: audio, speechEngineKind: (retrySpeech ?? speech).kind))
+        var recognised = await takeHeldWork(for: windows, seeing: seeing, recording: tally, generation: mine)
+        guard !wasCancelled(mine) else { return .abandoned }
+        do {
+            if let failure = recognised.failure { throw failure }
+            for range in windows.dropFirst(recognised.windows.count) {
+                try await recognise(
+                    AudioWindow(range, of: audio), after: &recognised, seeing: seeing, recording: tally,
+                    for: mine)
+                guard !wasCancelled(mine) else { return .abandoned }
             }
-            guard !wasCancelled(mine) else { return .abandoned }
-            guard let heard else { continue }
-            // The account says when a decode had no help from the person's own words.
-            if heard.conditioning != .available { keep(.decoded(heard.conditioning), for: mine) }
-            let corrected = await correct(heard, seeing: seeing, recording: tally, for: mine)
-            rolling = RollingContext.carried(after: corrected, heard: heard, following: rolling)
-                .after(rolling)
-            pieces.append(
-                HeardWindow(heard: heard, corrected: corrected, span: audio.span(of: window)))
+        } catch {
+            return .failed(Self.failure(error, in: audio, speechEngineKind: (retrySpeech ?? speech).kind))
         }
-        return .heard(pieces)
+        return .heard(recognised.pieces)
+    }
+
+    /// Recognises and corrects one window after those in `recognised`, and adds it to them.
+    func recognise(
+        _ window: AudioWindow, after recognised: inout Recognised, seeing: AppContext,
+        recording tally: StageTally, for mine: Int
+    ) async throws {
+        let heard = try await transcribe(
+            window, biasedTowards: await vocabulary(mine, seeing: seeing), after: recognised.rolling,
+            recording: tally, for: mine)
+        guard !wasCancelled(mine) else { return }
+        recognised.windows.append(window.range)
+        guard let heard else { return }
+        // The account says when a decode had no help from the person's own words.
+        if heard.conditioning != .available { keep(.decoded(heard.conditioning), for: mine) }
+        let corrected = await correct(heard, seeing: seeing, recording: tally, for: mine)
+        recognised.rolling = RollingContext.carried(
+            after: corrected, heard: heard, following: recognised.rolling
+        ).after(recognised.rolling)
+        recognised.pieces.append(HeardWindow(heard: heard, corrected: corrected, span: window.span))
     }
 
     /// Recognises one window of the audio, answering `nil` when nothing was said in it; speech with no words is decoded twice.
     func transcribe(
-        _ audio: AudioSamples, _ window: Range<Int>, biasedTowards words: [String],
+        _ window: AudioWindow, biasedTowards words: [String],
         after rolling: RollingContext?, recording metrics: any MetricsRecording, for mine: Int
     ) async throws -> Transcription? {
-        let whole = window == audio.samples.indices
-        // Reuse the full recording when this window already covers it.
-        let slice =
-            whole
-            ? audio
-            : AudioSamples(samples: Array(audio.samples[window]), sampleRate: audio.sampleRate) ?? .empty
+        let (slice, whole) = (window.audio, window.isWhole)
         var heard = try await decode(
             slice, whole: whole, biasedTowards: words, after: rolling, under: .same, recording: metrics,
             generation: mine)
@@ -96,7 +112,8 @@ extension DictationPipeline {
             let wasLoading = isLoading
             let waited = UttrflowCore.stopwatch(from: clock)
             guard try await loadWithinLimit(speech) == nil else { throw SpeechEngineError.recogniserTimedOut }
-            if wasLoading || waited() >= SpeechModelLoad.estimateAfter { waitedForLoad = true }
+            // A load that ends while the key is held keeps nobody waiting for their words.
+            if !isHeld(mine), wasLoading || waited() >= SpeechModelLoad.estimateAfter { waitedForLoad = true }
         }
         let heard = try await metrics.measuringInTime(
             .transcription, clock: clock, generation: mine
@@ -166,10 +183,35 @@ extension DictationPipeline {
     }
 }
 
-extension AudioSamples {
-    /// Where a run of samples stands in the recording.
-    fileprivate func span(of window: Range<Int>) -> Range<Duration> {
-        let at = { (sample: Int) in Duration.seconds(Double(sample) / Double(sampleRate)) }
-        return at(window.lowerBound)..<at(window.upperBound)
+/// One window of a recording, cut out of it.
+struct AudioWindow: Sendable {
+    let audio: AudioSamples
+    /// Where the window stands in the recording, in samples.
+    let range: Range<Int>
+    /// Whether the window is the whole recording, so a refusal of it is a refusal of the dictation.
+    let isWhole: Bool
+
+    init(_ range: Range<Int>, of recording: AudioSamples) {
+        isWhole = range == recording.samples.indices
+        // Reuse the full recording when this window already covers it.
+        audio =
+            isWhole
+            ? recording
+            : AudioSamples(samples: Array(recording.samples[range]), sampleRate: recording.sampleRate)
+                ?? .empty
+        self.range = range
+    }
+
+    /// The window of `held`, audio read from sample `start` of a recording that is still going.
+    init(_ range: Range<Int>, of held: AudioSamples, from start: Int) {
+        audio = AudioSamples(samples: Array(held.samples[range]), sampleRate: held.sampleRate) ?? .empty
+        self.range = range.lowerBound + start..<range.upperBound + start
+        isWhole = false
+    }
+
+    /// Where the window stands in the recording, in time.
+    var span: Range<Duration> {
+        let at = { (sample: Int) in Duration.seconds(Double(sample) / Double(audio.sampleRate)) }
+        return at(range.lowerBound)..<at(range.upperBound)
     }
 }

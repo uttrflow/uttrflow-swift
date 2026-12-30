@@ -66,6 +66,8 @@ public actor DictationPipeline {
     var spokenFor: Duration?
     /// Reads how long ago the key came up, so the wait it costs the user is timed; `nil` for a retry.
     var sinceRelease: (() -> Duration)?
+    /// When the language models stop being waited for after key-up; `nil` for a retry, which nobody waits at a caret for.
+    var modelDeadline: Deadline?
     /// The screen-read time spent before key-up, which the wait after it does not include.
     var readsBeforeRelease: Duration = .zero
     /// The last dictations' waits, which name the cause of each slow one.
@@ -101,6 +103,8 @@ public actor DictationPipeline {
 
     /// What key-down starts, taken over by the release pass.
     var keyDown = KeyDownWork()
+    /// The words finished while the key is held, taken over by the release pass.
+    var heldWork = HeldWork()
     /// The last learning and counting queued behind a dictation's insertion; the next queues after it.
     var postInsertion: Task<Void, Never>?
     /// What reading the screen has cost the dictation under way, and its latest reading.
@@ -268,12 +272,14 @@ public actor DictationPipeline {
 
     /// Clears what one attempt learnt about its words, so the next asks afresh.
     func forgetTheLastAttempt() {
+        heldWork.cancel()
         dictationWords = nil
         dictationContext = nil
         missedPieces = 0
         inputTooLoud = false
         screenReads = DictationScreenReads()
         sinceRelease = nil
+        modelDeadline = nil
         waitedForLoad = false
     }
 
@@ -288,6 +294,7 @@ public actor DictationPipeline {
         let seen = keyDown.context ?? dictationContext?.app
         let listenedFor = state == .recording && !hasTurn ? stopwatch?() : nil
         keyDown.cancel()
+        heldWork.cancel()
         guard let listenedFor, listenedFor >= Self.restoreThreshold else {
             // A slip or a short take is cancelled silently, as a restart rather than a loss.
             await capture.cancel()
@@ -340,20 +347,6 @@ public actor DictationPipeline {
         transition(to: .idle)
     }
 
-    /// The situation and languages a piece is tidied in: the dictation's own, or what this screen implies.
-    func tidyingFrame(seeing appContext: AppContext) -> (situation: Situation, profile: UserProfile) {
-        (
-            dictationContext?.situation
-                ?? SituationResolver.resolve(from: appContext, overrides: runningOverrides),
-            dictationContext?.profile ?? runningProfile
-        )
-    }
-
-    /// Everything the pieces and the whole message account for so far, whether or not a page is told.
-    func cleaningAccount(including whole: CleaningRecord?) -> CleaningRecord {
-        CleaningRecord.merging(cleaningRecords + [whole].compactMap(\.self))
-    }
-
     /// Hands the dictation's account to its page when anything was tidied or skipped; never a secure field.
     func reportCleaning(for delivery: Delivery) async {
         if !cleaningRecords.isEmpty, !destinationIsSecure, delivery != .command {
@@ -361,12 +354,6 @@ public actor DictationPipeline {
             record.dictionaryRevision = dictationContext?.corrector.revision
             await cleaningRecorder.record(record)
         }
-    }
-
-    /// Keeps a piece's cleaning record for the dictation's account, unless that dictation has ended.
-    func keep(_ cleaning: CleaningRecord, for mine: Int) {
-        guard isStillRunning(mine) else { return }
-        cleaningRecords.append(cleaning)
     }
 
     /// Whether the dictation that started at `mine` is still the one under way.
@@ -393,6 +380,8 @@ public actor DictationPipeline {
 
     /// Ends the dictation in failure, keeping the audio exactly when the words were lost. See `Docs/recordings.md`.
     func fail(_ failure: DictationFailure) async {
+        // Nothing worked out early is wanted by a dictation that has failed.
+        heldWork.cancel()
         var failure = failure.markingSecure(destinationIsSecure).markingPrivate(destinationIsPrivate)
             .markingDestination(meantForIdentifier ?? insertedIntoIdentifier)
         let wordsLost = failure.transcript == nil && failure.severity != .informational

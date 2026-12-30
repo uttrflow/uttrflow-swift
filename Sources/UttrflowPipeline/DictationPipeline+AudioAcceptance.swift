@@ -15,7 +15,9 @@ extension DictationPipeline {
         // A second stop while the microphone drains is refused here, not sent to a microphone already closed.
         guard state == .recording, !hasTurn else { return nil }
         hasTurn = true
+        heldWork.pause?.cancel()
         sinceRelease = UttrflowCore.stopwatch(from: clock)
+        modelDeadline = Deadline(StageTimeout.modelsAfterRelease, clock: clock)
         readsBeforeRelease = screenReads.cost.duration
 
         // Carried through every stage below, so a later dictation cannot revive this one.
@@ -38,6 +40,7 @@ extension DictationPipeline {
             stopwatch = nil
         } catch {
             hasTurn = false
+            heldWork.cancel()
             // The capture writes the recording before it refuses it, so the audio is claimed here too (#604).
             await claimRecording(mine)
             // A cancel during the drain leaves the pipeline at rest, so no failure is published over it.

@@ -7,12 +7,22 @@ enum TextParts {
     /// The most words one part holds; a longer request loses words and outlasts its time. See `Docs/context-budget.md`.
     static let longest = 150
 
+    /// The fewest words a part before the last holds; much shorter parts cut inside a spoken list. See `Docs/cleanup-design.md` §7.
+    static let shortest = longest * 2 / 3
+    /// The fewest words a cut leaves after it, so no part is a stray phrase.
+    static let remainder = 25
+
     /// The word ranges of the parts, in order and covering every word: each ends at a sentence end, else a clause end.
     static func ranges(of words: [String]) -> [Range<Int>] {
         var ranges: [Range<Int>] = []
         var start = 0
         while words.count - start > longest {
-            let end = cut(words, from: start)
+            let openings = openings(in: words, from: start)
+            let end =
+                sentenceEnd(in: words, among: openings)
+                ?? openings.first { WordShape(words[$0 - 1]).endsClause }
+                ?? openings.first { opensClause(words, at: $0) }
+                ?? openings.upperBound
             ranges.append(start..<end)
             start = end
         }
@@ -20,19 +30,27 @@ enum TextParts {
         return ranges
     }
 
-    /// The word the next part opens with: the best boundary nearest to an even share of what is left.
-    private static func cut(_ words: [String], from start: Int) -> Int {
-        let left = words.count - start
-        let share = left / ((left + longest - 1) / longest)
-        // A part under half its share leaves the rest too long, so no boundary is taken from there.
-        let openings = (start + max(1, share / 2))...(start + longest)
-        let nearest = { (openings: [Int]) in
-            openings.min { abs($0 - start - share) < abs($1 - start - share) }
+    /// The parts a text still being spoken has finished: those ``ranges(of:)`` already cuts at a sentence end, which it keeps however long the text grows.
+    static func finished(in words: [String]) -> [Range<Int>] {
+        var ranges: [Range<Int>] = []
+        var start = 0
+        while words.count - start > longest,
+            let end = sentenceEnd(in: words, among: openings(in: words, from: start))
+        {
+            ranges.append(start..<end)
+            start = end
         }
-        return nearest(openings.filter { endsSentence(words, before: $0) })
-            ?? nearest(openings.filter { WordShape(words[$0 - 1]).endsClause })
-            ?? nearest(openings.filter { opensClause(words, at: $0) })
-            ?? start + share
+        return ranges
+    }
+
+    /// The words the part after the one beginning at `start` may open with.
+    private static func openings(in words: [String], from start: Int) -> ClosedRange<Int> {
+        (start + shortest)...min(start + longest, words.count - remainder)
+    }
+
+    /// The first sentence end, because the words after it cannot change which one is first.
+    private static func sentenceEnd(in words: [String], among openings: ClosedRange<Int>) -> Int? {
+        openings.first { endsSentence(words, before: $0) }
     }
 
     private static func endsSentence(_ words: [String], before opening: Int) -> Bool {
@@ -65,11 +83,10 @@ extension Transcription {
                     end: $0.end)
             }
             let segment = TranscriptionSegment(
-                text: text, start: words.first?.start ?? .zero, end: words.last?.end ?? audioDuration,
-                words: timed)
+                text: text, start: words.first?.start ?? .zero, end: words.last?.end ?? .zero, words: timed)
             return Transcription(
                 text: text, detectedLanguage: detectedLanguage, segments: scored ? [segment] : [],
-                audioDuration: audioDuration)
+                audioDuration: max(.zero, segment.end - segment.start))
         }
     }
 }

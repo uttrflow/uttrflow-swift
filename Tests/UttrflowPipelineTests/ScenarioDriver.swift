@@ -170,7 +170,7 @@ enum ScenarioDriver {
             snippets: scenario.snippets, spellings: scenario.spellings, metrics: scenario.metrics,
             cleaningRecorder: scenario.cleaningRecorder,
             destinationOverrides: scenario.destinationOverrides, recordings: scenario.recordings,
-            clock: scenario.clock ?? ContinuousClock(), profile: scenario.profile,
+            clock: scenario.clock ?? ManualClock(), profile: scenario.profile,
             windowing: windows)
         return ScenarioSession(
             pipeline: pipeline, speech: speech, inserter: inserter, context: scenario.context)

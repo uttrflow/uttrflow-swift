@@ -14,7 +14,7 @@ extension DictationPipeline {
         let heard = await correctAcrossSeams(
             joined, seeing: appContext, recording: metrics, correcting: corrector, for: mine)
         let parts = await tidyParts(
-            of: heard, going: situation, seeing: appContext, recording: metrics, for: mine)
+            of: heard, seeing: appContext, recording: metrics, for: mine)
         let laid = laidOut(parts, of: heard, under: formatter, going: situation)
         let whole = await finishMessage(
             laid, going: situation, seeing: appContext, vocabulary: vocabulary, for: mine)
@@ -49,23 +49,39 @@ extension DictationPipeline {
 
     /// Tidies each part of the text in order, each after the words of the one before it; a refused part alone falls back.
     private func tidyParts(
-        of whole: HeardWhole, going situation: Situation, seeing appContext: AppContext,
-        recording metrics: any MetricsRecording, for mine: Int
+        of whole: HeardWhole, seeing appContext: AppContext, recording metrics: any MetricsRecording,
+        for mine: Int
     ) async -> [Piece] {
-        let spoken = whole.spoken
-        let words = WordTokens.words(spoken.text, .display)
+        let requests = partRequests(of: whole.spoken, seeing: appContext, cut: TextParts.ranges)
+        if isStillRunning(mine) { heldWork.dropAnswers(except: requests) }
+        var tidied: [Piece] = []
+        // A cancelled dictation inserts nothing, so the parts after it are not asked for.
+        for (index, request) in requests.enumerated() where !wasCancelled(mine) {
+            let part = request.transcription
+            let cleaned = await tidy(
+                request, finalPiece: index == requests.count - 1, recording: metrics, for: mine)
+            tidied.append(Piece(heard: part, corrected: .unchanged(part.text), cleaned: cleaned))
+        }
+        if isStillRunning(mine) { heldWork.cancel() }
+        return tidied
+    }
+
+    /// What the tidier is asked for each part of the text, while the key is held and after it alike.
+    func partRequests(
+        of spoken: Transcription, seeing appContext: AppContext, cut: ([String]) -> [Range<Int>]
+    ) -> [TransformationRequest] {
+        // Every part of a dictation is tidied against the one screen read, so all see one situation.
+        let (situation, profile) = tidyingFrame(seeing: appContext)
         // Notation is judged and written on the whole: a part that opens inside a query or formula reads as prose.
         let scope: CleaningScope =
             NotationEvidence.writesNotation(in: spoken.text, situation: situation) ? .notated : .piece
-        let parts = scope == .notated ? [spoken] : spoken.parts(TextParts.ranges(of: words))
-        var tidied: [Piece] = []
-        for (index, part) in parts.enumerated() {
-            let cleaned = await tidy(
-                part, seeing: appContext, finalPiece: index == parts.count - 1,
-                after: tidied.last?.heard.text, as: scope, recording: metrics, for: mine)
-            tidied.append(Piece(heard: part, corrected: .unchanged(part.text), cleaned: cleaned))
+        let parts =
+            scope == .notated ? [spoken] : spoken.parts(cut(WordTokens.words(spoken.text, .display)))
+        return parts.enumerated().map { index, part in
+            TransformationRequest(
+                transcription: part, context: appContext, profile: profile, situation: situation,
+                scope: scope, precedingPiece: index == 0 ? nil : parts[index - 1].text)
         }
-        return tidied
     }
 
     /// The tidied parts as one text, laid out where the speaker paused; a pause places a list or a paragraph, never a stop.
