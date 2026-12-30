@@ -2,11 +2,17 @@
 
 ## macOS says UttrFlow is damaged or cannot be opened
 
-Use the install command in the README so the quarantine flag is cleared, or build from source with `make app`. Do not download the app from a third party mirror.
+macOS shows this because Uttrflow is not yet notarised by Apple. Run this once, after installing with Homebrew or from the DMG:
+
+```bash
+xattr -dr com.apple.quarantine /Applications/Uttrflow.app
+```
+
+You can also build from source with `make app`. Do not download the app from a third party mirror.
 
 ## Dictation does not start
 
-1. Confirm that UttrFlow is running in the menu bar.
+1. Confirm that Uttrflow is running in the menu bar, that you have signed in once, and that the speech model has finished downloading.
 2. Check Microphone permission in System Settings, then quit and reopen UttrFlow.
 3. Try the default Control and Option hotkey in a plain text field before testing in a browser or code editor.
 4. If another app uses the same shortcut, change one of the shortcuts and test again.
