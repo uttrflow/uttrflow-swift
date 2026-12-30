@@ -29,6 +29,10 @@ The speech model downloads on first launch and is cached after that. Keep the ap
 
 Open the clipboard manager and delete the entry. Avoid copying passwords while clipboard history is enabled, and never attach clipboard exports or private dictation text to a public issue.
 
+## A recording will not stop
+
+If a recording keeps running after you release the shortcut, or the menu bar stays lit and the shortcut stops responding, see [The recording that never stops](Docs/stuck-recording.md) for what to try first and how the safeguards work.
+
 ## Still stuck
 
 Open an issue with your macOS version, UttrFlow version, the app you dictated into, and the exact steps that fail. Remove private text, audio, and clipboard contents from screenshots and logs. For a security problem, follow `SECURITY.md` instead.
