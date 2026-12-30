@@ -33,7 +33,7 @@ the code and these pages call it.
 | In the app | Modules and folders | Types and pages | Log category |
 |---|---|---|---|
 | AI suggestions (the switch is "Finish what I am typing"; also tab-to-complete, predict, completion) | `UttrflowPredict`, `UttrflowPredictStore`, `UttrflowPredictCapture`, `Sources/Uttrflow/Suggestion` | `Suggestion*` in the app, `PredictionStore` and `PredictStore`; pages `predict*.md` | `predict` |
-| Tidying up (also clean-up, cleaning, the transformer) | `UttrflowCore/Cleaning`, `UttrflowAI` | `TextTransformers`, `TransformerRouter`, `CleanupModel`, `SettingsTidyingLevel` stored as `transformerPreference`; pages `cleanup.md`, `cleanup-design.md`, `core-engine-kinds.md` | `Clean-up steps` in Diagnostics |
+| Tidying up (also clean-up, cleaning, the transformer) | `UttrflowCore/Cleaning`, `UttrflowAI` | `TextTransformers`, `TransformerRouter`, `CleanupModel`; pages `cleanup.md`, `cleanup-design.md`, `core-engine-kinds.md` | `Clean-up steps` in Diagnostics |
 
 ## From a held key to words
 

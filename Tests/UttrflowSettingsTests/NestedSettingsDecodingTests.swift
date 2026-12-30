@@ -6,12 +6,12 @@ import UttrflowSettings
 
 @Suite("Nested settings preserve readable choices")
 struct NestedSettingsDecodingTests {
-    @Test("Unknown transformers cost only their own entries, preserving preference order")
-    func engineElementsDecodeIndependently() throws {
+    @Test("A clean-up order an earlier build stored gives way to the shipped one")
+    func storedEngineOrderIsRetired() throws {
         let settings = try decode(
             #"{"engines":{"speech":"appleSpeech","transformerPreference":["rules","future",{},"foundationModels",null]}}"#
         )
-        #expect(settings.engines.transformerPreference == [.rules, .foundationModels])
+        #expect(settings.engines == .default)
     }
 
     @Test("Invalid language elements and retired profile fields leave the readable languages intact")
@@ -53,7 +53,7 @@ struct NestedSettingsDecodingTests {
         let settings = try decode(
             #"{"engines":{"speech":7,"transformerPreference":["rules"]},"profile":{"profession":false,"preferredLanguages":42,"vocabulary":["Uttrflow"]},"suggestions":{"isEnabled":[],"isQuiet":true,"chosenAcceptKeys":[],"turnedOn":["com.example.enabled"],"pausedUntil":"later"}}"#
         )
-        #expect(settings.engines == EngineConfiguration(speech: .whisperKit, transformerPreference: [.rules]))
+        #expect(settings.engines == .default)
         #expect(settings.profile == .default)
         #expect(
             settings.suggestions == SuggestionPreferences(turnedOn: ["com.example.enabled"], isQuiet: true))
@@ -72,8 +72,7 @@ struct NestedSettingsDecodingTests {
     @Test("A present empty array preserves an empty choice")
     func readableEmptyArraysStayEmpty() throws {
         let settings = try decode(
-            #"{"engines":{"transformerPreference":[]},"profile":{"preferredLanguages":[]}}"#)
-        #expect(settings.engines.transformerPreference.isEmpty)
+            #"{"profile":{"preferredLanguages":[]}}"#)
         #expect(settings.profile.preferredLanguages.isEmpty)
     }
 

@@ -15,7 +15,7 @@ boot, and moved by whoever is testing something else.
 
 | Store | What ages | Window | Constant | Count cap |
 |---|---|---|---|---|
-| Dictation history | each `DictationRecord`, by `when` | the user's transcript period; default "Always" | `Settings.transcriptRetentionDays`, default `Settings.defaultTranscriptRetentionDays` = `RetentionWindow.keepAlwaysDays` (36,500) | 1,000 under a finite period, none under Always (`DictationHistoryStore.defaultCapacity`) |
+| Dictation history | each `DictationRecord`, by `when` | kept until deleted, or 7 days with **Delete dictations after 7 days** on | `Settings.transcriptRetentionDays`, default `Settings.defaultTranscriptRetentionDays` = `RetentionWindow.keepAlwaysDays` (36,500) | 1,000 under a finite period, none under Always (`DictationHistoryStore.defaultCapacity`) |
 | Recordings for a retry | each recording file, by its creation date | 24 hours | `RecordingStore.defaultRetention` | — |
 | Clipboard | each clip, by `copiedAt`, per pool | see below | see below | see below |
 
@@ -26,7 +26,7 @@ The clipboard charges each clip to a pool (`ClipClass` in
 | Pool | Window | Window constant | Item cap | Cap constant |
 |---|---|---|---|---|
 | Copied text | 7 days | `Settings.clipboardRetentionDays`, default `Settings.defaultRetentionDays` = 7 (no control in Settings) | 500 | `ClipboardBudget.standard.copied.items` |
-| Dictations Uttrflow put on the clipboard | the user's transcript period, the same setting as the history | `ClipRetention.dictationDays` = `Settings.transcriptRetentionDays` | 500 | `ClipboardBudget.standard.dictation.items` |
+| Dictations Uttrflow put on the clipboard | the same setting as the history | `ClipRetention.dictationDays` = `Settings.transcriptRetentionDays` | 500 | `ClipboardBudget.standard.dictation.items` |
 | Pictures | 7 days, whatever the setting | `ClipboardBudget.standard.images.days` = 7 | 500 | `ClipboardBudget.standard.images.items` |
 | Kept: a clip with an alias, a tag, a category or a pin (`Clip.isKept`) | none | `ClipboardBudget.tier(for: .kept)` is `nil` | none | — |
 

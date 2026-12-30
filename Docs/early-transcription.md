@@ -42,9 +42,9 @@ recogniser writes "the" as "Duh!", "a" as "Ah." and "and" as nothing, so a cut t
 that is passed over. A microphone change always ends a window ([`microphone.md`](microphone.md)), and
 is the one place a fragment can stand alone.
 
-The "Pauses while you speak" setting (`PauseLength`) does not move a cut. It sets how
-long a pause must be before a list or a paragraph can open there, and before a mark's name said
-apart ("full stop") is read as the mark. No pause ends a sentence by itself.
+`PauseLength` does not move a cut and has no control in Settings. It sets how long a pause must be
+before a list or a paragraph can open there, and before a mark's name said apart ("full stop") is
+read as the mark. No pause ends a sentence by itself.
 
 ## What happens to the windows
 

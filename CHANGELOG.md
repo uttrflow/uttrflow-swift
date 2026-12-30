@@ -11,6 +11,11 @@ Each released version is a git tag and a build at
 
 ## [Unreleased]
 
+### Changed
+- Dictation quality is automatic. Settings no longer offers how much clean-up runs, eight of the clean-up steps, English correction, pause length, learning, or what dictation reads: the most accurate choice is always on. Layout words and Emoji by name stay, under Spoken commands (#8881).
+- One choice about keeping dictations is left: Delete dictations after 7 days, off by default. On, their text is deleted everywhere Uttrflow stored it, except in clips you pinned, named or filed. Words it learned stay (#8881).
+- If you had made a privacy choice that is gone, Uttrflow shows it to you once and keeps following it until you answer (#8881).
+
 ### Thanks
 - Documentation fixes from outside contributors: @flaviomartil (#8453, #8462), @5UM-4N (#8476) and Sophonie Sapeya Kanedja (@sapeyasapeya-create, #8492).
 - Code cleanup from an outside contributor: @flaviomartil removed an unused panel field (#8573, #8534).

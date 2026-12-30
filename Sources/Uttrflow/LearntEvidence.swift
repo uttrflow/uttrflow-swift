@@ -34,10 +34,10 @@ final class LearntEvidence {
         )
     }
 
-    /// Appends `rows` learnt in `application` inside History's window, once consent says it may.
+    /// Appends `rows` learnt in `application`, once consent says it may.
     func note(_ rows: [EvidenceRow], from application: String?) {
         guard let ledger, !rows.isEmpty else { return }
-        let window = RetentionWindow(days: settings.load().transcriptRetentionDays, now: Date())
+        let window = RetentionWindow(days: settings.load().learnedRetentionDays, now: Date())
         let previous = pending
         pending = Task { [consent] in
             await previous?.value

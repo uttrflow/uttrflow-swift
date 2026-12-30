@@ -160,7 +160,7 @@ struct ConfirmationSheet: View {
 }
 
 /// Blurs the window behind a live sheet without asking offscreen renderers to draw AppKit material.
-private struct ConfirmationBackdrop: NSViewRepresentable {
+struct ConfirmationBackdrop: NSViewRepresentable {
     func makeNSView(context: Context) -> ConfirmationBackdropHost {
         ConfirmationBackdropHost()
     }
@@ -169,7 +169,7 @@ private struct ConfirmationBackdrop: NSViewRepresentable {
 }
 
 /// Installs the native material only after SwiftUI attaches the sheet to its live window.
-private final class ConfirmationBackdropHost: NSView {
+final class ConfirmationBackdropHost: NSView {
     private var effect: NSVisualEffectView?
 
     override func viewDidMoveToWindow() {

@@ -65,17 +65,17 @@ struct SettingsTests {
         #expect(settings.destinations == .none)
     }
 
-    @Test("keeps a clean-up step switched off and an app treated as somewhere else")
+    @Test("keeps a spoken command switched off and an app treated as somewhere else")
     func keepsTheClearUpChoices() throws {
         var settings = Settings.default
-        settings.cleaning = CleaningSteps.default.setting(.fillers, isOn: false)
+        settings.cleaning = CleaningSteps.default.setting(.layoutWords, isOn: false)
         settings.destinations = DestinationOverrides.none.setting(
             .document, for: "com.example.App", named: "App")
 
         let restored = try JSONDecoder().decode(
             Settings.self, from: JSONEncoder().encode(settings))
 
-        #expect(!restored.cleaning.runs(.fillers))
+        #expect(!restored.cleaning.runs(.layoutWords))
         #expect(restored.destinations.destination(forBundleIdentifier: "com.example.App") == .document)
     }
 
@@ -99,7 +99,8 @@ struct SettingsTests {
     @Test("keeps every field through an encode and a decode")
     func roundTrip() throws {
         let settings = Settings(
-            engines: EngineConfiguration(speech: .whisperKit, transformerPreference: [.rules]),
+            engines: EngineConfiguration(
+                speech: .whisperKit, transformerPreference: EngineConfiguration.default.transformerPreference),
             profile: UserProfile(preferredLanguages: [.hindi]),
             hotkeyActivation: .pressToToggle,
             showsFloatingButton: false,
@@ -108,7 +109,7 @@ struct SettingsTests {
             minimisesWhileDictating: false,
             playsSoundWhenRecordingStarts: false,
             opensAtLogin: false,
-            transcriptRetentionDays: 90
+            transcriptRetentionDays: 7
         )
 
         let restored = try JSONDecoder().decode(
@@ -163,7 +164,8 @@ struct SettingsTests {
         #expect(!empty.keepsNoTranscripts)
         #expect(empty.historyExcludedApplications.isEmpty)
         let saved = Settings(
-            keepsNoTranscripts: true, historyExcludedApplications: ["com.example.records"])
+            privacyChoicesAnswered: false, keepsNoTranscripts: true,
+            historyExcludedApplications: ["com.example.records"])
         let restored = try JSONDecoder().decode(Settings.self, from: JSONEncoder().encode(saved))
         #expect(restored.keepsNoTranscripts)
         #expect(restored.historyExcludedApplications == ["com.example.records"])
@@ -174,7 +176,8 @@ struct SettingsTests {
         #expect(Settings.default.learningExcludedApplications.isEmpty)
         let empty = try JSONDecoder().decode(Settings.self, from: Data("{}".utf8))
         #expect(empty.learningExcludedApplications.isEmpty)
-        let saved = Settings(learningExcludedApplications: ["com.example.journal"])
+        let saved = Settings(
+            privacyChoicesAnswered: false, learningExcludedApplications: ["com.example.journal"])
         let restored = try JSONDecoder().decode(Settings.self, from: JSONEncoder().encode(saved))
         #expect(restored.learningExcludedApplications == ["com.example.journal"])
     }
@@ -185,7 +188,8 @@ struct SettingsTests {
         #expect(Settings.default.learnsFromDictation)
         #expect(try JSONDecoder().decode(Settings.self, from: Data("{}".utf8)).learnsFromDictation)
         let restored = try JSONDecoder().decode(
-            Settings.self, from: JSONEncoder().encode(Settings(learnsFromDictation: false)))
+            Settings.self,
+            from: JSONEncoder().encode(Settings(learnsFromDictation: false, privacyChoicesAnswered: false)))
         #expect(!restored.learnsFromDictation)
     }
 
@@ -422,7 +426,7 @@ struct SettingsTests {
         #expect(earlier.hotkey == .optionSpace)
         #expect(earlier.transcriptRetentionDays == Settings.defaultRetentionDays)
         earlier.hotkey = .controlOptionHold
-        earlier.transcriptRetentionDays = Settings.defaultTranscriptRetentionDays
+        earlier.answerEarlierChoices(deletingOldDictations: false, at: Date())
         #expect(earlier == .default)
     }
 
@@ -624,7 +628,7 @@ struct UserDefaultsSettingsStoreTests {
     func roundTrip() {
         var settings = Settings.default
         settings.floatingButtonAnchor = .bottomLeft
-        settings.transcriptRetentionDays = 30
+        settings.transcriptRetentionDays = 7
         let store = UserDefaultsSettingsStore(store: InMemoryKeyValueStore())
 
         store.save(settings)
@@ -705,14 +709,14 @@ struct UserDefaultsSettingsStoreTests {
         let defaults = InMemoryKeyValueStore()
         let store = UserDefaultsSettingsStore(store: defaults)
         var settings = Settings.default
-        settings.transcriptRetentionDays = 30
+        settings.clipboardRetentionDays = 30
         store.save(settings)
 
-        settings.transcriptRetentionDays = 90
+        settings.clipboardRetentionDays = 90
         store.save(settings)
 
         #expect(defaults.keys.count == 1)
-        #expect(store.load().transcriptRetentionDays == 90)
+        #expect(store.load().clipboardRetentionDays == 90)
     }
 
     @Test("pins ⌃⌥ held for a new install, so finishing onboarding later does not move it")
@@ -897,6 +901,7 @@ struct SettingsSuggestionsTests {
     @Test("a chosen context level survives a save and a load")
     func contextLevelRoundTrips() {
         var settings = Settings.default
+        settings.privacyChoicesAnswered = false
         settings.contextLevel = .identity
         let store = UserDefaultsSettingsStore(store: InMemoryKeyValueStore())
         store.save(settings)
@@ -915,6 +920,7 @@ struct SettingsSuggestionsTests {
     @Test("an application's own context level survives a save and a load")
     func contextLevelOverridesRoundTrip() {
         var settings = Settings.default
+        settings.privacyChoicesAnswered = false
         settings.contextLevelOverrides = ContextLevelOverrides.none
             .setting(.identity, for: "com.example.vault", named: "Vault")
         let store = UserDefaultsSettingsStore(store: InMemoryKeyValueStore())

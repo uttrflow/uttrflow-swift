@@ -36,7 +36,7 @@ leave a stale pass behind.
 ## Table
 
 <!-- accessibility-controls:begin -->
-122 controls; 0 walked; 0 with no accessible name found in the source.
+124 controls; 0 walked; 0 with no accessible name found in the source.
 
 | Screen | Control | Kind | Accessible name from | Keyboard and Voice Control |
 |---|---|---|---|---|
@@ -63,6 +63,8 @@ leave a stale pass behind.
 | Main window | `Sources/Uttrflow/Main/DictionaryRecentlyLearntView.swift#Button#1` | Button | accessibilityLabel | unchecked |
 | Main window | `Sources/Uttrflow/Main/DictionarySelectionBar.swift#Button#1` | Button | expression | unchecked |
 | Main window | `Sources/Uttrflow/Main/DictionarySelectionBar.swift#Button#2` | Button | expression | unchecked |
+| Main window | `Sources/Uttrflow/Main/EarlierChoicesSheet.swift#Button#1` | Button | expression | unchecked |
+| Main window | `Sources/Uttrflow/Main/EarlierChoicesSheet.swift#Button#2` | Button | expression | unchecked |
 | Main window | `Sources/Uttrflow/Main/HistoryPageView.swift#Button#1` | Button | expression | unchecked |
 | Main window | `Sources/Uttrflow/Main/HistoryPageView.swift#TextField#1` | TextField | expression | unchecked |
 | Main window | `Sources/Uttrflow/Main/HistoryRailRow.swift#Menu#1` | Menu | text "Fix Word" | unchecked |

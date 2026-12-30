@@ -293,7 +293,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
             sightings: evidence.flatMap { ledger in
                 encryptedStore.map { store in
                     SightingMemory(ledger: ledger, encryptedStore: store) { [settingsStore] now in
-                        RetentionWindow(days: settingsStore.load().transcriptRetentionDays, now: now)
+                        RetentionWindow(days: settingsStore.load().learnedRetentionDays, now: now)
                     }
                 }
             })
@@ -425,7 +425,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         personalisation: Self.personalisation(
             in: container, dictionary: dictionary, history: history, clipboard: clipboard,
             elsewhere: keptElsewhere(), running: { [weak self] in self?.completions },
-            encryptedStore: encryptedStore, evidence: evidence),
+            encryptedStore: encryptedStore, evidence: evidence,
+            learnedRetentionDays: { [settingsStore] in settingsStore.load().learnedRetentionDays }),
         onChange: { [weak self] settings in self?.settingsChanged(to: settings) },
         // Through the same switch the main window uses, so one choice is never applied two ways.
         onRequest: { [weak self] change in self?.apply(change) },
@@ -547,13 +548,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         let previous = sweeping
         let overrides = settings.destinations
         let consent = learnt.consent
+        let learnedWindow = RetentionWindow(days: settings.learnedRetentionDays, now: now)
+        let learnsSince = settings.learnsSince ?? .distantPast
         sweeping = Task(priority: .utility) { [recordings, history, clipboard, evidence, dictionary] in
             await previous?.value
             _ = await recordings.waiting(now: now)
             let records = await history.records(keeping: retention)
             await EvidenceSources.backfill(
-                evidence, from: records, consent: consent, dictionary: dictionary, overrides: overrides,
-                keeping: RetentionWindow(days: retention.days, now: now))
+                evidence, from: records.filter { $0.when >= learnsSince }, consent: consent,
+                dictionary: dictionary, overrides: overrides, keeping: learnedWindow)
             _ = await clipboard.clips(keeping: clipboardRetention)
         }
     }
@@ -589,7 +592,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         in container: URL, dictionary: PersonalDictionaryStore, history: DictationHistoryStore,
         clipboard: ClipboardStore, elsewhere: KeptElsewhere = KeptElsewhere(),
         running: @escaping @Sendable @MainActor () -> SuggestionCoordinator? = { nil },
-        encryptedStore: EncryptedStore? = nil, evidence: EvidenceLedgerStore? = nil
+        encryptedStore: EncryptedStore? = nil, evidence: EvidenceLedgerStore? = nil,
+        learnedRetentionDays: @escaping @Sendable () -> Int = { UttrflowSettings.Settings.keepAlwaysDays }
     ) -> FilePersonalisationStore {
         FilePersonalisationStore(
             dictionary: dictionary, history: history, clipboard: clipboard,
@@ -597,6 +601,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
                 container: container, running: running, encryptedStore: encryptedStore),
             met: { AppDelegate.applicationsTheLoopHasMet(in: container) },
             elsewhere: elsewhere, ledger: .shared, evidence: evidence,
+            learnedRetentionDays: learnedRetentionDays,
             storage: { LocalStoreInventory.usage(in: container) })
     }
 
@@ -1424,19 +1429,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         let speech = makeSpeechEngine(settings.engines.speech)
         speechInUse = speech.kind
 
-        // The ledger is read only while the persona layer is on, and only inside History's window.
+        // The ledger is read only while the persona layer is on.
         var personaEvidence: (@Sendable () async -> [EvidenceRow])?
         if qualityLayers.isOn(.personaVocabulary), let ledger = evidence {
-            let days = settings.transcriptRetentionDays
-            personaEvidence = { await ledger.rows(keeping: RetentionWindow(days: days, now: Date())) }
+            personaEvidence = { [settingsStore] in
+                await ledger.rows(
+                    keeping: RetentionWindow(days: settingsStore.load().learnedRetentionDays, now: Date()))
+            }
         }
         // Pairings the user kept or undid steer the correction gate whenever there is a ledger to read them from.
-        let pairDays = settings.transcriptRetentionDays
         let pairLedger = evidence
-        let pairing: DictionaryCorrections.Pairing = { @Sendable in
+        let pairing: DictionaryCorrections.Pairing = { @Sendable [settingsStore] in
             guard let pairLedger else { return [:] }
             return ConfusionPairs.project(
-                await pairLedger.rows(keeping: RetentionWindow(days: pairDays, now: Date())))
+                await pairLedger.rows(
+                    keeping: RetentionWindow(days: settingsStore.load().learnedRetentionDays, now: Date())))
         }
         // Ranked against the screen the pipeline already read for this dictation, not a second read of its own.
         let speechWords = DictionaryVocabulary(evidence: personaEvidence) { [dictionary] in
@@ -3033,16 +3040,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         guard let evidence, !rows.isEmpty else { return }
         do {
             try await evidence.append(
-                rows, keeping: RetentionWindow(days: settings.transcriptRetentionDays, now: Date()))
+                rows, keeping: RetentionWindow(days: settings.learnedRetentionDays, now: Date()))
         } catch {
             Self.log.error("evidence not saved: \(ErrorLog.failure(error), privacy: .public)")
         }
     }
 
-    /// The pairings the ledger holds inside History's window; none without a ledger.
+    /// The pairings the ledger holds; none without a ledger.
     private func readPairs() async -> [String: ConfusionPairs.Feature] {
         guard let evidence else { return [:] }
-        let window = RetentionWindow(days: settings.transcriptRetentionDays, now: Date())
+        let window = RetentionWindow(days: settings.learnedRetentionDays, now: Date())
         return ConfusionPairs.project(await evidence.rows(keeping: window))
     }
 
@@ -3424,7 +3431,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
             recents = RecentDictations(showing: kept)
             knownWords = await dictionary.allEntries()
             knownRecency = await WordRecency.read(
-                from: evidence, entries: knownWords, retentionDays: settings.transcriptRetentionDays)
+                from: evidence, entries: knownWords, retentionDays: settings.learnedRetentionDays)
             knownRefusals = await dictionary.refusedWords()
             knownPairs = await readPairs()
             ledgerRefusal = await evidence?.refusal()
@@ -3487,6 +3494,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
 
         return MainContentSnapshot(
             notice: actionNotice,
+            earlierChoices: EarlierChoicesNotice(for: settings),
             home: HomeSnapshot(
                 permissions: knownPermissions, entries: entries,
                 account: knownEntitlement?.account,
@@ -3977,6 +3985,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         case .signIn:
             // Onboarding owns the whole sign-in conversation, so this asks for it explicitly.
             presentOnboarding()
+        case .answerEarlierChoices(let deleting):
+            var answered = settingsStore.load()
+            answered.answerEarlierChoices(deletingOldDictations: deleting, at: Date())
+            settingsStore.save(answered)
+            settingsChanged(to: answered)
+            refreshMainWindow()
         case .dismissNotice:
             actionNotice = nil
             redrawMainWindow()
@@ -4068,14 +4082,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
             case .chooseApplicationForDestination:
                 ApplicationPicker.chooseInstalled { [weak self] app in
                     self?.settingsPage.apply(SettingsDestinations.adding(app))
-                }
-            case .chooseApplicationForContextLevel:
-                ApplicationPicker.chooseInstalled { [weak self] app in
-                    self?.settingsPage.apply(SettingsPresenter.addingContextLevelApp(app))
-                }
-            case .chooseApplicationToKeepNoHistory, .chooseApplicationToStopLearning:
-                ApplicationPicker.chooseInstalled { [weak self] app in
-                    self?.settingsPage.apply(change.leavingOut(app.bundleIdentifier))
                 }
             case .manageClipboardExclusions: manageClipboardExclusions()
             case .exportPersonalData: exportPersonalData()

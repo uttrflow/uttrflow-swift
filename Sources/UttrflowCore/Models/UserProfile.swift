@@ -6,17 +6,12 @@ public struct UserProfile: Sendable, Equatable, Codable {
     /// How long the person pauses while speaking.
     public var pauses: PauseLength
 
-    /// Whether broken English is corrected rather than kept as spoken.
-    package var correctsEnglish: Bool
-
     /// A profile; it defaults to knowing nothing but English, spoken with usual pauses.
     public init(
-        preferredLanguages: [LanguageCode] = [.english], pauses: PauseLength = .usual,
-        correctsEnglish: Bool = true
+        preferredLanguages: [LanguageCode] = [.english], pauses: PauseLength = .usual
     ) {
         self.preferredLanguages = preferredLanguages
         self.pauses = pauses
-        self.correctsEnglish = correctsEnglish
     }
 
     /// The profile a user has before they configure anything.
@@ -34,9 +29,7 @@ extension UserProfile {
             preferredLanguages: container.readableElements(
                 of: LanguageCode.self, forKey: .preferredLanguages, fallback: Self.default.preferredLanguages),
             pauses: (try? container.decodeIfPresent(PauseLength.self, forKey: .pauses))
-                ?? Self.default.pauses,
-            correctsEnglish: (try? container.decodeIfPresent(Bool.self, forKey: .correctsEnglish))
-                ?? Self.default.correctsEnglish
+                ?? Self.default.pauses
         )
     }
 }

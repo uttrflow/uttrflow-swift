@@ -86,7 +86,7 @@ public enum SettingsPresenter {
     ) -> SettingsPane {
         switch tab {
         case .general: general(settings, capabilities)
-        case .languages: languages(settings, capabilities)
+        case .languages: languages(settings)
         case .dictation: dictation(settings, capabilities, personalisation)
         case .suggestions: suggestions(settings, personalisation, capabilities, moment)
         case .privacy: privacy(settings, capabilities, personalisation)
@@ -257,9 +257,7 @@ public enum SettingsPresenter {
         case .hidesWindowsFromCapture: settings.hidesWindowsFromCapture
         case .suggestionsEnabled: settings.suggestions.isEnabled
         case .quietSuggestions: settings.suggestions.isQuiet
-        case .learnsFromDictation: settings.learnsFromDictation
-        case .keepsNoTranscripts: settings.keepsNoTranscripts
-        case .correctsEnglish: settings.profile.correctsEnglish
+        case .deletesOldDictations: settings.deletesOldDictations
         }
     }
 }

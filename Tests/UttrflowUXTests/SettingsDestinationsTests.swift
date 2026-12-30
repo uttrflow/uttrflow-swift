@@ -6,21 +6,21 @@ import UttrflowSettings
 
 @testable import UttrflowUX
 
-@Suite("Switching a clean-up step off, in Settings")
+@Suite("Switching a spoken command off, in Settings")
 struct SettingsCleaningStepsTests {
     private func pane(_ settings: Settings) -> SettingsPane {
         SettingsPresenter.pane(for: .dictation, settings: settings)
     }
 
     private func steps(_ settings: Settings) -> SettingsGroup? {
-        pane(settings).groups.first { $0.id == "cleaningSteps" }
+        pane(settings).groups.first { $0.id == "spokenCommands" }
     }
 
-    @Test("every step is offered, ticked, in the order it runs")
-    func everyStepIsOffered() throws {
+    @Test("only the spoken commands are offered, each ticked as it ships")
+    func onlySpokenCommandsAreOffered() throws {
         let group = try #require(steps(.default))
-        #expect(group.rows.map(\.label) == CleaningSteps.offered.map(\.name))
-        for (row, step) in zip(group.rows, CleaningSteps.offered) {
+        #expect(group.rows.map(\.label) == CleaningSteps.spokenCommands.map(\.name))
+        for (row, step) in zip(group.rows, CleaningSteps.spokenCommands) {
             guard case .tick(let isTicked, _) = row.control else {
                 Issue.record("\(row.label) is not a tick")
                 continue
@@ -37,29 +37,29 @@ struct SettingsCleaningStepsTests {
             Issue.record("the first row is not a tick")
             return
         }
-        #expect(change == .cleaningStep(.fillers, isOn: false))
+        #expect(change == .cleaningStep(.layoutWords, isOn: false))
     }
 
     @Test("a step switched off is drawn unticked, and offers to switch it back on")
     func switchedOffIsDrawnOff() throws {
         var settings = Settings.default
-        settings.cleaning = CleaningSteps.default.setting(.fillers, isOn: false)
+        settings.cleaning = CleaningSteps.default.setting(.layoutWords, isOn: false)
         let row = try #require(steps(settings)?.rows.first)
-        #expect(row.control == .tick(isTicked: false, change: .cleaningStep(.fillers, isOn: true)))
+        #expect(row.control == .tick(isTicked: false, change: .cleaningStep(.layoutWords, isOn: true)))
     }
 
     @Test("the editor is the only thing that writes the choice down")
     func editorApplies() throws {
         let off = try SettingsEditor.apply(
-            .cleaningStep(.fillers, isOn: false), to: .default)
-        #expect(!off.cleaning.runs(.fillers))
-        let on = try SettingsEditor.apply(.cleaningStep(.fillers, isOn: true), to: off)
-        #expect(on.cleaning.runs(.fillers))
+            .cleaningStep(.layoutWords, isOn: false), to: .default)
+        #expect(!off.cleaning.runs(.layoutWords))
+        let on = try SettingsEditor.apply(.cleaningStep(.layoutWords, isOn: true), to: off)
+        #expect(on.cleaning.runs(.layoutWords))
     }
 
-    /// The first word's case and the final stop belong to the place the words are going.
-    @Test("a step the formatter owns is refused rather than silently ignored")
-    func policyStepIsRefused() {
+    /// Every other step always runs.
+    @Test("a step that always runs is refused rather than silently ignored")
+    func otherStepIsRefused() {
         #expect(throws: SettingsRejection.self) {
             try SettingsEditor.apply(.cleaningStep(.firstWord, isOn: false), to: .default)
         }
@@ -372,46 +372,15 @@ struct SettingsAdapterModeTests {
     }
 }
 
-@Suite("The example under a clean-up step")
-struct SettingsCleaningExampleTests {
-    private let previewer = CleaningPreviewer { step, steps in
-        CleaningStepSample(
-            without: "off \(step.id.rawValue)", with: steps.runs(step.id) ? "on-run" : "on")
-    }
-
-    @Test("with no previewer a row says only what the step does")
-    func noPreviewer() {
-        let group = SettingsDestinations.steps(.default)
-        #expect(group.rows.map(\.explanation) == CleaningSteps.offered.map(\.detail))
-    }
-
-    @Test("with a previewer the example is said both ways in the one explanation")
-    func withPreviewer() throws {
-        let group = SettingsDestinations.steps(.default, previewer: previewer)
-        let step = try #require(CleaningSteps.offered.first)
-        let text = try #require(group.rows.first?.explanation)
-        #expect(text.hasPrefix(step.detail))
-        #expect(text.contains("\u{201C}\(step.example)\u{201D}"))
-        #expect(text.contains("\u{201C}off \(step.id.rawValue)\u{201D}"))
-        #expect(text.contains("\u{201C}on-run\u{201D}"))
-    }
-
-    @Test("a sample that ends a sentence of its own gets no second full stop after its quote")
-    func oneFullStopPerSample() throws {
-        let finished = CleaningPreviewer { _, _ in
-            CleaningStepSample(without: "Um we ship on Friday.", with: "We ship on Friday?")
-        }
-        let group = SettingsDestinations.steps(.default, previewer: finished)
-        let text = try #require(group.rows.first?.explanation)
+@Suite("The spoken commands in Settings")
+struct SettingsSpokenCommandsTests {
+    @Test("each command says what it does in one line, as the approved page does")
+    func oneLineEach() {
+        let group = SettingsDestinations.spokenCommands(.default)
         #expect(
-            text.hasSuffix(
-                "Off: \u{201C}Um we ship on Friday.\u{201D} On: \u{201C}We ship on Friday?\u{201D}"))
-    }
-
-    @Test("a sample with no punctuation of its own is closed by one full stop outside its quote")
-    func bareSampleIsClosed() throws {
-        let group = SettingsDestinations.steps(.default, previewer: previewer)
-        let text = try #require(group.rows.first?.explanation)
-        #expect(text.hasSuffix("Off: \u{201C}off fillers\u{201D}. On: \u{201C}on-run\u{201D}."))
+            group.rows.map(\.explanation) == [
+                "Turns \u{201C}new line\u{201D} and \u{201C}bullet point\u{201D} into layout.",
+                "Turns \u{201C}thumbs up emoji\u{201D} into the emoji, except in code and terminals.",
+            ])
     }
 }

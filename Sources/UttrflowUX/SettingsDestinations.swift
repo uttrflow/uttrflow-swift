@@ -59,37 +59,20 @@ public enum SettingsDestinations {
     public static let automaticID = "automatic"
     static let automaticTitle = "Work it out"
 
-    /// The rows offering the clean-up steps, one tick each, in the order they run, each with its example.
-    public static func steps(
-        _ steps: CleaningSteps, previewer: CleaningPreviewer = .none
-    ) -> SettingsGroup {
+    /// The spoken commands, one tick each; every other clean-up step always runs.
+    static func spokenCommands(_ steps: CleaningSteps) -> SettingsGroup {
         SettingsGroup(
-            id: "cleaningSteps",
-            title: "Clean-up steps",
-            rows: CleaningSteps.offered.map { step in
+            id: "spokenCommands",
+            title: "Spoken commands",
+            rows: CleaningSteps.spokenCommands.map { step in
                 let isOn = steps.runs(step.id)
                 return SettingsRow(
                     id: "step-\(step.id.rawValue)",
                     label: step.name,
-                    explanation: explanation(of: step, steps, previewer),
+                    explanation: step.detail,
                     control: .tick(
                         isTicked: isOn, change: .cleaningStep(step.id, isOn: !isOn)))
             })
-    }
-
-    /// The step's detail, then its example said both ways in the one explanation, so VoiceOver reads it as a unit.
-    static func explanation(
-        of step: CleaningStep, _ steps: CleaningSteps, _ previewer: CleaningPreviewer
-    ) -> String {
-        guard let sample = previewer.sample(of: step, under: steps) else { return step.detail }
-        return step.detail + " Say " + quoted(step.example)
-            + " Off: " + quoted(sample.without) + " On: " + quoted(sample.with)
-    }
-
-    /// A sample in curly quotes, closed by a full stop outside them only when it has no ending of its own.
-    static func quoted(_ sample: String) -> String {
-        let ending = sample.last.map { ".?!".contains($0) } ?? false
-        return "\u{201C}\(sample)\u{201D}" + (ending ? "" : ".")
     }
 
     /// The override rows: apps in kept history newest first, then other overrides, then a way to add an app.

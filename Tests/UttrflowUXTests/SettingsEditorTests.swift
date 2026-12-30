@@ -261,19 +261,6 @@ struct SettingsShortcutValidationTests {
 
 @Suite("Retention offers only periods the store keeps")
 struct SettingsRetentionTests {
-    /// The rule lives in `Settings`, so the store is asked rather than a second copy written here.
-    @Test("every offered period survives being saved and read back unchanged")
-    func offeredPeriodsSurviveTheStore() throws {
-        for days in SettingsRetention.offeredDays {
-            var settings = Settings.default
-            settings.transcriptRetentionDays = days
-            let data = try JSONEncoder().encode(settings)
-            let restored = try JSONDecoder().decode(Settings.self, from: data)
-
-            #expect(restored.transcriptRetentionDays == days, "\(days) was not kept")
-        }
-    }
-
     @Test("a clipboard period changes the clipboard setting alone and refuses an unoffered one")
     func clipboardPeriodIsIndependent() throws {
         let settings = Settings.default
@@ -303,93 +290,10 @@ struct SettingsRetentionTests {
         #expect(!SettingsRetention.isAlways(days: 90))
     }
 
-    @Test("refuses a period that is not on offer")
-    func refusesUnofferedPeriod() {
-        for days in [0, -1, 5] {
-            #expect(refusal(.retention(days: days)) != nil, "\(days) was accepted")
-        }
-    }
-
-    /// One period, because the transcript is the one thing a period can be about.
-    @Test("sets the transcript period and nothing else")
-    func setsTheTranscriptPeriod() throws {
-        let settings = try applied(.retention(days: 30))
-        #expect(settings.transcriptRetentionDays == 30)
-        #expect(settings == Settings(transcriptRetentionDays: 30))
-    }
-
     @Test("says one day in the singular")
     func titlesReadNaturally() {
         #expect(SettingsRetention.title(days: 1) == "1 day")
         #expect(SettingsRetention.title(days: 7) == "7 days")
-    }
-}
-
-// MARK: - The clean-up floor
-
-@Suite("The clean-up preference always ends somewhere that cannot decline")
-struct SettingsEngineFloorTests {
-    @Test("every level yields an order ending in the floor")
-    func everyLevelEndsInTheFloor() throws {
-        for level in SettingsTidyingLevel.allCases {
-            let settings = try applied(.tidying(level))
-            #expect(settings.engines.transformerPreference.last == SettingsEngines.floor)
-            #expect(!settings.engines.resolvedTransformerPreference.isEmpty)
-        }
-    }
-
-    @Test("appends the floor to an order that has none")
-    func appendsMissingFloor() {
-        #expect(SettingsEngines.normalised([]) == [.rules])
-        #expect(SettingsEngines.normalised([.foundationModels]) == [.foundationModels, .rules])
-    }
-
-    @Test("moves a floor buried in the middle to the end")
-    func movesFloorToTheEnd() {
-        let normalised = SettingsEngines.normalised([.rules, .foundationModels, .localModel])
-        #expect(normalised == [.foundationModels, .localModel, .rules])
-    }
-
-    @Test("drops kinds this build does not contain, and repeats")
-    func dropsUnselectableAndDuplicates() {
-        let normalised = SettingsEngines.normalised(
-            [.foundationModels, .cloud, .foundationModels, .localModel])
-        #expect(normalised == [.foundationModels, .localModel, .rules])
-        #expect(normalised.allSatisfy(TransformerKind.selectable.contains))
-    }
-
-    @Test("standard is the full order this build can run; light is the floor alone")
-    func levelsMeanWhatTheySay() {
-        #expect(SettingsTidyingLevel.light.preference == [SettingsEngines.floor])
-        #expect(SettingsTidyingLevel.standard.preference.count > 1)
-        // The resolved preference: the raw list names a local model this build filters out.
-        let shipped = EngineConfiguration.default.resolvedTransformerPreference
-        #expect(SettingsTidyingLevel.standard.preference == shipped)
-    }
-
-    @Test("reads the level back out of whatever order was stored")
-    func readsLevelBack() {
-        #expect(SettingsTidyingLevel(preference: []) == .light)
-        #expect(SettingsTidyingLevel(preference: [.rules]) == .light)
-        // A cloud-only order in a build without cloud has nothing above the floor to run.
-        #expect(SettingsTidyingLevel(preference: [.cloud, .rules]) == .light)
-        #expect(SettingsTidyingLevel(preference: [.foundationModels, .rules]) == .standard)
-    }
-
-    @Test("a round trip through the level never loses the floor")
-    func levelRoundTripKeepsTheFloor() throws {
-        var settings = Settings.default
-        settings.engines.transformerPreference = []
-        let level = SettingsTidyingLevel(preference: settings.engines.transformerPreference)
-        #expect(
-            try applied(.tidying(level), to: settings).engines.transformerPreference.last
-                == SettingsEngines.floor)
-    }
-
-    @Test("titles both levels")
-    func levelsHaveTitles() {
-        #expect(SettingsTidyingLevel.light.title == "Light")
-        #expect(SettingsTidyingLevel.standard.title == "Standard")
     }
 }
 
@@ -424,12 +328,6 @@ struct SettingsCapabilityTests {
             let reason = refusal(.toggle(.opensAtLogin, isOn: true), given: capabilities)
             #expect((reason != nil) == isRefused, "\(status) was handled the wrong way round")
         }
-    }
-
-    @Test("refuses full tidying when nothing above the floor is ready")
-    func refusesStandardTidyingWithoutAnEngine() {
-        #expect(refusal(.tidying(.standard), given: barestMac) != nil)
-        #expect(refusal(.tidying(.light), given: barestMac) == nil)
     }
 
     @Test("counts only engines above the floor as tidying beyond it")
@@ -479,12 +377,6 @@ struct SettingsChangeTests {
         #expect(try applied(.spokenLanguage(.hindi, isSpoken: true), to: added) == added)
     }
 
-    @Test("keeps how long the user pauses in the profile the pipeline adopts")
-    func setsPauses() throws {
-        #expect(Settings.default.profile.pauses == .usual)
-        #expect(try applied(.pauses(.veryLong)).profile.pauses == .veryLong)
-    }
-
     @Test("removes a language, but never the last one")
     func keepsAtLeastOneLanguage() throws {
         let both = try applied(.spokenLanguage(.hindi, isSpoken: true))
@@ -493,6 +385,15 @@ struct SettingsChangeTests {
 
         let reason = refusal(.spokenLanguage(.hindi, isSpoken: false), to: one)
         #expect(reason?.contains("at least one language") == true)
+    }
+
+    @Test("switches a spoken command, and refuses every step that always runs")
+    func switchesOnlySpokenCommands() throws {
+        #expect(try applied(.cleaningStep(.spokenEmoji, isOn: true)).cleaning.runs(.spokenEmoji))
+        #expect(try !applied(.cleaningStep(.layoutWords, isOn: false)).cleaning.runs(.layoutWords))
+        for step in CleaningSteps.offered where !CleaningSteps.spokenCommands.contains(step) {
+            #expect(refusal(.cleaningStep(step.id, isOn: false)) != nil, "\(step.name)")
+        }
     }
 
     @Test("carries the sentence the user is shown")

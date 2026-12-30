@@ -76,7 +76,7 @@ type and no warning. `optionalValue` catches the error by hand for that reason.
 
 - **Retention.** Zero or less would wipe the user's history the instant the app launched, so a
   value that says so is treated as a corrupt one. Only a missing or unusable value takes the
-  default; a period the user saved, 7 included, is kept as it is. Only transcripts accept the
+  default; a period saved by an earlier build is kept as it is until the person answers for it. Only transcripts accept the
   keep-always sentinel. See [`retention-clock.md`](retention-clock.md).
 - **The dictation shortcut.** `{"keyCode": 49, "modifiers": []}` is a perfectly good
   `HotkeyBinding` and a shortcut that never fires. A file whose shortcut set binds nothing
@@ -94,6 +94,20 @@ type and no warning. `optionalValue` catches the error by hand for that reason.
   `shortcutsReturnedToDefault`. That set is stored like any other field, so the note outlasts the
   save that removed the binding and stays until the user sets that shortcut again. See
   [`core-hotkeys.md`](core-hotkeys.md).
+
+## Choices an earlier build offered
+
+Two kinds of stored choice have no control any more, and `Settings.settleRetiredChoices()` reads them
+differently.
+
+- **Quality choices** (the engine order, the pause length, English correction, and every clean-up step
+  but the two spoken commands) read back as the shipped value at once.
+- **Privacy choices** (`Settings.EarlierChoice`: no dictation text, an app left out of History or
+  learning, reading only an app's name, learning off, and a finite History period) stay in force until
+  the person answers the notice. `privacyChoicesAnswered` is absent from an earlier build's file and
+  reads as unanswered when one of those choices is stored. `answerEarlierChoices(deletingOldDictations:at:)`
+  returns them to the shipped values, sets History to 7 days or `keepAlwaysDays`, and records
+  `learnsSince` when learning had been refused, so nothing said under the refusal is learned from later.
 
 ## The clipboard-shortcut collision
 

@@ -4,7 +4,7 @@ import struct Foundation.Date
 public import UttrflowDictionary
 public import UttrflowHistory
 public import UttrflowClipboard
-import UttrflowSettings
+public import UttrflowSettings
 
 // MARK: - What can be undone
 
@@ -28,6 +28,8 @@ public enum SettingsReset: Sendable, Equatable, Hashable {
 public enum SettingsResetTarget: Sendable, Equatable {
     /// The words Uttrflow inferred, leaving the ones the user typed in.
     case learnedWords
+    /// How this person writes, counted from their dictations.
+    case learnedStyle
     /// The dictionary in full, hand-added words included.
     case everyWord
     /// Every saved transcript.
@@ -60,7 +62,7 @@ extension SettingsReset {
     /// Everything this level removes, in order, and never two opinions about the dictionary.
     public var targets: [SettingsResetTarget] {
         switch self {
-        case .learnedWords: [.learnedWords]
+        case .learnedWords: [.learnedWords, .learnedStyle]
         case .everything:
             [
                 .everyWord, .history, .clipboard, .everySuggestion, .recordings, .snippets,
@@ -80,7 +82,8 @@ extension SettingsReset {
     public var meetsADictation: Bool {
         targets.contains { target in
             switch target {
-            case .learnedWords, .everyWord, .history, .clipboard, .clipboardHistory, .recordings,
+            case .learnedWords, .learnedStyle, .everyWord, .history, .clipboard, .clipboardHistory,
+                .recordings,
                 .evidence, .evidenceFact:
                 true
             case .preferences, .suggestions, .everySuggestion, .snippets, .suggestionConsent,
@@ -256,6 +259,8 @@ public struct FilePersonalisationStore: SettingsPersonalisationStore {
     private let ledger: NetworkActivityLedger
     /// Absent when the app has no encryption, since the ledger is never written in plain text.
     private let evidence: EvidenceLedgerStore?
+    /// How many days learned rows live, which outlasts the dictations they came from.
+    private let learnedRetentionDays: @Sendable () -> Int
     /// Reads what each store occupies on disk through a closure, so a test needs no Application Support folder.
     private let storage: @Sendable () -> [LocalStoreUsage]
 
@@ -269,11 +274,13 @@ public struct FilePersonalisationStore: SettingsPersonalisationStore {
         elsewhere: KeptElsewhere = KeptElsewhere(),
         ledger: NetworkActivityLedger,
         evidence: EvidenceLedgerStore? = nil,
+        learnedRetentionDays: @escaping @Sendable () -> Int = { Settings.keepAlwaysDays },
         storage: @escaping @Sendable () -> [LocalStoreUsage] = { [] }
     ) {
         self.storage = storage
         self.ledger = ledger
         self.evidence = evidence
+        self.learnedRetentionDays = learnedRetentionDays
         self.dictionary = dictionary
         self.history = history
         self.clipboard = clipboard
@@ -286,9 +293,10 @@ public struct FilePersonalisationStore: SettingsPersonalisationStore {
     public func personalisation(keeping retention: Retention) async -> SettingsPersonalisation {
         // `records(keeping:)` applies the promise to the disk too, so the count is what is there.
         let kept = await history.records(keeping: retention)
-        // The ledger is held to the History promise, so reading the counts ages it out too.
+        // Learned rows keep their own promise, so counting never deletes what was learned with the text.
         let rows =
-            await evidence?.rows(keeping: RetentionWindow(days: retention.days, now: retention.now)) ?? []
+            await evidence?.rows(keeping: RetentionWindow(days: learnedRetentionDays(), now: retention.now))
+            ?? []
         let entries = await dictionary.allEntries()
         return await SettingsPersonalisation(
             entries: entries,
@@ -358,6 +366,7 @@ public struct FilePersonalisationStore: SettingsPersonalisationStore {
     private func remove(_ target: SettingsResetTarget) async throws {
         switch target {
         case .learnedWords: try await dictionary.removeLearned()
+        case .learnedStyle: try await evidence?.forget(kinds: PersonaFact.styleKinds)
         case .everyWord: try await dictionary.removeEverything()
         case .history: try await history.deleteEverything()
         // `forgetEverything` takes pinned clips too, which is what a fresh install means.

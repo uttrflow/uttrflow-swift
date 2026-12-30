@@ -15,7 +15,5 @@ public enum SettingsToggleField: String, Sendable, Equatable, CaseIterable {
     case hidesWindowsFromCapture
     case suggestionsEnabled
     case quietSuggestions
-    case learnsFromDictation
-    case keepsNoTranscripts
-    case correctsEnglish
+    case deletesOldDictations
 }

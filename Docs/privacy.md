@@ -20,8 +20,10 @@ fixed from History can be retried. Either way it is deleted after a day, and a p
 field's audio at once. The recording is encrypted in authenticated
 chunks with a device-only Keychain key; nothing about it leaves the Mac. See
 [`recordings.md`](recordings.md). The text is kept locally so you can copy or
-re-insert it, and deleted after its retention window. Your dictionary, your history and
-your settings are files on this Mac; signing out does not remove them, and only Reset does.
+re-insert it, until you delete it, or for 7 days if **Delete dictations after 7 days** is on in Settings.
+That switch deletes the text everywhere Uttrflow stored it, except in clips you pinned, named or
+filed; words it learned stay. Your dictionary, your history and
+your settings are files on this Mac; signing out does not remove them.
 
 When you are signed in and Clipboard is enabled, Uttrflow records copies it can keep in
 `~/Library/Application Support/Uttrflow` — encrypted JSON indexes and encrypted copied

@@ -45,7 +45,15 @@ struct MainWindowView: View {
         .foregroundStyle(Color.mainText, Color.mainMuted, Color.mainDim)
         // One tint at the root, so a control added later cannot arrive in the stock blue.
         .tint(Color.dockAccent)
+        // The keyboard reaches nothing behind the notice until it is answered.
+        .disabled(model.content.earlierChoices != nil)
         .confirmationSheet(confirmations, onIntent: onIntent)
+        .overlay {
+            if let earlier = model.content.earlierChoices {
+                EarlierChoicesSheet(notice: earlier, onIntent: onIntent)
+            }
+        }
+        .animation(.easeOut(duration: 0.15), value: model.content.earlierChoices)
         // SwiftUI still reserves a safe area for the transparent title bar; the island keeps its own inset.
         .ignoresSafeArea(.container, edges: .top)
     }

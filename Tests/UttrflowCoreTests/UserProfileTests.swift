@@ -38,12 +38,12 @@ struct UserProfileTests {
         let saved = Data(
             #"""
             {"profession": "surgeon", "preferredLanguages": ["hi", "en"], "technicalDomains": ["SQL"],
-             "preferredWritingStyle": "Concise", "vocabulary": ["Kubernetes"]}
+             "preferredWritingStyle": "Concise", "vocabulary": ["Kubernetes"], "correctsEnglish": false}
             """#.utf8)
         let loaded = try JSONDecoder().decode(UserProfile.self, from: saved)
         #expect(loaded == UserProfile(preferredLanguages: [.hindi, .english]))
 
         let written = try JSONSerialization.jsonObject(with: JSONEncoder().encode(loaded)) as? [String: Any]
-        #expect(written.map { Set($0.keys) } == ["preferredLanguages", "pauses", "correctsEnglish"])
+        #expect(written.map { Set($0.keys) } == ["preferredLanguages", "pauses"])
     }
 }

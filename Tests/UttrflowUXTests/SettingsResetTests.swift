@@ -63,7 +63,7 @@ private let mixedDictionary = [
 struct SettingsResetLevelTests {
     @Test("forgetting keeps the dictionary; resetting empties it")
     func targetsSayWhichDictionaryTheyMean() {
-        #expect(SettingsReset.learnedWords.targets == [.learnedWords])
+        #expect(SettingsReset.learnedWords.targets == [.learnedWords, .learnedStyle])
         #expect(SettingsReset.everything.targets.contains(.everyWord))
         #expect(SettingsReset.everything.targets.contains(.history))
         #expect(SettingsReset.everything.targets.contains(.preferences))
@@ -460,7 +460,7 @@ struct SettingsRemovalCompletionTests {
     func nothingIsLeftHalfAsked() {
         var session = SettingsSession(
             settings: .default, personalisation: SettingsPersonalisationFixtures.plenty)
-        session.apply(.retention(days: 0))
+        session.apply(.clipboardRetention(days: 0))
         session.tab = .privacy
         let row = session.presentation.pane.groups.flatMap(\.rows)
             .first { $0.id == "resetPersonalisation" }
@@ -623,22 +623,10 @@ struct SettingsRemovalCopyTests {
     }
 }
 
-// MARK: - Signing out
+// MARK: - The account in the privacy promise
 
-@Suite("Signing out")
-struct SettingsSignOutCopyTests {
-    /// Signing out takes nothing away, said on the Privacy tab where a user goes to find out.
-    @Test("is said on the Privacy tab to leave everything where it is")
-    func theTabSaysSigningOutKeepsEverything() {
-        let pane = SettingsPresenter.pane(for: .privacy, settings: .default)
-        let callout = pane.callout?.message
-        #expect(callout?.contains("Signing out takes nothing away") == true)
-        for kept in ["history", "dictionary", "settings"] {
-            #expect(callout?.contains(kept) == true, "does not say \(kept) stays")
-        }
-        #expect(callout?.contains("resetting is the only thing that removes them") == true)
-    }
-
+@Suite("The account in the privacy promise")
+struct SettingsAccountCopyTests {
     /// The promise says the text is not tied to the account, not that there is no account.
     @Test("the promise does not deny that there is an account")
     func thePromiseDoesNotDenyTheAccount() {
@@ -710,7 +698,7 @@ struct SettingsResetLeftoverTests {
     }
 
     @Test(
-        "a full reset deletes the evidence ledger, forgetting learned words keeps it, and counting ages it out"
+        "a full reset deletes the evidence ledger, forgetting takes only its style rows, and counting never ages it"
     )
     func evidenceFollowsResetAndRetention() async throws {
         try await inATemporaryDirectory { directory in
@@ -719,17 +707,19 @@ struct SettingsResetLeftoverTests {
             let now = Date(timeIntervalSince1970: 20_001 * 86_400)
             let always = RetentionWindow(days: RetentionWindow.keepAlwaysDays, now: now)
             let row = EvidenceRow(kind: .use, subject: "entry-1", day: 20_000, provenance: .dictation)
+            let style = StyleSignals.rows(for: "On my way.", into: .messaging, day: 20_000)
             let store = FilePersonalisationStore(
                 dictionary: PersonalDictionaryStore(file: directory.appending(path: "dictionary.json")),
                 history: DictationHistoryStore(file: directory.appending(path: "history.json")),
                 clipboard: ClipboardStore(file: directory.appending(path: "clipboard.json")),
                 ledger: NetworkActivityLedger(file: nil), evidence: evidence)
 
-            try await evidence.append([row], keeping: always)
+            try await evidence.append([row] + style, keeping: always)
+            #expect(style.contains { $0.kind == .styleWords })
             try await store.carryOut(.learnedWords)
             #expect(await evidence.rows(keeping: always) == [row])
             _ = await store.personalisation(keeping: Retention(days: 1, now: now.addingTimeInterval(86_400)))
-            #expect(!FileManager.default.fileExists(atPath: file.path()))
+            #expect(await evidence.rows(keeping: always) == [row])
 
             try await evidence.append([row], keeping: always)
             try await store.carryOut(.everything)

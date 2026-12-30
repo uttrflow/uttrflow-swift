@@ -34,6 +34,7 @@ the module name when you edit code.
 | The log never carries text a person typed, read or said | 0 such messages | `make log-audit`, `Docs/logging.md` |
 | Secrets are not learned | 0 secure-field values or credentials stored | `Docs/clipboard-secrets.md`, `Docs/predict.md` |
 | Whatever fails, the user's words stay reachable | a failed tidy inserts the raw transcript; a failed insertion keeps the text | `Docs/definition-of-done.md` |
+| Quality is automatic | 0 settings whose only effect is a less accurate dictation; what is offered is a matter of taste or privacy | `Docs/ux-settings-model.md` |
 | Reading the screen never makes the user wait | a context read is bounded at 100 ms (`MacContextEngine.budget`); 0 blocking Accessibility calls on the main thread | `Docs/context-budget.md` |
 | The user never learns which engine ran | 0 engine, model or vendor names on any pane, menu or error | tests listed in `Docs/definition-of-done.md` |
 

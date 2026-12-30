@@ -105,6 +105,8 @@ public enum MainIntent: Sendable, Equatable {
     case signOut
     /// Delete the account on the server, then end the session on this Mac.
     case deleteAccount
+    /// Answers the one-time notice about earlier privacy choices: delete dictations after seven days, or keep them.
+    case answerEarlierChoices(deletingOldDictations: Bool)
     /// Put away the notice in the window's corner.
     case dismissNotice
 }

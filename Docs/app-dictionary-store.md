@@ -57,7 +57,7 @@ encrypted evidence ledger (`Docs/learned-state.md`) as `sighting` rows: a keyed 
 lowercased term and the day number, never the term. The hash is an HMAC under a key derived from
 this installation's store key (`EncryptedStore.digest(of:for:)`), so the file cannot be matched
 against a word list without the key, and the term is known again only when it is next spoken and
-seen. Rows live under History's retention and go with every reset: learning, removing a pending
+seen. Rows stay until they are forgotten and go with every reset: learning, removing a pending
 term, refusing it and `removeLearned()` each append rows that cancel its days. Without the key a
 term is not counted at all rather than counted in the clear.
 

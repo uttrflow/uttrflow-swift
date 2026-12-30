@@ -24,21 +24,18 @@ public struct SettingsPane: Sendable, Equatable {
     public let groups: [SettingsGroup]
     /// The tinted note at the foot of the pane, when there is one.
     public let callout: SettingsCallout?
-    /// The worked tidying example, drawn under the group whose id it names.
-    public let example: SettingsTidyExample?
     /// What an empty search says, set only on a search that matched nothing.
     public let emptySearch: String?
     /// Why most of the pane cannot be operated, said once above the cards instead of on every row.
     public let unavailability: String?
 
-    /// Builds a pane; no example and no empty search unless given them.
+    /// Builds a pane; no empty search unless given one.
     public init(
         tab: SettingsTab,
         title: String,
         banner: SettingsBanner?,
         groups: [SettingsGroup],
         callout: SettingsCallout?,
-        example: SettingsTidyExample? = nil,
         emptySearch: String? = nil,
         unavailability: String? = nil
     ) {
@@ -47,29 +44,8 @@ public struct SettingsPane: Sendable, Equatable {
         self.banner = banner
         self.groups = groups
         self.callout = callout
-        self.example = example
         self.emptySearch = emptySearch
         self.unavailability = unavailability
-    }
-}
-
-/// The same sentence as spoken and as written at the level in force, so the choice is shown.
-public struct SettingsTidyExample: Sendable, Equatable {
-    /// The group the example is drawn under.
-    public let groupID: String
-    /// The sentence as spoken.
-    public let spoken: String
-    /// The label over the written sentence, naming the level.
-    public let writtenLabel: String
-    /// The sentence as written at that level.
-    public let written: String
-
-    /// Builds the example.
-    public init(groupID: String, spoken: String, writtenLabel: String, written: String) {
-        self.groupID = groupID
-        self.spoken = spoken
-        self.writtenLabel = writtenLabel
-        self.written = written
     }
 }
 
@@ -274,6 +250,9 @@ public enum SettingsControl: Sendable, Equatable {
     /// Words standing in for a value not known yet, drawn in the body font: "Nothing yet".
     case placeholder(String)
 
+    /// A fact with nothing to judge, in quiet grey with no dot: "2.4 MB".
+    case fact(String)
+
     /// A fact that is fine, drawn with a green dot: "On-device".
     case status(String)
 
@@ -351,20 +330,10 @@ public enum SettingsChange: Sendable, Equatable {
     case clearShortcut(ShortcutAction)
     /// Puts every shortcut back to what the product ships with and touches nothing else.
     case restoreDefaultShortcuts
-    case tidying(SettingsTidyingLevel)
     case spokenLanguage(LanguageCode, isSpoken: Bool)
-    /// How long the user pauses while speaking.
-    case pauses(PauseLength)
-    case retention(days: Int)
-    /// How long clipboard history is kept; dictation clips follow ``retention(days:)``.
+    /// How long clipboard history is kept; dictation clips follow the seven-day switch.
     case clipboardRetention(days: Int)
     case appearance(AppAppearance)
-    /// How much of the front application a dictation reads.
-    case contextLevel(ContextLevel)
-    /// Reads one application at a level of its own, whatever every other application gets.
-    case appContextLevel(bundleIdentifier: String, name: String?, level: ContextLevel)
-    /// Puts one application back on the level every application gets.
-    case forgetAppContextLevel(bundleIdentifier: String)
     /// The input device dictation opens, by UID; nil follows the system default.
     case microphone(uid: String?)
     case handsFreeDoubleTap(milliseconds: Int)
@@ -375,7 +344,7 @@ public enum SettingsChange: Sendable, Equatable {
     /// Seconds a copied secret stays on the clipboard; 0 is off.
     case secretClipboardClear(seconds: Int)
 
-    /// Switch one clean-up step on or off; a step nobody offers is refused.
+    /// Switch one spoken command on or off; any other clean-up step is refused.
     case cleaningStep(PassID, isOn: Bool)
 
     /// Treat one app as a kind of place, whatever the table says it is.
@@ -403,12 +372,6 @@ public enum SettingsChange: Sendable, Equatable {
     /// Pauses clipboard capture for one hour, or resumes it early.
     case pauseClipboardCapture(isOn: Bool)
 
-    /// Keeps one application's dictations in History again, or leaves them out from now on.
-    case keepsHistory(application: String, isOn: Bool)
-
-    /// Lets dictation learn from one application again, or stops it learning there from now on.
-    case learnsInApplication(application: String, isOn: Bool)
-
     /// Turns the question before a multi-line clip is pasted into a terminal on or off.
     case confirmMultilinePaste(isOn: Bool)
 
@@ -420,15 +383,6 @@ public enum SettingsChange: Sendable, Equatable {
 
     /// Asks the user to pick an installed application to say what kind of place it is.
     case chooseApplicationForDestination
-
-    /// Asks the user to pick an installed application to give a context level of its own.
-    case chooseApplicationForContextLevel
-
-    /// Asks the user to pick an installed application whose dictations History leaves out.
-    case chooseApplicationToKeepNoHistory
-
-    /// Asks the user to pick an installed application dictation must never learn from.
-    case chooseApplicationToStopLearning
 
     /// Fetches the suggestion model again after a failed attempt.
     case retrySuggestionModel
@@ -449,8 +403,7 @@ public enum SettingsChange: Sendable, Equatable {
     public var isRequestToAct: Bool {
         switch self {
         case .checkForUpdatesNow, .chooseApplicationToTurnOffSuggestions, .chooseApplicationForDestination,
-            .chooseApplicationForContextLevel, .chooseApplicationToKeepNoHistory,
-            .chooseApplicationToStopLearning, .retrySuggestionModel,
+            .retrySuggestionModel,
             .exportPersonalData, .importPersonalData, .manageClipboardExclusions,
             .pauseClipboardCapture, .confirmMultilinePaste, .openSystemSettings, .openPage:
             true

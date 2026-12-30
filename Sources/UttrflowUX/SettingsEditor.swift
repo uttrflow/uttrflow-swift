@@ -42,27 +42,11 @@ public enum SettingsEditor {
         case .restoreDefaultShortcuts:
             updated.shortcuts = .default
             updated.shortcutsReturnedToDefault = []
-        case .tidying(let level):
-            try applyTidying(level, to: &updated, given: capabilities)
         case .spokenLanguage(let code, let isSpoken):
             try applyLanguage(code, isSpoken: isSpoken, to: &updated)
-        case .pauses(let pauses):
-            updated.profile.pauses = pauses
         case .appearance(let appearance):
             // No capability to check: every Mac can draw itself light or dark.
             updated.appearance = appearance
-        case .contextLevel(let level):
-            // No capability to check: reading less never needs a permission.
-            updated.contextLevel = level
-        case .appContextLevel(let bundle, let name, let level):
-            guard !bundle.isEmpty else {
-                throw SettingsRejection(
-                    reason: "Uttrflow could not tell which app that was, so it cannot remember this.")
-            }
-            updated.contextLevelOverrides = updated.contextLevelOverrides.setting(
-                level, for: bundle, named: name)
-        case .forgetAppContextLevel(let bundle):
-            updated.contextLevelOverrides = updated.contextLevelOverrides.removing(bundle)
         case .microphone(let uid):
             // An absent device is kept: capture falls back to the default until it is plugged in again.
             updated.microphoneUID = uid
@@ -84,10 +68,8 @@ public enum SettingsEditor {
         case .secretClipboardClear(let seconds):
             guard seconds >= 0 else { throw SettingsRejection(reason: "Choose a listed delay.") }
             updated.secretClipboardClearSeconds = seconds
-        case .retention(let days):
-            try applyRetention(days: days, to: &updated)
         case .clipboardRetention(let days):
-            try applyRetention(days: days, to: &updated, field: \.clipboardRetentionDays)
+            try applyClipboardRetention(days: days, to: &updated)
         case .cleaningStep(let step, let isOn):
             try applyCleaningStep(step, isOn: isOn, to: &updated)
         case .appDestination(let bundle, let name, let destination):
@@ -109,27 +91,8 @@ public enum SettingsEditor {
         case .pauseSuggestions(let isOn):
             try requireSuggestionsAreOn(in: settings)
             updated.suggestions.setPaused(isOn, at: moment)
-        case .keepsHistory(let application, let isOn):
-            guard !application.isEmpty else {
-                throw SettingsRejection(
-                    reason: "Uttrflow could not tell which app that was, so it cannot remember this.")
-            }
-            let others = updated.historyExcludedApplications.filter {
-                $0.lowercased() != application.lowercased()
-            }
-            updated.historyExcludedApplications = isOn ? others : others + [application]
-        case .learnsInApplication(let application, let isOn):
-            guard !application.isEmpty else {
-                throw SettingsRejection(
-                    reason: "Uttrflow could not tell which app that was, so it cannot remember this.")
-            }
-            let others = updated.learningExcludedApplications.filter {
-                $0.lowercased() != application.lowercased()
-            }
-            updated.learningExcludedApplications = isOn ? others : others + [application]
         case .checkForUpdatesNow, .chooseApplicationToTurnOffSuggestions, .chooseApplicationForDestination,
-            .chooseApplicationForContextLevel, .chooseApplicationToKeepNoHistory,
-            .chooseApplicationToStopLearning, .retrySuggestionModel,
+            .retrySuggestionModel,
             .exportPersonalData, .importPersonalData, .manageClipboardExclusions,
             .pauseClipboardCapture, .confirmMultilinePaste, .openSystemSettings, .openPage:
             // Named rather than left to a `default`, which would swallow the next case added.
@@ -234,33 +197,6 @@ public enum SettingsEditor {
         37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 49, 50,
     ]
 
-    // MARK: - Engines
-
-    /// Throws when the Mac cannot tidy this far, then normalises the level into a preference.
-    private static func applyTidying(
-        _ level: SettingsTidyingLevel,
-        to settings: inout Settings,
-        given capabilities: SettingsCapabilities
-    ) throws(SettingsRejection) {
-        if let reason = unavailability(ofTidying: level, given: capabilities) {
-            throw SettingsRejection(reason: reason)
-        }
-        // Through `normalised` even so, to leave no second path to this field.
-        settings.engines.transformerPreference = SettingsEngines.normalised(level.preference)
-    }
-
-    /// Why this much tidying is not on offer, or `nil` when it is.
-    static func unavailability(
-        ofTidying level: SettingsTidyingLevel,
-        given capabilities: SettingsCapabilities
-    ) -> String? {
-        guard level == .standard, !capabilities.canTidyBeyondTheFloor else { return nil }
-        if case .unavailable(let reason) = capabilities.foundationModelAvailability {
-            return reason.diagnosticDescription + ". Uttrflow will still apply its rules."
-        }
-        return "Full clean-up is not available on this Mac yet, so Uttrflow will still apply its rules."
-    }
-
     // MARK: - Languages
 
     /// Adds or removes a spoken language, refusing to leave the profile with none.
@@ -286,13 +222,12 @@ public enum SettingsEditor {
 
     // MARK: - Clean-up steps
 
-    /// Switches one step on or off, refusing rather than ignoring a step that is the formatter's.
+    /// Switches one spoken command on or off, refusing rather than ignoring any other step.
     private static func applyCleaningStep(
         _ step: PassID, isOn: Bool, to settings: inout Settings
     ) throws(SettingsRejection) {
-        guard CleaningSteps.isOffered(step) else {
-            throw SettingsRejection(
-                reason: "That part of the clean-up follows the app you are typing into.")
+        guard CleaningSteps.spokenCommands.contains(where: { $0.id == step }) else {
+            throw SettingsRejection(reason: "That part of the clean-up is always on.")
         }
         settings.cleaning = settings.cleaning.setting(step, isOn: isOn)
     }
@@ -379,16 +314,14 @@ public enum SettingsEditor {
 
     // MARK: - Retention
 
-    /// Writes a retention period, refusing any the store would not round-trip.
-    private static func applyRetention(
-        days: Int,
-        to settings: inout Settings,
-        field: WritableKeyPath<Settings, Int> = \.transcriptRetentionDays
+    /// Writes the clipboard's retention period, refusing any the store would not round-trip.
+    private static func applyClipboardRetention(
+        days: Int, to settings: inout Settings
     ) throws(SettingsRejection) {
         guard SettingsRetention.offeredDays.contains(days) else {
             throw SettingsRejection(
                 reason: "Choose one of the periods offered; anything else is not kept.")
         }
-        settings[keyPath: field] = days
+        settings.clipboardRetentionDays = days
     }
 }

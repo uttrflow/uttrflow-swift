@@ -117,11 +117,10 @@ struct ReleasedStoreFixtureTests {
         #expect(!siblings.contains { $0.contains(".unreadable-") }, "no released file is set aside")
     }
 
-    /// The choices `settings.v1.json` holds, each off its default; the release's `appleSpeech` reads as Whisper.
+    /// The choices `settings.v1.json` holds; the retired quality ones read as automatic, `appleSpeech` as Whisper.
     private static let releasedSettings = Settings(
-        engines: EngineConfiguration(speech: .whisperKit, transformerPreference: [.rules]),
         profile: UserProfile(preferredLanguages: [.english, .hindi]),
-        cleaning: CleaningSteps(switchedOff: [.fillers, .layoutWords]),
+        cleaning: CleaningSteps(switchedOff: [.layoutWords]),
         destinations: DestinationOverrides([
             DestinationOverride(
                 bundleIdentifier: "com.example.notes", applicationName: "Notes", destination: .email)
@@ -148,6 +147,7 @@ struct ReleasedStoreFixtureTests {
         sendsCrashReports: true,
         appearance: .light,
         transcriptRetentionDays: 30,
+        privacyChoicesAnswered: false,
         clipboardRetentionDays: 14,
         suggestions: SuggestionPreferences(
             isEnabled: true, turnedOff: ["com.example.mail"], turnedOn: ["com.example.editor"],
@@ -159,7 +159,6 @@ struct ReleasedStoreFixtureTests {
     private static func settings(writtenBy release: String) -> Settings {
         var settings = releasedSettings
         if release == "v26.1214.0" {
-            settings.profile.correctsEnglish = false
             settings.shortcuts.add(
                 HotkeyBinding(keyCode: 32, modifiers: [.control, .option]), to: .undoLastDictation)
         }

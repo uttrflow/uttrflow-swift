@@ -50,7 +50,7 @@ extension SettingsPane {
                 ].compactMap(\.self)
             case .action(let title, _):
                 strings += [title]
-            case .text(let value), .placeholder(let value), .status(let value):
+            case .text(let value), .placeholder(let value), .fact(let value), .status(let value):
                 strings += [value]
             case .languages(let chips, let add):
                 strings += chips.map(\.title) + add.map(\.title)
@@ -125,8 +125,8 @@ struct SettingsWindowTests {
                         options.map(\.id).contains(selected),
                         "\(row.id) has selected something it does not offer")
                     #expect(Set(options.map(\.id)).count == options.count)
-                case .toggle, .shortcut, .tick, .removal, .action, .text, .placeholder, .status, .languages,
-                    .applicationSwitch:
+                case .toggle, .shortcut, .tick, .removal, .action, .text, .placeholder, .status, .fact,
+                    .languages, .applicationSwitch:
                     break
                 }
             }
@@ -458,19 +458,6 @@ struct SettingsLanguagesPaneTests {
             ])
     }
 
-    @Test("offers how long the user pauses beside the languages, with usual pauses chosen to begin with")
-    func offersPauses() {
-        #expect(
-            languages().row("pauses")?.control
-                == .segmented(
-                    options: [
-                        SettingsOption(id: "usual", title: "Usual", change: .pauses(.usual)),
-                        SettingsOption(id: "long", title: "Long", change: .pauses(.long)),
-                        SettingsOption(id: "veryLong", title: "Very long", change: .pauses(.veryLong)),
-                    ],
-                    selectedID: "usual"))
-    }
-
     @Test("offers no way to remove the only language the user has, rather than refusing it afterwards")
     func theLastLanguageCannotBeUntangled() {
         guard case .languages(let chips, _) = languages().row("spokenLanguages")?.control else {
@@ -479,33 +466,6 @@ struct SettingsLanguagesPaneTests {
         }
         #expect(chips.map(\.title) == ["English"])
         #expect(chips.allSatisfy { $0.removal == nil })
-    }
-
-    @Test("shows the tidying example as the shipped rules write it, under the tidying card")
-    func showsTheExample() async throws {
-        let example = languages().example
-        let spoken = Transcription(text: SettingsPresenter.exampleSpoken)
-        let transformed = try await RuleBasedTransformer().transform(.init(transcription: spoken)).text
-        #expect(example?.groupID == "tidying")
-        #expect(example?.spoken == "um so i think we should uh ship it on friday")
-        #expect(example?.writtenLabel == "Uttrflow writes · Standard")
-        #expect(example?.written == "So I think we should ship it on Friday.")
-        #expect(example?.written == transformed)
-        #expect(
-            SettingsTidyingLevel.rowExplanation
-                == "Both levels remove filler sounds and stammers and add punctuation. Standard can also correct your English. Neither level changes, reorders or drops the words you meant. The steps that run are listed under Dictation, in Clean-up steps."
-        )
-    }
-
-    /// The tidier removes and formats and never composes, so the copy may not promise a rewrite.
-    @Test("promises no rewrite in the tidying copy or example")
-    func promisesNoRewrite() {
-        let claims = ["rewrite", "word choice", "polish", "improve your", "rephrase"]
-        let copy = SettingsTidyingLevel.rowExplanation.lowercased()
-        #expect(claims.allSatisfy { !copy.contains($0) })
-        let light = SettingsPresenter.tidyExample(.light)
-        #expect(light.writtenLabel == "Uttrflow writes · Light")
-        #expect(light.written == SettingsPresenter.tidyExample(.standard).written)
     }
 
     @Test("keeps each language's own name in its offer")
@@ -522,47 +482,6 @@ struct SettingsLanguagesPaneTests {
         #expect(SettingsLanguage.offered.map(\.code) == LanguageCode.transcribed)
     }
 
-    @Test("shows the tidying level read out of the stored preference")
-    func showsTheTidyingLevel() {
-        var settings = Settings.default
-        settings.engines.transformerPreference = [.rules]
-        guard case .segmented(_, let selected)? = languages(settings).row("tidyingLevel")?.control
-        else {
-            Issue.record("the tidying row is not a segmented control")
-            return
-        }
-        #expect(selected == SettingsTidyingLevel.light.rawValue)
-    }
-
-    @Test("never offers a level that would leave the pipeline with nothing to run")
-    func offersNoOffSwitch() {
-        guard case .segmented(let options, _)? = languages().row("tidyingLevel")?.control else {
-            Issue.record("the tidying row is not a segmented control")
-            return
-        }
-        #expect(options.count == SettingsTidyingLevel.allCases.count)
-        for option in options {
-            guard case .tidying(let level) = option.change else {
-                Issue.record("\(option.id) does not change the tidying level")
-                continue
-            }
-            #expect(level.preference.last == SettingsEngines.floor)
-        }
-    }
-
-    @Test("explains what still works when this Mac cannot use Standard tidying")
-    func explainsAMissingTidyingEngine() {
-        var capabilities = SettingsCapabilities.everything
-        capabilities.readyTransformers = [SettingsEngines.floor]
-        let pane = SettingsPresenter.pane(
-            for: .languages, settings: .default, capabilities: capabilities)
-        let row = pane.row("tidyingLevel")
-        #expect(row?.isEnabled == false)
-        #expect(
-            row?.unavailability
-                == "Full clean-up is not available on this Mac yet, so Uttrflow will still apply its rules.")
-    }
-
     @Test("shows the Apple Intelligence cause and offers Settings only when switched off")
     func explainsAppleIntelligenceAvailability() {
         func pane(_ reason: TransformerUnavailableReason) -> SettingsPane {
@@ -570,7 +489,7 @@ struct SettingsLanguagesPaneTests {
             capabilities.readyTransformers = [.rules]
             capabilities.foundationModelAvailability = .unavailable(reason: reason)
             return SettingsPresenter.pane(
-                for: .languages, settings: .default, capabilities: capabilities)
+                for: .dictation, settings: .default, capabilities: capabilities)
         }
 
         let switchedOff = pane(.appleIntelligenceDisabled)
@@ -661,21 +580,19 @@ struct SettingsDictationPaneTests {
         #expect(dictation().groups.allSatisfy { $0.id != "recognition" })
     }
 
+    @Test("offers the spoken commands and what was learned, and no control that can only lower quality")
+    func offersNoQualityControl() {
+        let pane = dictation()
+        let commands = pane.groups.first { $0.id == "spokenCommands" }
+        #expect(commands?.title == "Spoken commands")
+        #expect(commands?.rows.map(\.id) == ["step-layoutWords", "step-spokenEmoji"])
+        #expect(pane.groups.first { $0.id == "learned" }?.rows.map(\.id) == ["learnedWords"])
+        #expect(pane.groups.allSatisfy { $0.id != "correction" })
+    }
+
     @Test("says dictation needs no connection")
     func carriesTheOfflineNote() {
         #expect(dictation().callout?.message.contains("internet") == true)
-    }
-
-    @Test("offers the one switch that stops learning in every application, reading the stored choice")
-    func offersTheLearningSwitch() throws {
-        let field = SettingsToggleField.learnsFromDictation
-        #expect(dictation().row(field.rawValue)?.control == .toggle(field: field, isOn: true))
-        var off = Settings.default
-        off.learnsFromDictation = false
-        #expect(dictation(off).row(field.rawValue)?.control == .toggle(field: field, isOn: false))
-        let updated = try SettingsEditor.apply(
-            .toggle(field, isOn: false), to: .default, given: .everything)
-        #expect(!updated.learnsFromDictation)
     }
 
     @Test("opens Corrections, the one page with neither a sidebar row nor a tab here")
@@ -724,10 +641,10 @@ struct SettingsPrivacyPaneTests {
             for: .privacy, settings: .default, capabilities: .everything, personalisation: personalisation)
         let rows = pane.groups.first { $0.id == "retention" }?.rows.map(\.id) ?? []
         let expected = [
-            "transcripts", "clipboardRetention", "clipboardLimits", "storage.dictationHistory",
+            "deletesOldDictations", "clipboardRetention", "clipboardLimits", "storage.dictationHistory",
         ]
         #expect(Array(rows.prefix(4)) == expected)
-        let size = { (bytes: Int64) in SettingsControl.status(bytes.formatted(.byteCount(style: .file))) }
+        let size = { (bytes: Int64) in SettingsControl.fact(bytes.formatted(.byteCount(style: .file))) }
         #expect(pane.row("storage.recordings")?.control == size(2_000_000))
         #expect(pane.row("storage.snippets")?.control == size(0))
         #expect(pane.row("storage.encryptionKey") == nil)
@@ -776,7 +693,7 @@ struct SettingsPrivacyPaneTests {
         #expect(options.map(\.id) == SettingsRetention.offeredDays.map(String.init))
         #expect(options.allSatisfy { $0.change == .clipboardRetention(days: Int($0.id) ?? -1) })
         let rule = try #require(privacy().row("clipboardRetention")?.explanation)
-        let named = try #require(privacy().row("transcripts")?.label)
+        let named = try #require(privacy().row("deletesOldDictations")?.label)
         #expect(rule.contains("follow \(named)."))
         let limits = try #require(privacy().row("clipboardLimits")?.explanation)
         #expect(limits.contains("500 clips"))
@@ -784,29 +701,37 @@ struct SettingsPrivacyPaneTests {
         #expect(limits.contains("2 MB"))
     }
 
-    @Test("offers only periods the store will keep, and selects the stored one")
-    func offersOnlySurvivablePeriods() {
-        var settings = Settings.default
-        settings.transcriptRetentionDays = 1
-
-        guard case .menu(let options, let selected)? = privacy(settings).row("transcripts")?.control
-        else {
-            Issue.record("the transcript period is not a pop-up")
-            return
-        }
-        #expect(options.map(\.id) == SettingsRetention.offeredDays.map(String.init))
-        #expect(selected == "1")
-        #expect(options.allSatisfy { $0.change != .retention(days: 0) })
-    }
-
-    /// Two periods: the transcripts, and the clipboard history that dictation clips follow the first of.
-    @Test("offers a period for the transcripts and one for the clipboard history, and for nothing else")
-    func onlyTranscriptsAndClipsHaveAPeriod() {
+    @Test("offers a period for the clipboard history, and for nothing else")
+    func onlyClipsHaveAPeriod() {
         let periods = privacy().everyRow.filter {
             if case .menu = $0.control { return true }
             return false
         }
-        #expect(periods.map(\.id) == ["transcripts", "clipboardRetention"])
+        #expect(periods.map(\.id) == ["clipboardRetention"])
+    }
+
+    @Test("offers one switch that deletes dictations after seven days, off by default, and says what stays")
+    func offersDeletionAfterSevenDays() throws {
+        let row = try #require(privacy().row("deletesOldDictations"))
+        #expect(row.label == "Delete dictations after 7 days")
+        #expect(row.control == .toggle(field: .deletesOldDictations, isOn: false))
+        #expect(row.explanation?.contains("except in clips you pinned, named or filed") == true)
+        #expect(row.explanation?.contains("Words it learned stay") == true)
+
+        let on = try SettingsEditor.apply(.toggle(.deletesOldDictations, isOn: true), to: .default)
+        #expect(on.transcriptRetentionDays == 7)
+        #expect(on.learnedRetentionDays == Settings.keepAlwaysDays)
+        let off = try SettingsEditor.apply(.toggle(.deletesOldDictations, isOn: false), to: on)
+        #expect(off == .default)
+    }
+
+    @Test("says what dictation reads, with nothing to choose")
+    func saysWhatDictationReads() throws {
+        #expect(privacy().groups.first { $0.id == "context" }?.rows.map(\.id) == ["contextLevel"])
+        let row = try #require(privacy().row("contextLevel"))
+        #expect(row.control == .fact("Stays on this Mac"))
+        #expect(row.explanation?.contains("Never a password field") == true)
+        #expect(privacy().groups.allSatisfy { $0.id != "historyKeeping" })
     }
 
     @Test("offers the usage statistics switch, off by default, saying what is sent")
@@ -860,130 +785,6 @@ struct SettingsPrivacyPaneTests {
         #expect(on.hidesWindowsFromCapture)
     }
 
-    @Test("offers what dictation reads, text near the cursor by default, and writes a choice through")
-    func offersTheContextLevel() throws {
-        let row = try #require(privacy().row("contextLevel"))
-        guard case .segmented(let options, let selectedID) = row.control else {
-            Issue.record("the context level is a segmented choice")
-            return
-        }
-        #expect(selectedID == ContextLevel.nearCaret.rawValue)
-        #expect(options.map(\.title) == ["App name only", "Text near the cursor"])
-        #expect(row.explanation?.contains("text around your cursor") == true)
-
-        let identity = try SettingsEditor.apply(.contextLevel(.identity), to: .default)
-        #expect(identity.contextLevel == .identity)
-        let identityRow = try #require(privacy(identity).row("contextLevel"))
-        #expect(identityRow.explanation?.contains("falls back to its defaults") == true)
-        let back = try SettingsEditor.apply(.contextLevel(.nearCaret), to: identity)
-        #expect(back.contextLevel == .nearCaret)
-    }
-
-    @Test("lists each application with a context level of its own, and a way to add and remove one")
-    func offersContextLevelsPerApplication() throws {
-        #expect(
-            privacy().groups.first { $0.id == "context" }?.rows.map(\.id) == [
-                "contextLevel", "addContextApp",
-            ])
-        #expect(
-            privacy().row("addContextApp")?.control
-                == .action(
-                    title: "Add an app", change: .chooseApplicationForContextLevel))
-
-        let picked = SettingsApp(bundleIdentifier: "com.example.Vault", name: "Vault")
-        let added = try SettingsEditor.apply(SettingsPresenter.addingContextLevelApp(picked), to: .default)
-        #expect(
-            added.contextLevelOverrides.level(forBundleIdentifier: "com.example.vault", default: .nearCaret)
-                == .identity)
-        let row = try #require(privacy(added).row("contextApp-com.example.vault"))
-        #expect(row.label == "Vault")
-        guard case .menu(let options, let selectedID) = row.control else {
-            Issue.record("an application's level is a menu")
-            return
-        }
-        #expect(selectedID == ContextLevel.identity.rawValue)
-        #expect(
-            options.map(\.title) == [
-                "Same as every app (Text near the cursor)", "App name only", "Text near the cursor",
-            ])
-
-        let nearCaret = try SettingsEditor.apply(try #require(options.last?.change), to: added)
-        #expect(nearCaret.contextLevelOverrides.overrides.map(\.level) == [.nearCaret])
-        let removed = try SettingsEditor.apply(try #require(options.first?.change), to: nearCaret)
-        #expect(removed.contextLevelOverrides == .none)
-        #expect(privacy(removed).row("contextApp-com.example.vault") == nil)
-    }
-
-    @Test("keeps no dictation text, or none from an app, with a way to add the app and take it off again")
-    func choosesWhatHistoryKeeps() throws {
-        #expect(
-            privacy().groups.first { $0.id == "historyKeeping" }?.rows.map(\.id) == [
-                SettingsToggleField.keepsNoTranscripts.rawValue, "addHistoryExclusion",
-            ])
-        #expect(
-            privacy().row("addHistoryExclusion")?.control
-                == .action(title: "Add an app", change: .chooseApplicationToKeepNoHistory))
-        #expect(SettingsChange.chooseApplicationToKeepNoHistory.isRequestToAct)
-
-        let nothing = try SettingsEditor.apply(.toggle(.keepsNoTranscripts, isOn: true), to: .default)
-        #expect(nothing.keepsNoTranscripts)
-        #expect(
-            privacy(nothing).row(SettingsToggleField.keepsNoTranscripts.rawValue)?.control
-                == .toggle(field: .keepsNoTranscripts, isOn: true))
-
-        let app = "com.example.Records"
-        let left = try SettingsEditor.apply(.keepsHistory(application: app, isOn: false), to: .default)
-        #expect(left.historyExcludedApplications == [app])
-        let twice = try SettingsEditor.apply(
-            .keepsHistory(application: "com.example.records", isOn: false), to: left)
-        #expect(twice.historyExcludedApplications == ["com.example.records"])
-        let row = try #require(privacy(left).row("historyExcluded.com.example.records"))
-        #expect(row.control == .action(title: "Remove", change: .keepsHistory(application: app, isOn: true)))
-        let kept = try SettingsEditor.apply(.keepsHistory(application: app, isOn: true), to: left)
-        #expect(kept.historyExcludedApplications.isEmpty)
-        #expect(privacy(kept).row("historyExcluded.com.example.records") == nil)
-        #expect(throws: SettingsRejection.self) {
-            try SettingsEditor.apply(.keepsHistory(application: "", isOn: false), to: .default)
-        }
-    }
-
-    @Test("an app can be named as never learnt from, shown on the dictation page, and removed again")
-    func learningExclusionRoundTrips() throws {
-        let app = "com.example.Journal"
-        let dictation = { (settings: Settings) in
-            SettingsPresenter.pane(for: .dictation, settings: settings, capabilities: .everything)
-        }
-        #expect(
-            dictation(.default).row("addLearningExclusion")?.control
-                == .action(title: "Add an app", change: .chooseApplicationToStopLearning))
-        #expect(SettingsChange.chooseApplicationToStopLearning.isRequestToAct)
-
-        let named = try SettingsEditor.apply(
-            .learnsInApplication(application: app, isOn: false), to: .default)
-        #expect(named.learningExcludedApplications == [app])
-        let twice = try SettingsEditor.apply(
-            .learnsInApplication(application: app.lowercased(), isOn: false), to: named)
-        #expect(twice.learningExcludedApplications == [app.lowercased()])
-        let row = try #require(dictation(named).row("learningExcluded.com.example.journal"))
-        #expect(
-            row.control
-                == .action(title: "Remove", change: .learnsInApplication(application: app, isOn: true)))
-
-        let cleared = try SettingsEditor.apply(.learnsInApplication(application: app, isOn: true), to: named)
-        #expect(cleared.learningExcludedApplications.isEmpty)
-        #expect(dictation(cleared).row("learningExcluded.com.example.journal") == nil)
-        #expect(throws: SettingsRejection.self) {
-            try SettingsEditor.apply(.learnsInApplication(application: "", isOn: false), to: .default)
-        }
-    }
-
-    @Test("refuses a context level for an application it cannot name")
-    func refusesAnUnnamedApplication() {
-        #expect(throws: SettingsRejection.self) {
-            try SettingsEditor.apply(
-                .appContextLevel(bundleIdentifier: "", name: nil, level: .identity), to: .default)
-        }
-    }
 }
 
 // MARK: - Rows
@@ -1235,7 +1036,7 @@ struct SettingsUpdateEditingTests {
         #expect(SettingsChange.checkForUpdatesNow.isRequestToAct)
         #expect(SettingsChange.chooseApplicationToTurnOffSuggestions.isRequestToAct)
         #expect(!SettingsChange.toggle(.opensAtLogin, isOn: true).isRequestToAct)
-        #expect(!SettingsChange.retention(days: 7).isRequestToAct)
+        #expect(!SettingsChange.clipboardRetention(days: 7).isRequestToAct)
         #expect(!SettingsChange.pauseSuggestions(isOn: true).isRequestToAct)
         #expect(SettingsChange.manageClipboardExclusions.isRequestToAct)
         #expect(SettingsChange.pauseClipboardCapture(isOn: true).isRequestToAct)

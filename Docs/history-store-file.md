@@ -16,8 +16,8 @@ backups through `PrivateFile` ([local-store-permissions.md](local-store-permissi
 | file name (`DictationHistoryStore.defaultFile(in:)`) | `history.v1.json` | Under `~/Library/Application Support/Uttrflow/` for the shipped build (`LocalStore.file`). |
 | `DictationHistoryStore.defaultCapacity` | 1,000 | Most records kept under a finite retention period. |
 | `RetentionWindow.keepAlwaysDays` | 36,500 | The stored value for "Always": no window and no cap. |
-| `Settings.defaultTranscriptRetentionDays` | `keepAlwaysDays` | Transcripts are kept until the user deletes them unless a shorter period is chosen. |
-| `SettingsRetention.finiteOfferedDays` | 1, 3, 7, 14, 30, 90 | The finite periods Settings offers beside "Always". |
+| `Settings.defaultTranscriptRetentionDays` | `keepAlwaysDays` | Transcripts are kept until the user deletes them unless **Delete dictations after 7 days** is on. |
+| `Settings.setDeletesOldDictations(_:)` | 7 or `keepAlwaysDays` | The two periods the switch chooses between. |
 
 ## Why it has its own file
 

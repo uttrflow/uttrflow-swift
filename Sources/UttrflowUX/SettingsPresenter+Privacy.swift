@@ -19,7 +19,10 @@ extension SettingsPresenter {
                 SettingsGroup(
                     id: "retention",
                     title: "Your data",
-                    rows: [retentionRow(settings), clipboardRetentionRow(settings), clipboardLimitsRow]
+                    rows: [
+                        deletionRow(settings, capabilities), clipboardRetentionRow(settings),
+                        clipboardLimitsRow,
+                    ]
                         + storageRows(personalisation.storage, settings: settings)
                         + [
                             toggleRow(
@@ -43,10 +46,7 @@ extension SettingsPresenter {
                                 settings, .everything
                             ).with(icon: .symbol("eye.slash", .neutral)),
                         ]),
-                SettingsGroup(
-                    id: "historyKeeping", title: "Dictations left out of History",
-                    rows: historyKeepingRows(settings, capabilities)),
-                SettingsGroup(id: "context", title: "Context", rows: contextRows(settings)),
+                SettingsGroup(id: "context", title: "Context", rows: [contextRow]),
                 SettingsGroup(
                     id: "network", title: "Network, last \(NetworkActivity.windowDays) days",
                     rows: networkRows(personalisation.network)),
@@ -58,8 +58,8 @@ extension SettingsPresenter {
                     rows: [forgetLearnedRow(personalisation), clearClipboardRow, resetRow(personalisation)]),
             ],
             callout: SettingsCallout(
-                symbolName: "lock",
-                message: "\(privacyPromise) \(signingOutKeepsEverything)",
+                symbolName: "info.circle",
+                message: privacyPromise,
                 tint: .dictation))
     }
 
@@ -101,39 +101,40 @@ extension SettingsPresenter {
         "On, screenshots, recordings and screen sharing leave out Uttrflow's windows, which show "
         + "your dictations and clipboard. Off, they can be captured, for example to report a bug."
 
-    /// Says that signing out is not a reset. See `Docs/ux-settings-model.md`.
-    static let signingOutKeepsEverything =
-        "Signing out takes nothing away. Your history, your dictionary and these settings "
-        + "are files on this Mac; resetting is the only thing that removes them."
-
     /// The privacy promise, written once for every screen. See `Docs/ux-settings-model.md`.
     static let privacyPromise =
-        "\(recordingsPromise) The text is kept on this Mac until you delete it, or for the period you choose. We "
-        + "never see it, and it is not tied to your account. Local history, clips, "
-        + "suggestions and retry recordings kept on this Mac until deleted are excluded "
-        + "from Mac backups that honour that setting."
+        "\(recordingsPromise) The text is kept on this Mac until you delete it, or for 7 days if you choose that. We "
+        + "never see it, and it is not tied to your account."
 
     /// What happens to the audio, in the one wording every screen repeats. See `Docs/recordings.md`.
     public static let recordingsPromise =
         "Audio is kept on this Mac for a day so you can retry a dictation or a fixed word, then deleted; "
         + "audio from a password field is deleted at once."
 
-    /// How long the text of a dictation survives, offering only periods the store round-trips.
-    private static func retentionRow(_ settings: Settings) -> SettingsRow {
-        let days = settings.transcriptRetentionDays
-        return SettingsRow(
-            id: "transcripts",
-            label: "Keep dictations for",
-            explanation: "Choose a limit to delete older ones automatically",
-            control: .menu(
-                options: SettingsRetention.offeredDays.map { offered in
-                    SettingsOption(
-                        id: String(offered), title: SettingsRetention.title(days: offered),
-                        change: .retention(days: offered))
-                },
-                selectedID: String(days)),
-            icon: .symbol("clock", .info))
+    /// The one choice about keeping dictations: until deleted by hand, or for seven days.
+    private static func deletionRow(
+        _ settings: Settings, _ capabilities: SettingsCapabilities
+    ) -> SettingsRow {
+        toggleRow(
+            .deletesOldDictations,
+            label: "Delete dictations after 7 days",
+            explanation:
+                "Off, dictations stay on this Mac until you delete them. On, their text is deleted "
+                + "everywhere Uttrflow stored it, except in clips you pinned, named or filed. "
+                + "Words it learned stay.",
+            settings, capabilities
+        ).with(icon: .symbol("clock", .info))
     }
+
+    /// Says what a dictation reads from the app in front; there is nothing to choose.
+    static let contextRow = SettingsRow(
+        id: "contextLevel",
+        label: "What dictation reads",
+        explanation:
+            "The app's name, its window title and the text around your cursor, to format your words. "
+            + "Never a password field.",
+        control: .fact("Stays on this Mac"),
+        icon: .symbol("eye", .info))
 
     /// How long copied text and pictures stay in the clipboard history, and what keeps dictation clips apart.
     private static func clipboardRetentionRow(_ settings: Settings) -> SettingsRow {
@@ -141,7 +142,7 @@ extension SettingsPresenter {
             id: "clipboardRetention",
             label: "Keep clipboard history for",
             explanation:
-                "Dictation clips follow Keep dictations for. Pinned, named and filed clips have no time limit.",
+                "Dictation clips follow Delete dictations after 7 days. Pinned, named and filed clips have no time limit.",
             control: .menu(
                 options: SettingsRetention.offeredDays.map { offered in
                     SettingsOption(
