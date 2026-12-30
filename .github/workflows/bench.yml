@@ -1,6 +1,7 @@
 # The benchmark lane: the energy budget, the scaling suites, the timing benchmarks and the soak and
 # offline self-tests. See `make bench`. Once a night on main and by hand; it never blocks a pull
-# request. A failure opens an issue, or comments on the one already open.
+# request. A failure, or a night that gives no result because no runner started or the job was
+# stopped, opens an issue, or comments on the one already open.
 name: Bench
 
 on:
@@ -21,9 +22,6 @@ jobs:
     # The standard hosted runner `ci.yml` uses; the package targets macOS 26 APIs.
     runs-on: macos-26
     timeout-minutes: 60
-    permissions:
-      contents: read
-      issues: write
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
@@ -43,16 +41,34 @@ jobs:
       - name: Bench
         run: make --keep-going bench
 
-      - name: Report a failure as an issue
-        if: failure()
+  # Its own job, on Linux, because a step inside `bench` never runs when no macOS runner picks the
+  # job up. GitHub gives that night the result `cancelled`, not `failure`.
+  report:
+    name: Report a night without a pass
+    needs: bench
+    if: ${{ always() && needs.bench.result != 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+
+    steps:
+      - name: Open an issue, or comment on the open one
         env:
           GH_TOKEN: ${{ github.token }}
+          RESULT: ${{ needs.bench.result }}
           RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           title="Nightly bench failed on main"
+          commit="${GITHUB_SHA:0:7}"
+          if [[ "$RESULT" == "failure" ]]; then
+            body="\`make bench\` failed at $commit: $RUN"
+          else
+            body="\`make bench\` gave no result at $commit; it never started or was stopped before it finished: $RUN"
+          fi
           open=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "\"$title\" in:title" --json number --jq '.[0].number')
           if [[ -n "$open" ]]; then
-            gh issue comment "$open" --repo "$GITHUB_REPOSITORY" --body "Failed again at $(git rev-parse --short HEAD): $RUN"
+            gh issue comment "$open" --repo "$GITHUB_REPOSITORY" --body "$body"
           else
-            gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body "\`make bench\` failed at $(git rev-parse --short HEAD): $RUN"
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body "$body"
           fi
