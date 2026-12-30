@@ -10,7 +10,7 @@ exist under `Tests/`, or a procedure that has no section here fails it.
 
 | Value | Meaning |
 |---|---|
-| `Suite.method` in the Automated column | A Swift Testing case under `Tests/`, run by `make verify` on every pull request. It drives the real strategy code against fakes of the focused field, the clipboard and the key poster, so it proves the logic for every class at once and nothing about any one application |
+| `Suite.method` in the Automated column | A Swift Testing case under `Tests/`, run by `make verify`. It drives the real strategy code against fakes of the focused field, the clipboard and the key poster, so it proves the logic for every class at once and nothing about any one application |
 | `harness Hn` | A script in this repository drives a real application without a person; the section `Hn` below says how |
 | `manual Mn` | A person runs the steps in the section `Mn` below and attaches the evidence it names |
 | `not applicable` | The situation cannot arise in that class of application |
@@ -57,8 +57,14 @@ writes into each through Accessibility, and reports whether the page's own state
 expected result and how to read it are in [insertion.md](insertion.md), "A web field's own state".
 Attach the printed report.
 
-An insertion fixture application, with fields that misbehave on purpose, is planned to replace
-most manual cells here; it is not in the tree yet, and this page names no test from it until it is.
+### H2
+
+`Scripts/e2e_insertion.sh`, from a terminal that has Accessibility, on a Mac nobody is using. It
+opens `uttrflow-insertion-fixture`, a test-only window whose fields misbehave on purpose, once per
+fault mode, inserts into it with `uttrflow-dev insert`, and prints `PASS` or `FAIL` for each mode.
+The modes and what each expects are in [insertion.md](insertion.md#the-insertion-fixture). The
+fixture belongs to no application class, so no cell above names H2 and it replaces no manual check.
+Attach the printed report.
 
 ## Manual procedures
 
