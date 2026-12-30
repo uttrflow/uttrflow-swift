@@ -69,8 +69,9 @@ adapter validator and panel grouping speed checks, the settle-delay bound on an 
 the formatter's TERM escalation and the huge-range correction count. Each one that has a logic
 twin keeps the twin in `make verify`. A test with a wall-clock limit belongs here, since a parallel test run cannot keep one honest.
 The lane runs its tests one at a time (`--no-parallel`), so no budget measures its neighbours.
-It never blocks a pull request; a failure opens an issue titled "Nightly bench failed on main", or
-comments on the open one.
+It never blocks a pull request. A failure opens an issue titled "Nightly bench failed on main", or
+comments on the open one. So does a night with no result, when no macOS runner started the job or it
+was stopped: a separate Linux job reports it, since the bench job cannot report its own absence.
 
 **Oracle sweep (`oracle-sweep.yml`).** The full clipboard-reader seed sweep runs nightly and on
 pull requests that change its named reader sources, oracle tests or workflow. The fixed sample
