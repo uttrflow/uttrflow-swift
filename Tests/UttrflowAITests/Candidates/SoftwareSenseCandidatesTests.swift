@@ -38,6 +38,8 @@ struct SoftwareSenseCandidatesTests {
             ("brunch", "book a table for brunch on sunday"),
             ("sink", "the kitchen sink is blocked again"),
             ("route", "take the coast route to the port"),
+            ("sweet", "the host was very sweet and saved us a table"),
+            ("brunch", "book a table for brunch and tell the client we will be six"),
         ])
     func offersNothingInEverydaySpeech(heard: String, text: String) async {
         #expect(await Self.readings(of: heard, in: text).isEmpty)

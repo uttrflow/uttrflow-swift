@@ -688,7 +688,9 @@ kernel, suite, byte, query, branch, thread, commit) for a word it sounds like: "
 cue" → "queue". All of these must hold:
 
 1. the dictation goes to a code editor or a terminal, or it holds at least two other software words: rows of
-   `software-senses.json` or shipped tools, languages, commands and concepts that are no ordinary word;
+   `software-senses.json` or shipped tools, languages, commands and concepts that are no ordinary word. At
+   least one of them is not marked `everyday` ("table", "host"), so "the host was very sweet and saved us a
+   table" is left alone;
 2. the two words are said alike, or differ by one near phoneme in at least four sounds or by a whole
    phoneme in at least five (`PhonemeLexicon.soundsConfusable`);
 3. the heard word is no function word, no software word or form of one, and no "-ing" form ("coming" is near "commit");

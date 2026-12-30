@@ -32,7 +32,8 @@ struct SoftwareSenseCandidates: CandidateSource {
             said.indices.filter { index in
                 guard !senses(soundingLike: said[index]).isEmpty else { return false }
                 let others = Set(marks.indices.filter { $0 != index }.compactMap { marks[$0] })
-                return inCode || others.count >= fewestSoftwareWords
+                return inCode
+                    || others.count >= fewestSoftwareWords && !others.isSubset(of: SoftwareSenses.everyday)
             })
     }
 

@@ -467,10 +467,10 @@
       "licence": "MIT",
       "redistribution": true,
       "note": "written for this repository, copied from no list; read through DataTable; see Docs/lexicon.md",
-      "sha256": "eacdce66de9d49df290ce03925ba5b2dbd3259b6edcd2dbfbab76f2f44767d6d",
+      "sha256": "4d83bad1b86b62d62b8c1e66fcb344431b419271ebee1bce99da9b156a60a2b1",
       "path": "Sources/UttrflowCore/Resources/Tables/software-senses.json",
       "origin": "authored",
-      "bytes": 2220
+      "bytes": 2958
     },
     {
       "licence": "MIT",
