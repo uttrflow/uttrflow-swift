@@ -173,8 +173,8 @@ list it, and on the pipeline the model refuses most Hindi dictations as an unsup
 language while still answering `available`, so each refusal cost about two seconds before the
 rules tidied the words anyway. `AppleModelLanguages.withheld` holds `.hindi`, and
 `AppleFoundationCleanupModel.availability(for:)` answers `unsupportedLanguage` for it, so the
-router moves straight to the next engine: the local model where a build assembles one, the
-rules otherwise. Both write Latin script (`Docs/latin-output.md`).
+router moves straight to the next engine. The app withholds Hindi from the local model too
+(`DictationTidyModel.withheld`), so the rules tidy it, in Latin script (`Docs/latin-output.md`).
 
 Measured on an Apple M5 Pro, macOS 26, with `swift test --filter HindiRoutingLiveModelTests`,
 which sends the 15 Hindi and Hinglish cases of `EvaluationCorpus.multilingual` through the
