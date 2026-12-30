@@ -430,10 +430,12 @@ struct UncertainSpan: Sendable, Equatable {
     }
 
     /// The same runs over a draft, reading the words as the passes left them and skipping what nobody said.
-    static func spans(in draft: Draft, apart: Set<Int> = [], spelled: Set<Int> = []) -> [UncertainSpan] {
+    static func spans(
+        in draft: Draft, apart: Set<Int> = [], spelled: Set<Int> = [], sensed: Set<Int> = []
+    ) -> [UncertainSpan] {
         spans(
             in: saidWords(in: draft).map { ($0.text, $0.confidence, $0.settled) }, apart: apart,
-            spelled: spelled)
+            spelled: spelled, sensed: sensed)
     }
 
     /// The draft's words a run's range counts over: those still standing that the recogniser heard.
@@ -444,12 +446,15 @@ struct UncertainSpan: Sendable, Equatable {
     /// The runs themselves, over anything that can name a word and how sure the recogniser was of it; `apart` holds the words context doubts.
     static func spans(
         in words: [(text: String, confidence: Double, settled: Bool)], apart: Set<Int> = [],
-        spelled: Set<Int> = []
+        spelled: Set<Int> = [], sensed: Set<Int> = []
     ) -> [UncertainSpan] {
         let doubts = words.indices.map { index in
             let word = words[index]
             return DoubtPolicy.reason(text: word.text, confidence: word.confidence, settled: word.settled)
-                ?? (apart.contains(index) ? .outOfContext : spelled.contains(index) ? .spelledOnScreen : nil)
+                ?? (apart.contains(index)
+                    ? .outOfContext
+                    : spelled.contains(index)
+                        ? .spelledOnScreen : sensed.contains(index) && !word.settled ? .softwareSense : nil)
         }
         var spans: [UncertainSpan] = []
         for start in words.indices {
@@ -488,6 +493,8 @@ public enum DoubtReason: Int, Sendable, Comparable {
     case homophoneClass
     /// Several words were heard surely, but closed up they spell an identifier the screen shows.
     case spelledOnScreen
+    /// Every word was heard surely, but in a dictation about software one sounds like a word with a software sense (`SoftwareSenseCandidates`).
+    case softwareSense
 
     public static func < (lhs: Self, rhs: Self) -> Bool { lhs.rawValue < rhs.rawValue }
 }

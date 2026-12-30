@@ -41,6 +41,19 @@ said `s s h`, and different passes read them.
 Beyond what the check can see, a row is written for this repository and copied from no
 published list, and names no person and no product of a single vendor.
 
+## Everyday words with a software sense
+
+A word that is also everyday English ("cache", "queue") is not a row here, because its written form
+would claim the everyday word. It is a row of
+`Sources/UttrflowCore/Resources/Tables/software-senses.json`, read by `SoftwareSenses`:
+
+| Field | Required | Meaning |
+|---|---|---|
+| `id` | yes | the word, lower case |
+| `offered` | no | `true` when the word is offered for a word it sounds like; left out, the word only shows that a dictation is about software |
+
+`SoftwareSenseCandidates` reads it; [cleanup.md](cleanup.md#a-software-sense) says when a word is offered.
+
 ## Checking a change
 
 ```bash
