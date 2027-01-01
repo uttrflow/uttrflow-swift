@@ -270,9 +270,10 @@ they still measure its Hindi.
 
 ## Comparing the current local models
 
-**Not run.** No figure on this page covers Qwen 3.5 or Gemma 4: they are catalogue entries pinned to
-a commit, and neither has been loaded by this repository's code yet. The run needs a Mac with Apple
-silicon and 16 GB or more, not a virtual machine.
+**Run for Qwen 3.5 2B only** ([below](#the-corrections-around-qwen-35-2b)). No figure on this page
+covers Qwen 3.5 4B or Gemma 4: they are catalogue entries pinned to a commit, and neither has been
+loaded by this repository's code yet. The run needs a Mac with Apple silicon and 16 GB or more, not a
+virtual machine.
 
 | catalogue name | model | download | why it is here |
 |---|---|---|---|
@@ -294,6 +295,23 @@ make bakeoff ARGS="--models gemma3,qwen3,ministral3,qwen35Small,qwen35,gemma4 --
 make bakeoff ARGS="tidy-gate --model qwen35"
 make bakeoff ARGS="footprint --model qwen35"
 ```
+
+### The corrections around Qwen 3.5 2B
+
+The model alone scores below the rules on the whole corpus. `LocalTidyTransformer`
+([cleanup.md](cleanup.md#a-sound-alike-the-sentence-decides)) settles sound-alikes first and keeps the
+rules' answer in the places they score better. Measured on an Apple M5 Pro with 48 GB, on the 1,643
+scored cases and on the generated mishearings of `HomophoneCaseSet`, through the engine the app builds:
+
+| | development (1,321) | held out (322) | all | mishearings repaired | right sentences harmed |
+|---|---|---|---|---|---|
+| rules | 1,250 | 298 | 1,548 | 0 of 292 | 0 |
+| Qwen 3.5 2B alone | | | 1,538 | | |
+| with the corrections | 1,261 | 303 | 1,564 | 248 of 292 | 0 |
+
+Against the rules, 25 cases newly pass and 9 newly fail. The lead a spelling needs was chosen on the
+development half only. Six of the mishearings left are replies of three words or fewer, which the
+router gives to the rules, and two are "cache", which the shipped terms hold as heard.
 
 ## Baseline on the current corpus
 

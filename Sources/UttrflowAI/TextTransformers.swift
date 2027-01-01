@@ -22,8 +22,11 @@ public enum TextTransformers {
     /// The tidier over the open-weight model, the one way the app and the bake-off build it.
     public static func local(
         _ model: any CleanupModel, steps: CleaningSteps = .default, doubtful: DoubtfulWords = .standard
-    ) -> GenerativeTextTransformer {
-        GenerativeTextTransformer(kind: .localModel, model: model, steps: steps, doubtful: doubtful)
+    ) -> LocalTidyTransformer {
+        LocalTidyTransformer(
+            model: GenerativeTextTransformer(
+                kind: .localModel, model: model, steps: steps, doubtful: doubtful),
+            rules: RuleBasedTransformer(steps: steps), tuning: model.tuning, sources: doubtful.sources)
     }
 
     /// A router over every engine in this build, ordered by the configuration, with short replies left to the rules.

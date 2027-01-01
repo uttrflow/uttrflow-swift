@@ -64,6 +64,11 @@ the `LocalModel` defaults key, matched by repository path or short name against
 `LocalModel.candidates`, and falls back to `LocalModel.standard`. A model of similar memory and
 compute cost is swapped in by naming it there; a new candidate is one catalogue entry.
 
+`TextTransformers.local` returns a `LocalTidyTransformer`. When the model says it was measured
+(`CleanupModel.tuning`, set per model by `LocalModel.soundAlikeLead`), that settles sound-alikes first
+and keeps the rules' answer in the places [`cleanup.md`](cleanup.md#where-the-rules-answer-for-the-local-model)
+lists; any other model answers alone.
+
 Hindi does not need it. Apple's model handles Hindi although Apple's own language list omits
 it, so `AppleFoundationCleanupModel.verifiedBeyondApplesList` adds it. The measurement is in
 [`bakeoff.md`](bakeoff.md), "Apple's model can do Hindi, and Apple does not say so".

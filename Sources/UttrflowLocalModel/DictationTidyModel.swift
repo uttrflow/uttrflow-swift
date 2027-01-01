@@ -56,6 +56,9 @@ public final class DictationTidyModel<Model: ReleasableModel & CleanupModel>: Cl
         try await holder.model.rewrite(text, prompt: prompt, kind: kind)
     }
 
+    /// The shared model's own corrections, so dictation runs what was measured.
+    public var tuning: TidyTuning? { holder.model.tuning }
+
     /// Lets the weights go for memory pressure and keeps dictation from loading them again.
     public func setAside() async {
         isSetAside.withLock { $0 = true }
