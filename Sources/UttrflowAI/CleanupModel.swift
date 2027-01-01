@@ -17,6 +17,9 @@ public protocol CleanupModel: Sendable {
 
     /// Gets ready to rewrite under `instructions`, so the next ``rewrite`` does not pay for that.
     func warm(instructions: String) async
+
+    /// The corrections this model was measured to need around it; nil for a model that answers alone.
+    var tuning: TidyTuning? { get }
 }
 
 /// The contract and the destination's rules, and the worked examples apart from them.
@@ -47,4 +50,7 @@ extension CleanupModel {
 
     /// Nothing to prepare, which is what a hosted model has.
     public func warm(instructions: String) async {}
+
+    /// Nothing measured, so the model answers alone.
+    public var tuning: TidyTuning? { nil }
 }

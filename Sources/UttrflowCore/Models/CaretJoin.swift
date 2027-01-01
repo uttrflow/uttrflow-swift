@@ -19,7 +19,7 @@ package enum CaretJoin {
     }
 
     /// The destinations that write code, where a word runs straight into the bracket after it.
-    static let codeDestinations: Set<Destination> = [.codeEditor, .terminal, .sqlEditor]
+    package static let codeDestinations: Set<Destination> = [.codeEditor, .terminal, .sqlEditor]
 
     /// The classes a space may follow: what ends a run of words.
     static let separatesAfter: Set<CharacterClass> = [

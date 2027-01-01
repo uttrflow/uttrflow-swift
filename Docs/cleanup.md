@@ -681,6 +681,34 @@ Word-vector distance does not decide these pairs. The right word sits nearer its
 wrong one in 4 of 11 programmer pairs (`NLEmbedding`, closest content word), against 103 of 126 sense
 carriers, so sentence fit by word vectors is no evidence for technical speech.
 
+### A sound-alike the sentence decides
+
+`SoundAlikeRepair` settles sound-alikes before the local model reads the draft, for a model whose
+`CleanupModel.tuning` says it was measured for it. Each sentence is read alone, or 30 words of a run
+with no stops, once as heard and once per other spelling; the spelling whose line is likelier by
+`TidyTuning.lead` (natural log) is written in. The guard then judges the model's answer against the
+repaired draft. The word as heard stands when:
+
+- the screen, the user's dictionary or a shipped term holds it as heard (`CandidateSource.vouches`),
+  so a file called "Petty cash" keeps "cash" whatever the sentence says;
+- an override settled it, or it is a name (`HeardWordFit.isName`);
+- it is a number word, a hesitation, a word English does not list, or a regional spelling ("grey");
+- the words go into code or a field whose grammar is kept as spoken, or hold Hindi or any letter
+  outside ASCII.
+
+A repaired word keeps the score and the time of the word heard, and the record lists it under
+`PassID.soundAlikes`.
+
+### Where the rules answer for the local model
+
+`LocalTidyTransformer` keeps the rules' answer, on the repaired words, where the measured model's
+answers scored below them: in a code editor, a SQL editor or a terminal, in a one-line field, for
+Devanagari, and when the model's answer has fewer quotation marks or fewer "and"s than the rules
+wrote. An answer the guard refuses after a repair also gives way to the rules, because the next engine
+would be handed the words as heard. Otherwise the model's words are written in the rules' capitals
+(`RuledCapitals`): the opening word of a sentence, and any everyday word that names nothing. The
+figures are in [bakeoff.md](bakeoff.md#the-corrections-around-qwen-35-2b).
+
 ## Who owns each homophone class
 
 `HomophoneOwnership` gives every class in `HomophoneCarriers` and `HomophoneLexiconClasses` exactly one

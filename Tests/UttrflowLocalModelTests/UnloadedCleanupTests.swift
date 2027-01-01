@@ -6,9 +6,9 @@ import UttrflowCore
 
 @Suite("Cleanup before local weights are loaded")
 struct UnloadedCleanupTests {
-    private func scorer() -> MLXCandidateScorer {
+    private func scorer(_ model: LocalModel = .gemma3) -> MLXCandidateScorer {
         MLXCandidateScorer(
-            model: .gemma3, maximumTokens: 16,
+            model: model, maximumTokens: 16,
             bufferCache: BufferCacheControl(hold: {}, clear: {}))
     }
 
@@ -41,5 +41,15 @@ struct UnloadedCleanupTests {
             try await scorer.rewrite("synthetic sample", prompt: prompt, kind: .localModel)
         }
         #expect(!(await scorer.isReady))
+    }
+
+    @Test("only the model the corrections were measured on carries them, and unloaded it weighs nothing")
+    func tuningFollowsTheMeasuredModel() async {
+        for model in LocalModel.candidates where model != .qwen35Small {
+            #expect(scorer(model).tuning == nil)
+        }
+        let tuning = scorer(.qwen35Small).tuning
+        #expect(tuning?.lead == 3)
+        #expect(await tuning?.logLikelihoods(["Their late."]) == [])
     }
 }

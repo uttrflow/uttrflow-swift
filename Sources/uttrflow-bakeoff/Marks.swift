@@ -143,7 +143,7 @@ struct Marks: AsyncParsableCommand {
 
 /// The local model alone, with no rules floor behind it, so a refusal counts as a decline.
 private struct PassThroughRouter: Sendable {
-    let engine: GenerativeTextTransformer
+    let engine: LocalTidyTransformer
 
     func text(for request: TransformationRequest) async throws -> String? {
         guard await engine.availability(for: request).isAvailable else { return nil }

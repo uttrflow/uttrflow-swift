@@ -51,6 +51,8 @@ extension PassID {
     public static let acronymCasing: PassID = "acronymCasing"
     /// "at Sam" opening a chat message or clause, written as the mention "@Sam".
     public static let atMention: PassID = "atMention"
+    /// A word replaced by one said the same, which the local model found far likelier in its sentence.
+    package static let soundAlikes: PassID = "soundAlikes"
     /// The case of the first word, which the formatter decides.
     public static let firstWord: PassID = "firstWord"
     /// The last mark, which the formatter decides.

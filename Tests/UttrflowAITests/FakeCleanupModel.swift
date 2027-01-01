@@ -34,12 +34,15 @@ final class FakeCleanupModel: CleanupModel {
 
     /// The script and the record.
     private let state = Mutex(State())
+    /// The corrections this model says it needs, none unless scripted.
+    let tuning: TidyTuning?
 
     /// Scripts the availability and the rewrite.
     init(
-        availability: TransformerAvailability = .available,
+        availability: TransformerAvailability = .available, tuning: TidyTuning? = nil,
         rewrite: @escaping @Sendable (String) -> String = { _ in "rewritten" }
     ) {
+        self.tuning = tuning
         state.withLock {
             $0.availability = availability
             $0.rewrite = rewrite
