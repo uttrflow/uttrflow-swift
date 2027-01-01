@@ -35,6 +35,8 @@ Thank you to everyone outside the core team whose pull request has been merged:
 - @zaiduuxd: good first issue step in CONTRIBUTING, docs index, README badge row, self-correction phrases in the clean-up docs (#8853, #8864, #8867, #8868)
 - @arjunbattula17: scheduled list of outside pull requests waiting for a maintainer (#8766)
 - @blazze-dev: steps for a stuck recording indicator, with a README FAQ entry (#8900)
+- @devkappiushon: insertion fixture described in the insertion test matrix (#8909)
+- @pkray2012: pipeline split described as merged in the module decisions (#8904)
 - @NginxL: word spacing beside formula values (#8434)
 - @5UM-4N: startup docs fix (#8476)
 - @sapeyasapeya-create: History retry docs (#8492)

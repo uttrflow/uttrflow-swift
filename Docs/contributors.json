@@ -629,6 +629,34 @@
           "mergedAt": "2026-12-27T18:30:25Z"
         }
       ]
+    },
+    {
+      "login": "pkray2012",
+      "profileUrl": "https://github.com/pkray2012",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/262010918?v=4",
+      "prs": [
+        {
+          "number": 8904,
+          "title": "Describe the pipeline split as merged in Docs/module-decisions.md",
+          "url": "https://github.com/uttrflow/uttrflow-swift/pull/8904",
+          "version": "Unreleased",
+          "mergedAt": "2026-12-30T05:44:46Z"
+        }
+      ]
+    },
+    {
+      "login": "devkappiushon",
+      "profileUrl": "https://github.com/devkappiushon",
+      "avatarUrl": "https://avatars.githubusercontent.com/u/167872771?v=4",
+      "prs": [
+        {
+          "number": 8909,
+          "title": "Describe the insertion fixture in Docs/insertion-test-matrix.md",
+          "url": "https://github.com/uttrflow/uttrflow-swift/pull/8909",
+          "version": "Unreleased",
+          "mergedAt": "2026-12-30T05:45:25Z"
+        }
+      ]
     }
   ],
   "skippedPullRequests": [
