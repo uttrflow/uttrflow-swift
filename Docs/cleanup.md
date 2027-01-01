@@ -690,7 +690,9 @@ with no stops, once as heard and once per other spelling; the spelling whose lin
 repaired draft. The word as heard stands when:
 
 - the screen, the user's dictionary or a shipped term holds it as heard (`CandidateSource.vouches`),
-  so a file called "Petty cash" keeps "cash" whatever the sentence says;
+  so a file called "Petty cash" keeps "cash" whatever the sentence says. The screen vouches only for
+  words of three letters or more: "to" and "no" are on almost every screen and say nothing about
+  this sentence;
 - an override settled it, or it is a name (`HeardWordFit.isName`);
 - it is a number word, a hesitation, a word English does not list, or a regional spelling ("grey");
 - the words go into code or a field whose grammar is kept as spoken, or hold Hindi or any letter
@@ -706,7 +708,8 @@ answers scored below them: in a code editor, a SQL editor or a terminal, in a on
 Devanagari, and when the model's answer has fewer quotation marks or fewer "and"s than the rules
 wrote. An answer the guard refuses after a repair also gives way to the rules, because the next engine
 would be handed the words as heard. Otherwise the model's words are written in the rules' capitals
-(`RuledCapitals`): the opening word of a sentence, and any everyday word that names nothing. The
+(`RuledCapitals`): the opening word of a sentence, unless the model wrote it with inner capitals the
+rules lack ("API"), and any everyday word that names nothing. The
 figures are in [bakeoff.md](bakeoff.md#the-corrections-around-qwen-35-2b).
 
 ## Who owns each homophone class

@@ -22,7 +22,8 @@ enum RuledCapitals {
         for (index, partner) in pairs(written.map(\.shape.key), plain.map(\.shape.key)) {
             let (word, rule) = (written[index], plain[partner])
             guard word.shape.core != rule.shape.core, word.opens == rule.opens,
-                word.opens || isEveryday(word.shape.core, written: rule.shape.core)
+                isEveryday(word.shape.core, written: rule.shape.core)
+                    || word.opens && !holdsMoreCapitals(word.shape.core, than: rule.shape.core)
             else { continue }
             text += answer[copied..<word.token.range.lowerBound]
             text += word.shape.replacingCore(with: rule.shape.core)
@@ -34,6 +35,11 @@ enum RuledCapitals {
     /// Whether the word is ordinary and names nothing, so the rules know its case as well as the model does.
     private static func isEveryday(_ word: String, written ruled: String) -> Bool {
         GeneralVocabulary.isOrdinary(word) && !LexicalClass.isNameInDictionary(ruled)
+    }
+
+    /// Whether the word has a capital past its first letter and the rules' has none, as "API" has beside "Api": a name the rules did not know.
+    private static func holdsMoreCapitals(_ word: String, than ruled: String) -> Bool {
+        word.dropFirst().contains(where: \.isUppercase) && !ruled.dropFirst().contains(where: \.isUppercase)
     }
 
     /// The words of a text, each knowing whether a sentence, a colon or a line break came before it.

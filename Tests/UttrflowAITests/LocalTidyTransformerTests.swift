@@ -58,7 +58,7 @@ struct LocalTidyTransformerTests {
         "the rules answer alone in code, in one line, and for Devanagari",
         arguments: [
             ("delete the branch and push it", Destination.codeEditor), ("list all the files", .terminal),
-            ("select all from users", .sqlEditor),
+            ("select all from users", .sqlEditor), ("total for the quarter", .spreadsheet),
             ("\u{939}\u{93E}\u{901} \u{920}\u{940}\u{915} \u{939}\u{948}", .document),
         ])
     func rulesAnswerAlone(text: String, destination: Destination) async throws {
@@ -116,6 +116,9 @@ struct LocalTidyTransformerTests {
             ("I saw paris today.", "I saw Paris today.", "I saw paris today."),
             ("One.\nTwo went Home.", "One two went home.", "One.\nTwo went home."),
             ("Send it. Now go.", "Send it now go.", "Send it. Now go."),
+            ("API docs are ready.", "Api docs are ready.", "API docs are ready."),
+            ("Api docs are ready.", "API docs are ready.", "API docs are ready."),
+            ("THE report is late.", "The report is late.", "The report is late."),
             ("", "", ""),
         ])
     func capitals(answer: String, ruled: String, expected: String) {
