@@ -72,9 +72,9 @@ public struct LocalTidyTransformer: TextTransformationEngine {
     /// Whether the answer holds fewer quotation marks, or fewer of the "and"s said, than the rules wrote.
     static func lostASaidMark(_ answer: String, against ruled: String) -> Bool {
         func quotes(_ text: String) -> Int { text.count { "\"\u{201C}\u{201D}".contains($0) } }
-        func ands(_ text: String) -> Int {
+        func joiners(_ text: String) -> Int {
             WordTokens.words(text.lowercased(), .letters).count { $0 == "and" }
         }
-        return quotes(ruled) > quotes(answer) || ands(ruled) > ands(answer)
+        return quotes(ruled) > quotes(answer) || joiners(ruled) > joiners(answer)
     }
 }
